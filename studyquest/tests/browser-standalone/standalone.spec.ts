@@ -3374,7 +3374,7 @@ test('19: yutuqlar pasporti — odam rozilik berib savollarga javob beradi, admi
 
 /* ───────────── 20: foydalanuvchilar bozori ───────────── */
 
-test('20: bozor — kurssiz odam e’lon beradi → qoida tasdig‘isiz chiqmaydi → rad, tuzatish, nashr → ikki xaridor yozishmasi aralashmaydi → sotilgan qaytmaydi → modul yopilsa yopiq', async ({
+test('20: bozor, savdo hammaga ochiq — kurssiz odam e’lon beradi → qoida tasdig‘isiz chiqmaydi → rad, tuzatish, nashr → ikki xaridor yozishmasi aralashmaydi → sotilgan qaytmaydi → modul yopilsa yopiq', async ({
   browser,
 }) => {
   test.setTimeout(240_000);
@@ -3422,7 +3422,7 @@ test('20: bozor — kurssiz odam e’lon beradi → qoida tasdig‘isiz chiqmayd
   const sotuvchi = await newcomer(browser, 'Sotuvchi');
   const s = sotuvchi.page;
   await shut(s);
-  await modules(base + ',+marketplace', adminId);
+  await modules(base + ',+marketplace,+market-sellers', adminId);
   // xodim (mentor) navbatni faqat «Moderator» vakolati berilgach ko'radi
   for (const [duties, status] of [
     [[], 403],
@@ -3697,4 +3697,110 @@ test('20: bozor — kurssiz odam e’lon beradi → qoida tasdig‘isiz chiqmayd
   await expect(c.locator('a[href^="#ishlar/bozor"]')).toHaveCount(0);
   for (const x of [chief, desk, guest, sotuvchi.ctx, xaridor.ctx, ikkinchi.ctx, third.ctx])
     await x.close();
+});
+
+test('20: bozor, hozirgi tartib — faqat administrator sotadi → oddiy odamda e’lon berish yo‘q → u faqat ko‘radi va sotib olish uchun yozadi', async ({
+  browser,
+}) => {
+  test.setTimeout(150_000);
+  const api = '/api/market';
+  const list = '+admin-tasks,+staff-duties,+my-cabinet,+smart-search,+cms,+marketplace';
+  extraEnv = { UNISTAY_MODULES: list };
+  await stopServer();
+  await startServer();
+  const chief = await browser.newContext();
+  const c = await chief.newPage();
+  const adminId = await staffIn(c, 'bozor.ega.' + hex(), 'Sayt Egasi', 'admin');
+  extraEnv = { UNISTAY_MODULES: list, STUDYQUEST_ADMIN_UIDS: adminId };
+  await stopServer();
+  await startServer();
+  const rules = (await call(c, api + '?view=rules')).json as { hash: string };
+  expect((await call(c, api, 'POST', { op: 'rules', hash: rules.hash })).status).toBe(200);
+  const title = 'Sinov daftari ' + hex();
+
+  // ── 1) oddiy odam: tugma, bo'lim va sahifa yo'q; server ham rad etadi ──
+  const xaridor = await newcomer(browser, 'Xaridor');
+  const b = xaridor.page;
+  await b.goto('/#bozor');
+  await b.reload();
+  await expect(b.getByText('Mahsulotlarni UniStay qo‘yadi.')).toBeVisible();
+  await expect(b.locator('a[href="#bozor/yangi"], a[href="#bozor/elonlarim"]')).toHaveCount(0);
+  for (const path of ['yangi', 'elonlarim']) {
+    await b.goto('/#bozor/' + path);
+    await expect(
+      b.getByRole('heading', { name: 'Hozircha mahsulotni UniStay qo‘yadi' }),
+    ).toBeVisible();
+    await expect(b.locator('form.mk-form')).toHaveCount(0);
+  }
+  const data = {
+    form: 'thing',
+    cat: 'craft',
+    title,
+    about: 'Qo‘lda muqovalangan daftar, 96 varaq.',
+    pics: [],
+    cond: 'new',
+    price: 45000,
+    area: 'surxondaryo',
+    ship: ['meet'],
+    origin: 'made',
+    rights: 'thing',
+    format: '',
+  };
+  const no = await call(b, api, 'POST', { op: 'write', id: null, v: 0, data });
+  expect([no.status, no.text.includes('faqat administrator')]).toEqual([403, true]);
+  expect((await call(b, api + '/pic', 'POST', {})).status).toBe(403);
+
+  // ── 2) administrator qo'yadi va o'zi tekshirib chiqaradi ──
+  await c.goto('/#bozor');
+  await c.reload();
+  await c.getByRole('link', { name: 'E’lon berish' }).click();
+  const form = c.locator('form.mk-form');
+  await form.getByLabel(/^Turi/).selectOption({ label: 'Hunarmandchilik' });
+  await form.getByLabel(/^Holati/).selectOption({ label: 'Yangi' });
+  await form.getByLabel('Nomi', { exact: true }).fill(title);
+  await form.getByLabel(/^Qisqa tavsif/).fill(data.about);
+  await form.locator('input[type=file]').setInputFiles('public/skins/daftar/cover-crm-360.webp');
+  await expect(form.locator('.mk-pics img')).toHaveCount(1);
+  await form.getByLabel('Kelishiladi').uncheck();
+  await form.getByLabel(/^Narxi, so‘m/).fill('45000');
+  await form.getByLabel(/^Hudud/).selectOption({ label: 'Surxondaryo' });
+  await form.getByLabel('Uchrashib topshiriladi').check();
+  await form.getByLabel(/^Bu kimniki/).selectOption({ label: 'O‘z ishi' });
+  await form.getByLabel(/Bozor qoidalariga rioya qilaman/).check();
+  await form.getByRole('button', { name: 'Tekshiruvga yuborish' }).click();
+  await expect(c.locator('.mk-state')).toContainText('Tekshiruvda');
+  expect((await call(b, api)).text).not.toContain(title);
+  await c.getByRole('link', { name: 'Tekshirib, saytga chiqarish' }).click();
+  await c.getByTestId('market-case').getByRole('button', { name: 'Tasdiqlash' }).click();
+  const sheet = c.getByRole('dialog');
+  for (const box of await sheet.getByRole('checkbox').all()) await box.check();
+  await sheet.getByRole('button', { name: 'Saytga chiqarish' }).click();
+  await expect(sheet).toHaveCount(0);
+
+  // ── 3) xaridor topadi, sotib olish uchun yozadi; administrator javob beradi va sotildi deb belgilaydi ──
+  await b.goto('/#bozor');
+  await b.reload();
+  await b.locator('.mk-card').filter({ hasText: title }).click();
+  await expect(b.locator('.mk-ask')).toContainText('Sotib olish uchun shu yerdan yozing.');
+  await b.getByLabel('Xabar', { exact: true }).fill('Shuni sotib olmoqchiman');
+  await b.getByRole('button', { name: 'Yuborish', exact: true }).click();
+  await expect(b).toHaveURL(/#bozor\/xabarlar\/mc_/);
+  const chat = b.url().split('/').pop()!;
+  const id = (
+    (await call(b, api + '?view=chat&id=' + chat)).json as { chat: { item: { id: string } } }
+  ).chat.item.id;
+  await c.goto('/#bozor/xabarlar/' + chat);
+  await expect(c.locator('.tg-thread')).toContainText('Shuni sotib olmoqchiman');
+  await c.getByLabel('Xabar', { exact: true }).fill('Yaxshi, kelishdik');
+  await c.getByRole('button', { name: 'Yuborish', exact: true }).click();
+  await b.goto('/#profile');
+  await b.reload();
+  await expect(b.locator('[aria-labelledby="cb-market"]')).toContainText(title);
+  await expect(b.getByText('Bozordagi e’lonlarim')).toHaveCount(0);
+  await c.goto('/#bozor/elonlarim/' + id);
+  await c.locator('.mk-state').getByRole('button', { name: 'Sotildi' }).click();
+  await c.getByRole('dialog').getByRole('button', { name: 'Sotildi' }).click();
+  await expect(c.locator('.mk-state .gd-badges')).toContainText('Sotildi');
+  expect((await call(b, api)).text).not.toContain(title);
+  for (const x of [chief, xaridor.ctx]) await x.close();
 });

@@ -123,18 +123,28 @@ function Body({ x, reload }: { x: ItemPage; reload: () => Promise<void> }) {
                 )}
               </p>
             ) : (
-              <Compose
-                to={{ item: x.id }}
-                start={L(
-                  'Salom! Bu hali sotuvdami?',
-                  'Hello! Is this still available?',
-                  'Здравствуйте! Это ещё продаётся?',
-                  'market.still-available.placeholder',
-                )}
-                done={(c: ChatPage) => {
-                  location.hash = 'bozor/xabarlar/' + c.chat.id;
-                }}
-              />
+              <>
+                <p>
+                  {L(
+                    'Sotib olish uchun shu yerdan yozing. Narx va topshirishni kelishib olasiz.',
+                    'To buy it, write here. You agree on the price and delivery together.',
+                    'Чтобы купить, напишите здесь. О цене и передаче вы договоритесь.',
+                    'market.to-buy.text',
+                  )}
+                </p>
+                <Compose
+                  to={{ item: x.id }}
+                  start={L(
+                    'Salom! Bu hali sotuvdami?',
+                    'Hello! Is this still available?',
+                    'Здравствуйте! Это ещё продаётся?',
+                    'market.still-available.placeholder',
+                  )}
+                  done={(c: ChatPage) => {
+                    location.hash = 'bozor/xabarlar/' + c.chat.id;
+                  }}
+                />
+              </>
             )}
             <p className="gr-note">
               <ShieldCheck size={18} aria-hidden="true" />

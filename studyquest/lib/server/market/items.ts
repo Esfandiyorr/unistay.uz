@@ -40,6 +40,8 @@ import {
   nameOf,
   notFound,
   requireFree,
+  requireSeller,
+  sells,
   V,
   type DecisionRow,
   type ItemRow,
@@ -84,7 +86,7 @@ export async function marketList(a: Actor, x: z.infer<typeof listInput>): Promis
     .filter(Boolean)
     .slice(0, 8)
     .map((w) => '% ' + w.replace(/[\\%_]/g, '\\$&') + '%');
-  const where = `${LIVE} and not ${BLOCKED('i.owner_id', '$1')}
+  const where = `${LIVE()} and not ${BLOCKED('i.owner_id', '$1')}
     and ($2 = '' or i.pub->>'form' = $2) and ($3 = '' or i.pub->>'cat' = $3)
     and ($4 = '' or i.pub->>'area' = $4) and i.find like all ($5::text[])`;
   const values = [a.id, x.form, x.cat, x.area, words];
@@ -116,7 +118,7 @@ export async function marketItem(a: Actor, id: string): Promise<ItemPage> {
   const [r] = await query<
     Named & { live: boolean; shut: boolean; chat: string | null; blocked: boolean }
   >(
-    `select i.*, u.display_name as owner, (${LIVE}) as live, ${BLOCKED('i.owner_id', '$2')} as shut,
+    `select i.*, u.display_name as owner, (${LIVE()}) as live, ${BLOCKED('i.owner_id', '$2')} as shut,
             exists (select 1 from market_blocks k where k.user_id = $2 and k.other_id = i.owner_id) as blocked,
             (select h.id from market_chats h where h.item_id = i.id and h.buyer_id = $2) as chat
        from market_items i join users u on u.id = i.owner_id where i.id = $1`,
@@ -261,6 +263,8 @@ const insertDraft = async (c: Db, uid: string, data: MarketData) => {
 
 export async function marketMine(a: Actor, x: z.infer<typeof mineInput>) {
   if (x.op === 'appeal') return appeal(a, x);
+  // eski e'lonni yig'ib qo'yish yoki o'chirish har doim mumkin, yangisini berish — faqat sota oladigan odamga
+  if (x.op === 'write' || x.op === 'submit' || x.op === 'copy') requireSeller(a);
   if (x.op === 'write') {
     const data = fitItem(x.data);
     await requirePics(a, data.pics, data.form === 'digital');
@@ -462,10 +466,12 @@ export async function marketSummary(a: Actor): Promise<CabinetMarket> {
     ),
     freshChats(a),
   ]);
+  // e'lon bera olmaydigan odamga faqat yozishmasi ko'rinadi
+  const own = sells(a);
   return {
-    live: Number(n.live),
-    review: Number(n.review),
-    ...(fix.length
+    live: own ? Number(n.live) : 0,
+    review: own ? Number(n.review) : 0,
+    ...(own && fix.length
       ? {
           fix: {
             id: fix[0].id,
@@ -504,7 +510,7 @@ export const marketDocs = async (a: Actor) =>
   (
     await query<{ id: string; pub: MarketData; owner: string | null }>(
       `select i.id, i.pub, u.display_name as owner from market_items i join users u on u.id = i.owner_id
-        where ${LIVE} and not ${BLOCKED('i.owner_id', '$1')} order by i.pub_at desc limit 500`,
+        where ${LIVE()} and not ${BLOCKED('i.owner_id', '$1')} order by i.pub_at desc limit 500`,
       [a.id],
     )
   ).map((r) => ({ id: r.id, g: full(r.pub), seller: nameOf(r.owner) }));

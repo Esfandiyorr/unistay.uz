@@ -54,7 +54,7 @@ Oxirgi yangilanish: 2026-12-26, 20-topshiriq: «Foydalanuvchilar bozori», modul
 | 17 | Grantlar katalogi va Grant AI | **qisman** | Katalog, moslik, reja va eslatma mahalliy sinovdan o‘tdi (pastda, «17 — qismlar bo‘yicha»), modul `grant-ai` sukutda yopiq. AI ulanmagan. Katalog bo‘sh: uni administrator yuritadi (egasining qarori, 2026-12-26). Haqiqiy telefon va UZCLOUD serverida tekshirilmagan. Server tarmog‘iga qo‘shildi (2026-12-26), serverga hali o‘rnatilmagan |
 | 18 | Mentorlik va bron | yo‘q | |
 | 19 | Men haqimda va CV (promptda «Yutuqlar pasporti») | **qisman** | Savollar va ularning administrator bo‘limi, yozuvlar, CV (PDF), yopiq havola va sertifikat tekshiruvi mahalliy sinovdan o‘tdi (pastda, «19 — qismlar bo‘yicha»), modul `passport` sukutda yopiq. Haqiqiy telefon va UZCLOUD serverida tekshirilmagan. Server tarmog‘iga qo‘shildi (2026-12-26), serverga hali o‘rnatilmagan |
-| 20 | Foydalanuvchilar bozori | **qisman** | Kod va mahalliy sinovlar tayyor (pastda, «20 — qismlar bo‘yicha»), modul `marketplace` sukutda yopiq. Taqiqlar loyihasini egasi tasdiqlamaguncha birorta e’lon nashr qilinmaydi. Pul, komissiya, yetkazish kafolati va reklama yo‘q. Haqiqiy telefon, Safari va UZCLOUD serverida tekshirilmagan. Server tarmog‘iga qo‘shilmagan |
+| 20 | Foydalanuvchilar bozori | **qisman** | Kod va mahalliy sinovlar tayyor (pastda, «20 — qismlar bo‘yicha»), modul `marketplace` sukutda yopiq. Hozircha faqat administrator sotadi, foydalanuvchilar sotib oladi (`market-sellers` yopiq). Taqiqlar loyihasini egasi tasdiqlamaguncha birorta e’lon nashr qilinmaydi. Pul, komissiya, yetkazish kafolati va reklama yo‘q. Haqiqiy telefon, Safari va UZCLOUD serverida tekshirilmagan. Server tarmog‘iga qo‘shilmagan |
 | 21 | Termiz chegirmalari | yo‘q | |
 | 22 | O‘zbekcha AI va ovoz | yo‘q | |
 | 23 | Life AI | yo‘q | |
@@ -1444,6 +1444,15 @@ Ekran rasmlari: `screenshots-19/`.
 
 Egasining prompti: `prompts/20-prompt.txt`. Maqsad: ro‘yxatdan o‘tgan har odam o‘z mahsulotini e’lon qilsin va telefonini ko‘rsatmasdan kelishsin. Modul `marketplace` sukutda yopiq, faqat mustaqil (PostgreSQL) rejimda ishlaydi. Yangi ko‘chirma: `0020_market.sql`.
 
+**Egasining qarori (2026-12-26): hozircha mahsulotni faqat administrator qo‘yadi va sotadi, foydalanuvchilar faqat sotib oladi.** E’lon berishni hammaga ochadigan alohida `market-sellers` moduli bor va u sukutda yopiq. U yopiq turganda:
+
+- oddiy foydalanuvchi, o‘qituvchi, mentor va moderatorda «E’lon berish» tugmasi ham, «E’lonlarim» bo‘limi ham yo‘q; e’lon yozish, yuborish, nusxalash va rasm yuklashni server 403 bilan rad etadi;
+- administrator e’lon beradi (ikki bosqichli kirish bilan) va «Tekshirib, saytga chiqarish» tugmasi orqali o‘zi tasdiqlaydi;
+- foydalanuvchi mahsulotni ko‘radi, qidiradi va sotib olish uchun sotuvchiga sayt ichida yozadi. Sayt ichida to‘lov yo‘q;
+- foydalanuvchining oldin chiqqan e’loni bo‘lsa, u saytda ko‘rinmaydi, lekin o‘chmaydi: modul yoqilsa qaytadi.
+
+Quyidagi jadvalda «sotuvchi» — hozir faqat administrator.
+
 | Band | Holat | Nima bor |
 |---|---|---|
 | 1. Nom, kirish va vakolatlar | **sinovdan o‘tdi** | Uch tilda «Foydalanuvchilar bozori», «User marketplace», «Маркет пользователей», menyuda qisqa «Bozor». Kurs, guruh, universitet va Premium so‘ralmaydi, faqat kirish kerak. Sotuvchi alohida rol emas: e’lon bergan odam oddiy foydalanuvchi bo‘lib qoladi. Tekshiruvchi — mavjud «Moderator» vakolati yoki administrator, ikki bosqichli kirish bilan |
@@ -1464,11 +1473,11 @@ Egasining prompti: `prompts/20-prompt.txt`. Maqsad: ro‘yxatdan o‘tgan har od
 - **Yozishma muddati:** oxirgi xabardan 180 kun o‘tsa o‘chiriladi, ochiq shikoyati bo‘lsa qoladi. Bu muddatni dasturchi tanladi, egasi o‘zgartirishi mumkin.
 - **Xaridor nimani ko‘radi:** ism va familiyaning bosh harfi. Login, telefon, e-pochta, ichki raqam va guruh javobda ham yo‘q.
 - **Raqamli mahsulot fayli** saytga yuklanmaydi va sayt uni topshirmaydi: ikki tomon o‘zi kelishadi. Faylni sayt orqali topshirish bu bosqichda yo‘q.
-- **Cheklangan odamning** e’lonlari yashirinadi, muddati tugagach o‘zi qaytadi. Boshqa bo‘limlar unga ochiq qoladi.
+- **Cheklangan odam** sababini va e’tiroz yo‘lini «Xabarlar»da ko‘radi. Uning e’lonlari yashirinadi, muddati tugagach o‘zi qaytadi. Boshqa bo‘limlar unga ochiq qoladi.
 - **Chegaralar:** bitta odamda 20 ta faol va 20 ta qoralama e’lon; kuniga 30 ta yuborish va 30 ta yangi suhbat; 10 daqiqada 60 ta xabar.
 - **Jurnal:** har qaror va kim qilgani yoziladi, yozishma matni, telefon va izohlar yozilmaydi.
 - **Bosh sahifadagi raqam:** «Javob kelgan e’lonlari». E’loni yo‘q odamda chiqmaydi.
-- **Kabinet, «Bugun» va qidiruv:** «Bozordagi e’lonlarim» bo‘limi; qaytarilgan e’lon va o‘qilmagan xabar «Bugun»da; saytdagi e’lonlar qidiruvda. Modul yopilsa hammasi birga yo‘qoladi.
+- **Kabinet, «Bugun» va qidiruv:** administratorda «Bozordagi e’lonlarim», boshqalarda yangi xabarlari ko‘rinadigan «Bozor» bo‘limi; qaytarilgan e’lon va o‘qilmagan xabar «Bugun»da; saytdagi e’lonlar qidiruvda. Modul yopilsa hammasi birga yo‘qoladi.
 - **Maxfiylik siyosati:** uch tilda band qo‘shildi (matnni egasi ko‘rib chiqishi kerak). Hisob o‘chirilsa, e’lonlar, rasmlar va yozishmalar ham o‘chadi.
 
 ### Egasi hal qiladigan narsalar
@@ -1480,13 +1489,14 @@ Egasining prompti: `prompts/20-prompt.txt`. Maqsad: ro‘yxatdan o‘tgan har od
 
 ### Sinovlar
 
-- Sof qoidalar: `tests/market.test.ts` (28 ta). Mos tanlovlar, qaysi o‘zgarish qayta tekshirilishi, telefon, manzil, havola va karta raqamini topish, taqiqlangan so‘zlar bo‘yicha moderatorga ishora, uch tildagi taqiqlar, modulning sukutda yopiqligi.
-- PostgreSQL va API: `tests/market-postgres.test.ts` (21 ta). Tasdiqlanmagan e’lon ro‘yxat, havola, rasm va qidiruvda chiqmasligi; ikki xaridorning yozishmasi aralashmasligi, begona odam va shikoyatsiz moderator o‘qiy olmasligi; sotilgan mahsulot hech qanday yo‘l bilan qayta faol bo‘lmasligi; muhim o‘zgarishda eski nusxa turishi; rasmdagi GPS o‘chishi; raqamli mahsulotning asl fayli saqlanmasligi; qoidalarni faqat bosh administrator tasdiqlashi va matn o‘zgarsa tasdiq bekor bo‘lishi; e’tirozni boshqa odam hal qilishi; cheklash va muddati; bloklash; jurnalda yozishma matni yo‘qligi; hisob o‘chirish.
-- Server yig‘ilmasidagi qabul sinovi (haqiqiy brauzer): modul yopiq (menyu, manzil, API) → kurssiz odam telefondan qoralama yozadi, telefon raqami va juda kichik rasm rad etiladi → qoidalar tasdiqlanmaguncha yuborilmaydi → bosh administrator tasdiqlaydi → tasdiqlanmagan e’lonni xaridor ro‘yxatda, havolada va qidiruvda ko‘rmaydi → moderator sababini yozib qaytaradi → tuzatib yuboradi → nashr → ikki xaridor yozadi, suhbatlar aralashmaydi → shikoyat → narx darhol, nomi qayta tekshiruvdan keyin o‘zgaradi → sotildi → server qayta ishga tushadi, modul yopiladi, hammasi yopiq.
-- Butun loyiha: birlik va PostgreSQL sinovlari 1030 ta o‘tdi, 11 tasi o‘tkazib yuborildi (Firebase emulyatorini talab qiladi), xato yo‘q. Server yig‘ilmasidagi 18 ta qabul sinovining hammasi o‘tdi.
+- Faqat administrator sotishi: server yig‘ilmasida haqiqiy brauzer sinovi (oddiy odamda tugma va sahifa yo‘q, so‘rovi 403 → administrator qo‘yadi va chiqaradi → xaridor topadi va yozadi → javob → sotildi) hamda bazadagi sinov (o‘qituvchi, moderator va ikki bosqichli kirishsiz administrator ham rad etiladi, foydalanuvchining eski e’loni yashirinadi va modul yoqilsa qaytadi).
+- Sof qoidalar: `tests/market.test.ts` (29 ta). Mos tanlovlar, qaysi o‘zgarish qayta tekshirilishi, telefon, manzil, havola va karta raqamini topish, taqiqlangan so‘zlar bo‘yicha moderatorga ishora, uch tildagi taqiqlar, modulning sukutda yopiqligi.
+- PostgreSQL va API: `tests/market-postgres.test.ts` (23 ta). Tasdiqlanmagan e’lon ro‘yxat, havola, rasm va qidiruvda chiqmasligi; ikki xaridorning yozishmasi aralashmasligi, begona odam va shikoyatsiz moderator o‘qiy olmasligi; sotilgan mahsulot hech qanday yo‘l bilan qayta faol bo‘lmasligi; muhim o‘zgarishda eski nusxa turishi; rasmdagi GPS o‘chishi; raqamli mahsulotning asl fayli saqlanmasligi; qoidalarni faqat bosh administrator tasdiqlashi va matn o‘zgarsa tasdiq bekor bo‘lishi; e’tirozni boshqa odam hal qilishi; cheklash va muddati; bloklash; jurnalda yozishma matni yo‘qligi; hisob o‘chirish.
+- Savdo hammaga ochiq holat (`market-sellers` yoqilgan), server yig‘ilmasida haqiqiy brauzer: modul yopiq (menyu, manzil, API) → kurssiz odam telefondan qoralama yozadi, telefon raqami va juda kichik rasm rad etiladi → qoidalar tasdiqlanmaguncha yuborilmaydi → bosh administrator tasdiqlaydi → tasdiqlanmagan e’lonni xaridor ro‘yxatda, havolada va qidiruvda ko‘rmaydi → moderator sababini yozib qaytaradi → tuzatib yuboradi → nashr → ikki xaridor yozadi, suhbatlar aralashmaydi → shikoyat → narx darhol, nomi qayta tekshiruvdan keyin o‘zgaradi → sotildi → server qayta ishga tushadi, modul yopiladi, hammasi yopiq.
+- Butun loyiha: birlik va PostgreSQL sinovlari 1033 ta o‘tdi, 11 tasi o‘tkazib yuborildi (Firebase emulyatorini talab qiladi), xato yo‘q. Server yig‘ilmasidagi 19 ta qabul sinovining hammasi o‘tdi.
 - Eski bo‘limlar buzilmagani: brauzer sinovlarining to‘liq to‘plamida 219 tasi o‘tdi, 28 tasi bu muhitda o‘tkazib yuboriladi, yiqilgani yo‘q.
 - Ko‘z bilan: asl va «Daftar», yorug‘ va tungi, kompyuter va telefon, uch til. Yon tomonga siljish va brauzer xatosi yo‘q.
-- Yo‘lda topilib tuzatildi: qoidalar tasdiqlanmagan paytda yangi e’lon sahifasida «Tekshiruvga yuborish» ko‘rinib turar va bosganda xato berardi (endi tugma yo‘q, sababi yozilgan); «Daftar» dizaynida suhbat oynasi binafsha rangda qolgan edi; qaytarilgan e’lon oddiy «Qoralama» deb ko‘rinardi (endi «Tuzatish kerak»); `t.me` havolasi tavsifda aniqlanmas edi.
+- Yo‘lda topilib tuzatildi: qoidalar tasdiqlanmagan paytda yangi e’lon sahifasida «Tekshiruvga yuborish» ko‘rinib turar va bosganda xato berardi (endi tugma yo‘q, sababi yozilgan); «Daftar» dizaynida suhbat oynasi binafsha rangda qolgan edi; qaytarilgan e’lon oddiy «Qoralama» deb ko‘rinardi (endi «Tuzatish kerak»); `t.me` havolasi tavsifda aniqlanmas edi; cheklangan odamning tekshiruvda turgan e’lonini moderator tasdiqlay olardi (endi rad etiladi).
 
 ### Tekshirilmagan
 
@@ -1499,9 +1509,13 @@ Egasining prompti: `prompts/20-prompt.txt`. Maqsad: ro‘yxatdan o‘tgan har od
 
 `.env` da `UNISTAY_MODULES` ichidagi `+marketplace` ni olib tashlang va `docker compose up -d app worker`. Menyu, manzil, API, rasmlar, qidiruv va «Bugungi ishlar»dagi qatorlar darhol yopiladi, ma’lumot bazada qoladi va qayta yoqilganda qaytadi. `0020` faqat yangi jadvallar qo‘shadi, eskilariga tegmaydi, lekin oldingi kodga butunlay qaytish uchun yangilashdan oldingi zaxira tiklanadi (`UZCLOUD.md`, 7-bo‘lim).
 
-Ekran rasmlari: `screenshots-20/`.
+Ekran rasmlari: `screenshots-20/`. `bozor`, `mahsulot`, `kabinet`, `admin-bozor` va `elon-berish-yopiq-telefon` — hozirgi tartib (faqat administrator sotadi). Foydalanuvchining e’lon berishi ko‘rinadigan rasmlar `market-sellers` yoqilgan holatdan.
 
 ## Jurnal
+
+### 2026-12-26 — 20: hozircha faqat administrator sotadi
+
+Egasi: «Foydalanuvchilar e’lon qo‘yib sotmasin hozircha», «Foydalanuvchilar faqat sotib olishi mumkin». E’lon berish `market-sellers` moduliga ajratildi (sukutda yopiq), ruxsat serverda. Baza o‘zgarmadi. Tafsiloti «20 — qismlar bo‘yicha» boshida.
 
 ### 2026-12-26 — 20: foydalanuvchilar bozori (egasining prompti)
 

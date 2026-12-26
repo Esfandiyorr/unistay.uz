@@ -25,6 +25,7 @@ import {
   StateBadge,
   useAct,
   useNames,
+  useSellers,
 } from './common';
 import { responseError } from '@/lib/outcome';
 import {
@@ -51,6 +52,7 @@ import {
 export function MyItems() {
   const { lang } = useApp();
   const { L, R } = useNames();
+  const sells = useSellers();
   const { data, error, load } = useGrantData<MyMarket>(MARKET_API + '?view=mine');
   if (!data) return error ? <Lost retry={() => void load()} /> : <Wait />;
   return (
@@ -96,6 +98,8 @@ export function MyItems() {
             </li>
           ))}
         </ul>
+      ) : !sells.me ? (
+        <AdminOnly />
       ) : (
         <section className="panel gr-empty">
           <PackageOpen size={30} aria-hidden="true" />
@@ -145,7 +149,47 @@ function NotOpen() {
     </p>
   );
 }
+/** Hozircha e'lonni faqat administrator beradi (modul «market-sellers» yopiq). */
+function AdminOnly() {
+  const { L } = useNames();
+  return (
+    <section className="panel gr-empty">
+      <PackageOpen size={30} aria-hidden="true" />
+      <h2>
+        {L(
+          'Hozircha mahsulotni UniStay qo‘yadi',
+          'For now, products are added by UniStay',
+          'Пока товары размещает UniStay',
+          'market.admin-only.title',
+        )}
+      </h2>
+      <p>
+        {L(
+          'Siz mahsulotlarni ko‘rasiz va sotuvchiga sayt ichida yozasiz.',
+          'You can browse products and write to the seller inside the site.',
+          'Вы можете смотреть товары и писать продавцу на сайте.',
+          'market.admin-only.text',
+        )}
+      </p>
+      <Button asChild variant="outline">
+        <a href="#bozor">
+          {L('Mahsulotlarni ko‘rish', 'See the products', 'Смотреть товары', 'market.see.button')}
+        </a>
+      </Button>
+    </section>
+  );
+}
 export function NewItem() {
+  const sells = useSellers();
+  return sells.me ? (
+    <NewForm />
+  ) : (
+    <div className="gr mk">
+      <AdminOnly />
+    </div>
+  );
+}
+function NewForm() {
   const { data } = useApp();
   const { L } = useNames();
   const { data: my, error, load } = useGrantData<MyMarket>(MARKET_API + '?view=mine');
@@ -219,8 +263,12 @@ function Mine({
   set: (c: MyCase) => void;
   reload: () => Promise<void>;
 }) {
+  const { data: app } = useApp();
   const { L } = useNames();
+  const sells = useSellers();
   const [ask, setAsk] = useState<Ask>('');
+  // administrator o'z e'lonini «Bugungi ishlar»da o'zi tekshirib chiqaradi
+  const review = app?.user?.role === 'admin' && !!app.enabledModules?.includes('admin-tasks');
   const act = useAct();
   const { item } = c;
   const { place, stage } = item;
@@ -332,7 +380,7 @@ function Mine({
               </Button>
             </>
           )}
-          {(place === 'sold' || place === 'archive') && (
+          {sells.me && (place === 'sold' || place === 'archive') && (
             <Button
               size="sm"
               variant="outline"
@@ -361,7 +409,9 @@ function Mine({
       {item.decision && stage !== 'review' && (
         <DecisionBox key={item.decision.id} d={item.decision} onDone={() => void reload()} />
       )}
-      {place === 'sold' ? (
+      {!sells.me ? (
+        <AdminOnly />
+      ) : place === 'sold' ? (
         <p className="gr-note">
           {L(
             'Sotilgan e’lon o‘zgarmaydi. Yana sotmoqchi bo‘lsangiz, shunday yangi e’lon oching.',
@@ -380,13 +430,32 @@ function Mine({
                   'Новая версия на проверке. На сайте пока прежняя.',
                   'market.new-in-review.text',
                 )
-              : L(
-                  'Moderator e’loningizni ko‘rib chiqmoqda. Natijasini xabar qilamiz.',
-                  'A moderator is reviewing your listing. We will tell you the result.',
-                  'Модератор проверяет ваше объявление. Мы сообщим о результате.',
-                  'market.in-review.text',
-                )}
+              : review
+                ? L(
+                    'E’lon hali saytda ko‘rinmaydi. O‘zingiz tekshirib, saytga chiqarasiz.',
+                    'The listing is not on the site yet. You can review and publish it yourself.',
+                    'Объявления ещё нет на сайте. Вы можете проверить и опубликовать его сами.',
+                    'market.review-yourself.text',
+                  )
+                : L(
+                    'Moderator e’loningizni ko‘rib chiqmoqda. Natijasini xabar qilamiz.',
+                    'A moderator is reviewing your listing. We will tell you the result.',
+                    'Модератор проверяет ваше объявление. Мы сообщим о результате.',
+                    'market.in-review.text',
+                  )}
           </p>
+          {review && (
+            <Button asChild>
+              <a href={'#ishlar/bozor/' + item.id}>
+                {L(
+                  'Tekshirib, saytga chiqarish',
+                  'Review and publish',
+                  'Проверить и опубликовать',
+                  'market.review-publish.button',
+                )}
+              </a>
+            </Button>
+          )}
           <Button variant="outline" disabled={act.busy} onClick={() => void run('withdraw')}>
             {L(
               'Qaytarib olib, tahrirlash',
@@ -409,7 +478,7 @@ function Mine({
           onStale={reload}
         />
       )}
-      {!c.open && stage === 'draft' && <NotOpen />}
+      {sells.me && !c.open && stage === 'draft' && <NotOpen />}
       {ask && (
         <Confirm
           title={asks[ask].title}

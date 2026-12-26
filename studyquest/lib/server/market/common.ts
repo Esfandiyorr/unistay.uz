@@ -10,13 +10,14 @@ import {
   type Reason,
   type Stage,
 } from '../../market';
+import { SELLERS } from '../../market-seller';
 import { foldText } from '../../search-match';
 import type { Actor } from '../../types';
 import { hasDuty, requireDuty } from '../admin/duties';
 import { ApiError, check } from '../auth';
 import { rowsOf, type Db } from '../commerce/core';
 import { commerceOn } from '../commerce/on';
-import { mfaReady } from '../unistay/access';
+import { mfaReady, mfaRequiredMessage } from '../unistay/access';
 import { query } from '../unistay/db';
 
 /* 🛍 20 (modul «marketplace»): foydalanuvchilar bozorining umumiy qismi.
@@ -24,6 +25,15 @@ import { query } from '../unistay/db';
      xodim vakolatini bermaydi. Moderator — mavjud «moderator» vakolati yoki administrator, ikki bosqichli kirish bilan.
    - Begona yozuv va yo'q yozuv — bir xil 404. Boshqa odamga ism qisqa («Madina E.») ko'rinadi, ichki id chiqmaydi. */
 export const marketOn = () => commerceOn('marketplace');
+/** E'lonni har kim beradimi. Modul yopiq bo'lsa (hozirgi tartib) — faqat administrator. */
+export const sellersOpen = () => commerceOn(SELLERS);
+export const sells = (a: Actor) => sellersOpen() || a.role === 'admin';
+/** E'lon yozish, yuborish, nusxalash va rasm yuklash oldidan. Administrator — ikki bosqichli kirish bilan. */
+export function requireSeller(a: Actor) {
+  if (sellersOpen()) return;
+  check(a.role === 'admin', 403, 'Hozircha mahsulotni faqat administrator qo‘yadi.');
+  if (!mfaReady(a)) throw new ApiError(403, mfaRequiredMessage, 'MFA_REQUIRED');
+}
 export const DAY = 86400_000;
 export const notFound = (text = 'E’lon topilmadi.') => new ApiError(404, text);
 const key = (prefix: string) =>
@@ -115,8 +125,12 @@ export const BANNED = (user: string) =>
 export const BLOCKED = (a: string, b: string) =>
   `exists (select 1 from market_blocks k where (k.user_id = ${a} and k.other_id = ${b})
      or (k.user_id = ${b} and k.other_id = ${a}))`;
-/** Hammaga ko'rinadigan e'lon: tasdiqlangan, faol, sotuvchisi ishlayotgan va cheklanmagan (i — e'lon, u — egasi). */
-export const LIVE = `i.place = 'live' and u.status = 'active' and not ${BANNED('i.owner_id')}`;
+/** Shu odam hozir sota oladimi (SQL sharti, u — egasi). */
+export const SELLER = () => (sellersOpen() ? 'true' : `u.role = 'admin'`);
+/** Hammaga ko'rinadigan e'lon: tasdiqlangan, faol, sotuvchisi ishlayotgan, sota oladigan va cheklanmagan
+    (i — e'lon, u — egasi). */
+export const LIVE = () =>
+  `i.place = 'live' and u.status = 'active' and ${SELLER()} and not ${BANNED('i.owner_id')}`;
 
 const run = <T>(c: Db | null, sql: string, values: unknown[]) =>
   c ? rowsOf<T>(c, sql, values) : (query(sql, values) as Promise<T[]>);
@@ -133,7 +147,7 @@ export async function requireFree(uid: string, c: Db | null = null) {
   check(
     !(await banOf(uid, c)),
     403,
-    'Siz bozorda vaqtincha cheklangansiz. Sababi va e’tiroz yo‘li — «E’lonlarim» bo‘limida.',
+    'Siz bozorda vaqtincha cheklangansiz. Sababi va e’tiroz yo‘li — «Xabarlar» bo‘limida.',
   );
 }
 

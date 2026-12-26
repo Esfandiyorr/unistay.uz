@@ -12,7 +12,7 @@ import {
 import { useApp } from '../provider';
 import { Button } from '../ui/button';
 import { Lost, useGrantData, Wait } from '../grants/common';
-import { MARKET_API, Pic, priceOf, useNames } from './common';
+import { MARKET_API, Pic, priceOf, useNames, useSellers } from './common';
 import { ItemView } from './item';
 import { MyItems, MyItemPage, NewItem } from './mine';
 import { ChatPageView, Chats } from './chats';
@@ -52,6 +52,7 @@ export function MarketPage({ sub }: { sub: string }) {
 }
 function Head({ sub }: { sub: string }) {
   const { L } = useNames();
+  const sells = useSellers();
   const tab = (id: string, icon: ReactNode, name: string) => (
     <a
       href={'#bozor' + (id && '/' + id)}
@@ -75,20 +76,29 @@ function Head({ sub }: { sub: string }) {
             )}
           </h1>
           <p>
-            {L(
-              'O‘zingiz yasagan yoki sizga kerak bo‘lmagan narsani e’lon qiling. Sayt ichida yozishasiz, telefon raqamingiz ko‘rinmaydi.',
-              'List something you made or no longer need. You chat inside the site and your phone number stays hidden.',
-              'Разместите то, что сделали сами или что вам больше не нужно. Переписка идёт на сайте, ваш номер не виден.',
-              'market.list-what-made.text',
-            )}
+            {sells.all
+              ? L(
+                  'O‘zingiz yasagan yoki sizga kerak bo‘lmagan narsani e’lon qiling. Sayt ichida yozishasiz, telefon raqamingiz ko‘rinmaydi.',
+                  'List something you made or no longer need. You chat inside the site and your phone number stays hidden.',
+                  'Разместите то, что сделали сами или что вам больше не нужно. Переписка идёт на сайте, ваш номер не виден.',
+                  'market.list-what-made.text',
+                )
+              : L(
+                  'Mahsulotlarni UniStay qo‘yadi. Sotuvchiga sayt ichida yozasiz, telefon raqamingiz ko‘rinmaydi.',
+                  'Products are added by UniStay. You write to the seller inside the site and your phone number stays hidden.',
+                  'Товары размещает UniStay. Продавцу вы пишете на сайте, ваш номер не виден.',
+                  'market.unistay-adds.text',
+                )}
           </p>
         </div>
-        <Button asChild>
-          <a href="#bozor/yangi">
-            <Plus size={17} aria-hidden="true" />
-            {L('E’lon berish', 'Add a listing', 'Разместить', 'market.add-listing.button')}
-          </a>
-        </Button>
+        {sells.me && (
+          <Button asChild>
+            <a href="#bozor/yangi">
+              <Plus size={17} aria-hidden="true" />
+              {L('E’lon berish', 'Add a listing', 'Разместить', 'market.add-listing.button')}
+            </a>
+          </Button>
+        )}
       </div>
       <nav
         className="gr-tabs"
@@ -104,11 +114,12 @@ function Head({ sub }: { sub: string }) {
           <Store size={17} aria-hidden="true" />,
           L('Mahsulotlar', 'Products', 'Товары', 'market.products.link'),
         )}
-        {tab(
-          'elonlarim',
-          <PackageOpen size={17} aria-hidden="true" />,
-          L('E’lonlarim', 'My listings', 'Мои объявления', 'market.my-listings.link'),
-        )}
+        {sells.me &&
+          tab(
+            'elonlarim',
+            <PackageOpen size={17} aria-hidden="true" />,
+            L('E’lonlarim', 'My listings', 'Мои объявления', 'market.my-listings.link'),
+          )}
         {tab(
           'xabarlar',
           <MessageCircle size={17} aria-hidden="true" />,
@@ -139,6 +150,7 @@ const urlOf = (f: Filters, from = 0) =>
 function Catalog() {
   const { request } = useApp();
   const { L, N } = useNames();
+  const sells = useSellers();
   const [f, setF] = useState(kept);
   const [q, setQ] = useState(kept.q);
   const [open, setOpen] = useState(!!(kept.cat || kept.area));
@@ -175,23 +187,32 @@ function Catalog() {
           )}
         </h2>
         <p>
-          {L(
-            'Har bir e’lonni moderator ko‘rib chiqadi, keyin u shu yerda chiqadi.',
-            'A moderator checks every listing before it appears here.',
-            'Каждое объявление проверяет модератор, после этого оно появится здесь.',
-            'market.moderator-checks.text',
-          )}
+          {sells.me
+            ? L(
+                'Har bir e’lonni moderator ko‘rib chiqadi, keyin u shu yerda chiqadi.',
+                'A moderator checks every listing before it appears here.',
+                'Каждое объявление проверяет модератор, после этого оно появится здесь.',
+                'market.moderator-checks.text',
+              )
+            : L(
+                'Yangi mahsulotlar shu yerda chiqadi.',
+                'New products will appear here.',
+                'Новые товары появятся здесь.',
+                'market.new-products-here.text',
+              )}
         </p>
-        <Button asChild>
-          <a href="#bozor/yangi">
-            {L(
-              'Birinchi e’lonni berish',
-              'Add the first listing',
-              'Разместить первое объявление',
-              'market.first-listing.button',
-            )}
-          </a>
-        </Button>
+        {sells.me && (
+          <Button asChild>
+            <a href="#bozor/yangi">
+              {L(
+                'Birinchi e’lonni berish',
+                'Add the first listing',
+                'Разместить первое объявление',
+                'market.first-listing.button',
+              )}
+            </a>
+          </Button>
+        )}
       </section>
     );
   const next = async () => {

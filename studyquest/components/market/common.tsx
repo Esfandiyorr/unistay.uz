@@ -9,6 +9,7 @@ import { dayText, tr } from '@/lib/points';
 import { money, toTiyin } from '@/lib/commerce/money';
 import { tashDay } from '@/lib/commerce/time';
 import { gapNames, marketNames, privateNames, reasonNames } from '@/lib/market-text';
+import { canSell, everyoneSells } from '@/lib/market-seller';
 import { responseError, type RequestError } from '@/lib/outcome';
 import {
   COMPLAINTS,
@@ -28,6 +29,14 @@ export function useNames() {
     () => ({ L, N: marketNames(L), R: reasonNames(L), P: privateNames(L), G: gapNames(L) }),
     [L],
   );
+}
+/** Kim sotadi: all — har kim, me — men e'lon bera olaman (ruxsat baribir serverda tekshiriladi). */
+export function useSellers() {
+  const { data } = useApp();
+  return {
+    all: everyoneSells(data?.enabledModules),
+    me: canSell(data?.user?.role, data?.enabledModules),
+  };
 }
 export function useMarketPost() {
   const { request } = useApp();

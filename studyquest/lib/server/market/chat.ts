@@ -23,6 +23,7 @@ import {
   BLOCK,
   BLOCKED,
   CHAT,
+  decisionOf,
   full,
   ITEM,
   LIVE,
@@ -84,11 +85,12 @@ const blockedList = async (a: Actor): Promise<Blocked[]> =>
     )
   ).map((b) => ({ id: b.id, who: nameOf(b.name), at: b.at.getTime() }));
 export async function myChats(a: Actor): Promise<ChatList> {
-  const [rows, blocked] = await Promise.all([
+  const [rows, blocked, ban] = await Promise.all([
     query<Row>(`${CHATS} order by h.last_at desc limit 200`, [a.id]),
     blockedList(a),
+    banOf(a.id),
   ]);
-  return { list: rows.map((r) => rowOf(r, a.id)), blocked };
+  return { list: rows.map((r) => rowOf(r, a.id)), blocked, ban: ban && decisionOf(ban) };
 }
 export async function myChat(a: Actor, id: string): Promise<ChatPage> {
   if (!CHAT.safeParse(id).success) throw notFound('Suhbat topilmadi.');
@@ -177,7 +179,7 @@ const chatOf = async (c: Db, a: Actor, id: string) => {
 async function seenItem(c: Db, a: Actor, id: string) {
   const [r] = await rowsOf<ItemRow & { live: boolean; chat: string | null }>(
     c,
-    `select i.*, (${LIVE} and not ${BLOCKED('i.owner_id', '$2')}) as live,
+    `select i.*, (${LIVE()} and not ${BLOCKED('i.owner_id', '$2')}) as live,
             (select h.id from market_chats h where h.item_id = i.id and h.buyer_id = $2) as chat
        from market_items i join users u on u.id = i.owner_id where i.id = $1 and i.pub is not null`,
     [id, a.id],

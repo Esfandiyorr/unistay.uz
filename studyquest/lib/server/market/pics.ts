@@ -9,7 +9,7 @@ import { query } from '../unistay/db';
 import { antivirusScan, FileRejected, inspectFile } from '../unistay/file-check';
 import { fileStore } from '../unistay/files';
 import { hit, requireNotLimited } from '../unistay/sessions';
-import { BLOCKED, isModerator, LIVE } from './common';
+import { BLOCKED, isModerator, LIVE, requireSeller } from './common';
 
 /* 🖼 E'lon rasmlari. Rasm har doim qayta yoziladi (WebP): EXIF va GPS qolmaydi, yuklangan asl fayl saqlanmaydi.
    Raqamli mahsulotda hamma rasm va PDF — himoyalangan namuna: kichraytiriladi va belgi bosiladi (lib/server/commerce/
@@ -61,6 +61,7 @@ export async function requirePics(a: Actor, keys: string[], sample: boolean) {
 
 /** Tana — rasm baytlari; raqamli mahsulotda PDF ham (bir nechta sahifa — bir nechta namuna). */
 export async function putPics(a: Actor, bytes: Buffer, sample: boolean): Promise<string[]> {
+  requireSeller(a);
   requireNotLimited(['marketPic', a.id]);
   hit('marketPic', a.id);
   check(bytes.length > 0, 400, 'Rasm tanlang.');
@@ -120,7 +121,7 @@ export async function readPic(a: Actor, key: string): Promise<Buffer | null> {
     const seen = await query(
       `select 1 from market_items i join users u on u.id = i.owner_id
         where i.owner_id = $1 and i.pub->'pics' ? $2 and i.place <> 'removed'
-          and ((${LIVE} and not ${BLOCKED('i.owner_id', '$3')})
+          and ((${LIVE()} and not ${BLOCKED('i.owner_id', '$3')})
             or exists (select 1 from market_chats h where h.item_id = i.id and h.buyer_id = $3))
         limit 1`,
       [f.owner_id, key, a.id],

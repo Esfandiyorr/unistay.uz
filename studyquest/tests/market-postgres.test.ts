@@ -31,7 +31,8 @@ import {
 /* 🛍 20: foydalanuvchilar bozori — haqiqiy PostgreSQL va API, sun'iy hisoblar va o'ylab topilgan mahsulotlar. */
 vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 });
 const run = APP_URL && OWNER_URL ? describe : describe.skip;
-const MODULES = '+marketplace,+admin-tasks,+staff-duties,+my-cabinet,+smart-search,+cms';
+const MODULES =
+  '+marketplace,+market-sellers,+admin-tasks,+staff-duties,+my-cabinet,+smart-search,+cms';
 
 const get = (p: Person | null, q = '') => call(marketGet, p, '/api/market' + q);
 const act = (p: Person | null, body: unknown) => call(marketPost, p, '/api/market', body);
@@ -712,6 +713,98 @@ run('20: foydalanuvchilar bozori (PostgreSQL)', () => {
     await good(mod, { op: 'lift', id: ban.id, v: ban.v });
     expect((await get(mod, '?view=case&id=' + id)).json.seller.ban).toBeNull();
     expect(await ids(anvar)).toContain(id);
+  });
+
+  it('foydalanuvchilar savdosi yopiq (hozirgi tartib): mahsulotni faqat administrator qo‘yadi va sotadi', async () => {
+    const yangi = await account('Yangi Sinovov');
+    const old = await live(yangi, { title: 'Eski chiroq', cat: 'home', origin: 'owned' });
+    const [oldPic] = (await mine(yangi, old)).data.pics;
+    const wait = await draft(yangi, { title: 'Kutayotgan stol', cat: 'home', origin: 'owned' });
+    await go(yangi, 'submit', wait, { agree: true });
+    const chat = (await say(anvar, { item: old }, 'Chiroq ishlaydimi?')).json.chat.id;
+    process.env.UNISTAY_MODULES = MODULES.replace('+market-sellers,', '');
+    try {
+      // e'lon yozish, yuborish, nusxalash va rasm yuklash — administratordan boshqa hech kimga
+      const teacher = await account('Sinov Ustoz', 'teacher');
+      for (const p of [yangi, mod, teacher]) {
+        const made = await act(p, { op: 'write', id: null, v: 0, data: item() });
+        expect([made.status, made.json.error]).toEqual([
+          403,
+          'Hozircha mahsulotni faqat administrator qo‘yadi.',
+        ]);
+        expect((await upload(p, await picture(400, 300))).status).toBe(403);
+      }
+      expect((await edit(yangi, old, { price: 1000 })).status).toBe(403);
+      expect((await act(yangi, { op: 'copy', id: old })).status).toBe(403);
+      expect((await act(null, { op: 'copy', id: old })).status).toBe(401);
+      const weak = await account('Kodsiz Administrator', 'admin', { mfa: false });
+      const early = await act(weak, { op: 'write', id: null, v: 0, data: item() });
+      expect([early.status, early.json.code]).toEqual([403, 'MFA_REQUIRED']);
+
+      // oldin chiqqan foydalanuvchi e'loni saytda ko'rinmaydi, tekshiruvdagisi ham chiqmaydi
+      expect(await ids(malika)).not.toContain(old);
+      expect((await get(malika, '?id=' + old)).status).toBe(404);
+      expect((await pic(malika, oldPic)).status).toBe(404);
+      expect((await say(malika, { item: old }, 'Salom')).status).toBe(404);
+      expect(await find(malika, 'eski chiroq')).toEqual([]);
+      expect((await judge(mod, 'approve', wait, { seen: SEEN })).status).toBe(409);
+      expect((await call(cabinetGet, yangi, '/api/cabinet')).json.market.v).toMatchObject({
+        live: 0,
+        review: 0,
+        reply: { id: chat },
+      });
+      // boshlangan suhbat esa o'qiladi va javob beriladi
+      expect((await say(yangi, { chat }, 'Ha, ishlaydi')).status).toBe(200);
+
+      // administrator qo'yadi, o'zi tekshirib chiqaradi; foydalanuvchi ko'radi va yozadi
+      const own = await draft(admin, { title: 'Katta atlas daftari', cat: 'book' });
+      await go(admin, 'submit', own, { agree: true });
+      expect(await ids(malika)).not.toContain(own);
+      const ok = await judge(admin, 'approve', own, { seen: SEEN, self: true });
+      expect(ok.status, ok.text).toBe(200);
+      expect(await ids(malika)).toContain(own);
+      expect((await find(malika, 'atlas daftari')).length).toBe(1);
+      const asked = (await say(malika, { item: own }, 'Narxi oxirgimi?')).json.chat.id;
+      expect((await say(admin, { chat: asked }, 'Ha')).status).toBe(200);
+      await go(admin, 'sold', own);
+      expect(await ids(malika)).not.toContain(own);
+    } finally {
+      process.env.UNISTAY_MODULES = MODULES;
+    }
+    // keyin yoqilsa, hech narsa yo'qolmagan
+    expect(await ids(malika)).toContain(old);
+    await approve(wait);
+    for (const id of [old, wait]) await go(yangi, 'archive', id);
+  });
+
+  it('cheklangan odam sababini «Xabarlar»da o‘qiydi, uning kutayotgan e’loni tasdiqlanmaydi', async () => {
+    const qator = await account('Qator Sinovov');
+    const id = await live(qator, { title: 'Yog‘och quti', cat: 'home', origin: 'owned' });
+    const next = await draft(qator, { title: 'Ikkinchi quti', cat: 'home', origin: 'owned' });
+    await go(qator, 'submit', next, { agree: true });
+    await good(anvar, { op: 'report', item: id, reason: 'fraud', text: '' });
+    const r = (await get(mod, '?view=reports')).json.reports.find(
+      (x: { item: { id: string } }) => x.item.id === id,
+    );
+    await good(mod, {
+      op: 'judge',
+      id: r.id,
+      v: 0,
+      remove: false,
+      ban: 7,
+      reason: 'fraud',
+      note: 'Yolg‘on rasm',
+    });
+    expect((await get(qator, '?view=chats')).json.ban).toMatchObject({
+      kind: 'ban',
+      note: 'Yolg‘on rasm',
+    });
+    expect((await notices(qator)).find((x) => x.title.includes('cheklandingiz'))?.url).toBe(
+      '/#bozor/xabarlar',
+    );
+    expect((await get(anvar, '?view=chats')).json.ban).toBeNull();
+    const no = await judge(mod, 'approve', next, { seen: SEEN });
+    expect([no.status, no.text.includes('cheklangan')]).toEqual([409, true]);
   });
 
   it('chegaralar: eski versiya, begona e’lon va ortiqcha maydon', async () => {

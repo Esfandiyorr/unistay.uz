@@ -7,6 +7,7 @@ import { Confirm } from '../admin/kit';
 import { Lost, useGrantData, Wait } from '../grants/common';
 import {
   Back,
+  DecisionBox,
   Fault,
   MARKET_API,
   Pic,
@@ -35,6 +36,7 @@ export function Chats() {
   if (!data) return error ? <Lost retry={() => void load()} /> : <Wait />;
   return (
     <>
+      {data.ban && <DecisionBox d={data.ban} onDone={() => void load()} />}
       {data.list.length ? (
         <ul className="mk-rows">
           {data.list.map((c) => (

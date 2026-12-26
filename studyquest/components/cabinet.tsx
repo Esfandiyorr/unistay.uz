@@ -24,6 +24,7 @@ import type { ApplyState } from '@/lib/teacher-apply';
 import { dueText, tr } from '@/lib/points';
 import { STAGE_LABEL } from '@/lib/services';
 import { money } from '@/lib/commerce/money';
+import { canSell } from '@/lib/market-seller';
 import { dayDot } from '@/lib/passport';
 import { bookHref, deadlines, groupState, learns } from '@/lib/today';
 import { studiedCourses } from '@/lib/home-facts';
@@ -525,8 +526,11 @@ function Teach({ mine, L }: { mine: Mine; L: T }) {
   );
 }
 
-/** 🛍 20: bozordagi e'lonlarim — yangi xabar, tuzatish kerak bo'lgani va saytda turganlari. */
+/** 🛍 20: bozordagi e'lonlarim — yangi xabar, tuzatish kerak bo'lgani va saytda turganlari. E'lon bera olmaydigan odamda
+    (modul «market-sellers» yopiq) faqat yozishmasi. */
 function Market({ mine, L }: { mine: Mine; L: T }) {
+  const { data } = useApp();
+  const sells = canSell(data?.user?.role, data?.enabledModules);
   const { feed } = useCabinet();
   if (!feed?.market) return null;
   const v = got(feed.market);
@@ -534,10 +538,14 @@ function Market({ mine, L }: { mine: Mine; L: T }) {
     <Box
       id="market"
       pic="🛍️"
-      title={L('Bozordagi e’lonlarim', 'My marketplace', 'Мой маркет', 'cabinet.my-market.aria')}
-      count={v?.live}
+      title={
+        sells
+          ? L('Bozordagi e’lonlarim', 'My marketplace', 'Мой маркет', 'cabinet.my-market.aria')
+          : L('Bozor', 'Marketplace', 'Маркет', 'menu.market.label')
+      }
+      count={sells ? v?.live : undefined}
       all={
-        v && (v.live || v.review || v.fix || v.reply)
+        sells && v && (v.live || v.review || v.fix || v.reply)
           ? {
               href: 'bozor/elonlarim',
               label: L(
@@ -615,12 +623,19 @@ function Market({ mine, L }: { mine: Mine; L: T }) {
             </ul>
           ) : (
             <p className="cb-empty">
-              {L(
-                'O‘zingiz yasagan yoki kerak bo‘lmagan narsani e’lon qiling.',
-                'List something you made or no longer need.',
-                'Разместите то, что сделали сами или что больше не нужно.',
-                'cabinet.market-list-something.empty',
-              )}
+              {sells
+                ? L(
+                    'O‘zingiz yasagan yoki kerak bo‘lmagan narsani e’lon qiling.',
+                    'List something you made or no longer need.',
+                    'Разместите то, что сделали сами или что больше не нужно.',
+                    'cabinet.market-list-something.empty',
+                  )
+                : L(
+                    'Mahsulotlarni ko‘ring va sotuvchiga yozing. Yangi xabar shu yerda chiqadi.',
+                    'Browse products and write to the seller. New messages appear here.',
+                    'Смотрите товары и пишите продавцу. Новые сообщения появятся здесь.',
+                    'cabinet.market-browse.empty',
+                  )}
             </p>
           )
         }

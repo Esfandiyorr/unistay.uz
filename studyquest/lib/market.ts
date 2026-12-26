@@ -350,7 +350,7 @@ export type ChatRow = {
   fresh: number;
 };
 export type Blocked = { id: string; who: string; at: number };
-export type ChatList = { list: ChatRow[]; blocked: Blocked[] };
+export type ChatList = { list: ChatRow[]; blocked: Blocked[]; ban: Decision | null };
 export type ChatMsg = { id: number; mine: boolean; text: string; at: number };
 export type ChatPage = {
   chat: ChatRow;

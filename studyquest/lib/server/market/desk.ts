@@ -45,6 +45,7 @@ import {
   REPORT,
   requireModerator,
   requireOther,
+  SELLER,
   V,
   type DecisionRow,
   type ItemRow,
@@ -468,10 +469,15 @@ export async function marketDo(a: Actor, x: DeskInput) {
       check(!r.sold_at, 409, 'Sotilgan e’lon qayta nashr qilinmaydi.');
       const data = full(r.data);
       check(!itemGaps(data).length, 409, 'E’lon to‘liq emas — uni sababi bilan qaytaring.');
-      const [u] = await rowsOf<{ ok: boolean }>(
+      const [u] = await rowsOf<{ ok: boolean; seller: boolean }>(
         c,
-        `select status = 'active' and not ${BANNED('id')} as ok from users where id = $1`,
+        `select u.status = 'active' and not ${BANNED('u.id')} as ok, ${SELLER()} as seller from users u where u.id = $1`,
         [r.owner_id],
+      );
+      check(
+        u?.seller,
+        409,
+        'Hozircha mahsulotni faqat administrator qo‘yadi — bu e’lon chiqmaydi.',
       );
       check(u?.ok, 409, 'Sotuvchi hozir cheklangan — e’lonni nashr qilib bo‘lmaydi.');
       // tahrirlangan e'lon ro'yxat boshiga chiqib ketmaydi
@@ -570,7 +576,7 @@ export async function marketDo(a: Actor, x: DeskInput) {
         to: d.user_id,
         title: T('market-appeal.title'),
         body: T(x.grant ? 'market-appeal.granted' : 'market-appeal.denied'),
-        url: d.item_id ? '/#bozor/elonlarim/' + d.item_id : '/#bozor/elonlarim',
+        url: d.item_id ? '/#bozor/elonlarim/' + d.item_id : '/#bozor/xabarlar',
       });
     }
     await decide(c, {
@@ -633,7 +639,7 @@ async function judge(a: Actor, admin: boolean, x: Extract<DeskInput, { op: 'judg
         to: r.about_id,
         title: T('market-ban.title'),
         body: T('market-ban.text'),
-        url: '/#bozor/elonlarim',
+        url: '/#bozor/xabarlar',
       });
     }
     // shu narsaga kelgan hamma ochiq shikoyat bitta qaror bilan yopiladi

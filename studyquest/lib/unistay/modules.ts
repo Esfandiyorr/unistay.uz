@@ -693,6 +693,25 @@ export const MODULES: UnistayModule[] = [
     prompt: '20',
   },
   {
+    // 20: yopiq turganda bozorga mahsulotni faqat administrator qo'yadi, boshqalar ko'radi va sotuvchiga yozadi.
+    // Yoqilsa — har bir kirgan odam e'lon beradi. «marketplace» moduli ham yoqilgan bo'lishi kerak
+    code: 'market-sellers',
+    title: 'Bozor: foydalanuvchilar ham e’lon beradi',
+    roles: [
+      'independent',
+      'student',
+      'teacher',
+      'mentor',
+      'executor',
+      'partner',
+      'moderator',
+      'admin',
+    ],
+    standalone: 'off',
+    source: 'postgres',
+    prompt: '20',
+  },
+  {
     code: 'discounts',
     title: 'Termiz chegirmalari',
     roles: ['student', 'partner', 'admin'],

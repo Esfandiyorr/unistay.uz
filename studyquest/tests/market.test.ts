@@ -1,3 +1,4 @@
+import { canSell, SELLERS } from '@/lib/market-seller';
 import { describe, expect, it } from 'vitest';
 import {
   BAN_DAYS,
@@ -151,5 +152,16 @@ describe('modul', () => {
     const on = (x: string) => enabledModules(x).some((y) => y.code === 'marketplace');
     expect(on('')).toBe(false);
     expect(on('+marketplace')).toBe(true);
+  });
+  it('e’lonni hozircha faqat administrator beradi: foydalanuvchilar savdosi alohida va yopiq', () => {
+    const on = (x: string) => enabledModules(x).map((y) => y.code as string);
+    expect(MODULES.find((x) => x.code === SELLERS)!.standalone).toBe('off');
+    expect(on('+marketplace')).not.toContain(SELLERS);
+    const user = (role: string | undefined, list: string) => canSell(role, on(list));
+    for (const role of ['independent', 'student', 'teacher', 'mentor', 'moderator', undefined]) {
+      expect(user(role, '+marketplace')).toBe(false);
+      expect(user(role, '+marketplace,+' + SELLERS)).toBe(true);
+    }
+    expect(user('admin', '+marketplace')).toBe(true);
   });
 });
