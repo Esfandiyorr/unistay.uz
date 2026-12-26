@@ -103,11 +103,11 @@ export const TILE_INFO: Record<Tile, { title: string; sections: Section[] | 'all
   overdue: { title: 'Muddati o‘tgan', sections: 'all' },
   unanswered: {
     title: 'Javobsiz murojaatlar',
-    sections: ['questions', 'messages', 'reports', 'accounts'],
+    sections: ['questions', 'messages', 'reports', 'accounts', 'market-reports'],
   },
   orders: { title: 'Yangi buyurtmalar', sections: ['orders'] },
   submissions: { title: 'Tekshirilmagan topshiriqlar', sections: [] },
-  review: { title: 'Tasdiq kutayotgan materiallar', sections: ['library', 'courses'] },
+  review: { title: 'Tasdiq kutayotgan materiallar', sections: ['library', 'courses', 'market'] },
   files: { title: 'Muammoli fayllar', sections: ['files'] },
   errors: { title: 'Tizimdagi muhim xatolar', sections: ['system'] },
 };

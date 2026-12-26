@@ -14,6 +14,7 @@ import {
   LibraryBig,
   MessageCircleQuestion,
   PackageCheck,
+  Store,
   Target,
   TicketPercent,
   Timer,
@@ -53,6 +54,7 @@ const ICONS: Record<HomeFact['kind'], LucideIcon> = {
   learners: UsersRound,
   share: Banknote,
   bonus: TicketPercent,
+  market: Store,
   grant: Globe2,
   passport: IdCard,
   order: PackageCheck,
@@ -240,6 +242,24 @@ function view(f: HomeFact, lang: Lang, card: boolean): View {
         }),
         href: 'taklif',
         icon: ['discount', '🏷️'],
+      };
+    case 'market':
+      return {
+        value: num(f.n),
+        label: L(
+          'Javob kelgan e’lonlar',
+          'Listings with replies',
+          'Объявления с ответами',
+          'home.fact-market.label',
+        ),
+        of: L(
+          'O‘qilmagan xabar bor',
+          'There are unread messages',
+          'Есть непрочитанные сообщения',
+          'home.fact-market.text',
+        ),
+        href: 'bozor/xabarlar',
+        icon: ['market', '🛍'],
       };
     case 'grant':
       return {

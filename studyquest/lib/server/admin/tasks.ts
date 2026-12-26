@@ -41,6 +41,7 @@ import { madeOn } from '../unistay/course-made';
 import { courseWork } from '../unistay/teacher-courses';
 import { applyOn, applyWork } from '../teacher-apply';
 import { grantWork, grantsOn } from '../grants';
+import { marketOn, marketReportWork, marketWork } from '../market';
 import { systemWork } from './system';
 import { journal } from './journal';
 import { editRecord } from './records';
@@ -401,6 +402,13 @@ export const SOURCES: {
     module: 'grant-ai',
     on: grantsOn,
     load: ({ a, now }) => grantWork(a, now),
+  },
+  { sections: ['market'], module: 'marketplace', on: marketOn, load: ({ a }) => marketWork(a) },
+  {
+    sections: ['market-reports'],
+    module: 'marketplace',
+    on: marketOn,
+    load: ({ a }) => marketReportWork(a),
   },
   { sections: ['system'], module: 'system-status', load: system },
 ];

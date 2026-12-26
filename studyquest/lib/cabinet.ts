@@ -1,5 +1,6 @@
 /* 🗂 12: shaxsiy kabinet va «Bugun» — brauzer va server uchun umumiy turlar (server: lib/server/cabinet.ts). */
 import type { AskStatus } from './lesson-questions';
+import type { CabinetMarket } from './market';
 import type { OrderStage } from './services';
 import type { ApplyState } from './teacher-apply';
 
@@ -89,6 +90,7 @@ export type CabinetFeed = {
   teach?: Part<{ state: ApplyState; at: number } | null>;
   grants?: Part<CabinetGrants>;
   passport?: Part<CabinetPassport>;
+  market?: Part<CabinetMarket>;
   /** faqat mustaqil rejimda */
   me?: Part<CabinetMe>;
 };

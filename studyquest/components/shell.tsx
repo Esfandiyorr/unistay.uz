@@ -12,6 +12,7 @@ import {
   User,
   GraduationCap,
   Shield,
+  Store,
   Search,
   Bell,
   Menu,
@@ -93,6 +94,7 @@ const EarningsPage = part(() => import('./earnings').then((m) => m.EarningsPage)
 const InvitePage = part(() => import('./invite').then((m) => m.InvitePage));
 const TeacherApplyPage = part(() => import('./teacher-apply').then((m) => m.TeacherApplyPage));
 const GrantsPage = part(() => import('./grants/page').then((m) => m.GrantsPage));
+const MarketPage = part(() => import('./market/page').then((m) => m.MarketPage));
 const PassportPage = part(() => import('./passport/page').then((m) => m.PassportPage));
 const PortfolioPage = part(() => import('./passport/public').then((m) => m.PortfolioPage));
 const SkinsPage = part(() => import('./skin-settings').then((m) => m.SkinsPage));
@@ -141,6 +143,7 @@ const EARLY: Record<string, { preload: () => void }> = {
   badges: Badges,
   muharrir: CourseEditor,
   grantlar: GrantsPage,
+  bozor: MarketPage,
   pasport: PassportPage,
   portfolio: PortfolioPage,
   sinov: TrialLesson,
@@ -213,6 +216,7 @@ const LIVELY = [
   'library',
   'services',
   'grantlar',
+  'bozor',
   'pasport',
   'badges',
   'profile',
@@ -353,6 +357,8 @@ export function StudyQuest() {
       (role === 'teacher' || !!user?.duties?.includes('executor')),
     // 🌍 17: grantlar katalogi — mehmonga ham ochiq (modul grant-ai, faqat mustaqil rejim)
     grantsOn = standalone && !!data.enabledModules?.includes('grant-ai'),
+    // 🛍 20: foydalanuvchilar bozori — faqat kirgan odamga (modul marketplace, faqat mustaqil rejim)
+    marketOn = standalone && !!data.enabledModules?.includes('marketplace'),
     // 🪪 19: «Men haqimda» savollari, yozuvlar va CV (modul passport, faqat mustaqil rejim)
     passportOn = standalone && !!data.enabledModules?.includes('passport'),
     // 💾 mustaqil rejim: administrator uchun «Zaxiralar» (modul backups)
@@ -379,6 +385,15 @@ export function StudyQuest() {
             id: 'grantlar',
             label: tr(lang, 'Grantlar', 'Grants', 'Гранты', 'menu.grants.label'),
             icon: Globe2,
+          },
+        ]
+      : []),
+    ...(marketOn && user
+      ? [
+          {
+            id: 'bozor',
+            label: tr(lang, 'Bozor', 'Marketplace', 'Маркет', 'menu.market.label'),
+            icon: Store,
           },
         ]
       : []),
@@ -719,6 +734,15 @@ export function StudyQuest() {
       <AuthPanel />
     ) : (
       <GrantsPage key={user?.id || 'guest'} sub={id || ''} />
+    );
+  // 🛍 20: bozor — faqat kirgan odamga; kurs, guruh yoki Premium so'ralmaydi
+  else if (mainView === 'bozor')
+    content = !marketOn ? (
+      <ModuleOff lang={lang} />
+    ) : user ? (
+      <MarketPage key={user.id} sub={view.split('/').slice(1).join('/')} />
+    ) : (
+      <AuthPanel />
     );
   // 🪪 19: o'z ma'lumotim — faqat egasiga; ulashilgan portfolio — havolasi bor har kimga (egasi yopmaguncha)
   else if (mainView === 'pasport')

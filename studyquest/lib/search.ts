@@ -11,6 +11,7 @@ export const SEARCH_KINDS = [
   'guide',
   'service',
   'grant',
+  'item',
   'news',
   'help',
   'page',

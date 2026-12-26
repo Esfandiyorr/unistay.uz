@@ -178,8 +178,23 @@ Vakolat — asosiy rolga qo‘shimcha beriladigan aniq vazifa. Hech bir vakolat 
 - Xodim ishi: `#ishlar/men-haqimda`. Bu bo‘lim vakolat bilan berilmaydi: o‘qituvchi, moderator va boshqa xodimlar javoblarni ko‘rmaydi.
 - Boshqa odamning yozuvlari, CV’si va havola manzilini administrator ham saytdan ocholmaydi.
 
+## Foydalanuvchilar bozori (20-topshiriq)
+
+| Kim | Nima qila oladi |
+| --- | --- |
+| Mehmon | Hech narsa: ro‘yxat, e’lon va rasm faqat kirgandan keyin ochiladi |
+| Kirgan odam (kurssiz, guruhsiz, Premiumsiz ham) | Saytdagi e’lonlarni ko‘radi, sotuvchiga yozadi, shikoyat qiladi, odamni bloklaydi. O‘z e’lonini yozadi, tekshiruvga yuboradi, «sotildi» yoki arxivga belgilaydi, qarorga e’tiroz bildiradi |
+| Moderator (vakolat yoki rol, ikki bosqichli kirish) | E’lonni tasdiqlaydi, sababini yozib qaytaradi yoki saytdan oladi. Shikoyat va e’tirozni ko‘radi, odamni bozorda 7, 30, 90 kunga yoki muddatsiz cheklaydi. O‘ziga oid ishni ko‘ra olmaydi |
+| Administrator | Moderatorning hamma ishi. O‘ziga oid ishni faqat alohida belgi bilan hal qiladi, bu tarixda qoladi. Administratorni bozorda cheklab bo‘lmaydi |
+| Bosh administrator | Yuqoridagilar va bozor qoidalarini tasdiqlash |
+
+- Sotuvchi alohida rol emas: e’lon berish xodim vakolatini bermaydi, «Bugungi ishlar» ochilmaydi.
+- Suhbatni faqat ikki tomoni o‘qiydi. Moderator va administrator uni faqat shikoyat orqali va shikoyatgacha bo‘lgan qismini ochadi, har ochish jurnalda.
+- Xodim ishi: `#ishlar/bozor` (e’lonlar, qoidalar) va `#ishlar/bozor-shikoyat` (shikoyat va e’tirozlar).
+- E’tirozni qaror chiqargan moderator emas, boshqasi hal qiladi.
+
 ## Hali yo‘q yoki keyingi topshiriqlarda
 
 - **Mentor qamrovi (`assigned`).** Mentor–shogird bog‘lanishi 18-topshiriqda yaratiladi. Hozir mentor faqat o‘z hisobini ko‘radi.
 - **Ball tuzatish.** Eski ballar 05-topshiriqda turlarga ajratildi: akademik, o‘qituvchi bahosi, amaliyot, XP, sertifikat. Ballni qo‘lda tuzatish — 12-topshiriqda. Test natijasini tuzatish hozir bor.
-- **Hamkor va moderator.** Ularning bo‘limlari (bozor, chegirmalar) 20–21-topshiriqlarda.
+- **Hamkor.** Uning bo‘limi (chegirmalar) 21-topshiriqda.

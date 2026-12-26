@@ -46,6 +46,12 @@ const LIMITS = {
   portrait: { max: 20, windowMs: 60 * 60_000 },
   // Arena: blanka muqovasi va savol rasmlari (bitta blankada 51 tagacha)
   arenaImage: { max: 120, windowMs: 60 * 60_000 },
+  // 20: bozor — rasm yuklash, tekshiruvga yuborish, xabar, yangi suhbat va shikoyat
+  marketPic: { max: 80, windowMs: 60 * 60_000 },
+  marketSend: { max: 30, windowMs: 24 * 60 * 60_000 },
+  marketMessage: { max: 60, windowMs: 10 * 60_000 },
+  marketChat: { max: 30, windowMs: 24 * 60 * 60_000 },
+  marketReport: { max: 10, windowMs: 60 * 60_000 },
   // 16.1: noto'g'ri promokodni ko'p marta sinash va taklif havolasini qayta-qayta bog'lash
   promo: { max: 20, windowMs: 10 * 60_000 },
   invite: { max: 20, windowMs: 60 * 60_000 },

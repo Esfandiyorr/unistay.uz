@@ -17,6 +17,7 @@ import {
   PlayCircle,
   Radio,
   RefreshCw,
+  Store,
   type LucideIcon,
 } from 'lucide-react';
 import { useApp } from './provider';
@@ -501,6 +502,29 @@ export function rowOf(x: TodayItem, lang: Lang, now: number): Row {
           'home.see-documents.text',
         ),
         ...(x.days <= 0 ? { urgent: true as const } : {}),
+      };
+    case 'market':
+      return {
+        icon: Store,
+        kicker: L('Bozor', 'Marketplace', 'Маркет', 'home.today-market.text'),
+        title: x.title,
+        note: x.reply
+          ? L(
+              'Yangi xabar bor: {n}',
+              'New messages: {n}',
+              'Новых сообщений: {n}',
+              'home.market-new-message.text',
+              { n: x.n },
+            )
+          : L(
+              'E’lonni tuzatish kerak',
+              'The listing needs changes',
+              'Объявление нужно исправить',
+              'home.market-fix.text',
+            ),
+        go: x.reply
+          ? L('Javob berish', 'Reply', 'Ответить', 'home.market-reply.text')
+          : L('Sababini ko‘rish', 'See why', 'Посмотреть причину', 'home.market-why.text'),
       };
     case 'saved':
       return {

@@ -60,6 +60,7 @@ export function Cabinet() {
           <Purchases mine={mine} L={L} />
           <Asks mine={mine} L={L} />
           <Saved mine={mine} L={L} />
+          <Market mine={mine} L={L} />
           <Grants mine={mine} L={L} />
           <Passport mine={mine} L={L} />
           <Awards mine={mine} L={L} />
@@ -519,6 +520,110 @@ function Teach({ mine, L }: { mine: Mine; L: T }) {
             )}
           </p>
         )}
+      </Source>
+    </Box>
+  );
+}
+
+/** 🛍 20: bozordagi e'lonlarim — yangi xabar, tuzatish kerak bo'lgani va saytda turganlari. */
+function Market({ mine, L }: { mine: Mine; L: T }) {
+  const { feed } = useCabinet();
+  if (!feed?.market) return null;
+  const v = got(feed.market);
+  return (
+    <Box
+      id="market"
+      pic="🛍️"
+      title={L('Bozordagi e’lonlarim', 'My marketplace', 'Мой маркет', 'cabinet.my-market.aria')}
+      count={v?.live}
+      all={
+        v && (v.live || v.review || v.fix || v.reply)
+          ? {
+              href: 'bozor/elonlarim',
+              label: L(
+                'Hamma e’lonlarim',
+                'All my listings',
+                'Все мои объявления',
+                'cabinet.all-my-listings.label',
+              ),
+            }
+          : {
+              href: 'bozor',
+              label: L(
+                'Bozorni ochish',
+                'Open the marketplace',
+                'Открыть маркет',
+                'cabinet.open-market.label',
+              ),
+            }
+      }
+    >
+      <Source part={feed.market} mine={mine}>
+        {(m) =>
+          m.reply || m.fix || m.live || m.review ? (
+            <ul>
+              {m.reply && (
+                <Line
+                  href={m.reply.n > 1 ? 'bozor/xabarlar' : 'bozor/xabarlar/' + m.reply.id}
+                  title={m.reply.title}
+                  note={L(
+                    'Yangi xabar bor',
+                    'New messages',
+                    'Есть новые сообщения',
+                    'cabinet.market-new-message.text',
+                  )}
+                  mark="new"
+                />
+              )}
+              {m.fix && (
+                <Line
+                  href={'bozor/elonlarim/' + m.fix.id}
+                  title={m.fix.title}
+                  note={L(
+                    'Tuzatish kerak',
+                    'Needs changes',
+                    'Нужно исправить',
+                    'cabinet.market-needs-fix.text',
+                  )}
+                  mark="late"
+                />
+              )}
+              {m.live > 0 && (
+                <Line
+                  href="bozor/elonlarim"
+                  title={L(
+                    'Saytda: {n}',
+                    'Published: {n}',
+                    'На сайте: {n}',
+                    'cabinet.market-live.text',
+                    { n: m.live },
+                  )}
+                />
+              )}
+              {m.review > 0 && (
+                <Line
+                  href="bozor/elonlarim"
+                  title={L(
+                    'Tekshiruvda: {n}',
+                    'In review: {n}',
+                    'На проверке: {n}',
+                    'cabinet.market-review.text',
+                    { n: m.review },
+                  )}
+                />
+              )}
+            </ul>
+          ) : (
+            <p className="cb-empty">
+              {L(
+                'O‘zingiz yasagan yoki kerak bo‘lmagan narsani e’lon qiling.',
+                'List something you made or no longer need.',
+                'Разместите то, что сделали сами или что больше не нужно.',
+                'cabinet.market-list-something.empty',
+              )}
+            </p>
+          )
+        }
       </Source>
     </Box>
   );

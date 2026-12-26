@@ -12,6 +12,7 @@ import { openOrder, openServices } from './services';
 import { myLearners } from './unistay/course-made';
 import { usageWeek } from './usage';
 import { grantsOn, nextGrant } from './grants';
+import { marketOn, marketSummary } from './market';
 import { passportFill, passportOn } from './passport';
 
 /* 📊 Bosh sahifadagi ko'rsatkichlarning server qismi (qaysi biri chiqishini lib/home-facts.ts tanlaydi).
@@ -21,7 +22,7 @@ import { passportFill, passportOn } from './passport';
    Keyingi promtlar shu ro'yxatga bittadan qator qo'shadi:
      14 — buyurtma bosqichi (order allaqachon bor), 17 — eng yaqin grant muddati (grant),
      18 — mentor bilan uchrashuv ('mentorship'), 19 — pasport to'ldirilgani (passport),
-     20 — o'z e'lonlari ('marketplace'), 21 — chegirmalar ('discounts'), 23 — haftalik maqsad ('life-ai'). */
+     20 — javob kelgan e'lonlari (market), 21 — chegirmalar ('discounts'), 23 — haftalik maqsad ('life-ai'). */
 type Key = keyof HomeMine;
 type Source<K extends Key> = {
   module: string;
@@ -55,6 +56,10 @@ const SOURCES: { [K in Key]-?: Source<K> } = {
   },
   grant: { module: 'grant-ai', load: async (a) => (grantsOn() ? nextGrant(a) : null) },
   passport: { module: 'passport', load: async (a) => (passportOn() ? passportFill(a) : null) },
+  market: {
+    module: 'marketplace',
+    load: async (a) => (marketOn() ? (await marketSummary(a)).items : null),
+  },
 };
 
 /** Hamma uchun bir xil sonlar 5 daqiqa xotirada: har bosh sahifa ochilganda baza o'qilmaydi. Bo'lim yopiq bo'lsa (null)

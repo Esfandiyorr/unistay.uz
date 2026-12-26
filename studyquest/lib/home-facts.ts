@@ -38,6 +38,8 @@ export type HomeMine = {
   grant?: { id: string; title: string; days: number };
   /** «Men haqimda va CV» necha foiz to'ldirilgan (19); bo'sh bo'lsa — yo'q */
   passport?: number;
+  /** javob kelgan e'lonlari soni (20): o'qilmagan xabari bor; bo'lmasa — yo'q */
+  market?: number;
 };
 
 export type HomeFact =
@@ -57,6 +59,7 @@ export type HomeFact =
   | { kind: 'bonus'; percent: number; until: number }
   | { kind: 'grant'; id: string; title: string; days: number }
   | { kind: 'passport'; percent: number }
+  | { kind: 'market'; n: number }
   | { kind: 'order'; n: number; title: string; stage: OrderStage; days?: number }
   | { kind: 'book'; id: string; title: string; percent: number }
   | { kind: 'arena'; points: number }
@@ -175,6 +178,7 @@ export function homeFacts(i: FactsInput): HomeFact[] {
   const bonus: HomeFact[] =
     mine?.bonus && mine.bonus.until > i.now ? [{ kind: 'bonus', ...mine.bonus }] : [];
   const personal: HomeFact[] = [
+    ...(mine?.market ? [{ kind: 'market' as const, n: mine.market }] : []),
     ...(mine?.grant ? [{ kind: 'grant' as const, ...mine.grant }] : []),
     ...(mine?.book && !shut.includes('library') ? [{ kind: 'book' as const, ...mine.book }] : []),
     ...(mine?.arena && !shut.includes('arena')

@@ -296,9 +296,10 @@ const KIND_ORDER: Record<SearchKind, number> = {
   grant: 4,
   book: 5,
   guide: 6,
-  test: 7,
-  news: 8,
-  help: 9,
+  item: 7,
+  test: 8,
+  news: 9,
+  help: 10,
 };
 /* Darajalar: 0 — nomi aynan shu; 1 — nomi shundan boshlanadi; 2 — hamma so'zi nomida; 3 — nomida, so'z ichida yoki
    imlo xatosi bilan; 4 — nomi, muallifi va turi birgalikda; 5 — matnida; 6 — uzun so'rovning ko'p qismi mos. */

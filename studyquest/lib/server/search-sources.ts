@@ -17,6 +17,8 @@ import { cabinetOn } from './cabinet';
 import { groupedStudent, myJoins, openCourses, paidView, withVisible } from './course-access';
 import { demoAcademic, withCourse, withLimits } from './lesson-view';
 import { grantDocs, grantsOn } from './grants';
+import { marketDocs, marketOn } from './market';
+import { marketNames } from '../market-text';
 import { passportOn } from './passport';
 import { myReading, readLibrary, viewerOf } from './library';
 import { readNews } from './news';
@@ -420,6 +422,31 @@ const grantSource: SearchSource = {
       : [],
 };
 
+/* ---------- 🛍 bozor ---------- */
+const MARKET_NAMES = marketNames((uz, en, ru) => [uz, en, ru].join(' '));
+/** Faqat moderator tasdiqlagan va hozir saytda turgan e'lonlar, faqat kirgan odamga — bozordagi shartning o'zi. */
+const itemSource: SearchSource = {
+  kind: 'item',
+  module: 'marketplace',
+  docs: async (c) =>
+    marketOn() && signed(c)
+      ? (await marketDocs(c.a!)).map(({ id, g }, i): SearchDoc => ({
+          id: 'item:' + id,
+          kind: 'item',
+          title: g.title,
+          state: 'open',
+          href: '#bozor/' + id,
+          words: [
+            MARKET_NAMES.cat[g.cat],
+            MARKET_NAMES.form[g.form],
+            g.area ? MARKET_NAMES.area[g.area] : '',
+          ].join(' '),
+          parts: [{ text: g.about }],
+          order: i,
+        }))
+      : [],
+};
+
 /* ---------- e'lon ---------- */
 /** E'lon matnining tili belgilanmaydi — yozuvidan aniqlanadi (ўқғҳ — o'zbekcha kirill). */
 const langOf = (s: string): Lang => (/[ўқғҳ]/i.test(s) || !/[а-яё]/i.test(s) ? 'uz' : 'ru');
@@ -603,6 +630,15 @@ const PAGES: Page[] = [
     on: () => grantsOn(),
   },
   {
+    id: 'market',
+    href: '#bozor',
+    key: 'menu.market.label',
+    def: ['Bozor', 'Marketplace', 'Маркет'],
+    words:
+      'foydalanuvchilar bozori e’lon sotish sotib olish mahsulot hunarmandchilik shablon sell buy продать купить объявление',
+    on: (c) => signed(c) && marketOn(),
+  },
+  {
     id: 'passport',
     href: '#pasport',
     key: 'menu.passport.label',
@@ -727,6 +763,7 @@ export const SOURCES: SearchSource[] = [
   library('guide'),
   serviceSource,
   grantSource,
+  itemSource,
   newsSource,
   helpSource,
   pageSource,

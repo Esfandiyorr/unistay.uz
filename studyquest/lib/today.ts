@@ -61,6 +61,8 @@ export type TodayItem = Base &
     | { kind: 'saved'; title: string }
     /** 🌍 saqlangan imkoniyat muddati (17); left — hali tayyor bo'lmagan hujjatlar */
     | { kind: 'grant'; title: string; days: number; left: number }
+    /** 🛍 bozor (20): o'qilmagan xabarli suhbat yoki egasidan ish kutayotgan e'lon */
+    | { kind: 'market'; title: string; n: number; reply?: true }
   );
 export type TodayInput = {
   d: Data;
@@ -260,6 +262,29 @@ export function todayItems(input: TodayInput): TodayItem[] {
       at: chat.at,
       href: i.chatHref,
       ...(chat.reply ? { reply: true as const } : { quiet: true as const }),
+    });
+  // 🛍 bozor: javob kutayotgan suhbat va qaytarilgan e'lon — ikkita alohida ish
+  const market = got(feed?.market);
+  if (market?.reply)
+    all.push({
+      kind: 'market',
+      key: 'market:' + market.reply.id,
+      rank: 2,
+      at: market.reply.at,
+      href: market.reply.n > 1 ? 'bozor/xabarlar' : 'bozor/xabarlar/' + market.reply.id,
+      title: market.reply.title,
+      n: market.reply.n,
+      reply: true,
+    });
+  if (market?.fix)
+    all.push({
+      kind: 'market',
+      key: 'market:' + market.fix.id,
+      rank: 2,
+      at: market.fix.at,
+      href: market.fix.n > 1 ? 'bozor/elonlarim' : 'bozor/elonlarim/' + market.fix.id,
+      title: market.fix.title,
+      n: market.fix.n,
     });
 
   /* 3 — davom ettiriladigan mashg'ulot */

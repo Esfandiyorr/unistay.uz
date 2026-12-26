@@ -25,6 +25,7 @@ import './courses.css';
 import './care.css';
 import './join.css';
 import './grants.css';
+import './market.css';
 import './passport.css';
 export const metadata: Metadata = {
   title: 'Unistay',

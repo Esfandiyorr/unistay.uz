@@ -1035,6 +1035,8 @@ const DESKS: { need: Section; href: string; module?: string }[] = [
   { need: 'payouts', href: '#ishlar/yechish' },
   { need: 'applications', href: '#ishlar/ariza' },
   { need: 'grants', href: '#ishlar/grantlar', module: 'grant-ai' },
+  { need: 'market', href: '#ishlar/bozor', module: 'marketplace' },
+  { need: 'market-reports', href: '#ishlar/bozor-shikoyat', module: 'marketplace' },
   { need: 'about', href: '#ishlar/men-haqimda', module: 'passport' },
 ];
 function Desks({ sections }: { sections: Section[] }) {

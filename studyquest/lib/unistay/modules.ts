@@ -674,10 +674,21 @@ export const MODULES: UnistayModule[] = [
     prompt: '19',
   },
   {
+    // 20: hamma kirgan foydalanuvchiga. E'lon berish xodim vakolatini bermaydi; tekshiruvchi — «moderator» vakolati
     code: 'marketplace',
     title: 'Foydalanuvchilar bozori',
-    roles: ['student', 'partner', 'moderator', 'admin'],
+    roles: [
+      'independent',
+      'student',
+      'teacher',
+      'mentor',
+      'executor',
+      'partner',
+      'moderator',
+      'admin',
+    ],
     standalone: 'off',
+    api: ['/api/market', '/api/notices'],
     source: 'postgres',
     prompt: '20',
   },

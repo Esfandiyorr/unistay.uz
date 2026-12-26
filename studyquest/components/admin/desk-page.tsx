@@ -11,6 +11,7 @@ import { DeskHome } from './desk';
 import { AboutDesk } from './about';
 import { ApplicationsDesk } from './applications';
 import { GrantsDesk } from './grants';
+import { MarketDesk, MarketReports } from './market';
 import { CasesDesk } from './cases';
 import { ClaimsDesk } from './finance/claims';
 import { PayoutsDesk } from './payouts';
@@ -88,6 +89,21 @@ const PLACES: Place[] = [
     module: 'grant-ai',
     title: 'Grantlar katalogi',
     body: (id) => <GrantsDesk key={id} initial={id} />,
+  },
+  {
+    // 🛍 20: e'lonlarni nashrdan oldin tekshirish, qoidalar tasdig'i
+    id: 'bozor',
+    need: 'market',
+    module: 'marketplace',
+    title: 'Bozor e’lonlari',
+    body: (id) => <MarketDesk key={id} initial={id} />,
+  },
+  {
+    id: 'bozor-shikoyat',
+    need: 'market-reports',
+    module: 'marketplace',
+    title: 'Bozor: shikoyat va e’tirozlar',
+    body: (id) => <MarketReports key={id} initial={id} />,
   },
   {
     // 🧭 19: «Men haqimda» savollarini boshqarish va javoblarni o'qish — faqat administrator

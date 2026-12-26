@@ -1,0 +1,644 @@
+/* 🛍 20: foydalanuvchilar bozori — ro'yxat, e'lon, e'lonlarim, yozishma va moderator bo'limi. Ranglar mavzu
+   o'zgaruvchilaridan: ikkala dizayn va tungi rejimda bir xil ishlaydi. Umumiy qoliplar — grants.css (.gr). */
+.mk {
+  --tint: #d97a06;
+}
+.mk-title {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 14px 24px;
+}
+.mk-title > div {
+  display: grid;
+  flex: 1 1 320px;
+  gap: 6px;
+}
+.mk-h1 {
+  font-size: clamp(1.35rem, 1.1rem + 1vw, 1.8rem);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.mk-pic {
+  display: grid;
+  overflow: hidden;
+  place-items: center;
+  min-width: 0;
+  background: var(--surface-soft);
+  color: var(--muted);
+}
+.mk-pic img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* 📇 mahsulotlar */
+.mk-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr));
+  gap: 16px;
+}
+.mk-list > li {
+  display: grid;
+  min-width: 0;
+}
+.mk-card {
+  display: flex;
+  overflow: hidden;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+}
+.mk-card:hover {
+  border-color: var(--tint);
+}
+.mk-card .mk-pic {
+  aspect-ratio: 4 / 3;
+}
+.mk-card-in {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 5px;
+  padding: 12px 14px 14px;
+  overflow-wrap: anywhere;
+}
+.mk-card-in > b {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 1rem;
+  line-height: 1.35;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.mk-card-in small {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin-top: auto;
+  color: var(--muted);
+  font-size: 14px;
+}
+.mk-price {
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+.mk-price.is-big {
+  font-size: 1.5rem;
+}
+.mk :is(.mk-card, .mk-rows a, .mk-thumbs button, .mk-small button, .mk-pics button):focus-visible {
+  outline: 2px solid var(--violet);
+  outline-offset: 2px;
+}
+
+/* 📄 bitta e'lon */
+.mk-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+}
+.mk-gallery {
+  display: grid;
+  gap: 10px;
+}
+.mk-gallery > .mk-pic {
+  aspect-ratio: 4 / 3;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+}
+.mk-gallery > .mk-pic img {
+  object-fit: contain;
+}
+.mk-thumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.mk-thumbs button {
+  overflow: hidden;
+  width: 72px;
+  height: 56px;
+  padding: 0;
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  background: none;
+  cursor: pointer;
+}
+.mk-thumbs button.on {
+  border-color: var(--violet);
+}
+.mk-thumbs .mk-pic {
+  height: 100%;
+}
+.mk-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+.mk-main h1 {
+  font-size: clamp(1.4rem, 1.1rem + 1.2vw, 1.9rem);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.mk-main .gr-about {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.mk-off {
+  width: fit-content;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: var(--surface-soft);
+  font-weight: 700;
+}
+.mk-facts {
+  display: grid;
+}
+.mk-facts > div {
+  display: grid;
+  grid-template-columns: minmax(110px, 0.4fr) 1fr;
+  gap: 4px 14px;
+  padding: 9px 0;
+  border-top: 1px solid var(--border);
+}
+.mk-facts dt {
+  color: var(--muted);
+}
+.mk-facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.mk-ask {
+  display: grid;
+  gap: 12px;
+}
+.mk-ask h2 {
+  font-size: 1.1rem;
+}
+.mk-ask .tg-compose {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.mk .gr-note,
+.ad-sheet .gr-note {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.mk-ask .gr-note {
+  display: flex;
+  gap: 8px;
+}
+.mk-ask .gr-note svg {
+  flex: none;
+  margin-top: 2px;
+}
+.mk-small {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 18px;
+}
+.mk-small button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.mk-small button:hover {
+  color: var(--text);
+}
+.mk-radios {
+  display: grid;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.mk-radios legend {
+  padding: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* 🗂 e'lonlarim va xabarlar */
+.mk-rows {
+  display: grid;
+  gap: 10px;
+}
+.mk-rows a {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 14px 10px 10px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+}
+.mk-rows a:hover {
+  border-color: var(--tint);
+}
+.mk-rows .mk-pic {
+  width: 76px;
+  height: 60px;
+  border-radius: 10px;
+}
+.mk-row-main {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.mk-row-main > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mk-row-main > :is(span, small) {
+  color: var(--muted);
+  font-size: 14px;
+}
+.mk-row-main > small.fn-diff {
+  color: var(--ad-amber);
+}
+.mk-rows .is-new .mk-row-main > small {
+  color: var(--text);
+  font-weight: 600;
+}
+.mk-row-side {
+  display: grid;
+  justify-items: end;
+  gap: 6px;
+}
+.mk-row-side small {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.mk-row-side small.is-new {
+  color: var(--text);
+  font-weight: 700;
+}
+.mk-blocked {
+  display: grid;
+  gap: 8px;
+}
+.mk-blocked h2 {
+  font-size: 1.1rem;
+}
+.mk-blocked li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+}
+.mk-state {
+  display: grid;
+  gap: 8px;
+}
+.mk-state .gd-badges {
+  justify-content: flex-start;
+}
+.mk :is(.gr-note, .fn-check) a,
+.fn-warn a {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.mk-state .gr-acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+.mk-wait {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+}
+.mk .mk-decision {
+  display: grid;
+  gap: 10px;
+  border-left: 4px solid var(--ad-amber);
+}
+.mk-decision h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.1rem;
+}
+.mk-decision h2 svg {
+  flex: none;
+  color: var(--ad-amber);
+}
+.mk-quote {
+  display: block;
+  margin-top: 4px;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.mk-appeal {
+  display: grid;
+  gap: 4px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+/* ✍️ e'lon matni */
+.mk-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  max-width: 820px;
+}
+.mk-form .mk-part {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+.mk-part h2 {
+  font-size: 1.15rem;
+}
+.mk-form [aria-invalid='true'] {
+  border-color: var(--ad-red);
+}
+.mk-form fieldset[aria-invalid='true'] legend {
+  color: var(--ad-red);
+}
+.mk-form > .ad-actions {
+  align-items: center;
+}
+.mk-form > .ad-actions small {
+  flex: 1 1 240px;
+}
+.mk-pricing {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 4px 20px;
+}
+.mk-pricing .ad-field {
+  flex: 0 1 300px;
+}
+.mk-pics {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  gap: 12px;
+}
+.mk-pics li {
+  position: relative;
+  display: grid;
+  align-content: start;
+  min-width: 0;
+}
+.mk-pics .mk-pic,
+.mk-add {
+  aspect-ratio: 4 / 3;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+.mk-first {
+  min-height: 36px;
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13.5px;
+  text-align: center;
+}
+button.mk-first {
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.mk-x {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 50%;
+  background: #1c1630d9;
+  color: #fff;
+  cursor: pointer;
+}
+.mk-add {
+  position: relative;
+  display: flex;
+  overflow: hidden;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px;
+  border-style: dashed;
+  border-width: 2px;
+  background: var(--surface-soft);
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+}
+.mk-add.is-bad {
+  border-color: var(--ad-red);
+}
+.mk-add:focus-within {
+  outline: 2px solid var(--violet);
+  outline-offset: 2px;
+}
+.mk-add input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* 💬 suhbat */
+.mk .mk-chat {
+  max-width: 860px;
+  padding: 0;
+}
+.mk-chat .tg-head .mk-pic {
+  flex: none;
+  width: 52px;
+  height: 42px;
+  border-radius: 10px;
+}
+.mk-chat .tg-head .mk-small {
+  flex-wrap: nowrap;
+  margin-left: auto;
+}
+.mk-chat .tg-who {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.mk-chat .tg-who a {
+  color: inherit;
+}
+/* «Daftar»: suhbat oynasi ham qog'oz va yashil siyohda (umumiy suhbat uslubi binafsha) */
+[data-skin='daftar'] .mk-chat .tg-thread {
+  background: var(--surface-soft);
+}
+[data-skin='daftar'] .mk-chat .tg-day span {
+  background: var(--soft-violet);
+  color: var(--violet);
+}
+[data-skin='daftar'] .mk-chat .tg-bubble {
+  background: var(--surface);
+}
+[data-skin='daftar'] .mk-chat .tg-msg.mine .tg-bubble {
+  background: #16533e;
+}
+[data-skin='daftar'] .mk .tg-send {
+  background: #16533e;
+}
+
+.mk-shut {
+  padding: 14px 16px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  text-align: center;
+}
+.mk-warn {
+  display: grid;
+  gap: 10px;
+  padding: 12px 14px;
+  border-left: 4px solid var(--ad-amber);
+  border-radius: 10px;
+  background: var(--surface-soft);
+  line-height: 1.5;
+}
+
+/* 📜 qoidalar */
+.mk-rules {
+  display: grid;
+  gap: 14px;
+  max-width: 820px;
+}
+.mk-rules .panel {
+  padding: 18px 20px;
+}
+.mk-rules h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+.mk-rules ul,
+.gr .mk-rules ul {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0 0;
+  padding-left: 20px;
+  line-height: 1.5;
+  list-style: disc;
+}
+
+/* 👮 moderator */
+.fn-rows a > .mk-pic + .fn-row-main {
+  flex: 1;
+}
+.fn-claim h3 a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.fn-rows .mk-pic {
+  flex: none;
+  width: 64px;
+  height: 52px;
+  border-radius: 10px;
+}
+.mk-desk-pics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.mk-desk-pics a {
+  overflow: hidden;
+  width: 150px;
+  height: 116px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.mk-desk-pics a.is-new {
+  border: 2px solid var(--ad-amber);
+}
+.mk-desk-pics .mk-pic {
+  height: 100%;
+}
+.mk-lift {
+  justify-self: start;
+}
+.mk-said {
+  white-space: pre-line;
+}
+
+@media (max-width: 860px) {
+  .mk-item {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+}
+@media (max-width: 560px) {
+  .mk-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .mk-card-in {
+    padding: 10px 11px 12px;
+  }
+  .mk-rows a {
+    grid-template-columns: 60px minmax(0, 1fr);
+    gap: 6px 12px;
+  }
+  .mk-rows .mk-pic {
+    width: 60px;
+    height: 50px;
+  }
+  .mk-row-side {
+    display: flex;
+    flex-wrap: wrap;
+    grid-column: 2;
+    align-items: center;
+  }
+  .mk-chat .mk-small button > span {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+  .mk-chat .mk-small button {
+    justify-content: center;
+    min-width: 40px;
+  }
+  .mk-chat .tg-head .mk-small {
+    gap: 0;
+  }
+}

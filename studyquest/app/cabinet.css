@@ -299,6 +299,7 @@
   :is(
     [data-box='asks'],
     [data-box='invite'],
+    [data-box='market'],
     [data-stat='asks'],
     [data-kind='ask'],
     [data-kind='chat']

@@ -3371,3 +3371,330 @@ test('19: yutuqlar pasporti — odam rozilik berib savollarga javob beradi, admi
   expect((await call(a, '/api/passport', 'POST', { op: 'close' })).status).toBe(404);
   for (const x of [chief, guest, own.ctx, other.ctx]) await x.close();
 });
+
+/* ───────────── 20: foydalanuvchilar bozori ───────────── */
+
+test('20: bozor — kurssiz odam e’lon beradi → qoida tasdig‘isiz chiqmaydi → rad, tuzatish, nashr → ikki xaridor yozishmasi aralashmaydi → sotilgan qaytmaydi → modul yopilsa yopiq', async ({
+  browser,
+}) => {
+  test.setTimeout(240_000);
+  const base = '+admin-tasks,+staff-duties,+my-cabinet,+smart-search,+cms';
+  const modules = async (list: string, admin = '') => {
+    extraEnv = { UNISTAY_MODULES: list, STUDYQUEST_ADMIN_UIDS: admin };
+    await stopServer();
+    await startServer();
+  };
+  const title = 'Sinov so‘zanasi ' + hex();
+  const api = '/api/market';
+  const search = async (p: Page) =>
+    (await call(p, '/api/search', 'POST', { q: title, ui: 'uz' })).text;
+  const say = async (p: Page, text: string) => {
+    await p.getByLabel('Xabar', { exact: true }).fill(text);
+    await p.getByRole('button', { name: 'Yuborish', exact: true }).click();
+  };
+  /** Modul yopiq: menyuda yo'q, manzil «yopiq» deydi, o'qish ham, yozish ham, rasm ham 404. */
+  const shut = async (p: Page) => {
+    await p.goto('/#bozor');
+    await p.reload();
+    await expect(p.locator('.feature-closed')).toBeVisible();
+    await expect(p.locator('a[href^="#bozor"]')).toHaveCount(0);
+    for (const [url, method, body] of [
+      [api],
+      [api + '?view=mine'],
+      [api + '?view=desk'],
+      [api, 'POST', { op: 'block', item: 'm_' + 'a'.repeat(16) }],
+      [api + '/pic', 'POST', {}],
+      [api + '/pic/aaaaaaaaaaaaaaaaaaaaaaaa'],
+    ] as [string, string?, object?][]) {
+      const r = await call(p, url, method, body);
+      expect([url, r.status, r.json.code]).toEqual([url, 404, 'MODULE_DISABLED']);
+    }
+  };
+
+  // ── 1) xodimlar tayyorlanadi; bozor hali yopiq ──
+  await modules(base);
+  const chief = await browser.newContext(),
+    desk = await browser.newContext();
+  const c = await chief.newPage(),
+    m = await desk.newPage();
+  const adminId = await staffIn(c, 'bozor.admin.' + hex(), 'Bozor Admini', 'admin');
+  const modId = await staffIn(m, 'bozor.moder.' + hex(), 'Bozor Moderatori', 'mentor');
+  const sotuvchi = await newcomer(browser, 'Sotuvchi');
+  const s = sotuvchi.page;
+  await shut(s);
+  await modules(base + ',+marketplace', adminId);
+  // xodim (mentor) navbatni faqat «Moderator» vakolati berilgach ko'radi
+  for (const [duties, status] of [
+    [[], 403],
+    [['moderator'], 200],
+  ] as [string[], number][]) {
+    if (duties.length) {
+      const people = (await call(c, '/api/admin/staff')).json.people as { id: string; v: number }[];
+      const given = await call(c, '/api/admin/staff', 'POST', {
+        op: 'duties',
+        uid: modId,
+        duties,
+        v: people.find((x) => x.id === modId)!.v,
+      });
+      expect(given.status, given.text).toBe(200);
+    }
+    expect((await call(m, api + '?view=desk')).status).toBe(status);
+  }
+
+  // ── 2) kursi, guruhi va obunasi yo'q odam telefondan e'lon beradi ──
+  await s.goto('/#bozor');
+  await s.reload();
+  await expect(s.getByRole('heading', { level: 1, name: 'Foydalanuvchilar bozori' })).toBeVisible();
+  await s.getByRole('link', { name: 'E’lon berish' }).click();
+  const form = s.locator('form.mk-form');
+  const about = form.getByLabel(/^Qisqa tavsif/);
+  await form.getByLabel(/^Turi/).selectOption({ label: 'Hunarmandchilik' });
+  await form.getByLabel(/^Holati/).selectOption({ label: 'Yangi' });
+  await form.getByLabel('Nomi', { exact: true }).fill(title);
+  await about.fill('Qo‘lda tikilgan. Telefon: +998 90 123 45 67');
+  await expect(form.getByRole('alert')).toContainText('Matnda bor');
+  await about.fill('Qo‘lda tikilgan, paxta matoga ipak ip bilan.');
+  await expect(form.getByRole('alert')).toHaveCount(0);
+  // juda kichik rasm sababi bilan qaytadi, to'g'risi yuklanadi
+  const file = form.locator('input[type=file]');
+  await file.setInputFiles('tests/fixtures/white-bg.png');
+  await expect(form.getByRole('alert')).toContainText('kichik');
+  await file.setInputFiles('public/skins/daftar/cover-crm-360.webp');
+  await expect(form.locator('.mk-pics img')).toHaveCount(1);
+  await expect(form.getByRole('alert')).toHaveCount(0);
+  await form.getByLabel('Kelishiladi').uncheck();
+  await form.getByLabel(/^Narxi, so‘m/).fill('650000');
+  await form.getByLabel(/^Hudud/).selectOption({ label: 'Surxondaryo' });
+  await form.getByLabel('Uchrashib topshiriladi').check();
+  await form.getByLabel(/^Bu kimniki/).selectOption({ label: 'O‘z ishi' });
+  // qoidalar tasdiqlanmaguncha faqat qoralama saqlanadi
+  const send = form.getByRole('button', { name: 'Tekshiruvga yuborish' });
+  await expect(send).toHaveCount(0);
+  await form.getByRole('button', { name: 'Qoralama saqlash' }).click();
+  await expect(s).toHaveURL(/#bozor\/elonlarim\/m_/);
+  await expect(s.locator('.mk-state')).toContainText('Qoralama');
+  const id = s.url().split('/').pop()!;
+  const mine = async () =>
+    (await call(s, api + '?view=edit&id=' + id)).json as {
+      v: number;
+      data: { pics: string[]; price: number; title: string };
+    };
+
+  // ── 3) qoidalarni bosh administrator tasdiqlamaguncha e'lon tekshiruvga ham ketmaydi ──
+  const early = await call(s, api, 'POST', { op: 'submit', id, v: (await mine()).v, agree: true });
+  expect(early.status, early.text).toBe(409);
+  const draft = (await call(m, api + '?view=rules')).json as { hash: string; chief: boolean };
+  expect(draft.chief).toBe(false);
+  expect((await call(m, api, 'POST', { op: 'rules', hash: draft.hash })).status).toBe(403);
+  await c.goto('/#ishlar/bozor/qoidalar');
+  await c.reload();
+  await expect(c.getByText('Bu — loyiha')).toBeVisible();
+  await c.getByRole('button', { name: 'Ruscha' }).click();
+  await expect(c.locator('.mk-rules')).toContainText('Мошенничество');
+  await c.getByRole('button', { name: 'Qoidalarni tasdiqlash' }).click();
+  await c.getByRole('dialog').getByRole('button', { name: 'Tasdiqlash', exact: true }).click();
+  await expect(c.getByText(/^Qoidalar tasdiqlangan:/)).toBeVisible();
+  await s.reload();
+  await expect(send).toBeDisabled();
+  await form.getByLabel(/Bozor qoidalariga rioya qilaman/).check();
+  await send.click();
+  await expect(s.locator('.mk-state')).toContainText('Tekshiruvda');
+
+  // ── 4) tasdiqlanmagan e'lon hech qayerda chiqmaydi ──
+  const xaridor = await newcomer(browser, 'Xaridor'),
+    ikkinchi = await newcomer(browser, 'Ikkinchi', '/#login', false);
+  const b1 = xaridor.page,
+    b2 = ikkinchi.page;
+  const guest = await browser.newContext();
+  const g = await guest.newPage();
+  await g.goto('/');
+  const pic = '/pic/' + (await mine()).data.pics[0];
+  const hidden = async () => {
+    await b1.goto('/#bozor');
+    await b1.reload();
+    await expect(b1.getByRole('heading', { level: 1 })).toHaveText('Foydalanuvchilar bozori');
+    await expect(b1.locator('.mk-card')).toHaveCount(0);
+    expect((await call(b1, api)).text).not.toContain(title);
+    expect((await call(b1, api + '?id=' + id)).status).toBe(404);
+    expect((await call(b1, api + pic)).status).toBe(404);
+    expect(await search(b1)).not.toContain(id);
+    expect((await call(b1, api, 'POST', { op: 'say', item: id, text: 'Salom' })).status).toBe(404);
+  };
+  await hidden();
+  for (const url of [api, api + '?id=' + id, api + pic])
+    expect((await call(g, url)).status).toBe(401);
+  // oddiy odam moderator amalini bajara olmaydi, sotuvchiga xodim vakolati berilmagan
+  for (const p of [s, b1]) {
+    expect((await call(p, api + '?view=desk')).status).toBe(403);
+    const v = (await mine()).v;
+    const try1 = await call(p, api, 'POST', {
+      op: 'approve',
+      id,
+      v,
+      seen: ['allowed', 'private', 'rights', 'graded', 'clear'],
+    });
+    expect(try1.status).toBe(403);
+  }
+
+  // ── 5) moderator sababini yozib qaytaradi, sotuvchi sababni o'qib tuzatadi, keyin nashr ──
+  await m.goto('/#ishlar');
+  await m.reload();
+  const row = m.locator('.dk-row').filter({ hasText: title });
+  await expect(row).toHaveCount(1);
+  await row.getByRole('link').first().click();
+  const kase = m.getByTestId('market-case');
+  await kase.getByRole('button', { name: 'Tuzatishga qaytarish' }).click();
+  const sheet = m.getByRole('dialog');
+  await sheet.getByLabel(/^Sababi/).selectOption({ label: 'Rasm yoki tavsif tushunarsiz' });
+  await sheet.getByLabel('Izoh').fill('O‘lchamini yozing.');
+  await sheet.getByRole('button', { name: 'Qaytarish' }).click();
+  await expect(sheet).toHaveCount(0);
+  await s.goto('/#home');
+  await s.reload();
+  await expect(s.locator('.td')).toContainText(title);
+  await s.goto('/#bozor/elonlarim/' + id);
+  await expect(s.locator('.mk-decision')).toContainText('O‘lchamini yozing.');
+  await expect(s.locator('.mk-state')).toContainText('Tuzatish kerak');
+  await about.fill('Qo‘lda tikilgan, paxta matoga ipak ip bilan. 90 × 120 sm.');
+  await form.getByLabel(/Bozor qoidalariga rioya qilaman/).check();
+  await send.click();
+  await expect(s.locator('.mk-state')).toContainText('Tekshiruvda');
+  const approve = async () => {
+    await m.goto('/#ishlar/bozor/' + id);
+    await m.reload();
+    await kase.getByRole('button', { name: 'Tasdiqlash' }).click();
+    const ok = sheet.getByRole('button', { name: 'Saytga chiqarish' });
+    for (const box of await sheet.getByRole('checkbox').all()) {
+      await expect(ok).toBeDisabled();
+      await box.check();
+    }
+    await ok.click();
+    await expect(sheet).toHaveCount(0);
+  };
+  await approve();
+
+  // ── 6) endi hamma ko'radi; shaxsiy ma'lumot yo'q ──
+  await b1.reload();
+  await expect(b1.locator('.mk-card')).toHaveCount(1);
+  expect(await search(b1)).toContain(id);
+  await b1.locator('.mk-card').click();
+  await expect(b1.getByRole('heading', { level: 1 })).toHaveText(title);
+  await expect(b1.locator('.mk-ask')).toContainText('Sotuvchi: Sotuvchi S.');
+  const open = await call(b1, api + '?id=' + id);
+  for (const secret of [sotuvchi.id, sotuvchi.login, 'Sinovov', '"owner', '"phone', '"email'])
+    expect(open.text).not.toContain(secret);
+  expect((await call(b1, api + pic)).status).toBe(200);
+  expect((await call(g, api)).status).toBe(401);
+
+  // ── 7) ikki xaridor yozadi: suhbatlar aralashmaydi, uchinchi odam va shikoyatsiz moderator o'qiy olmaydi ──
+  await say(b1, 'Birinchi xaridor savoli');
+  await expect(b1).toHaveURL(/#bozor\/xabarlar\/mc_/);
+  await b2.goto('/#bozor/' + id);
+  await say(b2, 'Ikkinchi xaridor savoli');
+  await expect(b2).toHaveURL(/#bozor\/xabarlar\/mc_/);
+  const chat1 = b1.url().split('/').pop()!,
+    chat2 = b2.url().split('/').pop()!;
+  expect(chat1).not.toBe(chat2);
+  await s.goto('/#bozor/xabarlar');
+  await expect(s.locator('.mk-rows > li')).toHaveCount(2);
+  await s.goto('/#bozor/xabarlar/' + chat1);
+  await expect(s.locator('.tg-thread')).toContainText('Birinchi xaridor savoli');
+  await expect(s.locator('.tg-thread')).not.toContainText('Ikkinchi');
+  await say(s, 'Javob faqat birinchisiga');
+  await expect(s.locator('.tg-msg.mine')).toHaveCount(1);
+  await b1.reload();
+  await expect(b1.locator('.tg-thread')).toContainText('Javob faqat birinchisiga');
+  await b2.reload();
+  await expect(b2.locator('.tg-thread')).toContainText('Ikkinchi xaridor savoli');
+  await expect(b2.locator('.tg-thread')).not.toContainText('birinchisiga');
+  for (const [p, chat] of [
+    [b2, chat1],
+    [b1, chat2],
+    [m, chat1],
+    [c, chat2],
+  ] as [Page, string][]) {
+    const r = await call(p, api + '?view=chat&id=' + chat);
+    expect([r.status, r.text.includes('xaridor')]).toEqual([404, false]);
+    expect((await call(p, api, 'POST', { op: 'say', chat, text: 'begona' })).status).toBe(404);
+  }
+  expect((await call(b2, api + '?view=chats')).text).not.toContain(chat1);
+
+  // ── 8) shikoyat: moderator faqat shu suhbatni o'qiydi, o'qigani jurnalga yoziladi ──
+  await b1.locator('.tg-head').getByRole('button', { name: 'Shikoyat' }).click();
+  const complain = b1.getByRole('dialog');
+  await complain.getByLabel('Firibgarlik yoki yolg‘on ma’lumot').check();
+  await complain.getByRole('button', { name: 'Yuborish' }).click();
+  await expect(complain).toHaveCount(0);
+  await m.goto('/#ishlar');
+  await m.reload();
+  await m
+    .locator('.dk-row')
+    .filter({ hasText: 'Shikoyat: ' + title })
+    .getByRole('link')
+    .first()
+    .click();
+  const report = m.getByTestId('market-report');
+  await expect(report).toContainText('Birinchi xaridor savoli');
+  await expect(report).not.toContainText('Ikkinchi xaridor savoli');
+  const seen = await owner(async (db) =>
+    Number(
+      (
+        await db.query(
+          `select count(*) as n from decision_log where action = 'market.chat_read' and actor_id = $1`,
+          [modId],
+        )
+      ).rows[0].n,
+    ),
+  );
+  expect(seen).toBeGreaterThan(0);
+  await report.getByRole('button', { name: 'Qaror chiqarish' }).click();
+  await sheet.getByRole('button', { name: 'Qoidabuzarlik topilmadi' }).click();
+  await expect(sheet).toHaveCount(0);
+
+  // ── 9) nashrdan keyin: narx darhol, nomi esa faqat qayta tekshiruvdan so'ng o'zgaradi ──
+  await s.goto('/#bozor/elonlarim/' + id);
+  await form.getByLabel(/^Narxi, so‘m/).fill('600000');
+  await form.getByRole('button', { name: 'Saytda yangilash' }).click();
+  await expect.poll(async () => (await call(b1, api + '?id=' + id)).text).toContain('600000');
+  await form.getByLabel('Nomi', { exact: true }).fill(title + ' yangi');
+  await form.getByLabel(/Bozor qoidalariga rioya qilaman/).check();
+  await send.click();
+  await expect(s.locator('.mk-state')).toContainText('Tekshiruvda');
+  expect((await call(b1, api + '?id=' + id)).text).not.toContain(title + ' yangi');
+  await m.goto('/#ishlar/bozor/' + id);
+  await m.reload();
+  await expect(kase).toContainText('Saytda eski nusxa turibdi');
+  await approve();
+  expect((await call(b1, api + '?id=' + id)).text).toContain(title + ' yangi');
+
+  // ── 10) sotildi: ro'yxat, qidiruv va yangi xaridorga yopiq, qayta faol bo'lmaydi ──
+  await s.reload();
+  await s.locator('.mk-state').getByRole('button', { name: 'Sotildi' }).click();
+  await s.getByRole('dialog').getByRole('button', { name: 'Sotildi' }).click();
+  await expect(s.locator('.mk-state .gd-badges')).toContainText('Sotildi');
+  const third = await newcomer(browser, 'Uchinchi');
+  expect((await call(third.page, api)).text).not.toContain(title);
+  expect((await call(third.page, api + '?id=' + id)).status).toBe(404);
+  expect(await search(third.page)).not.toContain(id);
+  const now = await mine();
+  for (const body of [
+    { op: 'submit', agree: true },
+    { op: 'write', data: now.data },
+    { op: 'archive' },
+  ])
+    expect((await call(s, api, 'POST', { id, v: now.v, ...body })).status).toBe(409);
+  const late = await call(third.page, api, 'POST', { op: 'say', item: id, text: 'Hali bormi?' });
+  expect([404, 409]).toContain(late.status);
+
+  // ── 11) server qayta ishga tushdi va modul yopildi: menyu, manzil, API, qidiruv va boshqaruv yopiq ──
+  await modules(base, adminId);
+  await shut(s);
+  await shut(m);
+  expect(await search(b1)).not.toContain('"item"');
+  await c.goto('/#ishlar');
+  await c.reload();
+  await expect(c.getByRole('button', { name: 'Vazifa qo‘shish' })).toBeVisible();
+  await expect(c.locator('a[href^="#ishlar/bozor"]')).toHaveCount(0);
+  for (const x of [chief, desk, guest, sotuvchi.ctx, xaridor.ctx, ikkinchi.ctx, third.ctx])
+    await x.close();
+});

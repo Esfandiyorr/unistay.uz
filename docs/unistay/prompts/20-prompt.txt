@@ -1,0 +1,71 @@
+20-PROMPT — Foydalanuvchilar bozori
+
+UniStay · unistay.uz · Esfandiyorr/Tadbirkorlik-asoslari
+Ishchi tarmoq — claude/bold-hypatia-4zksoh. Avval joriy kod, saqlanmagan
+ishlar, AGENTS.md hamda docs/unistay/ ichidagi STATUS.md, UZCLOUD.md,
+ROLES.md va prompts/11-25-asos.md ni o‘qi. 535db60 — tayanch holat. Yangi
+ishlarni saqla. Mavjud yechimni top, qisqa reja tuz va faqat shu
+bosqichni kodda bajar.
+
+Faqat UzCloud mustaqil rejimi, Next.js va PostgreSQL 16 bilan ishla.
+Firebase ishlatma, eski hisoblarni import qilma. Baza o‘zgarishini yangi
+migratsiyada yoz. Eski migratsiyani tahrirlama. Yangi bo‘limni
+studyquest/lib/unistay/modules.ts da avval yopiq qoldir, sinovda alohida
+yoq. O‘chiq modul menyu, URL va API orqali ochilmasin. Har so‘rovda
+ruxsatni serverda tekshir. Hisoblar, narxlar, ball, baho, reyting va
+dizayn tanlovini saqla.
+
+Hamma «foydalanuvchi» bo‘lib ro‘yxatdan o‘tadi. Kurs ixtiyoriy. Kursga
+kirmagan odam ham boshqa ochiq xizmatlardan foydalanadi. Guruh faqat kurs
+ichida butun sayt uchun bitta ro‘yxatdan tanlanadi yoki «Guruhim yo‘q»
+belgilanadi. Bitta odamda ko‘pi bilan bitta tasdiqlangan guruh bor.
+Guruh, kursga yozilish va pullik kirish huquqini alohida tekshir.
+O‘qituvchi faqat o‘ziga biriktirilgan guruhlarni ko‘rsin.
+
+Maqsad
+Har bir ro‘yxatdan o‘tgan odam mos mahsulotni e’lon qilishi va telefonini
+oshkor qilmasdan kelishishi mumkin bo‘lsin.
+
+Vazifa
+1. marketplace modulining uch tildagi nomini «Foydalanuvchilar bozori»ga
+moslashtir. Kirish uchun kurs, guruh, universitet yoki Premium talab
+qilma. Avval foydalanuvchi, sotuvchi va moderator vakolatlarini mavjud
+rollar bilan mosla. E’lon joylagan odamga xodim vakolati berilmasin.
+2. Jismoniy va raqamli mahsulot uchun nom, tur, suratlar, qisqa tavsif,
+holat, narx yoki «Kelishiladi», umumiy hudud, yetkazish va foydalanish
+huquqini qo‘sh. Hunarmandchilik, shablon, ijodiy ish va startap
+mahsulotlarini qo‘llab-quvvatla. Yopiq raqamli faylning asl nusxasini
+ochiq namuna sifatida berma.
+3. Jarayon — qoralama, tekshiruv, nashr, sotildi yoki arxiv. Rad etilgan
+e’lon sababini ko‘rsat, qayta yuborishga ruxsat ber. Nashrdan keyin muhim
+mazmuni o‘zgarsa yangi nusxani qayta tekshir. «Bugungi ishlar»da e’lon va
+shikoyat alohida ko‘rinsin.
+4. Qonunga zid tovarlar, firibgarlik, shaxsiy ma’lumotlar savdosi,
+ruxsatsiz asarlar, tayyor baholanadigan ish va imtihon javoblari uchun
+taqiq loyihasini ber. Qoidalarni nashrdan oldin men tasdiqlayman.
+Shikoyat, foydalanuvchini bloklash, moderator qarori va e’tiroz yo‘lini
+qo‘sh.
+5. Sayt ichida e’longa biriktirilgan shaxsiy yozishma bo‘lsin. Vakolatsiz
+uchinchi shaxs suhbatni ko‘rmasin. Telefon, aniq uy manzili, rasm
+geoma’lumoti va shaxsiy fayllarni ommaga chiqarma.
+
+Sinov va qaror
+Dastlab o‘zaro kelishuvni yopiq sinovda ko‘rsat. Platforma pul olishi,
+komissiya, yetkazib berish kafolati va pullik reklama hali
+tasdiqlanmagan. Sayt ichidagi to‘lov faqat 15-bosqichdan va mening
+qarorimdan keyin. Tasdiqlanmagan e’lon qidiruvda chiqmasin. Ikki xaridor
+yozishmalari aralashmasin. Sotilgan mahsulot qayta faol ko‘rinmasin.
+
+Yakun
+Matnlarni «Dizayn va kontent» orqali o‘zbek, ingliz va rus tillarida
+boshqar. Telefon va kompyuterda asl hamda «Daftar» dizaynini, yorug‘ va
+tungi rejimni tekshir. Sun’iy hisoblar bilan tegishli avtomatik
+sinovlarni bajar. Sir va shaxsiy ma’lumotni oshkor qilma. Tasdiqsiz jonli
+saytni o‘zgartirma, haqiqiy pul olma va tashqi xizmat ulama.
+STATUS.md ni yangila. Natija, sinov dalili, tekshirilmagan joy va ortga
+qaytish usulini oddiy o‘zbekchada yoz. Server uchun loyihaga mos bitta
+xavfsiz tekshiruv buyrug‘i va saytda qayerni bosib tekshirishimni
+ko‘rsat. Keyingi bosqichga o‘tma.
+
+---
+Egasining qo‘shimchasi (2026-12-26): «Saytga keyin chiqaramiz. 20 promtni qil.»
