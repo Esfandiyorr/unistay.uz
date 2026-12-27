@@ -46,7 +46,8 @@ type ItemForm = {
 type CatForm = { id?: string; t: string; d: string; icon: string; tone: string };
 
 export function EduAdmin() {
-  const { request, toast, lang } = useApp();
+  const { request, toast, lang, data: app } = useApp();
+  const helper = app?.user?.role !== 'admin';
   const L = useL();
   const { data, set } = useEduCatalog(true);
   const content = useSiteContent();
@@ -214,7 +215,7 @@ export function EduAdmin() {
             >
               <ArrowDown size={14} />
             </Button>
-            {current.custom ? (
+            {helper ? null : current.custom ? (
               <Button
                 size="sm"
                 variant="outline"
@@ -595,7 +596,7 @@ export function EduAdmin() {
                   >
                     <ArrowDown size={14} />
                   </Button>
-                  {x.custom ? (
+                  {helper ? null : x.custom ? (
                     <Button
                       size="sm"
                       variant="outline"

@@ -5,6 +5,7 @@ import type { PoolClient } from 'pg';
 import { course as mainCourse } from '../../seed';
 import { ApiError, check } from '../auth';
 import { permit, staffGroups } from './access';
+import { hasDuty } from '../admin/duties';
 import { audit } from './audit';
 import { query, transaction } from './db';
 
@@ -234,6 +235,8 @@ export async function chooseGroup(a: Actor, raw: string, course = MAIN) {
 
 /** Qaysi guruhlar so'rovlarini ko'ra oladi: administrator — hammasi (null), o'qituvchi — o'z guruhlari. */
 async function reviewScope(a: Actor) {
+  // 🤝 administrator yordamchisi — hamma guruh so'rovlari
+  if (a.role !== 'admin' && (await hasDuty(a, 'assistant'))) return null;
   const scope = permit(a, 'students', 'create');
   check(scope === 'all' || scope === 'group', 403, notAllowed);
   return scope === 'all' ? null : await staffGroups(a.id);

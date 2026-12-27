@@ -1,7 +1,8 @@
 import 'server-only';
 import { z } from 'zod';
 import type { Actor } from '../types';
-import { administrator, check } from './auth';
+import { adminOnly, requireHelper } from './admin/duties';
+import { check } from './auth';
 import { siteGet, siteImageRemoval, siteTransaction, siteUpdate } from './site-content';
 import {
   builtinCat,
@@ -100,8 +101,10 @@ const newId = (prefix: string) =>
 
 /** Administrator: bo'lim va havolalarni qo'shish, o'zgartirish, yashirish, tartiblash va o'chirish. */
 export async function manageEdu(a: Actor, raw: unknown, now = Date.now()) {
-  administrator(a);
+  await requireHelper(a);
   const p = input.parse(raw);
+  if (p.op === 'catDel' || p.op === 'itemDel')
+    adminOnly(a, 'O‘chirishni faqat administrator bajaradi. Yashirib qo‘yishingiz mumkin.');
   const removeImages: string[] = [];
   await siteTransaction<EduData>('edu', (cur) => {
     const d = cleanEdu(cur);

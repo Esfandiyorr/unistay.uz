@@ -20,11 +20,11 @@ import {
   type Level,
 } from '../announce';
 import { extraCourses } from '../seed';
-import { ApiError, administrator, check } from './auth';
+import { ApiError, check } from './auth';
 import { editRecord, plain } from './admin/records';
 import { moduleOff } from './admin/gate';
 import { journal } from './admin/journal';
-import { staffPeople } from './admin/duties';
+import { staffPeople, adminOnly, readsAll, requireHelper } from './admin/duties';
 import {
   MAIN_COURSE,
   accessCourses,
@@ -184,7 +184,7 @@ export async function myAnnouncements(a: Actor, now = Date.now()): Promise<NewsI
 
 /** Butun ro'yxat: kim qaysi auditoriyaga kiradi. */
 async function people(a: Actor): Promise<(Person & { name: string })[]> {
-  const [roster, staff] = await Promise.all([studentRoster(a), staffPeople()]);
+  const [roster, staff] = await Promise.all([studentRoster(readsAll(a)), staffPeople()]);
   const out = new Map<string, Person & { name: string }>();
   for (const s of roster as (User & { legacyStatus?: string })[])
     if (s.id && (!s.legacyStatus || s.legacyStatus === 'ok'))
@@ -234,11 +234,11 @@ const audTitle = (aud: Audience, courses: { id: string; title: string }[]) =>
         : AUDIENCE_NAME[aud.kind];
 
 export async function announceAdmin(a: Actor, now = Date.now()): Promise<AnnounceAdminView> {
-  administrator(a);
+  await requireHelper(a);
   const [all, courses, groups, old, pushDefault] = await Promise.all([
     rows(),
     courseList(),
-    studentRoster(a)
+    studentRoster(readsAll(a))
       .then((r) => groupsOf(r))
       .catch(() => null),
     readOldNews(now).catch(() => [] as NewsItem[]),
@@ -278,7 +278,9 @@ export async function announceAdmin(a: Actor, now = Date.now()): Promise<Announc
     });
   const order = Object.keys(ANNOUNCE_STATE);
   items.sort((x, y) => order.indexOf(x.state) - order.indexOf(y.state) || y.from - x.from);
-  return { items, courses, groups, pushDefault, now };
+  // 🤝 yordamchi e'lonni saytga chiqaradi, telefonlarga bildirishnoma va o'chirish — administratorda
+  const helper = a.role !== 'admin';
+  return { items, courses, groups, pushDefault: pushDefault && !helper, helper, now };
 }
 
 const audience = z
@@ -333,7 +335,7 @@ async function checkAudience(a: Actor, aud: Audience) {
     );
   if (aud.kind === 'group')
     check(
-      !!aud.id && groupsOf(await studentRoster(a)).some((g) => g.name === aud.id),
+      !!aud.id && groupsOf(await studentRoster(readsAll(a))).some((g) => g.name === aud.id),
       400,
       'Guruhni tanlang.',
     );
@@ -352,7 +354,7 @@ export async function announcePreview(
   raw: unknown,
   now = Date.now(),
 ): Promise<AnnounceReach> {
-  administrator(a);
+  await requireHelper(a);
   const { aud } = z.object({ aud: audience }).strict().parse(raw);
   await checkAudience(a, aud);
   const [list, subs] = await Promise.all([reachOf(a, aud, now), pushSubs()]);
@@ -365,7 +367,7 @@ export async function announcePreview(
   };
 }
 export async function announcePeople(a: Actor, q: string): Promise<AnnouncePerson[]> {
-  administrator(a);
+  await requireHelper(a);
   const plainText = (s: string) => s.toLowerCase().replace(/[‘’ʻʼ'`]/g, '');
   const words = plainText(q.slice(0, 80)).split(/\s+/).filter(Boolean);
   if (!words.length) return [];
@@ -382,8 +384,12 @@ export async function manageAnnouncements(
   image?: Buffer,
   now = Date.now(),
 ): Promise<AnnounceResult> {
-  administrator(a);
+  await requireHelper(a);
   const v = input.parse(raw);
+  if (v.op === 'remove')
+    adminOnly(a, 'E’lonni faqat administrator o‘chiradi. Uni arxivga o‘tkazing.');
+  if (v.op === 'push' || ('push' in v && v.push))
+    adminOnly(a, 'Telefonlarga bildirishnomani faqat administrator yuboradi.');
   if (image) check(imageType(image), 400, 'Faqat PNG, JPEG, WEBP yoki GIF rasm qabul qilinadi.');
   const done = async (id?: string) => ({ ...(await announceAdmin(a, now)), ...(id ? { id } : {}) });
 

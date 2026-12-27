@@ -85,6 +85,8 @@ export type AnnounceAdminView = {
   groups: { name: string; n: number }[] | null;
   /** «Bildirishnomalar» sozlamasi: yangi e'londa belgi oldindan qo'yilganmi */
   pushDefault: boolean;
+  /** administrator yordamchisi: telefonga bildirishnoma va butunlay o'chirish yopiq */
+  helper: boolean;
   now: number;
 };
 export type AnnouncePerson = { id: string; name: string; group: string };

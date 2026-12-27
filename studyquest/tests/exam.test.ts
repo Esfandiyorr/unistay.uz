@@ -91,7 +91,7 @@ Ikki to‘g‘ri javobli
 it('the administrator uploads questions per topic; re-uploading the same text updates instead of duplicating', async () => {
   await expect(
     examAdminAct(ali, { op: 'import', topic: 'm1', text: block(1, 2), replace: false }),
-  ).rejects.toThrow('Administrator');
+  ).rejects.toMatchObject({ status: 403 });
   let r = await examAdminAct(admin, {
     op: 'import',
     topic: 'm1',
@@ -383,7 +383,7 @@ it('certificate: issued only from a complete question set, public check shows on
 
   // bekor qilish: faqat administrator, sababi bilan; yozuv o'chmaydi, holati o'zgaradi
   const off = { op: 'cert-off', id, why: 'Sinov uchun bekor qilindi' };
-  await expect(examAdminAct(ali, off)).rejects.toThrow('Administrator');
+  await expect(examAdminAct(ali, off)).rejects.toMatchObject({ status: 403 });
   await expect(examAdminAct(admin, { ...off, why: 'x' })).rejects.toThrow();
   await expect(examAdminAct(admin, { ...off, id: 'TA-NOPE-0000' })).rejects.toThrow('topilmadi');
   await examAdminAct(admin, off, NOW + 90000);
@@ -601,9 +601,9 @@ it('answers do not leak: while a final is open, practice cannot check its questi
   // administrator 1-mavzuning 2 ta savolini «faqat imtihon uchun» belgilaydi, 2-mavzuni butunlay shunday yuklaydi
   let adm = await examAdmin(admin);
   const [e1, e2] = adm.topics[0].items.map((q) => q.id);
-  await expect(examAdminAct(ali, { op: 'flag', topic: 'm1', id: e1, exam: true })).rejects.toThrow(
-    'Administrator',
-  );
+  await expect(
+    examAdminAct(ali, { op: 'flag', topic: 'm1', id: e1, exam: true }),
+  ).rejects.toMatchObject({ status: 403 });
   await examAdminAct(admin, { op: 'flag', topic: 'm1', id: e1, exam: true });
   await examAdminAct(admin, { op: 'flag', topic: 'm1', id: e2, exam: true });
   await expect(

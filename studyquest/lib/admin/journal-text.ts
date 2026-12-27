@@ -11,6 +11,7 @@ export const JOURNAL_SECTION: Record<string, string> = {
   content: 'Sayt mazmuni',
   library: 'Kutubxona',
   arena: 'Arena',
+  exam: 'Imtihon savollari',
   services: 'Xizmatlar',
   questions: 'Murojaatlar',
   tasks: 'Bugungi ishlar',
@@ -109,8 +110,12 @@ const ACTION: Record<string, string> = {
   saveCourse: 'Kurs saqlandi',
   saveLesson: 'Dars saqlandi',
   saveQuiz: 'Test saqlandi',
+  release: 'Xodimlikdan olindi',
+  'questions:add': 'Imtihon savollari yuklandi',
 };
 const FIELD: Record<string, string> = {
+  '+assistant': '+ Administrator yordamchisi',
+  '-assistant': '− Administrator yordamchisi',
   '+library': '+ Kutubxona mas’uli',
   '-library': '− Kutubxona mas’uli',
   '+executor': '+ Xizmat ijrochisi',

@@ -1,7 +1,8 @@
 import { failure } from '@/lib/server/http';
 import { recordStaffActivity } from '@/lib/server/staff-activity';
 import { journalPlatform } from '@/lib/server/admin/journal';
-import { dutiesOf, isChief } from '@/lib/server/admin/duties';
+import { dutiesOf, isChief, readsAll, requireHelper } from '@/lib/server/admin/duties';
+import { mfaReady } from '@/lib/server/unistay/access';
 import { cmsAccess } from '@/lib/server/cms/access';
 import { moduleOff } from '@/lib/server/admin/gate';
 import { decidePayment, paymentReview } from '@/lib/server/payment-review';
@@ -313,7 +314,7 @@ export async function GET(req: NextRequest) {
     }
     if (req.nextUrl.searchParams.get('view') === 'reminders') {
       // 🔔 «Sayt boshqaruvi → 📢 E'lonlar»dagi eslatmalar boshqaruvi
-      administrator(await actor(req, true));
+      await requireHelper(await actor(req, true));
       return NextResponse.json(await readReminders(), {
         headers: { 'Cache-Control': 'private, no-store' },
       });
@@ -333,11 +334,11 @@ export async function GET(req: NextRequest) {
     if (req.nextUrl.searchParams.get('view') === 'reminderTargets') {
       // 🔔 eslatma kimga: guruhlar va talabalar ro'yxati (administrator)
       const a = await staffActorOf(req);
-      administrator(a);
+      await requireHelper(a);
       const roster = demo()
         ? await ownRoster()
         : standalone()
-          ? await staffRoster(a)
+          ? await staffRoster(readsAll(a))
           : await new Academic(await repository()).roster(a).catch(() => []);
       const count = new Map<string, number>();
       for (const s of roster)
@@ -415,7 +416,7 @@ export async function GET(req: NextRequest) {
     }
     if (req.nextUrl.searchParams.get('view') === 'topicQuizzes') {
       const a = await staffActorOf(req);
-      administrator(a);
+      await requireHelper(a);
       const t = req.nextUrl.searchParams.get('t');
       if (t) {
         check(isMainLesson(t), 404, 'Mavzu topilmadi.');
@@ -511,7 +512,7 @@ export async function GET(req: NextRequest) {
       });
     }
     if (req.nextUrl.searchParams.get('view') === 'videos') {
-      administrator(await staffActorOf(req));
+      await requireHelper(await staffActorOf(req));
       return NextResponse.json(await allVideos(), {
         headers: { 'Cache-Control': 'private, no-store' },
       });
@@ -788,6 +789,8 @@ export async function GET(req: NextRequest) {
     if (state.user) {
       const duties = await dutiesOf(a).catch(() => []);
       if (duties.length) (state.user as { duties?: string[] }).duties = duties;
+      // 🔐 kod ilovasi hali ulanmagan xodim: bo'limlar o'rniga qayerda yoqish ko'rsatiladi
+      if (standalone() && !mfaReady(a)) (state.user as { needMfa?: boolean }).needMfa = true;
       if (a.role === 'admin' && (await isChief(a).catch(() => false)))
         (state.user as { chief?: boolean }).chief = true;
       // 🎨 10.1: kontent vakolatlari («Dizayn va kontent» va tahrirlash tugmasi shu bo'yicha ko'rinadi)
@@ -964,9 +967,10 @@ async function perform(
     if (p.action === 'videos') {
       const a = await staffActor(req);
       const r = await manageVideos(a, p.input);
-      // 📺 yangi video — talabalarga bildirishnoma (sozlamada yoqilgan bo'lsa)
+      // 📺 yangi video — bildirishnoma (sozlamada yoqilgan bo'lsa); yordamchi qo'shgan video telefonlarga yuborilmaydi
       const v = (p.input || {}) as { op?: string; t?: string; title?: string };
-      const topic = v.op === 'add' ? videoTopics().find((x) => x.id === v.t) : undefined;
+      const topic =
+        v.op === 'add' && a.role === 'admin' ? videoTopics().find((x) => x.id === v.t) : undefined;
       if (topic && !(await coursePaid(topic.courseId)) && !topic.closed)
         after(() =>
           videoPush(topic, typeof v.title === 'string' ? v.title.trim() : undefined).catch(

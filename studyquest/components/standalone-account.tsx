@@ -213,7 +213,7 @@ function Qr({ text }: { text: string }) {
 
 function MfaCard({ acc, reload }: { acc: Account; reload: () => Promise<void> }) {
   const L = useL();
-  const { toast } = useApp();
+  const { toast, refresh } = useApp();
   const [setup, setSetup] = useState<{ secret: string; uri: string } | null>(null),
     [codes, setCodes] = useState<string[] | null>(null),
     [code, setCode] = useState(''),
@@ -264,6 +264,8 @@ function MfaCard({ acc, reload }: { acc: Account; reload: () => Promise<void> })
             onClick={() => {
               setCodes(null);
               void reload();
+              // xodim bo'limlari shu zahoti ochilsin
+              void refresh();
             }}
           >
             {L('Yozib oldim', 'I saved them', 'Я сохранил(а)', 'cabinet.i-saved-them.button')}

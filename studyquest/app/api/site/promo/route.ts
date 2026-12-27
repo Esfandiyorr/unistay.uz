@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { staffActor, administrator, check, sameOrigin } from '@/lib/server/auth';
+import { staffActor, check, sameOrigin } from '@/lib/server/auth';
+import { requireHelper } from '@/lib/server/admin/duties';
 import { MAX_IMAGE } from '@/lib/server/site-content';
 import { promoImage } from '@/lib/server/promo';
 import { failure } from '@/lib/server/http';
@@ -17,7 +18,7 @@ export async function POST(req: NextRequest) {
       'Rasm 3 MB dan oshmasin.',
     );
     const a = await staffActor(req);
-    administrator(a);
+    await requireHelper(a);
     const form = await req.formData(),
       file = form.get('file'),
       id = String(form.get('id') || '').slice(0, 64);

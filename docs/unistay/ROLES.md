@@ -69,6 +69,7 @@ Vakolat — asosiy rolga qo‘shimcha beriladigan aniq vazifa. Hech bir vakolat 
 
 | Vakolat | Nimaga kiradi | Nimaga kira olmaydi |
 | --- | --- | --- |
+| Administrator yordamchisi | Kundalik ishlarning ko‘pi: «Yordam xodimi», «Kutubxona mas’uli» va «Moderator» vakolatlari, hamda guruhga qo‘shilish so‘rovlari, e’lon va eslatmalar, reklama oynasi, mavzu testlari va videolari, imtihon savollari, o‘yin katalogi, dizayn va matn qoralamalari | Narx, to‘lov, kurs ochish, xizmat buyurtmalari, hisoblar ro‘yxati, rol va vakolat, bloklash, zaxira, tizim va ball sozlamalari, telefonga bildirishnoma, dizaynni nashr qilish, e’lon, savol va kitobni butunlay o‘chirish |
 | Kutubxona mas’uli | Kutubxona materiallari: qo‘shish, yangilash, nashr, arxiv, material bo‘yicha muammo xabarlari | Talabalar, baholar, to‘lovlar, buyurtmalar |
 | Xizmat ijrochisi | Faqat o‘ziga biriktirilgan buyurtma: yozishma, fayl, holat | Boshqa buyurtmalar, to‘lov cheki, mijoz telefoni va e-pochtasi |
 | Yordam xodimi | Administratorlarga kelgan yoki o‘ziga biriktirilgan savol va xabarlar | Baholar, to‘lovlar, buyurtmalar |
@@ -81,7 +82,8 @@ Vakolat — asosiy rolga qo‘shimcha beriladigan aniq vazifa. Hech bir vakolat 
 - **Bosh administrator** — sayt egasi. Firebase rejimida tasdiqlangan kirish bo‘yicha aniqlanadi. Mustaqil rejimda `STUDYQUEST_ADMIN_UIDS` dagi hisob, u bo‘sh bo‘lsa — birinchi yaratilgan administrator.
 - Administrator rolini berish yoki olish ham faqat bosh administratorda. Oddiy administrator qolgan boshqaruv ishlarini bajaradi.
 - Vakolat har so‘rovda bazadan tekshiriladi. Olinsa, keyingi so‘rovdayoq yopiladi.
-- Mustaqil rejimda vakolat faqat xodim roliga beriladi va ikki bosqichli kirish shart. «Ijrochi» va «Moderator» rollari shu nomdagi vakolatni o‘zi beradi.
+- Mustaqil rejimda bosh administrator oddiy hisobni ham ismi yoki logini bo‘yicha topib vakolat beradi: hisob roli «Moderator»ga o‘tadi. Ikki bosqichli kirish shart: kod ilovasi ulanmaguncha hamma xodim bo‘limlari yopiq. «Ijrochi» va «Moderator» rollari shu nomdagi vakolatni o‘zi beradi. «Xodimlikdan olish» vakolatlarni o‘chiradi va hisobni yana «Foydalanuvchi» qiladi.
+- «Administrator yordamchisi» avtomatik yordamchi (masalan, Claude) ishlatadigan hisob uchun mo‘ljallangan. Shuning uchun undagi amallarning orqaga qaytmaydiganlari serverda yopiq (`requireHelper`, `adminOnly`), qilgan ishlari esa jurnalda o‘z nomi bilan turadi. Sinov: `studyquest/tests/unistay-helper-postgres.test.ts`.
 - Kod: `studyquest/lib/admin/duties.ts`, `studyquest/lib/server/admin/duties.ts`. Sinov: `studyquest/tests/admin-duties.test.ts`.
 
 ## Shaxsiy kabinet (12-topshiriq)

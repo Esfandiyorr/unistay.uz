@@ -1,7 +1,7 @@
 import 'server-only';
 import type { Actor } from '../../types';
 import { ApiError, check } from '../auth';
-import { dutyKey, isChief } from '../admin/duties';
+import { dutyKey, hasDuty, isChief } from '../admin/duties';
 import { requireModule } from '../admin/gate';
 import { mfaReady, mfaRequiredMessage } from '../unistay/access';
 import { standalone } from '../unistay/mode';
@@ -26,6 +26,14 @@ export function permsFrom(cfg: CmsConfig, a: Pick<Actor, 'id' | 'role'>, chief: 
 }
 export async function cmsAccess(a: Actor, cfg?: CmsConfig): Promise<CmsAccess> {
   const chief = await isChief(a);
+  if (!chief && a.role !== 'admin' && (await hasDuty(a, 'assistant'))) {
+    // 🤝 yordamchi: qoralama tayyorlaydi, nashr qilish — administratorda
+    const more = permsFrom(cfg || (await cmsStore().config()), a, false);
+    return {
+      chief,
+      perms: CMS_PERMS.filter((p) => ADMIN_DEFAULT.includes(p) || more.includes(p)),
+    };
+  }
   return {
     chief,
     perms: chief ? [...CMS_PERMS] : permsFrom(cfg || (await cmsStore().config()), a, false),

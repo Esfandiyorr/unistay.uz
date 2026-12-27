@@ -43,6 +43,7 @@ import { setUsage } from './usage';
 import { Dashboard, preloadHome } from './dashboard';
 import { QuestionsNavLink } from './questions-link';
 import { DeskNavLink, useDeskFirst } from './admin/desk-link';
+import { isHelper } from '@/lib/admin/duties';
 import { AuthPanel } from './auth-panel';
 import { isBoSection } from './backoffice/sections';
 import { startEditor } from './cms/editor-switch';
@@ -350,7 +351,8 @@ export function StudyQuest() {
     accountsOn =
       standalone &&
       moduleOn('accounts') &&
-      ['teacher', 'mentor', 'executor', 'moderator', 'admin'].includes(String(role)),
+      // ijrochi va moderatorga foydalanuvchilar ro'yxati ochiq emas (lib/unistay/permissions.ts)
+      ['teacher', 'mentor', 'admin'].includes(String(role)),
     // 🏅 mustaqil rejim: o'qituvchi va administrator uchun «Ballar» (mavzular holati va natijalar)
     pointsOn = standalone && moduleOn('lesson-points') && (role === 'teacher' || role === 'admin'),
     // 📚 16: o'qituvchi o'z kurslarini yozadi, administrator ko'rib chiqadi (modul teacher-courses)
@@ -447,7 +449,7 @@ export function StudyQuest() {
   const tools = (
     <>
       <QuestionsNavLink active={mainView === 'savollar'} />
-      <DeskNavLink active={mainView === 'ishlar'} />
+      <DeskNavLink active={mainView === 'ishlar'} id={id} />
       {(role === 'teacher' || role === 'admin') && teacherOn && (
         <a
           className={view === 'teacher' ? 'active' : ''}
@@ -682,6 +684,8 @@ export function StudyQuest() {
           site={id === 'site'}
           initialSection={isBoSection(id) ? id : undefined}
         />
+      ) : isHelper(user) ? (
+        <DeskPage key={view} sub={'boshqaruv/' + (id || '')} />
       ) : (
         <AuthPanel />
       );

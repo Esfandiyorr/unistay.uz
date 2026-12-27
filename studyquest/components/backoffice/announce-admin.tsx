@@ -167,7 +167,7 @@ export function AnnounceAdmin({ openLive }: { openLive?: () => void }) {
                   </small>
                   <PushLine
                     item={x}
-                    busy={busy}
+                    busy={busy || data.helper}
                     retry={() =>
                       void run({ op: 'push', id: x.id, v: x.v }, 'Bildirishnoma yuborilmoqda.')
                     }
@@ -194,7 +194,7 @@ export function AnnounceAdmin({ openLive }: { openLive?: () => void }) {
                       <Archive size={14} aria-hidden="true" /> Arxivlash
                     </Button>
                   )}
-                  {(x.old || x.state === 'draft' || x.state === 'archived') && (
+                  {!data.helper && (x.old || x.state === 'draft' || x.state === 'archived') && (
                     <Button
                       size="sm"
                       variant="ghost"

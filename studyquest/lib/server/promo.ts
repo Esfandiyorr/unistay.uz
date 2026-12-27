@@ -4,7 +4,8 @@ import { visualPath } from '../site-visuals';
 import { z } from 'zod';
 import type { Actor } from '../types';
 import { PROMO_KINDS, type PromoItem, type PromoKind } from '../promo';
-import { administrator, check } from './auth';
+import { requireHelper } from './admin/duties';
+import { check } from './auth';
 import { markPopSeen, newsLink } from './news';
 import { imageUrl, siteImageRemoval, siteGet, siteUpdate, storeBlob } from './site-content';
 
@@ -63,7 +64,7 @@ const input = z.discriminatedUnion('op', [
 
 /** Administrator: reklama e'lonini qo'shish yoki o'chirish. Yangilangan ro'yxatni (va yangi e'lon id sini) qaytaradi. */
 export async function managePromo(a: Actor, raw: unknown, now = Date.now()) {
-  administrator(a);
+  await requireHelper(a);
   const v = input.parse(raw);
   if (v.op === 'add') {
     const stored = (await siteGet<Record<string, Stored>>('promo')) || {};
@@ -98,7 +99,7 @@ export async function managePromo(a: Actor, raw: unknown, now = Date.now()) {
 
 /** Administrator: e'longa rasm qo'shish yoki almashtirish (baytlar turi serverda tekshiriladi). */
 export async function promoImage(a: Actor, id: string, bytes: Buffer, now = Date.now()) {
-  administrator(a);
+  await requireHelper(a);
   check(ID.test(id), 400, 'E’lon topilmadi.');
   check(await siteGet<Stored>('promo/' + id), 404, 'E’lon topilmadi.');
   const saved = await storeBlob('pr-' + id, bytes, now);

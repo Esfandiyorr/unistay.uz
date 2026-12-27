@@ -31,6 +31,7 @@ import {
 import { STATE_TITLE } from '../../admin/system';
 import { personSections, staffPeople, staffScope } from './duties';
 import { moduleOff } from './gate';
+import { standalone } from '../unistay/mode';
 import { financeOn, referralOn } from '../commerce/on';
 import { financeWork } from '../commerce/work';
 import { caseWork } from '../commerce/cases';
@@ -171,6 +172,22 @@ async function accounts({ a, now }: Ctx): Promise<Draft[]> {
       urgent: late(r.at, now),
     })),
   ];
+}
+/** Guruhga qo'shilish so'rovlari (administrator va yordamchisi). */
+async function groups({ a, now }: Ctx): Promise<Draft[]> {
+  const { groupRequests } = await import('../unistay/course-groups');
+  return (await groupRequests(a)).map((r): Draft => ({
+    key: 'g:' + r.id,
+    section: 'groups',
+    title: 'Guruhga qo‘shilish so‘rovi',
+    detail: who(r.name, r.group),
+    at: r.at,
+    status: 'Tasdiq kutmoqda',
+    next: 'approve',
+    href: '#ishlar/guruhlar',
+    assignable: true,
+    urgent: late(r.at, now),
+  }));
 }
 /** To'lovlar va kursga ruxsat so'rovlari bitta manbadan: bitta talabaning bitta kursi — bitta ish. */
 async function payments({ a, now }: Ctx): Promise<Draft[]> {
@@ -363,6 +380,12 @@ export const SOURCES: {
   { sections: ['questions', 'reports'], module: 'lesson-questions', load: questions },
   { sections: ['messages'], module: 'support', load: messages },
   { sections: ['accounts'], module: 'support', load: accounts },
+  {
+    sections: ['groups'],
+    module: 'course-groups',
+    on: () => standalone() && !moduleOff('course-groups'),
+    load: groups,
+  },
   { sections: ['payments'], module: 'payments', load: payments },
   {
     sections: ['payments'],

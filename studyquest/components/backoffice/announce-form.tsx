@@ -77,7 +77,7 @@ export function AnnounceForm({
     level: (item?.level || 'info') as Level,
     kind: (item?.aud.kind || 'all') as AudienceKind,
     id: item?.aud.id || '',
-    push: item ? !!item.push : view.pushDefault,
+    push: !view.helper && (item ? !!item.push : view.pushDefault),
   }));
   const [people, setPeople] = useState<AnnouncePerson[]>([]);
   // tahrirlashda tanlanganlarning faqat id si bor — ismi serverdan olinadi
@@ -354,17 +354,19 @@ export function AnnounceForm({
           </div>
         )}
         <ImagePick value={image} onChange={setImage} />
-        <label className="lb-check">
-          <input
-            type="checkbox"
-            checked={f.push || !!item?.pushed}
-            disabled={!!item?.pushed}
-            onChange={(e) => set({ push: e.target.checked })}
-          />
-          {item?.pushed
-            ? 'Bildirishnoma yuborilgan — qayta yuborilmaydi'
-            : 'Telefonga bildirishnoma ham yuborilsin (bir marta)'}
-        </label>
+        {!view.helper && (
+          <label className="lb-check">
+            <input
+              type="checkbox"
+              checked={f.push || !!item?.pushed}
+              disabled={!!item?.pushed}
+              onChange={(e) => set({ push: e.target.checked })}
+            />
+            {item?.pushed
+              ? 'Bildirishnoma yuborilgan — qayta yuborilmaydi'
+              : 'Telefonga bildirishnoma ham yuborilsin (bir marta)'}
+          </label>
+        )}
         {error && (
           <p className="error-state" role="alert">
             {error}

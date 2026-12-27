@@ -169,7 +169,8 @@ export async function topicQuizList() {
 
 /** Administrator: mavzu testini saqlash yoki asl holiga qaytarish. */
 export async function manageTopicQuiz(a: Actor, raw: unknown, now = Date.now()) {
-  administrator(a);
+  // kechiktirib: duties.ts shu faylni import qiladi
+  await (await import('./admin/duties')).requireHelper(a);
   const p = quizInput.parse(raw),
     topic = quizTopics().find((x) => x.id === p.t);
   check(topic && topic.count, 404, 'Bu mavzuda test yo‘q (krossvord yoki masala).');

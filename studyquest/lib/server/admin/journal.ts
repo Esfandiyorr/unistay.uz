@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import type { Actor } from '../../types';
 import { siteGet, siteUpdate } from '../site-content';
 import { standalone } from '../unistay/mode';
+import { isStaffRole } from '../../unistay/permissions';
 
 /* 🧾 10: o'zgarishlar jurnali — kim, qachon, qaysi bo'limda, nimani o'zgartirdi.
    site/staffActivity/<vaqt-id>; mustaqil rejimda audit_log jadvaliga ham (u yerdan o'chirib bo'lmaydi).
@@ -106,7 +107,8 @@ const safeId = (v: unknown) =>
 
 export async function journalPlatform(a: Actor, action: string, input: unknown) {
   const section = SECTION[action];
-  if (!section || (a.role !== 'admin' && a.role !== 'teacher')) return;
+  // xodim (administrator, o'qituvchi, yordamchi) amallari yoziladi
+  if (!section || !isStaffRole(a.role)) return;
   const p = (input && typeof input === 'object' ? input : {}) as Record<string, unknown>;
   const op = safeId(p.op);
   const target = ID_KEYS.map((k) => safeId(p[k])).find(Boolean) || '';

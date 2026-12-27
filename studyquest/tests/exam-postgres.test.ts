@@ -38,7 +38,7 @@ const block = (topic: number, n: number) =>
 type Run = { run: string; end: number; items: { id: string }[]; resumed?: boolean };
 
 describe.skipIf(!APP_URL || !OWNER_URL)('08: yakuniy sinov (PostgreSQL)', () => {
-  const admin = who('sinov_admin', 'admin');
+  const admin = { ...who('sinov_admin', 'admin'), mfaReady: true } as Actor;
   const ali = who('sinov_ali');
 
   beforeAll(async () => {

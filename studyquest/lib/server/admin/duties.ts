@@ -4,13 +4,14 @@ import type { Actor } from '../../types';
 import { ApiError, check } from '../auth';
 import { isOwnerIdentity, ownerUids } from '../admin-access';
 import { demo, repository } from '../repository';
-import { siteGet } from '../site-content';
+import { siteGet, siteUpdate } from '../site-content';
 import { standalone } from '../unistay/mode';
 import { isStaffRole } from '../../unistay/permissions';
 import { mfaReady, mfaRequiredMessage } from '../unistay/access';
 import {
   DUTIES,
   sectionsFor,
+  withImplied,
   type Duty,
   type StaffPerson,
   type StaffView,
@@ -39,7 +40,7 @@ export async function dutiesOf(a: Pick<Actor, 'id' | 'role'>): Promise<Duty[]> {
   if (standalone() && !isStaffRole(a.role)) return [];
   const row = await siteGet<DutyRow>('staffDuties/' + dutyKey(a.id));
   const own = row?.uid === a.id ? clean(row.duties) : [];
-  return DUTIES.filter((d) => own.includes(d) || (standalone() && roleDuty(a.role).includes(d)));
+  return withImplied([...own, ...(standalone() ? roleDuty(a.role) : [])]);
 }
 export const dutyMessage = 'Bu bo‘limga ruxsat yo‘q.';
 /** Administrator yoki sanab o'tilgan vakolatlardan bittasi bor xodim. Mustaqil rejimda ikki bosqichli kirish bilan. */
@@ -53,6 +54,12 @@ export async function hasDuty(a: Actor, ...need: Duty[]) {
   if (standalone() && !mfaReady(a)) return false;
   return a.role === 'admin' || (await dutiesOf(a)).some((d) => need.includes(d));
 }
+/** Administrator yoki «Administrator yordamchisi» (kundalik ishlar; orqaga qaytmaydigan amallar administratorda). */
+export const requireHelper = (a: Actor) => requireDuty(a, 'assistant');
+/** requireHelper dan KEYIN: ro'yxatni (kimga atalgan) administrator ko'radigandek o'qish. Yozuvda a.id o'zgarmaydi. */
+export const readsAll = (a: Actor): Actor => (a.role === 'admin' ? a : { ...a, role: 'admin' });
+/** Yordamchiga berilmaydigan amal. */
+export const adminOnly = (a: Actor, text: string) => check(a.role === 'admin', 403, text);
 /** «Bugungi ishlar» ochiladigan xodim: administrator, o'qituvchi yoki vakolatli foydalanuvchi. */
 export async function staffScope(a: Actor) {
   const duties = await dutiesOf(a);
@@ -90,6 +97,8 @@ export async function requireChief(a: Actor) {
 /* ---------- xodimlar ro'yxati va vakolat berish ---------- */
 const STAFF_BASE = ['admin', 'teacher'];
 const STAFF_ALL = [...STAFF_BASE, 'mentor', 'executor', 'moderator'];
+/** Faqat shu sahifada berilgan rollar: vakolati bilan birga qaytarib olinadi. */
+const RELEASABLE = ['moderator', 'executor'];
 type UserRow = {
   id: string;
   uid?: string;
@@ -122,6 +131,7 @@ export async function staffPeople(): Promise<StaffPerson[]> {
         (!chief &&
           u.role === 'admin' &&
           isOwnerIdentity({ uid: String(u.uid || ''), email: u.email, email_verified: true })),
+      ...(standalone() && RELEASABLE.includes(String(u.role)) ? { release: true } : {}),
       v: row?.uid === u.id ? row.v || 0 : 0,
     });
   }
@@ -163,7 +173,39 @@ export async function staffView(a: Actor, q = ''): Promise<StaffView & { found?:
   }
   const view = { chief: await isChief(a), people, me: a.id };
   const term = q.trim().toLowerCase();
-  if (term.length < 2 || standalone()) return view;
+  if (term.length < 2) return view;
+  if (standalone()) {
+    // mustaqil rejim: oddiy hisobni ismi yoki logini bo'yicha topib, xodim qilish (staffAct rolini ham almashtiradi)
+    await requireChief(a);
+    const { query } = await import('../unistay/db');
+    const words = term.split(/\s+/).slice(0, 5);
+    const rows = await query<{
+      id: string;
+      display_name: string;
+      role: string;
+      login: string | null;
+      group_id: string | null;
+    }>(
+      `select id, display_name, role, login, group_id from users
+        where status = 'active' and role = any($1::text[])
+          and (select bool_and(strpos(translate(lower(display_name || ' ' || coalesce(login, '')), $3, ''), w) > 0)
+                 from unnest($2::text[]) w)
+        order by display_name, login limit 20`,
+      [['student', 'independent'], words.map((w) => w.replace(/[‘’ʻʼ'`]/g, '')), "‘’ʻʼ'`"],
+    );
+    return {
+      ...view,
+      found: rows.map((u) => ({
+        id: u.id,
+        name: u.display_name.slice(0, 120),
+        role: u.role,
+        note: [u.login, u.group_id].filter(Boolean).join(' · '),
+        duties: [],
+        chief: false,
+        v: 0,
+      })),
+    };
+  }
   // qidiruv — faqat bosh administrator bosganda: vakolatni oddiy hisobga ham berish mumkin
   await requireChief(a);
   const known = new Set(people.map((p) => p.id));
@@ -182,14 +224,18 @@ export async function staffView(a: Actor, q = ''): Promise<StaffView & { found?:
   return { ...view, found };
 }
 
-const input = z
-  .object({
-    op: z.literal('duties'),
-    uid: z.string().min(1).max(160),
-    duties: z.array(z.enum(DUTIES)).max(DUTIES.length),
-    v: z.number().int().min(0),
-  })
-  .strict();
+const input = z.discriminatedUnion('op', [
+  z
+    .object({
+      op: z.literal('duties'),
+      uid: z.string().min(1).max(160),
+      duties: z.array(z.enum(DUTIES)).max(DUTIES.length),
+      v: z.number().int().min(0),
+    })
+    .strict(),
+  // xodimlikdan olish: vakolatlari o'chadi, hisob yana oddiy foydalanuvchi bo'ladi (mustaqil rejim)
+  z.object({ op: z.literal('release'), uid: z.string().min(1).max(160) }).strict(),
+]);
 export async function staffAct(a: Actor, raw: unknown, now = Date.now()) {
   check(a.role === 'admin', 403, dutyMessage);
   await requireChief(a);
@@ -201,12 +247,25 @@ export async function staffAct(a: Actor, raw: unknown, now = Date.now()) {
     409,
     'Administratorga hamma bo‘lim ochiq — alohida vakolat kerak emas.',
   );
-  check(
-    !standalone() || isStaffRole(String(u!.role)),
-    409,
-    'Avval hisobga xodim rolini bering: vakolat faqat ikki bosqichli kirish yoqilgan xodimga beriladi.',
-  );
+  if (p.op === 'release') {
+    check(
+      standalone() && RELEASABLE.includes(String(u!.role)),
+      409,
+      'Bu hisob rolini «Hisoblar» bo‘limida o‘zgartiring.',
+    );
+    const { changeRole } = await import('../unistay/accounts');
+    await changeRole(a, p.uid, 'student', 'Xodimlikdan olindi');
+    await siteUpdate({ ['staffDuties/' + dutyKey(p.uid)]: null });
+    await journal(a, 'roles', 'release', p.uid);
+    return staffView(a);
+  }
   const duties = clean(p.duties);
+  if (standalone() && !isStaffRole(String(u!.role))) {
+    // oddiy hisob xodimga aylanadi: endi ikki bosqichli kirish yoqilmaguncha xodim bo'limlari yopiq turadi
+    check(duties.length, 409, 'Kamida bitta vakolatni belgilang.');
+    const { changeRole } = await import('../unistay/accounts');
+    await changeRole(a, p.uid, 'moderator', 'Xodim vakolati berildi');
+  }
   const before = clean((await siteGet<DutyRow>('staffDuties/' + dutyKey(p.uid)))?.duties);
   await editRecord<DutyRow>('staffDuties/' + dutyKey(p.uid), p.v, (cur) => ({
     uid: p.uid,

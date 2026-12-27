@@ -48,10 +48,16 @@ export function StaffDuties() {
       setBusy('');
     }
   };
-  const save = async (p: StaffPerson, duties: Duty[]) => {
+  const save = (p: StaffPerson, duties: Duty[]) =>
+    act(p, { op: 'duties', uid: p.id, duties, v: p.v });
+  const release = (p: StaffPerson) =>
+    confirm(
+      `${p.name} xodimlikdan olinsinmi? Vakolatlari o‘chadi, hisobi oddiy foydalanuvchi bo‘lib qoladi.`,
+    ) && void act(p, { op: 'release', uid: p.id });
+  const act = async (p: StaffPerson, body: object) => {
     setBusy(p.id);
     try {
-      const v = await send<View>('/api/admin/staff', { op: 'duties', uid: p.id, duties, v: p.v });
+      const v = await send<View>('/api/admin/staff', body);
       setData(v);
       setFound((f) => f?.filter((x) => x.id !== p.id) || null);
       toast('Saqlandi');
@@ -79,6 +85,7 @@ export function StaffDuties() {
               edit={data.chief && p.role !== 'admin'}
               busy={busy === p.id}
               onSave={(d) => save(p, d)}
+              onRelease={data.chief && p.release ? () => release(p) : undefined}
             />
           ))}
         </ul>
@@ -86,6 +93,10 @@ export function StaffDuties() {
       {data.chief && (
         <section className="bo-card" aria-labelledby="ad-find-title">
           <h3 id="ad-find-title">Yangi xodim</h3>
+          <p className="bo-hint">
+            Hisobni toping, vakolatini belgilab, «Saqlash»ni bosing. Xodimga ikki bosqichli kirish
+            majburiy: u keyingi kirishda telefonidagi kod ilovasini ulaydi.
+          </p>
           <form
             className="ad-search"
             onSubmit={(e) => {
@@ -94,13 +105,13 @@ export function StaffDuties() {
             }}
           >
             <label className="sr-only" htmlFor="ad-find">
-              Hisob nomi
+              Ismi yoki logini
             </label>
             <input
               id="ad-find"
               type="search"
               value={q}
-              placeholder="Hisob nomi bo‘yicha qidiring"
+              placeholder="Ismi yoki logini bo‘yicha qidiring"
               onChange={(e) => setQ(e.target.value)}
             />
             <Button type="submit" variant="outline" disabled={busy === 'search'}>
@@ -128,11 +139,13 @@ function Person({
   edit,
   busy,
   onSave,
+  onRelease,
 }: {
   p: StaffPerson;
   edit: boolean;
   busy: boolean;
   onSave: (d: Duty[]) => void;
+  onRelease?: () => void;
 }) {
   const { data } = useApp();
   const [duties, setDuties] = useState<Duty[]>(p.duties);
@@ -143,12 +156,17 @@ function Person({
         <ShieldCheck size={18} aria-hidden="true" />
         <span>
           <b>{p.name}</b>
-          <small>{roleTitle(p)}</small>
+          <small>{[roleTitle(p), p.note].filter(Boolean).join(' · ')}</small>
         </span>
         {edit && changed && (
           <Button size="sm" disabled={busy} onClick={() => onSave(duties)}>
             <Save size={15} />
             Saqlash
+          </Button>
+        )}
+        {onRelease && !changed && (
+          <Button size="sm" variant="ghost" disabled={busy} onClick={onRelease}>
+            Xodimlikdan olish
           </Button>
         )}
       </div>

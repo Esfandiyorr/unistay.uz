@@ -251,6 +251,7 @@
 }
 .ad-duties label > span {
   display: grid;
+  align-content: start;
   gap: 2px;
 }
 .ad-duties small {

@@ -250,8 +250,10 @@ describe.skipIf(!APP_URL || !OWNER_URL)('10: boshqaruv (PostgreSQL)', () => {
     const give = (uid: string, duties: string[], v = 0, by = chief) =>
       staffAct(by, { op: 'duties', uid, duties, v }, NOW);
     const p = async () => (await staffView(chief)).people.find((x) => x.id === doer.id)!;
-    // ikki bosqichli kirishi yo'q talabaga vakolat berilmaydi; oddiy administrator ham bera olmaydi
-    await expect(give(ali.id, ['library'])).rejects.toMatchObject({ status: 409 });
+    // oddiy hisobga bo'sh vakolat saqlanmaydi (vakolat berilsa xodimga aylanadi: unistay-helper-postgres.test.ts);
+    // oddiy administrator vakolat bera olmaydi
+    await expect(give(ali.id, [])).rejects.toMatchObject({ status: 409 });
+    await expect(give(ali.id, ['library'], 0, admin2)).rejects.toMatchObject({ status: 403 });
     await expect(give(doer.id, ['library'], 0, admin2)).rejects.toMatchObject({ status: 403 });
     const r = await Promise.allSettled([give(doer.id, ['library']), give(doer.id, ['moderator'])]);
     expect(r.map((x) => x.status).sort()).toEqual(['fulfilled', 'rejected']);
