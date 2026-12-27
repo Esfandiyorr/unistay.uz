@@ -308,7 +308,7 @@ export function StudyQuest() {
   if ((loading && !data) || !settled)
     return (
       <div className="app-loading">
-        <Wordmark className="loading-logo" width={220} height={84} />
+        <Wordmark className="loading-logo" width={220} height={108} />
         <div className="loading-line" />
       </div>
     );
@@ -867,7 +867,7 @@ export function StudyQuest() {
         <aside className={'sidebar ' + (menu ? 'open' : '')}>
           <div className="side-head">
             <a className="sq-brand" href="#home">
-              <Wordmark className="brand-wordmark" width={160} height={61} />
+              <Wordmark className="brand-wordmark" width={160} height={78} />
               {layout === 'side' && <BrandMark className="brand-mini" width={36} height={36} />}
             </a>
             {layout === 'side' && (

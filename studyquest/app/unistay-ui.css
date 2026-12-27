@@ -1,4 +1,4 @@
-/* 🎨 Unistay — yangi ko'rinish: och lavanda fon, oq yumaloq kartalar (yengil soya), binafsha gradient faqat bosh
+/* 🎨 Unistay — yangi ko'rinish: och qaymoq fon, oq yumaloq kartalar (yengil soya), binafsha gradient faqat bosh
    sahifa bannerida, bir xil uslubdagi chiziqli ikonkalar. Sahifalar tuzilishi o'zgarmaydi — bu fayl faqat ko'rinishni
    yangilaydi (layout.tsx da eng oxirida ulanadi). */
 
@@ -11,6 +11,10 @@
   --line-strong: #6d4fc230;
   --soft-violet: #efe9ff;
   --shadow: 0 1px 2px #2e10650a, 0 12px 30px -22px #2e106552;
+}
+:root:not(.dark, [data-skin], [data-design]) {
+  --page: #fcfaf5;
+  --surface-soft: #faf8f2;
 }
 .dark {
   --page: #14121f;

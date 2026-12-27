@@ -1,10 +1,10 @@
 'use client';
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { X } from 'lucide-react';
+import { X, UserRound, LockKeyhole, ArrowRight } from 'lucide-react';
 import { invited } from './invite-link';
 import { tr } from '@/lib/points';
 import type { Lang } from '@/lib/types';
-import { LoginArt } from './cms/brand';
+import { LoginBody, type LoginStep } from './login-body';
 import { useApp } from './provider';
 import type { Vars } from '@/lib/cms/runtime';
 import { LINK_HASH } from './link-hash';
@@ -19,7 +19,15 @@ import { settingsPath } from './nav';
 
 type Step = 'login' | 'mfa' | 'forgot' | 'signup';
 
-function Frame({ onClose, children }: { onClose?: () => void; children: ReactNode }) {
+function Frame({
+  onClose,
+  children,
+  step,
+}: {
+  onClose?: () => void;
+  children: ReactNode;
+  step: LoginStep;
+}) {
   const { lang, setLang } = useApp();
   const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
     tr(lang, uz, en, ru, key, vars);
@@ -65,13 +73,16 @@ function Frame({ onClose, children }: { onClose?: () => void; children: ReactNod
           ))}
         </div>
       </header>
-      <div className="la-column">
-        <h1 className="la-brand">
-          unistay<span className="la-uz">.uz</span>
-        </h1>
-        <LoginArt />
+      <LoginBody
+        step={step}
+        brand={
+          <>
+            unistay<span className="la-uz">.uz</span>
+          </>
+        }
+      >
         {children}
-      </div>
+      </LoginBody>
     </main>
   );
 }
@@ -286,7 +297,7 @@ export function StandaloneLogin({ onClose }: { onClose?: () => void }) {
   };
   if (step === 'mfa')
     return (
-      <Frame onClose={onClose}>
+      <Frame onClose={onClose} step={step}>
         <form className="la-form" onSubmit={submitCode} noValidate data-step="mfa">
           <p className="la-hint">
             {L(
@@ -335,7 +346,7 @@ export function StandaloneLogin({ onClose }: { onClose?: () => void }) {
     );
   if (step === 'signup')
     return (
-      <Frame onClose={onClose}>
+      <Frame onClose={onClose} step={step}>
         <form className="la-form" onSubmit={submitSignup} noValidate data-step="signup">
           <p className="la-hint">
             {L(
@@ -480,7 +491,7 @@ export function StandaloneLogin({ onClose }: { onClose?: () => void }) {
     );
   if (step === 'forgot')
     return (
-      <Frame onClose={onClose}>
+      <Frame onClose={onClose} step={step}>
         <form className="la-form" onSubmit={submitForgot} noValidate data-step="forgot">
           <p className="la-hint">
             {L(
@@ -544,34 +555,40 @@ export function StandaloneLogin({ onClose }: { onClose?: () => void }) {
       </Frame>
     );
   return (
-    <Frame onClose={onClose}>
+    <Frame onClose={onClose} step={step}>
       <form className="la-form" onSubmit={submit} noValidate data-step="login">
         <div className="la-fields">
           <label className="la-sr" htmlFor="us-login">
             {L('Login', 'Login', 'Логин', 'login.login.label')}
           </label>
-          <input
-            id="us-login"
-            className="la-input"
-            autoComplete="username"
-            autoCapitalize="none"
-            spellCheck={false}
-            placeholder={L('Login', 'Login', 'Логин', 'login.login.placeholder')}
-            value={login}
-            onChange={(e) => setLogin(e.target.value)}
-          />
+          <div className="la-field">
+            <UserRound size={19} aria-hidden="true" />
+            <input
+              id="us-login"
+              className="la-input"
+              autoComplete="username"
+              autoCapitalize="none"
+              spellCheck={false}
+              placeholder={L('Login', 'Login', 'Логин', 'login.login.placeholder')}
+              value={login}
+              onChange={(e) => setLogin(e.target.value)}
+            />
+          </div>
           <label className="la-sr" htmlFor="us-password">
             {L('Parol', 'Password', 'Пароль', 'login.password-2.label')}
           </label>
-          <input
-            id="us-password"
-            className="la-input"
-            type="password"
-            autoComplete="current-password"
-            placeholder={L('Parol', 'Password', 'Пароль', 'login.password-2.placeholder')}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-          />
+          <div className="la-field">
+            <LockKeyhole size={19} aria-hidden="true" />
+            <input
+              id="us-password"
+              className="la-input"
+              type="password"
+              autoComplete="current-password"
+              placeholder={L('Parol', 'Password', 'Пароль', 'login.password-2.placeholder')}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+          </div>
         </div>
         {error && (
           <p role="alert" className="la-error">
@@ -582,6 +599,7 @@ export function StandaloneLogin({ onClose }: { onClose?: () => void }) {
           {busy
             ? L('Kirilmoqda…', 'Signing in…', 'Вход…', 'login.signing-in.button')
             : L('Kirish', 'Log in', 'Войти', 'login.log-in-3.button')}
+          {!busy && <ArrowRight size={19} aria-hidden="true" />}
         </button>
       </form>
       <button type="button" className="la-link" onClick={() => go('forgot')}>
@@ -723,9 +741,10 @@ export function StandaloneLink() {
       setBusy(false);
     }
   };
-  const first = link.current?.kind === 'taklif';
+  const first = link.current?.kind === 'taklif',
+    reset = link.current?.kind === 'tiklash';
   return (
-    <Frame>
+    <Frame step={state === 'mfa' ? 'mfa' : reset ? 'forgot' : 'welcome'}>
       {state === 'checking' && (
         <p className="la-hint" role="status">
           {L(

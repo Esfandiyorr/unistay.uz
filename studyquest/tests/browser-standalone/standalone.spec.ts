@@ -4854,3 +4854,165 @@ test('25: rollar — har hisob faqat o‘z amalini bajaradi; xodim ikkinchi bosq
   expect((await ask(who.ustoz, acts[3][0], acts[3][1])).status).toBe(200);
   expect(await names(who.kutayotgan!)).toContain(who.tasdiqlangan!.name);
 });
+
+/* ───────────── Kirish oynasi (asl dizayn): xona rasmi, to'rt qadam, uch til, qorong'i rejim ───────────── */
+test('kirish oynasi — telefon va kompyuterda sig‘adi; ro‘yxatdan o‘tish → chiqish → xato parol → kirish → parolni unutish → tiklash havolasi → ikki bosqichli kirish', async ({
+  page,
+  browser,
+}) => {
+  // xodim: ikki bosqichli kirish yoqilgan hisob
+  const own = await browser.newContext();
+  const staff = await own.newPage();
+  const who = { login: 'kirish.' + hex(), password: 'xodim-parol-' + hex() };
+  cli(['--login', who.login, '--name', 'Xodim Sinovov', '--role', 'moderator'], who.password);
+  await signInAs(staff, who);
+  await expect(staff.locator('aside.sidebar')).toBeVisible();
+  const secret = (await call(staff, '/api/auth/mfa', 'PUT')).json.secret as string;
+  const on = await call(staff, '/api/auth/mfa', 'PATCH', { code: totp(base32Decode(secret)) });
+  expect(on.status, on.text).toBe(200);
+  await own.close();
+
+  await page.goto('/#login');
+  const h1 = page.getByRole('heading', { level: 1 });
+  const step = (s: string) => page.locator(`form[data-step="${s}"]`);
+  /** hamma ekran va til: yon tomonga surilmaydi, tugma va maydonlar ko'rinadi, rasm yozuvni bosmaydi */
+  const fits = async (name: string) => {
+    for (const [w, h] of [
+      [1440, 900],
+      [1024, 768],
+      [820, 1180],
+      [390, 844],
+      [360, 640],
+      [844, 390],
+    ]) {
+      await page.setViewportSize({ width: w, height: h });
+      for (const dark of [false, true]) {
+        await page.evaluate((d) => document.documentElement.classList.toggle('dark', d), dark);
+        for (const lang of ['O‘zbekcha', 'English', 'Русский']) {
+          await page.getByRole('button', { name: lang, exact: true }).click();
+          const at = `${name} ${w}x${h} ${lang} ${dark ? 'tun' : 'kun'}`;
+          const bad = await page.evaluate(() => {
+            const out: string[] = [];
+            if (document.documentElement.scrollWidth > innerWidth + 1) out.push('yon surilish');
+            for (const e of document.querySelectorAll('.la-asl :is(h1, input, button, p)')) {
+              const r = e.getBoundingClientRect();
+              if (r.width && (r.left < 0 || r.right > innerWidth + 1))
+                out.push('chetdan chiqqan: ' + e.className);
+              if (r.width && e.scrollWidth > e.clientWidth + 1 && e.tagName !== 'INPUT')
+                out.push('matn sig‘magan: ' + e.className);
+            }
+            const top = document.querySelector('.la-top')!.getBoundingClientRect();
+            const logo = [...document.querySelectorAll('.la-logo')]
+              .map((e) => e.getBoundingClientRect())
+              .find((r) => r.width)!;
+            if (logo.top + scrollY < top.bottom + scrollY - 1)
+              out.push('logotip tepadagi qatorga tegdi');
+            return out;
+          });
+          expect(bad, at).toEqual([]);
+        }
+      }
+      await page.evaluate(() => document.documentElement.classList.remove('dark'));
+      await page.getByRole('button', { name: 'O‘zbekcha', exact: true }).click();
+    }
+    await page.setViewportSize({ width: 390, height: 844 });
+  };
+
+  await expect(h1).toHaveText('Xush kelibsiz!');
+  const room = page.locator('.la-room');
+  await expect(room).toBeVisible();
+  await expect
+    .poll(() => room.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth))
+    .toBeGreaterThan(0);
+  await expect(page.locator('.la-logo:visible')).toHaveAttribute(
+    'alt',
+    'UniStay — Biz bilan qoling',
+  );
+  await fits('kirish');
+
+  // ro'yxatdan o'tish
+  await page.getByRole('button', { name: 'Hisobingiz yo‘qmi? Ro‘yxatdan o‘ting' }).click();
+  await expect(h1).toHaveText('Ro‘yxatdan o‘tish');
+  await fits('royxat');
+  const me = { login: 'yangi.' + hex(), password: 'yangi-parol-' + hex() };
+  await page.locator('#us-first').fill('Sinov');
+  await page.locator('#us-last').fill('Kirishov');
+  await page.locator('#us-new-login').fill(me.login);
+  await page.locator('#us-new-password').fill(me.password);
+  await page.locator('#us-repeat').fill(me.password + 'x');
+  await page.locator('button.la-submit').click();
+  await expect(page.locator('p.la-error')).toContainText('Parollar bir xil emas');
+  await page.locator('#us-repeat').fill(me.password);
+  await page.locator('button.la-submit').click();
+  await expect(page.locator('.la-page')).toHaveCount(0);
+  await expect.poll(() => userId(me.login).catch(() => '')).not.toBe('');
+
+  // chiqish → xato parol → to'g'ri parol
+  await page.context().clearCookies();
+  await signInAs(page, { ...me, password: 'boshqa-parol-1' });
+  await expect(page.locator('p.la-error')).toContainText('Login yoki parol noto‘g‘ri');
+  await page.locator('#us-password').fill(me.password);
+  await page.locator('#us-password').press('Enter');
+  await expect(page.locator('.la-page')).toHaveCount(0);
+
+  // parolni unutish (pochta ulanmagan) va orqaga
+  await page.context().clearCookies();
+  await page.goto('/#login');
+  await page.reload();
+  await page.getByRole('button', { name: 'Parolni unutdingizmi?' }).click();
+  await expect(h1).toHaveText('Parolni tiklash');
+  await fits('unutdim');
+  await page.getByRole('button', { name: 'Kirishga qaytish' }).click();
+  await expect(step('login')).toBeVisible();
+
+  // tiklash havolasi: administrator beradi, odam yangi parol qo'yadi — eski parol va havola boshqa ishlamaydi
+  const boss = { login: 'kirish.admin.' + hex(), name: 'Admin Sinovov' };
+  const office = await browser.newContext();
+  const desk = await office.newPage();
+  await staffIn(desk, boss.login, boss.name, 'admin');
+  const meId = await userId(me.login);
+  const given = await call(desk, '/api/accounts', 'POST', { action: 'link', userId: meId });
+  expect(given.status, given.text).toBe(200);
+  const resetHash = /#tiklash=[A-Za-z0-9_-]{20,}/.exec(given.text)![0];
+  await office.close();
+  await page.goto('about:blank');
+  await page.goto('/' + resetHash);
+  await expect(page.locator('form[data-link="password"]')).toBeVisible();
+  await expect(h1).toHaveText('Parolni tiklash');
+  await fits('havola');
+  const fresh = 'tiklangan-parol-' + hex();
+  await page.locator('#us-new').fill(fresh);
+  await page.locator('#us-repeat').fill(fresh + 'x');
+  await page.locator('button.la-submit').click();
+  await expect(page.locator('p.la-error')).toContainText('Parollar mos kelmadi');
+  await page.locator('#us-repeat').fill(fresh);
+  await page.locator('button.la-submit').click();
+  await expect(page.locator('.la-page')).toHaveCount(0);
+  await page.context().clearCookies();
+  await page.goto('about:blank');
+  await page.goto('/' + resetHash);
+  await expect(page.locator('[data-link="bad"]')).toBeVisible();
+  await expect(page.locator('.la-room')).toBeVisible();
+  await page.goto('about:blank');
+  await signInAs(page, me);
+  await expect(page.locator('p.la-error')).toContainText('Login yoki parol noto‘g‘ri');
+
+  // ikki bosqichli kirish: xato kod o'tmaydi, to'g'risi o'tadi
+  await page.locator('#us-login').fill(who.login);
+  await page.locator('#us-password').fill(who.password);
+  await page.locator('button.la-submit').click();
+  await expect(step('mfa')).toBeVisible();
+  await expect(h1).toHaveText('Kirishni tasdiqlash');
+  await fits('kod');
+  const good = totp(base32Decode(secret), Date.now() + 30_000);
+  await step('mfa')
+    .locator('input')
+    .fill(good === '000000' ? '111111' : '000000');
+  await page.locator('button.la-submit').click();
+  await expect(page.locator('p.la-error')).toBeVisible();
+  await step('mfa')
+    .locator('input')
+    .fill(totp(base32Decode(secret), Date.now() + 30_000));
+  await page.locator('button.la-submit').click();
+  await expect(page.locator('.la-page')).toHaveCount(0);
+});

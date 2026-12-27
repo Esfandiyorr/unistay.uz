@@ -510,7 +510,7 @@ export const BRAND: By<{
   logoNames: { light: string; dark: string; mark: string };
   download: string;
   colors: string;
-  colorNames: Record<'green' | 'gold' | 'violet' | 'blue' | 'amber', string>;
+  colorNames: Record<'ink' | 'orange' | 'slogan' | 'green' | 'amber', string>;
   sections: LegalSection[];
 }> = {
   uz: {
@@ -525,11 +525,11 @@ export const BRAND: By<{
     download: 'Yuklab olish (SVG)',
     colors: 'Ranglar',
     colorNames: {
-      green: 'Yashil — logotip yozuvi',
-      gold: 'Oltin — shior',
-      violet: 'Binafsha — belgi',
-      blue: 'Ko‘k — belgi',
-      amber: 'Sariq — belgidagi chiziq',
+      ink: 'To‘q yashil — logotip yozuvi',
+      orange: 'To‘q sariq — logotipdagi chiziq',
+      slogan: 'Kulrang yashil — shior',
+      green: 'Yashil — belgi',
+      amber: 'Sariq — belgidagi tom',
     },
     sections: [
       {
@@ -572,11 +572,11 @@ export const BRAND: By<{
     download: 'Скачать (SVG)',
     colors: 'Цвета',
     colorNames: {
-      green: 'Зелёный — надпись логотипа',
-      gold: 'Золотой — девиз',
-      violet: 'Фиолетовый — знак',
-      blue: 'Синий — знак',
-      amber: 'Жёлтый — линия на знаке',
+      ink: 'Тёмно-зелёный — надпись логотипа',
+      orange: 'Оранжевый — линия логотипа',
+      slogan: 'Серо-зелёный — девиз',
+      green: 'Зелёный — знак',
+      amber: 'Жёлтый — крыша на знаке',
     },
     sections: [
       {
@@ -619,11 +619,11 @@ export const BRAND: By<{
     download: 'Download (SVG)',
     colors: 'Colours',
     colorNames: {
-      green: 'Green — the logo lettering',
-      gold: 'Gold — the tagline',
-      violet: 'Violet — the mark',
-      blue: 'Blue — the mark',
-      amber: 'Amber — the line on the mark',
+      ink: 'Dark green — the logo lettering',
+      orange: 'Orange — the line in the logo',
+      slogan: 'Grey green — the tagline',
+      green: 'Green — the mark',
+      amber: 'Amber — the roof on the mark',
     },
     sections: [
       {
@@ -654,10 +654,10 @@ export const BRAND: By<{
   },
 };
 export const BRAND_COLORS = {
+  ink: '#062B1E',
+  orange: '#E94A0A',
+  slogan: '#4C665C',
   green: '#1E5B2B',
-  gold: '#B9800F',
-  violet: '#7C3AED',
-  blue: '#2563EB',
   amber: '#FBBF24',
 } as const;
 

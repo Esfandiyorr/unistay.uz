@@ -86,7 +86,7 @@ export function DaftarNav({
   return (
     <>
       <a className="daftar-brand" href="#home">
-        <Wordmark width={120} height={46} alt="Unistay" />
+        <Wordmark width={120} height={59} alt="Unistay" />
       </a>
       <nav className="daftar-nav" aria-label="Menyu" ref={nav}>
         <div className="daftar-ruler" aria-hidden="true" ref={ruler}>

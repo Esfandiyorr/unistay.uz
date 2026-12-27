@@ -45,6 +45,7 @@ const C = 'components/';
 export const FILES = {
   [C + 'shell.tsx']: 'menu',
   [C + 'standalone-login.tsx']: 'login',
+  [C + 'login-body.tsx']: 'login',
   [C + 'standalone-account.tsx']: 'cabinet',
   [C + 'force-password.tsx']: 'cabinet',
   [C + 'change-password.tsx']: 'cabinet',
@@ -220,6 +221,7 @@ export const SECTIONS = {
   [C + 'legacy-auth.tsx#LegacyAuthPanel']: S('login', 'Kirish oynasi'),
   [C + 'legacy-auth.tsx#GuestInfo']: S('login', 'Mehmon sifatida ko‘rish'),
   [C + 'standalone-login.tsx']: S('login', 'Login va parol bilan kirish'),
+  [C + 'login-body.tsx']: S('login', 'Kirish oynasi'),
   [C + 'standalone-login.tsx#StandaloneLink']: S('login', 'Bir martalik havola'),
   [C + 'standalone-account.tsx#PasswordCard']: S('cabinet', 'Parolni almashtirish'),
   [C + 'standalone-account.tsx#MfaCard']: S('cabinet', 'Ikki bosqichli kirish'),
