@@ -152,6 +152,10 @@ describe('qoidalar va nomlar', () => {
     expect(uz).toContain('bir-biriga narsa sota olmaydi');
     expect(en).toContain('users cannot add listings or sell to each other');
     expect(ru).toContain('Пользователи пока не могут размещать объявления');
+    // egasining qarori: mahsulot olishda ko'riladi va qaytarilmaydi
+    expect(uz).toContain('qaytarib olinmaydi');
+    expect(en).toContain('cannot be returned');
+    expect(ru).toContain('возврату не подлежит');
     for (const x of ['ikki tomon', 'sotuvchi cheklanadi', 'komissiya olmaydi', 'kafolat bermaydi'])
       expect(uz).not.toContain(x);
     // savdo hammaga ochilsa, boshqa matn chiqadi (va tasdiq qayta so'raladi)

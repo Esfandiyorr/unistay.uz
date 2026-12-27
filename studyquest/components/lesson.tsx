@@ -40,6 +40,7 @@ import { NativeSurface } from './native-surface';
 import { ReadingTools } from './reading-tools';
 import { TopicVideoButton } from './topic-video';
 import { AskButton } from './lesson-ask';
+import { OfflineButton } from './offline/save';
 import { usePlaceSaver } from './resume';
 import { useMistakeRecorder } from './mistake-recorder';
 import { usePremium } from './premium';
@@ -543,6 +544,8 @@ function OriginalLessonView({ id, at }: { id: string; at?: number }) {
             !!premium?.state.active
           }
         />
+        {/* 📥 24: internetsiz o'qish uchun nusxa */}
+        <OfflineButton lesson={id} title={meta.title} />
         {/* 💬 08: o'qituvchiga savol — kurs, mavzu va joriy slayd biriktiriladi */}
         <AskButton
           lesson={id}

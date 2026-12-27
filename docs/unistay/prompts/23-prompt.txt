@@ -1,0 +1,69 @@
+23-PROMPT — Life AI va haftalik shaxsiy reja
+
+UniStay · unistay.uz · Esfandiyorr/Tadbirkorlik-asoslari
+Ishchi tarmoq — claude/bold-hypatia-4zksoh. Avval joriy kod, saqlanmagan
+ishlar, AGENTS.md hamda docs/unistay/ ichidagi STATUS.md, UZCLOUD.md,
+ROLES.md va prompts/11-25-asos.md ni o‘qi. 535db60 — tayanch holat. Yangi
+ishlarni saqla. Mavjud yechimni top, qisqa reja tuz va faqat shu
+bosqichni kodda bajar.
+
+Faqat UzCloud mustaqil rejimi, Next.js va PostgreSQL 16 bilan ishla.
+Firebase ishlatma, eski hisoblarni import qilma. Baza o‘zgarishini yangi
+migratsiyada yoz. Eski migratsiyani tahrirlama. Yangi bo‘limni
+studyquest/lib/unistay/modules.ts da avval yopiq qoldir, sinovda alohida
+yoq. O‘chiq modul menyu, URL va API orqali ochilmasin. Har so‘rovda
+ruxsatni serverda tekshir. Hisoblar, narxlar, ball, baho, reyting va
+dizayn tanlovini saqla.
+
+Hamma «foydalanuvchi» bo‘lib ro‘yxatdan o‘tadi. Kurs ixtiyoriy. Kursga
+kirmagan odam ham boshqa ochiq xizmatlardan foydalanadi. Guruh faqat kurs
+ichida butun sayt uchun bitta ro‘yxatdan tanlanadi yoki «Guruhim yo‘q»
+belgilanadi. Bitta odamda ko‘pi bilan bitta tasdiqlangan guruh bor.
+Guruh, kursga yozilish va pullik kirish huquqini alohida tekshir.
+O‘qituvchi faqat o‘ziga biriktirilgan guruhlarni ko‘rsin.
+
+Maqsad
+Odam o‘zi tanlagan maqsadga kichik qadamlar bilan yetsin. Reja o‘qish
+bosqichi yoki guruhga bog‘lanmasin.
+
+Vazifa
+1. life-ai modulini avval tayyor shablonlar bilan ishlat. «Kasbni
+o‘rganish», «Kichik biznesni boshlash», «Grantga tayyorlanish», «Til
+o‘rganish» yoki erkin maqsad tanlansin. Boshlanish sanasi, yakun muddati,
+haftalik bo‘sh vaqt va qulay kunlar yetarli. Universitet, kurs yoki
+guruhni majburiy so‘rama.
+2. Bir haftalik reja, bir necha oylik yo‘l yoki xohlovchi uchun 1–4
+yillik reja ber. Maqsadni bosqichlarga ajrat. Har haftada 1–3 ta aniq
+vazifa, taxminiy vaqt, kerakli resurs va «Bajarildi» mezoni bo‘lsin.
+Vazifalar jami foydalanuvchi belgilagan vaqtdan oshmasin.
+3. Masalan, «Birinchi mahsulotimni sinash» uchun ikki soatli hafta —
+muammoni yozish 20 daqiqa, uchta suhbat 60 daqiqa, xarajatlarni hisoblash
+40 daqiqa. Ikki soat yetmasa vazifalarni keyingi haftaga bo‘l. Mos kurs,
+kitob, mentor yoki grantga faqat modul ochiq va foydalanuvchiga ruxsat
+bo‘lsa havola ber.
+4. «Bugun»ga bitta eng yaqin qadamni, kabinetga to‘liq rejani joyla.
+Bajarish, keyinga surish, tahrirlash, tanaffus va reja arxivi bo‘lsin.
+O‘tgan vazifalar avtomatik jarima, XP yoki fan bahosini o‘zgartirmasin.
+Eslatma ixtiyoriy bo‘lsin, dars muddatlari bilan takrorlanmasin.
+5. 22-bosqich tayyor va rozilik bo‘lsa AI faqat shablonni moslashtirishga
+yordam bersin. O‘zgarishdan oldin eski va taklif qilingan reja yonma-yon
+ko‘rinsin. Foydalanuvchi tasdiqlamaguncha rejasini almashtirma. Maqsad,
+qaydlar va bajarish tarixi shaxsiy bo‘lsin. Mentorga faqat egasi tanlagan
+qism, ruxsati bor muddatda ochilsin.
+
+Sinov
+Kursi yo‘q odamga birinchi rejani tashqi xizmatsiz tuz. Haftalik vaqtni
+120 dan 60 daqiqaga tushir. Tugallangan ish saqlansin, kelgusi vazifalar
+qayta taqsimlansin. Tanaffusda eslatma kelmasin. Rozilik bekor qilinganda
+ham avvalgi mahalliy reja ishlasin.
+
+Yakun
+Matnlarni «Dizayn va kontent» orqali o‘zbek, ingliz va rus tillarida
+boshqar. Telefon va kompyuterda asl hamda «Daftar» dizaynini, yorug‘ va
+tungi rejimni tekshir. Sun’iy hisoblar bilan tegishli avtomatik
+sinovlarni bajar. Sir va shaxsiy ma’lumotni oshkor qilma. Tasdiqsiz jonli
+saytni o‘zgartirma, haqiqiy pul olma va tashqi xizmat ulama.
+STATUS.md ni yangila. Natija, sinov dalili, tekshirilmagan joy va ortga
+qaytish usulini oddiy o‘zbekchada yoz. Server uchun loyihaga mos bitta
+xavfsiz tekshiruv buyrug‘i va saytda qayerni bosib tekshirishimni
+ko‘rsat. Keyingi bosqichga o‘tma.

@@ -12,6 +12,7 @@ import {
   IdCard,
   GraduationCap,
   LibraryBig,
+  ListChecks,
   MessageCircleQuestion,
   PackageCheck,
   Store,
@@ -55,6 +56,7 @@ const ICONS: Record<HomeFact['kind'], LucideIcon> = {
   share: Banknote,
   bonus: TicketPercent,
   market: Store,
+  life: ListChecks,
   grant: Globe2,
   passport: IdCard,
   order: PackageCheck,
@@ -260,6 +262,14 @@ function view(f: HomeFact, lang: Lang, card: boolean): View {
         ),
         href: 'bozor/xabarlar',
         icon: ['market', '🛍'],
+      };
+    case 'life':
+      return {
+        value: f.done + ' / ' + f.total,
+        label: L('Shu haftalik reja', 'This week’s plan', 'План на неделю', 'home.fact-plan.label'),
+        of: L('Bajarilgan vazifalar', 'Tasks done', 'Выполнено задач', 'home.fact-plan.text'),
+        href: 'reja',
+        icon: ['plan', '🎯'],
       };
     case 'grant':
       return {

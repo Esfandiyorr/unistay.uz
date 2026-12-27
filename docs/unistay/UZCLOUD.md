@@ -203,7 +203,15 @@ docker compose build
 docker compose up -d
 ```
 
-Agar yangi versiya bazaga yangi migratsiya qo‘llagan bo‘lsa, eski kod uni tanimaydi va migratsiya bosqichi to‘xtaydi. Bunday holatda eski versiyani bo‘sh bazaga zaxiradan tiklang (7-bo‘lim, «Tiklash»). Arxiv faqat o‘z versiyasidagi migratsiyalar bilan tiklanadi.
+Agar yangi versiya bazaga yangi migratsiya qo‘llagan bo‘lsa, eski kod uni tanimaydi va migratsiya bosqichi to‘xtaydi. Migratsiya faqat **yangi jadval** qo‘shgan bo‘lsa (`0021`, `0022` shunday), ma’lumot yo‘qotmasdan qaytish mumkin: eski kodga yangi migratsiya fayllari qo‘shiladi.
+
+```sh
+git checkout <oldingi-commit>
+git checkout <yangi-commit> -- studyquest/db/migrations
+cd deploy/uzcloud && docker compose build migrate && docker compose up -d
+```
+
+`53b27c3` uchun bu yo‘l mahalliy mashqda o‘tdi (`CHIQARISH.md`, 4-bo‘lim). Boshqa hollarda eski versiya bo‘sh bazaga zaxiradan tiklanadi (7-bo‘lim, «Tiklash»), bunda zaxiradan keyingi yozuvlar yo‘qoladi. Arxiv faqat o‘z versiyasidagi migratsiyalar bilan tiklanadi.
 
 ## 7. Zaxira va tiklash
 
@@ -373,7 +381,9 @@ Kerak bo‘ladi:
 
 6. Yopiq kalitni serverdan o‘chiring: `shred -u /root/kalit/zaxira-kaliti.pem`. Hamma foydalanuvchilar qayta kiradi.
 
-Mahalliy sinovda tiklash vaqti: 210 qator va 4 fayl (bittasi 6 MB) — 0,4 soniya. Haqiqiy server va haqiqiy hajmda vaqt birinchi tiklash sinovida o‘lchanadi.
+**`53b27c3` va undan oldingi kodda tiklash nuqsoni bor:** bazada kassa yozuvi (`ledger`) bo‘lsa, `restore` va `drill` «column "day"» xatosi bilan to‘xtaydi. 25-topshiriqda tuzatildi. Eski arxivlar buzilmagan, ularni yangi kod bilan tiklang.
+
+Mahalliy sinovda tiklash vaqti: 210 qator va 4 fayl (bittasi 6 MB) — 0,4 soniya; 37 231 qator va 2 010 hisob — solishtirish bilan 1,2 soniya. Haqiqiy server va haqiqiy hajmda vaqt birinchi tiklash sinovida o‘lchanadi.
 
 Bu bo‘limdagi Docker buyruqlari haqiqiy serverda hali bajarilmagan (bu muhitda Docker yo‘q). Ulardagi skript buyruqlari (`keygen`, `run`, `check`, `drill`, `restore`) mahalliy PostgreSQL bilan sinovdan o‘tgan.
 
@@ -446,7 +456,7 @@ Yoqilgach darhol ko‘rinadi: kutubxona, «Adminga xabar», e’lonlar, «Bugung
 
 - **Dars bo‘limlari** — Arena, savol berish, xatolar daftari va «Davom etish» (yopiq, sinov guruhlari yoki hammaga);
 - **Pullik xizmatlar** — «Ko‘rsatish» va «Ishga tushirish»;
-- **Yakuniy test savollari** — savollar bazasi bo‘sh, savollarni yuklash kerak;
+- **Yakuniy test savollari** — savollar bazasi bo‘sh, savollarni yuklash kerak. 15 mavzuning har birida kamida 3 ta savol (jami 45) bo‘lmaguncha yakuniy imtihon boshlanmaydi;
 - **Dizayn va kontent** — matn, rasm, logotip va dizaynlar. Nashr avval faqat administratorga ko‘rinadi; «Tiklash va zaxira» → «Hammaga ochiq» dan keyin hammaga;
 - **Dizayn va kontent → Dizaynlar** — «Daftar» dizayni kimga ochilishi va standart dizayn. To‘lov moduli yopiq ekan, kimlar foydalanishini «hamma» qilib qo‘yish kerak;
 - **Kurslar va narxlar** — hamma kurslar bitta ro‘yxatda: bepul yoki pullik, narxi, shartlari, qaysi guruh yoki odamga bepul, qatnashish so‘rovlari. Bu qism (`course-access`) to‘lov modulisiz ham standart yoqilgan, pul saytdan tashqarida qabul qilinadi. Yangi kurs ro‘yxatga o‘zi qo‘shiladi. Qoida: `lib/server/course-access.ts` (`courseRule`), dars, video, yakuniy test, dars fayllari va e’lon auditoriyasi shu qoidadan o‘tadi;
@@ -488,13 +498,17 @@ Panelda faqat yoqilgan modullarning kartochkalari ko‘rinadi. Hali yopiq: `paym
 - `grant-ai` — «Grantlar» (17-topshiriq), hammaga, mehmonga ham. Katalogni `admin-tasks` va `staff-duties` orqali xodimlar yuritadi: kiritish, tekshirish va nashr alohida vakolat. Muddati tugagan yozuv arxivga, manbasi eskirgani qayta tekshirishga o‘zi o‘tadi (soatiga bir marta va katalog ochilganda). AI va tashqi xizmat yo‘q, sayt manbalarni o‘zi ochmaydi. Ko‘chirma: `0016_grants.sql`. Darhol yopish: ro‘yxatdan `+grant-ai` ni oling.
 - `passport` — «Men haqimda va CV» (19-topshiriq), kirgan odamga: o‘zi haqidagi savollar, yozuvlar, CV va ulashish havolasi. Fayl yuklanmaydi. Sertifikatlar `exam` dan o‘qiladi. Savollarga javoblar bazada (`passport_answers`), zaxiraga kiradi, egasiga va uning roziligi bilan administratorga ko‘rinadi, AI yoki tashqi xizmatga yuborilmaydi. Administrator savollarni boshqaradi va javoblarni o‘qiydi: `#ishlar/men-haqimda`. PDF serverning o‘zida tayyorlanadi (`pdfkit`, shrift `assets/fonts` da, tashqi xizmat yo‘q) va saqlanmaydi. Ulashish havolasining kaliti bazada ochiq turmaydi: xeshi va shifrlangani saqlanadi. Ko‘chirmalar: `0017_passport.sql`, `0018_answers.sql`, `0019_questions.sql`. Darhol yopish: ro‘yxatdan `+passport` ni oling — ochilgan havolalar ham shu zahoti ishlamay qoladi.
 - `marketplace` — «Marketplace» (20-topshiriq), kirgan odamga; kurs, guruh va Premium so‘ralmaydi. Xodim ishi uchun `admin-tasks` va `staff-duties`, qoidalar matnini o‘zgartirish uchun `cms` kerak. Yoqilgandan keyin bosh administrator `#ishlar/bozor/qoidalar` da qoidalarni tasdiqlamaguncha birorta e’lon nashr qilinmaydi. Rasmlar fayllar papkasida (`files`, `purpose = 'market'` va `'market-sample'`), zaxiraga kiradi. Ishlatilmay qolgan rasm egasi keyingi safar e’lon yozganda, 180 kun jim turgan suhbat esa soatlik tekshiruvda o‘chadi. To‘lov va tashqi xizmat yo‘q. Ko‘chirma: `0020_market.sql`. Darhol yopish: ro‘yxatdan `+marketplace` ni oling, ma’lumot o‘chmaydi.
+- `life-ai` — «Rejam», shaxsiy haftalik reja (23-topshiriq), kirgan odamga; kurs, guruh va Premium so‘ralmaydi. Tayyor shablonlar bilan ishlaydi, AI va tashqi xizmat yo‘q. Eslatmani odam o‘zi yoqadi, `/api/health` tekshiruvi 10 daqiqada bir yuboradi. Rejani faqat egasi ko‘radi. Ko‘chirma: `0021_life_plans.sql`. Darhol yopish: ro‘yxatdan `+life-ai` ni oling, ma’lumot o‘chmaydi.
+- `offline` — «Telefondagi darslar» (24-topshiriq): ochiq va bepul darsni telefonga saqlash, internetsiz o‘qish va mashq. Yoqilgandan keyin ham hech bir dars saqlanmaydi: administrator yoki kurs egasi «Telefondagi darslar → Saqlashga ruxsat»da kursni belgilaydi. Pullik kurs va imtihon onlayn qoladi. Oxirgi joy telefonlar orasida ko‘chishi uchun `lesson-resume` ham yoqilgan bo‘lsin. Ko‘chirma: `0022_offline_lessons.sql`. Darhol yopish: ro‘yxatdan `+offline` ni oling, natijalar o‘chmaydi.
 - `market-sellers` — Marketplace’da foydalanuvchilar ham e’lon beradi (`marketplace` ham yoqilgan bo‘lsin). **Hozir yoqilmaydi:** egasining qarori bilan mahsulotni faqat administrator qo‘yadi. Yoqilsa yoki yopilsa, qoidalar matni almashadi va bosh administrator uni qayta tasdiqlashi kerak. Yopilsa, foydalanuvchilarning e’lonlari saytdan yashirinadi, lekin bazada qoladi.
 
 14–16.1 ni birga sinash uchun qo‘shiladigan qism: `+files,+finance,+teacher-courses,+trial-lessons,+teacher-apply,+order-care,+earnings,+promo-codes,+referral`. Qabul sinovi shu to‘plam bilan o‘tgan. Beshta yangi ko‘chirma bor (`0010`–`0014`): yangilashdan oldin zaxira olish shart, chunki oldingi kod yangi bazada ishlamaydi. Ortga qaytish — o‘sha zaxirani tiklash (7-bo‘lim).
 
 10-topshiriqni sinash uchun: `UNISTAY_MODULES=+admin,+admin-tasks,+staff-duties,+announcements,+system-status,+support,+services,+library,+lesson-questions,+payments,+content`. PostgreSQL sinovi aynan shu ro‘yxat bilan o‘tgan (server qismi). Orqaga qaytarish: kerakli modul oldiga `-` qo‘ying (masalan, `-admin-tasks`). Yozilgan ma’lumot o‘chmaydi.
 
-Rollar va ruxsatlar jadvali: `docs/unistay/ROLES.md`.
+Rollar va ruxsatlar jadvali: `docs/unistay/ROLES.md`. Qaysi modul ochishga tayyor, chiqarish va qaytish tartibi: `docs/unistay/CHIQARISH.md`.
+
+**Yuklama o‘lchovi:** `node scripts/unistay-load.mjs --url http://127.0.0.1:3000 --db <sinov-bazasi-url> --stages 30,60,120 --rooms 1,3`. Skript faqat shu kompyuterdagi sinov serveri va nomida `test` yoki `dev` bor bazada ishlaydi, jonli saytni rad etadi. Xato 1 % dan, p95 1,5 soniyadan yoki xotira 1,5 GB dan oshsa yoki bitta ball yo‘qolsa, o‘zi to‘xtaydi.
 
 Qolgan modullar ro‘yxatda kod, rollar va «o‘chiq» holat bilan yozilgan. O‘chiq modul bilan nima bo‘ladi:
 

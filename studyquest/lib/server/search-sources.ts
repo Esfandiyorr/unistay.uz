@@ -19,6 +19,8 @@ import { demoAcademic, withCourse, withLimits } from './lesson-view';
 import { grantDocs, grantsOn } from './grants';
 import { marketDocs, marketOn, sellersOpen } from './market';
 import { marketNames } from '../market-text';
+import { lifeOn } from './life';
+import { offlineOn } from './offline';
 import { passportOn } from './passport';
 import { myReading, readLibrary, viewerOf } from './library';
 import { readNews } from './news';
@@ -637,6 +639,22 @@ const PAGES: Page[] = [
     words:
       'bozor market do‘kon маркет e’lon sotish sotib olish mahsulot hunarmandchilik shablon sell buy продать купить объявление',
     on: (c) => signed(c) && marketOn(),
+  },
+  {
+    id: 'life',
+    href: '#reja',
+    key: 'menu.plan.label',
+    def: ['Rejam', 'My plan', 'Мой план'],
+    words: 'reja maqsad hafta vazifa odat life ai goal plan week цель план неделя задачи',
+    on: (c) => signed(c) && lifeOn(),
+  },
+  {
+    id: 'offline',
+    href: '#telefonda',
+    key: 'menu.offline.label',
+    def: ['Telefondagi darslar', 'Lessons on device', 'Уроки на устройстве'],
+    words: 'internetsiz oflayn yuklab olish saqlash telefon offline download офлайн скачать урок',
+    on: (c) => signed(c) && offlineOn(),
   },
   {
     id: 'passport',

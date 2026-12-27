@@ -18,6 +18,7 @@ import {
   Radio,
   RefreshCw,
   Store,
+  Target,
   type LucideIcon,
 } from 'lucide-react';
 import { useApp } from './provider';
@@ -42,6 +43,8 @@ import {
   type TodayInput,
   type TodayItem,
 } from '@/lib/today';
+import { got } from '@/lib/cabinet';
+import { lifeWords } from '@/lib/life-text';
 import type { Lang } from '@/lib/types';
 import type { Vars } from '@/lib/cms/runtime';
 
@@ -504,6 +507,31 @@ export function rowOf(x: TodayItem, lang: Lang, now: number): Row {
         ),
         ...(x.days <= 0 ? { urgent: true as const } : {}),
       };
+    case 'plan':
+      return {
+        icon: Target,
+        kicker: L(
+          'Rejangizdagi qadam: {name}',
+          'A step in your plan: {name}',
+          'Шаг вашего плана: {name}',
+          'home.plan-step.text',
+          { name: x.name || lifeWords(L).goal[x.goal] },
+        ),
+        title: x.title || lifeWords(L).step[x.tpl || '']?.[0] || '',
+        note: [
+          L('{n} daqiqa', '{n} min', '{n} мин', 'home.plan-minutes.text', { n: x.minutes }),
+          x.days === 0
+            ? L('Bugun', 'Today', 'Сегодня', 'home.fact-today.text')
+            : x.days === undefined
+              ? L('Shu hafta ichida', 'This week', 'На этой неделе', 'home.plan-week.text')
+              : x.days === 1
+                ? L('Ertaga', 'Tomorrow', 'Завтра', 'home.plan-tomorrow.text')
+                : L('{n} kundan keyin', 'In {n} days', 'Через {n} дн.', 'home.plan-days.text', {
+                    n: x.days,
+                  }),
+        ].join(' · '),
+        go: L('Rejani ochish', 'Open the plan', 'Открыть план', 'home.open-plan.text'),
+      };
     case 'market':
       return {
         icon: Store,
@@ -727,6 +755,7 @@ export function Lost({ retry }: { retry: () => void }) {
 /** Yangi hisob: nimadan boshlash mumkin. Yopiq bo'lim tugmasi chiqmaydi; kurs — ixtiyoriy. */
 export function TodayStart() {
   const { data, lang } = useApp();
+  const life = got(useCabinet().feed?.life);
   const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
     tr(lang, uz, en, ru, key, vars);
   const [play, setPlay] = useState(false);
@@ -765,6 +794,18 @@ export function TodayStart() {
           'Slides, design, translation',
           'Презентации, дизайн, перевод',
           'home.start-services.text',
+        ),
+      },
+    !!data?.enabledModules?.includes('life-ai') &&
+      !life?.n && {
+        href: '#reja/yangi',
+        icon: Target,
+        go: L('Reja tuzish', 'Make a plan', 'Составить план', 'home.make-plan.text'),
+        hint: L(
+          'Maqsad uchun haftalik kichik qadamlar',
+          'Small weekly steps towards your goal',
+          'Небольшие шаги к цели на каждую неделю',
+          'home.make-plan-hint.text',
         ),
       },
     !shut.includes('lessons') && {

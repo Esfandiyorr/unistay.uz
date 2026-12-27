@@ -10,17 +10,17 @@ Har bosqichdan keyin yangilanadi. Holatlar:
 
 Batafsil dalillar `AUDIT.md` da. UZCLOUD serverini o‘rnatish va qayta ishga tushirish — `UZCLOUD.md` da.
 
-Oxirgi yangilanish: 2026-12-27, «Administrator yordamchisi» vakolati qo‘shildi (pastda, «Jurnal»). Oldingi: 2026-12-27, Marketplace qoidalari hozirgi tartibga moslandi: faqat sayt sotadi, e’lonni faqat administrator qo‘yadi (pastda, «Jurnal»). Reyting sozlamasi bilan birga server tarmog‘iga qo‘shildi, serverdagi yangilash buyrug‘ini egasi bajaradi. Oldingi: 2026-12-27, reyting: har kim faqat o‘z guruhini ko‘radi, umumiy reytingni administrator yoqadi (pastda, «Jurnal»). Oldingi: 2026-12-27, 20-topshiriq: «Marketplace» (oldingi nomi «Foydalanuvchilar bozori»), modul `marketplace`, sukutda yopiq (pastda, «20 — qismlar bo‘yicha»). Egasining «Saytga chiqar» javobi bilan `claude/bold-hypatia-4zksoh` tarmog‘iga qo‘shildi, serverdagi yangilash buyrug‘ini egasi bajaradi. Oldingi: 2026-12-26, 17 (Grantlar) va 19 («Men haqimda va CV») egasining «Ha qo‘sh» javobi bilan `claude/bold-hypatia-4zksoh` tarmog‘iga qo‘shildi, serverdagi yangilash buyrug‘ini egasi bajaradi. 19 kengaydi: savollarni administrator boshqaradi va javoblarni rozilik bilan o‘qiydi, yozma javoblar qo‘shildi (pastda, «19 — qismlar bo‘yicha»). Oldingi: 2026-12-26, 19-topshiriq qayta ishlandi: hujjat yuklash o‘rniga «Men haqimda» savollari; CV (PDF) va ulashish havolasi qoldi (pastda, «19 — qismlar bo‘yicha»), faqat ishchi tarmoqda. Oldingi: 2026-12-26, 17-topshiriq: grantlar katalogi, moslik, hujjatlar rejasi va eslatma (pastda, «17 — qismlar bo‘yicha»), faqat ishchi tarmoqda. Oldingi: 2026-12-26, Arena yangilandi: o‘yin kartalari, profil paneli, «Savollar blankasi» kutubxonasi, rasmli savollar (pastda, «Arena — savollar blankasi»), server tarmog‘ida (`d589ee4`). Oldingi: 2026-12-26, 14, 15, 16 va 16.1-topshiriqlar: xizmatlar, to‘lov va moliya, o‘qituvchi kurslari, promokod, taklif, o‘qituvchilik arizasi (pastda, «14», «15», «16» va «16.1 — qismlar bo‘yicha»). Egasining «Ha» javobi bilan `claude/bold-hypatia-4zksoh` tarmog‘iga qo‘shildi (`8ad1077`, 2026-12-26). Serverdagi yangilash buyrug‘ini egasi bajaradi, yangi modullar sukutda yopiq. Oldingi: 2026-12-25, kabinet qayta taxlandi va profil rasmi qo‘shildi (pastda, «Jurnal»), ishchi tarmoqda, serverga chiqarilmagan. Oldingi: 13-topshiriq: bitta aqlli qidiruv, modul `smart-search`, sukutda yopiq (pastda, «13 — qismlar bo‘yicha»). Egasining roziligi bilan `claude/bold-hypatia-4zksoh` tarmog‘iga qo‘shildi. 12, «Travel» va 13 2026-12-25 da serverga o‘rnatildi. Oldingi: 12-topshiriq va menyudagi «Travel» tugmasi egasining «ha» javobi bilan `claude/bold-hypatia-4zksoh` tarmog‘iga qo‘shildi. 11, 12 va «Travel» serverga bitta buyruq bilan birga o‘rnatiladi, buyruqni egasi bajaradi («Jurnal»da). 12-topshiriq: «Bugun» kartasi va «Kabinet», modul `my-cabinet`, sukutda yopiq (pastda, «12 — qismlar bo‘yicha»). Oldingi: 11-topshiriq: sekin internetda tezlashtirish, «Foydalanish statistikasi», «foydalanuvchi» matnlari va pilot varaqasi (`a56b811`, egasining roziligi bilan `claude/bold-hypatia-4zksoh` tarmog‘iga qo‘shildi, serverda yangilash buyrug‘ini egasi bajaradi; pastda, «11 — qismlar bo‘yicha»). Oldingi: bosh sahifadagi uchta ko‘rsatkich odamga moslashadigan qilindi (`claude/bold-hypatia-4zksoh` tarmog‘ida, serverda yangilash buyrug‘ini egasi bajaradi). Oldingi: pastki qism va ma’lumot sahifalari, «Bizning jamoa», menyu joyini tanlash (2026-12-23, `claude/bold-hypatia-4zksoh` tarmog‘iga qo‘shilgan). Undan oldin: eski dvigateldan ochiq Firebase qoidalari matni olib tashlandi va saytga chiqarildi. 10.1–10.3 ham jonli saytda (yopiq sinov holatida): «Dizayn va kontent» bo‘limi, sahifaning o‘zidagi muharrir va dizayn konstruktori. 40 ta qabul sinovi pastda. Firebase RTDB o‘chiq ekan, bo‘limga jonli saytda kirib bo‘lmaydi.
+Oxirgi yangilanish: 2026-12-27, «Administrator yordamchisi» vakolati qo‘shildi (pastda, «Jurnal»). Oldingi: 2026-12-27, 25 — yakuniy sinov va chiqarish qarori (pastda, «25 — qismlar bo‘yicha», va `CHIQARISH.md`), faqat ishchi tarmoqda. Oldingi: 2026-12-27, 24 — internetsiz dars (pastda, «24 — qismlar bo‘yicha»), faqat ishchi tarmoqda. Oldingi: 2026-12-27, 23 — shaxsiy haftalik reja (pastda, «23 — qismlar bo‘yicha»), faqat ishchi tarmoqda. Oldingi: 2026-12-27, Marketplace qoidalari hozirgi tartibga moslandi: faqat sayt sotadi, e’lonni faqat administrator qo‘yadi (pastda, «Jurnal»). Reyting sozlamasi bilan birga server tarmog‘iga qo‘shildi, serverdagi yangilash buyrug‘ini egasi bajaradi. Oldingi: 2026-12-27, reyting: har kim faqat o‘z guruhini ko‘radi, umumiy reytingni administrator yoqadi (pastda, «Jurnal»). Oldingi: 2026-12-27, 20-topshiriq: «Marketplace» (oldingi nomi «Foydalanuvchilar bozori»), modul `marketplace`, sukutda yopiq (pastda, «20 — qismlar bo‘yicha»). Egasining «Saytga chiqar» javobi bilan `claude/bold-hypatia-4zksoh` tarmog‘iga qo‘shildi, serverdagi yangilash buyrug‘ini egasi bajaradi. Oldingi: 2026-12-26, 17 (Grantlar) va 19 («Men haqimda va CV») egasining «Ha qo‘sh» javobi bilan `claude/bold-hypatia-4zksoh` tarmog‘iga qo‘shildi, serverdagi yangilash buyrug‘ini egasi bajaradi. 19 kengaydi: savollarni administrator boshqaradi va javoblarni rozilik bilan o‘qiydi, yozma javoblar qo‘shildi (pastda, «19 — qismlar bo‘yicha»). Oldingi: 2026-12-26, 19-topshiriq qayta ishlandi: hujjat yuklash o‘rniga «Men haqimda» savollari; CV (PDF) va ulashish havolasi qoldi (pastda, «19 — qismlar bo‘yicha»), faqat ishchi tarmoqda. Oldingi: 2026-12-26, 17-topshiriq: grantlar katalogi, moslik, hujjatlar rejasi va eslatma (pastda, «17 — qismlar bo‘yicha»), faqat ishchi tarmoqda. Oldingi: 2026-12-26, Arena yangilandi: o‘yin kartalari, profil paneli, «Savollar blankasi» kutubxonasi, rasmli savollar (pastda, «Arena — savollar blankasi»), server tarmog‘ida (`d589ee4`). Oldingi: 2026-12-26, 14, 15, 16 va 16.1-topshiriqlar: xizmatlar, to‘lov va moliya, o‘qituvchi kurslari, promokod, taklif, o‘qituvchilik arizasi (pastda, «14», «15», «16» va «16.1 — qismlar bo‘yicha»). Egasining «Ha» javobi bilan `claude/bold-hypatia-4zksoh` tarmog‘iga qo‘shildi (`8ad1077`, 2026-12-26). Serverdagi yangilash buyrug‘ini egasi bajaradi, yangi modullar sukutda yopiq. Oldingi: 2026-12-25, kabinet qayta taxlandi va profil rasmi qo‘shildi (pastda, «Jurnal»), ishchi tarmoqda, serverga chiqarilmagan. Oldingi: 13-topshiriq: bitta aqlli qidiruv, modul `smart-search`, sukutda yopiq (pastda, «13 — qismlar bo‘yicha»). Egasining roziligi bilan `claude/bold-hypatia-4zksoh` tarmog‘iga qo‘shildi. 12, «Travel» va 13 2026-12-25 da serverga o‘rnatildi. Oldingi: 12-topshiriq va menyudagi «Travel» tugmasi egasining «ha» javobi bilan `claude/bold-hypatia-4zksoh` tarmog‘iga qo‘shildi. 11, 12 va «Travel» serverga bitta buyruq bilan birga o‘rnatiladi, buyruqni egasi bajaradi («Jurnal»da). 12-topshiriq: «Bugun» kartasi va «Kabinet», modul `my-cabinet`, sukutda yopiq (pastda, «12 — qismlar bo‘yicha»). Oldingi: 11-topshiriq: sekin internetda tezlashtirish, «Foydalanish statistikasi», «foydalanuvchi» matnlari va pilot varaqasi (`a56b811`, egasining roziligi bilan `claude/bold-hypatia-4zksoh` tarmog‘iga qo‘shildi, serverda yangilash buyrug‘ini egasi bajaradi; pastda, «11 — qismlar bo‘yicha»). Oldingi: bosh sahifadagi uchta ko‘rsatkich odamga moslashadigan qilindi (`claude/bold-hypatia-4zksoh` tarmog‘ida, serverda yangilash buyrug‘ini egasi bajaradi). Oldingi: pastki qism va ma’lumot sahifalari, «Bizning jamoa», menyu joyini tanlash (2026-12-23, `claude/bold-hypatia-4zksoh` tarmog‘iga qo‘shilgan). Undan oldin: eski dvigateldan ochiq Firebase qoidalari matni olib tashlandi va saytga chiqarildi. 10.1–10.3 ham jonli saytda (yopiq sinov holatida): «Dizayn va kontent» bo‘limi, sahifaning o‘zidagi muharrir va dizayn konstruktori. 40 ta qabul sinovi pastda. Firebase RTDB o‘chiq ekan, bo‘limga jonli saytda kirib bo‘lmaydi.
 
 ## Joriy holat
 
 - **Jonli sayt:** www.tadbirkorlik-asoslari.uz, kod `562b75d` («texnik ishlar» yo‘lagi olindi, 2026-12-23, egasining «chiqar» buyrug‘i bilan). Undan oldin `4c7631b` (ochiq qoidalar matnini olib tashlash, 2026-12-23), `1d8649c` (10.1–10.3, 2026-12-22) va `9e4d00e` (10 va ikki kichik tuzatish).
   - Firebase RTDB o‘chirilgan (423), shuning uchun kirish, ball va buyurtmalar jonli saytda ishlamaydi.
   - `/api/status` → `{"db":"down"}`. Saytning o‘zida umumiy xabar chiqmaydi (egasining qarori, 2026-12-23).
-- **Ishchi tarmoq:** `ccr-a3ebe7bf-3dsoqf`. Pastki qism, «Bizning jamoa», menyu joyi, rasmni ikki marta bosish (`00a32cc`) va bosh sahifadagi ko‘rsatkichlar (`fe321c9`) egasining «ha» javobi bilan `claude/bold-hypatia-4zksoh` tarmog‘iga qo‘shilgan. Bular `unistay.uz` da ko‘rinadi (2026-12-24 da tekshirildi). 11 (`a56b811`), 12 (`cc9c222`) va «Travel» (`78de189`) ham 2026-12-24 da shu tarmoqqa qo‘shildi, serverda yangilash buyrug‘ini egasi bajaradi; 11 ning kodi `70dd546` bilan saytga chiqqan, 12 va «Travel» uchun buyruq hali bajarilmagan.
+- **Ishchi tarmoq:** `ccr-a3ebe7bf-3dsoqf`. Pastki qism, «Bizning jamoa», menyu joyi, rasmni ikki marta bosish (`00a32cc`) va bosh sahifadagi ko‘rsatkichlar (`fe321c9`) egasining «ha» javobi bilan `claude/bold-hypatia-4zksoh` tarmog‘iga qo‘shilgan. Bular `unistay.uz` da ko‘rinadi (2026-12-24 da tekshirildi). 11–17, 19, 20 va «Travel» ham serverda. 23, 24 va 25 faqat ishchi tarmoqda.
 - **Saytga chiqarilgan yangi ish:** «texnik ishlar» yo‘lagi va dizayn muharriri tuzatishi (`4c7631b` → `562b75d`, 4 commit). Undan oldin qoidalar matni tuzatishi (`1d8649c` → `4c7631b`, 3 commit). Undan oldin 10.1–10.3 (`9e4d00e` → `1d8649c`, 10 commit). Undan oldin 10 (`2f8bd44` → `ffd90a3`, 12 commit, 09 holat yozuvi bilan). Undan oldin 09 (`7b4fe62` → `2f8bd44`) va 08 (`c35dc10` → `7b4fe62`, 8 commit: 08-1 … 08-6, holat yozuvi va CI vaqt chegarasi). Undan oldin 07 (`bbd7e34` → `6595e43`, 4 commit, 05–06 holat yozuvlari bilan) va xabar (toast) tuzatishi (`6595e43` → `c35dc10`). Undan oldin 05–06 (`a1fd816` → `bbd7e34`) va 01–04 (`8dc6ff0` → `a1fd816`). Vercel yangi deployment yaratdi; bosh sahifa (telefon va kompyuter), yangi AVIF muqovalar va `/api/status` tekshirildi. Keyingi chiqarish ham faqat egasining «saytga chiqar» buyrug‘i bilan.
   - Jonli sayt Firebase rejimida qoladi. Mustaqil rejim kodi u yerda ishga tushmaydi (`UNISTAY_BACKEND` qo‘yilmagan).
-- **Mustaqil (UZCLOUD) rejim:** kod bor, mahalliy sinovdan o‘tdi. **`unistay.uz` 2026-12-23 dan shu serverda** (kod `5d27944`, tarmoq `claude/bold-hypatia-4zksoh`). `tadbirkorlik-asoslari.uz` hali Vercel’da, Firebase rejimida.
+- **Mustaqil (UZCLOUD) rejim:** kod bor, mahalliy sinovdan o‘tdi. **`unistay.uz` 2026-12-23 dan shu serverda.** Hozir kod `53b27c3`, baza 20-ko‘chirmada, zaxira ishlayapti (2026-12-27 da tekshirildi), tarmoq `claude/bold-hypatia-4zksoh`. `tadbirkorlik-asoslari.uz` hali Vercel’da, Firebase rejimida.
   - Egasining qarori (2026-12-23): eski Firebase ma’lumotlari ko‘chirilmaydi, hamma yangidan ro‘yxatdan o‘tadi.
 - **Akkauntlar va maxfiylik (03):** mustaqil rejimda; qabul sinovi mahalliy o‘tdi. E-pochta xizmati ulanmagan (egasining tasdig‘i kerak).
 - **Uzilish, zaxira va tiklash (04):** mahalliy sinovlar o‘tdi; Firebase rejimidagi qismlari (01, 02) jonli saytda. Zaxiraning serverdan tashqari nusxasi va pochta ogohlantirishi — egasining qarori.
@@ -50,16 +50,16 @@ Oxirgi yangilanish: 2026-12-27, «Administrator yordamchisi» vakolati qo‘shil
 | 15 | To‘lov, hisobot, Click va Payme | **qisman** | Bank o‘tkazmasi bilan to‘liq yo‘l va mahalliy sinovlar tayyor (pastda, «15 — qismlar bo‘yicha»), modul `finance` sukutda yopiq. Click va Payme faqat taqlid bilan sinalgan: shartnoma va kalit yo‘q. Haqiqiy bank tushumi, haqiqiy telefon va UZCLOUD serverida qo‘lda tekshirilmagan. Serverda (`8ad1077`, 2026-12-26 da egasi yangilagan, `schema` 14); modullari yoqilgani tasdiqlanmagan |
 | 16 | O‘qituvchi kurslari, yagona guruh va sotuv | **qisman** | Kod va mahalliy sinovlar tayyor (pastda, «16 — qismlar bo‘yicha»), modul `teacher-courses` sukutda yopiq. Kimga o‘qituvchi vakolati berilishi va ulushni egasi tasdiqlaydi. Haqiqiy telefon va UZCLOUD serverida qo‘lda tekshirilmagan. Serverda (`8ad1077`, 2026-12-26 da egasi yangilagan, `schema` 14); modullari yoqilgani tasdiqlanmagan |
 | 16.1 | Namuna, nizo, promokod, taklif, ariza, sinov darsi va ulushlar | **qisman** | To‘qqiz bandning hammasi mahalliy sinovdan o‘tdi, oltita qabul holati bajarildi (pastda, «16.1 — qismlar bo‘yicha»). Yetti yangi modul sukutda yopiq. Narx, foiz va muddatlarni egasi tasdiqlashi kerak. Haqiqiy pul, haqiqiy telefon va UZCLOUD serverida qo‘lda tekshirilmagan. Serverda (`8ad1077`, 2026-12-26 da egasi yangilagan, `schema` 14); modullari yoqilgani tasdiqlanmagan |
-| — | Arena: savollar blankasi (egasining xabari, 17 dan oldin) | **qisman** | Kod va mahalliy sinovlar tayyor (pastda, «Arena — savollar blankasi»), modul `question-bank` sukutda yopiq. Haqiqiy telefon, Safari, UZCLOUD serveri va haqiqiy odamlar bilan tekshirilmagan. Server tarmog‘ida (`d589ee4`), egasi yangilash buyrug‘ini berishi kerak |
-| 17 | Grantlar katalogi va Grant AI | **qisman** | Katalog, moslik, reja va eslatma mahalliy sinovdan o‘tdi (pastda, «17 — qismlar bo‘yicha»), modul `grant-ai` sukutda yopiq. AI ulanmagan. Katalog bo‘sh: uni administrator yuritadi (egasining qarori, 2026-12-26). Haqiqiy telefon va UZCLOUD serverida tekshirilmagan. Server tarmog‘iga qo‘shildi (2026-12-26), serverga hali o‘rnatilmagan |
-| 18 | Mentorlik va bron | yo‘q | |
-| 19 | Men haqimda va CV (promptda «Yutuqlar pasporti») | **qisman** | Savollar va ularning administrator bo‘limi, yozuvlar, CV (PDF), yopiq havola va sertifikat tekshiruvi mahalliy sinovdan o‘tdi (pastda, «19 — qismlar bo‘yicha»), modul `passport` sukutda yopiq. Haqiqiy telefon va UZCLOUD serverida tekshirilmagan. Server tarmog‘iga qo‘shildi (2026-12-26), serverga hali o‘rnatilmagan |
-| 20 | Marketplace | **qisman** | Kod va mahalliy sinovlar tayyor (pastda, «20 — qismlar bo‘yicha»), modul `marketplace` sukutda yopiq. Hozircha faqat administrator sotadi, foydalanuvchilar sotib oladi (`market-sellers` yopiq). Qoidalar egasining so‘rovi bilan 2026-12-27 da qayta yozildi (faqat sayt sotadi), saytda tasdiq tugmasini o‘zi bosmaguncha birorta e’lon nashr qilinmaydi. Pul, komissiya, yetkazish kafolati va reklama yo‘q. Haqiqiy telefon, Safari va UZCLOUD serverida tekshirilmagan. Server tarmog‘ida (2026-12-27), serverga buyruqni egasi bajaradi |
+| — | Arena: savollar blankasi (egasining xabari, 17 dan oldin) | **qisman** | Kod va mahalliy sinovlar tayyor (pastda, «Arena — savollar blankasi»), modul `question-bank` sukutda yopiq. Haqiqiy telefon, Safari, UZCLOUD serveri va haqiqiy odamlar bilan tekshirilmagan. Kod serverda (`53b27c3`, 2026-12-27) |
+| 17 | Grantlar katalogi va Grant AI | **qisman** | Katalog, moslik, reja va eslatma mahalliy sinovdan o‘tdi (pastda, «17 — qismlar bo‘yicha»), modul `grant-ai` sukutda yopiq. AI ulanmagan. Katalog bo‘sh: uni administrator yuritadi (egasining qarori, 2026-12-26). Haqiqiy telefon va UZCLOUD serverida tekshirilmagan. Kod serverda (`53b27c3`, 2026-12-27) |
+| 18 | Mentorlik va bron | **qilinmaydi** | Egasining qarori: «18-promt kerak emas» (2026-12-27) |
+| 19 | Men haqimda va CV (promptda «Yutuqlar pasporti») | **qisman** | Savollar va ularning administrator bo‘limi, yozuvlar, CV (PDF), yopiq havola va sertifikat tekshiruvi mahalliy sinovdan o‘tdi (pastda, «19 — qismlar bo‘yicha»), modul `passport` sukutda yopiq. Haqiqiy telefon va UZCLOUD serverida tekshirilmagan. Kod serverda (`53b27c3`, 2026-12-27) |
+| 20 | Marketplace | **qisman** | Kod va mahalliy sinovlar tayyor (pastda, «20 — qismlar bo‘yicha»), modul `marketplace` sukutda yopiq. Hozircha faqat administrator sotadi, foydalanuvchilar sotib oladi (`market-sellers` yopiq). Qoidalar egasining so‘rovi bilan 2026-12-27 da qayta yozildi (faqat sayt sotadi), saytda tasdiq tugmasini o‘zi bosmaguncha birorta e’lon nashr qilinmaydi. Pul, komissiya, yetkazish kafolati va reklama yo‘q. Haqiqiy telefon, Safari va UZCLOUD serverida tekshirilmagan. Kod serverda (`53b27c3`, 2026-12-27) |
 | 21 | Termiz chegirmalari | yo‘q | |
 | 22 | O‘zbekcha AI va ovoz | yo‘q | |
-| 23 | Life AI | yo‘q | |
-| 24 | Internetsiz dars | qisman | Faqat oflayn sahifa va eski darslarda `sw.js` |
-| 25 | Sinov, UZCLOUD va reliz | har relizda | |
+| 23 | Life AI va shaxsiy reja | **qisman** | Shaxsiy haftalik reja tayyor va mahalliy sinovdan o‘tdi (pastda, «23 — qismlar bo‘yicha»), modul `life-ai` sukutda yopiq. AI ulanmagan (22 qilinmagan), mentor bilan ulashish yo‘q (18 kerak emas). Haqiqiy telefon va serverda tekshirilmagan |
+| 24 | Internetsiz dars | **qisman** | Saqlash, internetsiz o‘qish, mashq va yuborish navbati tayyor, mahalliy sinovdan o‘tdi (pastda, «24 — qismlar bo‘yicha»), modul `offline` sukutda yopiq. Haqiqiy telefonda va serverda tekshirilmagan |
+| 25 | Yakuniy sinov va chiqarish qarori | **qisman** | Rollar, uch yo‘l, yuklama, tiklash va qaytish mahalliy sinaldi, ikki nuqson tuzatildi (pastda, «25 — qismlar bo‘yicha»; qaror `CHIQARISH.md` da). Haqiqiy telefon, Safari, server va pilot ochiq. Har relizda qayta ko‘riladi |
 
 ## 02 — qismlar bo‘yicha
 
@@ -1482,7 +1482,7 @@ Quyidagi jadvalda «sotuvchi» — hozir faqat administrator.
 
 ### Egasi hal qiladigan narsalar
 
-1. Qoidalarni saytda o‘qib tasdiqlash yoki tuzatish. Qaytarish va almashtirish muddati yozilmagan: matnda «sotib olishdan oldin yozishmada kelishiladi» deyilgan. Aniq shartni egasi belgilaydi. Loyiha yuridik maslahat emas: ruxsatnoma talab qiladigan tovarlar ro‘yxatini yurist ko‘rib chiqqani yaxshi.
+1. Qoidalarni saytda o‘qib tasdiqlash yoki tuzatish. Qaytarish: egasining qarori bilan yo‘q, xaridor mahsulotni olayotganda ko‘rib oladi (2026-12-27). Loyiha yuridik maslahat emas: ruxsatnoma talab qiladigan tovarlar ro‘yxatini yurist ko‘rib chiqqani yaxshi.
 2. Kim moderator bo‘lishi. Bitta odam yetmaydi: e’tirozni qaror chiqargan moderator emas, boshqasi ko‘radi.
 3. Yozishmani 180 kundan keyin o‘chirish muddati to‘g‘rimi.
 4. Sayt ichidagi to‘lov, komissiya, yetkazish kafolati va pullik reklama: hech biri qilinmagan, alohida qaror kerak.
@@ -1511,6 +1511,144 @@ Quyidagi jadvalda «sotuvchi» — hozir faqat administrator.
 
 Ekran rasmlari: `screenshots-20/`. `bozor`, `mahsulot`, `kabinet`, `admin-bozor` va `elon-berish-yopiq-telefon` — hozirgi tartib (faqat administrator sotadi), «Daftar» dizaynida. Foydalanuvchining e’lon berishi ko‘rinadigan rasmlar `market-sellers` yoqilgan holatdan.
 
+## 23 — qismlar bo‘yicha
+
+Egasining prompti: `prompts/23-prompt.txt`. Maqsad: odam o‘z maqsadini haftalik kichik qadamlarga bo‘lsin. Modul `life-ai` sukutda yopiq, faqat mustaqil (PostgreSQL) rejimda ishlaydi. Yangi ko‘chirma: `0021_life_plans.sql`.
+
+| Band | Holat | Nima bor |
+|---|---|---|
+| 1. Maqsad va shablon | **sinovdan o‘tdi** | «Kasbni o‘rganish», «Kichik biznesni boshlash», «Grantga tayyorlanish», «Til o‘rganish» va «O‘z maqsadim». 1 haftadan 4 yilgacha. Kurs, guruh va o‘qish joyi so‘ralmaydi. Birinchi uch hafta shaklni to‘ldirayotgandayoq ko‘rinadi |
+| 2. Haftalik vazifalar | **sinovdan o‘tdi** | Haftasiga 1–3 ta vazifa: vaqti, nima kerakligi va qachon bajarilgan hisoblanishi. Jami vaqt odam aytgan vaqtdan oshmaydi, katta ish keyingi haftaga bo‘linadi |
+| 3. O‘zgartirish | **sinovdan o‘tdi** | Bajarildi va bekor qilish, keyingi haftaga surish, tahrirlash, qo‘shish, olib tashlash, tanaffus, arxiv, qaytarish, o‘chirish. Vaqt, kun yoki muddat o‘zgarsa, hozirgi va yangi reja yonma-yon ko‘rinadi va faqat tasdiqdan keyin almashadi |
+| 4. «Bugun», kabinet, bosh sahifa | **sinovdan o‘tdi** | «Bugun»da eng yaqin bitta qadam, kabinetda «Rejam» bo‘limi, bosh sahifada «Shu haftalik reja: 1 / 2». Reja yo‘q yoki tanaffusda bo‘lsa, «0» emas, umuman chiqmaydi |
+| 5. Eslatma | **sinovdan o‘tdi** | Sukutda yopiq. Yoqilsa, qadam bor kuni 9:00–21:00 oralig‘ida bitta xabar. Maqsad nomi yozilmaydi. Dars muddati tugaydigan kuni kursda o‘qiyotgan odamga yuborilmaydi |
+| 6. AI va mentor | **yo‘q** | 22 qilinmagani uchun AI yo‘q va sayt buni AI deb atamaydi. 18 kerak emas deyilgani uchun mentor bilan ulashish yo‘q |
+
+### Qanday ishlaydi
+
+- Bazada qadamlar ro‘yxati turadi, jadval har safar bugungi sanadan hisoblanadi (`lib/life-plan.ts`). Bajarilmagan ish joriy haftaga o‘tadi. Jazo, ball, XP va baho yo‘q.
+- Qadamlar muddatga sig‘masa, sayt necha hafta yetmasligini aytadi va muddatni surishni taklif qiladi.
+- Rejani faqat egasi ko‘radi. Xodim va administrator uchun sahifa ham, API ham yo‘q. Matn jurnalga va bildirishnomaga yozilmaydi. Hisob o‘chirilsa, reja ham o‘chadi.
+- Bitta odamda ko‘pi bilan 3 ta ochiq va 30 ta arxivdagi reja.
+- Shablon matnlari «Dizayn va kontent → Shaxsiy reja»da uch tilda o‘zgartiriladi. Matnlarni men tayyorladim, egasi o‘qib chiqishi kerak.
+
+### Sinovlar (2026-12-27, mahalliy, sun’iy hisoblar)
+
+- `tests/life-plan.test.ts` (9 ta): hamma maqsad, muddat va vaqtda haftalik vaqt oshmaydi.
+- `tests/life-postgres.test.ts` (9 ta): tashqi so‘rovsiz birinchi reja; 120 → 60 daqiqada bajarilgani qoladi, qolgani qayta bo‘linadi; begona odam va administrator — 404; ikki marta bosilsa bitta reja; eslatma kuniga bitta, tanaffusda va kechasi yo‘q; hisob o‘chirish.
+- Server yig‘ilmasida haqiqiy brauzer: kurssiz yangi odam telefon o‘lchamida reja tuzadi, bajaradi, vaqtni kamaytiradi, tanaffus qiladi, arxivlaydi; begonaga ko‘rinmaydi; modul yopilsa menyu, manzil va API yopiq.
+- Ko‘z bilan: asl va «Daftar», yorug‘ va tungi, kompyuter va telefon, uch til.
+
+### Tekshirilmagan
+
+- Haqiqiy telefon, Safari va UZCLOUD serveri. Shablonlar haqiqiy odamlarda sinalmagan.
+- «Rozilik bekor qilinsa ham mahalliy reja ishlaydi» sharti AI bilan sinalmagan, chunki AI yo‘q: reja unga umuman bog‘lanmagan.
+
+### Ortga qaytarish
+
+`.env` da `UNISTAY_MODULES` ichidagi `+life-ai` ni olib tashlang va `docker compose up -d app worker`. Rejalar bazada qoladi. `0021` faqat bitta yangi jadval qo‘shadi. Oldingi kodga ma’lumot yo‘qotmasdan qaytish: `CHIQARISH.md`, 4-bo‘lim.
+
+## 24 — qismlar bo‘yicha
+
+Egasining prompti: `prompts/24-prompt.txt`. Maqsad: odam ruxsat etilgan darsni telefonga saqlasin, mashqni bajarsin va internet qaytgach nima qabul qilinganini aniq ko‘rsin. Modul `offline` sukutda yopiq, faqat mustaqil (PostgreSQL) rejimda ishlaydi. Yangi ko‘chirma: `0022_offline_lessons.sql`.
+
+| Band | Holat | Nima bor |
+|---|---|---|
+| 1. Saqlash | **sinovdan o‘tdi** | Dars tepasida «Telefonga saqlash»: matn, mashq va rasmlar tanlanadi, hajmi, versiyasi va sanasi ko‘rinadi, «Qurilmadan olib tashlash» bor. Saqlashga kurs egasi (o‘qituvchi) yoki administrator ruxsat beradi, sukutda ruxsat yo‘q |
+| 2. Yuklash va omborxona | **sinovdan o‘tdi** | Uzilsa «Davom ettirish» faqat qolgan bo‘lakni oladi. Joy yetmasa yoki yangi versiya yarmida to‘xtasa, eski nusxa joyida turadi. Nusxa hisobga bog‘langan: boshqa hisob kirsa yoki odam chiqsa, o‘chadi |
+| 3. Navbat | **sinovdan o‘tdi** | «Telefonda saqlandi», «Yuborilmoqda», «Server qabul qildi», «Tekshirish kerak». Internet qaytganda o‘zi ham, tugma bilan ham yuboriladi va bitta natija beradi. Boshqa qurilmadagi yangiroq joy ustidan yozilmaydi. Chiqishdan oldin yuborilmagan ish ko‘rsatiladi |
+| 4. Server tekshiruvi | **sinovdan o‘tdi** | Huquq, mavzu holati, urinish, vaqt va versiya javob serverga yetgan paytda qayta tekshiriladi. Telefon hisoblagan ball va vaqt qabul qilinmaydi. Ikki urinish va dars bali tartibi o‘sha-o‘sha. Kech kelgan mashq saqlanadi, ball yozilmaydi |
+| 5. Pullik dars | **onlayn qoldi** | Pullik kurs telefonga saqlanmaydi: ruxsat tugaganda oflayn ochishni ishonchli cheklab bo‘lmaydi. Yakuniy imtihon ham faqat onlayn |
+
+### Qanday ishlaydi
+
+- Oldin bor edi: matnni oddiy fayl qilib yuklash («Internetsiz o‘qish ↓»), «Internet yo‘q» sahifasi, «Davom etish» va `/api/lesson-points`. Ular saqlandi va kengaytirildi. Dars telefonga to‘liq saqlanadigan bo‘lsa, eski yuklash tugmasi takror bo‘lib chiqmaydi.
+- Internet yo‘qligida `public/offline.html` ochiladi. Umumiy keshda faqat shu sahifaning kodi va ko‘rinishi turadi. Dars, mashq va navbat hisobga bog‘langan alohida omborda (IndexedDB). To‘g‘ri javoblar, xabarlar, to‘lov, seans va imtihon kalitlari telefonga umuman tushmaydi.
+- Har amalning takrorlanmas raqami, urinishi, versiyasi va tartibi bor. Server har raqamni bir marta qabul qiladi (`offline_ops` jadvali), qayta kelsa birinchi natijani qaytaradi.
+- Savollar o‘zgargan yoki dars yopilgan bo‘lsa, javob saqlanadi va «Tekshirish kerak» chiqadi, ball yozilmaydi.
+- Ball savollar bo‘yicha asosiy fandagi mavzularga yoziladi, sharti onlayn bilan bir xil. Internetsiz o‘qilgan vaqt uchun ball yo‘q.
+
+### Bilib qo‘yish kerak
+
+- **Dars internetsiz paytda yopilsa, telefon buni darhol bilmaydi.** Nusxa keyingi ulanishda o‘chadi. Shuning uchun faqat ochiq va bepul darslar saqlanadi.
+- Telefondagi nusxa hisob parolidan boshqa shifr bilan himoyalanmagan: ochiq telefonni qo‘lga olgan odam uni ko‘rishi mumkin.
+- Yuborish sayt yoki internetsiz sahifa ochiq turganda bo‘ladi, yopiq turganda fonda yubormaydi.
+- Internetsiz matn o‘zbekcha. Video, PDF, jonli qismlar va o‘qituvchi kurslaridagi mashqlar onlayn qoladi.
+- Birinchi saqlash uchun saytni internet borida bir marta ochish kerak. Brauzer xotirasi tozalansa yoki telefonda joy tugasa, nusxalar ham o‘chishi mumkin.
+
+### Sinovlar (2026-12-27, mahalliy, sun’iy hisoblar)
+
+- `tests/offline-postgres.test.ts` (11 ta): bir xil javob bir vaqtda uch marta borsa bitta natija; ikki urinishdan keyin ball yo‘q; telefon yuborgan ball yoki vaqt rad etiladi; hafta o‘tgach kelgan mashq ballsiz saqlanadi; eski versiya; ikki qurilma; yopilgan va pullik dars; begona hisob; hisob o‘chirish; modul yopiq.
+- Server yig‘ilmasida haqiqiy brauzer: yarmida uzilgan yuklash davom etadi, xotira to‘lsa eski nusxa qoladi, samolyot rejimida o‘qish va mashq, ikki marta uzilgan tasdiqdan keyin bazada bitta natija, chiqish oynasi, boshqa hisobga na nusxa, na navbat o‘tishi, modul yopilsa menyu, manzil, API va telefondagi nusxa yopiq.
+- Ko‘z bilan: asl va «Daftar», yorug‘ va tungi, kompyuter va telefon, uch til (`screenshots-24/`).
+- birlik va PostgreSQL 1067 o‘tdi, 11 tasi o‘tkazib yuborildi; brauzer 220 o‘tdi, 28 tasi shu muhitga tegishli emas; server rejimi qabul sinovi 21 o‘tdi. Yiqilgani yo‘q
+
+### Tekshirilmagan
+
+- Haqiqiy Android va iPhone, Safari va UZCLOUD serveri. Telefon o‘lchami kompyuterdagi brauzerda tekshirildi. Xotira to‘lishi sun’iy xato bilan sinaldi.
+
+### Ortga qaytarish
+
+`.env` da `UNISTAY_MODULES` ichidagi `+offline` ni olib tashlang va `docker compose up -d app worker`. Odam saytni keyingi ochganda telefondagi nusxalar o‘chadi, yuborilgan natijalar bazada qoladi. `0022` faqat uchta yangi jadval qo‘shadi. Oldingi kodga ma’lumot yo‘qotmasdan qaytish: `CHIQARISH.md`, 4-bo‘lim.
+
+## 25 — qismlar bo‘yicha
+
+Egasining prompti: `prompts/25-prompt.txt`. Qaror, modullarga baho, chiqarish va qaytish tartibi, qisqa yo‘riqnomalar: `CHIQARISH.md`. Yangi modul va yangi ko‘chirma yo‘q.
+
+| Band | Holat | Natija |
+|---|---|---|
+| 1. Nima qayerda | **bajarildi** | Jonli `53b27c3` (baza 20), nomzod ishchi tarmoqda (baza 22), qaytish versiyasi `53b27c3`. Shu faylning «Joriy holat» va jadvalidagi eskirgan yozuvlar tuzatildi |
+| 2. Rollar | **sinovdan o‘tdi** | 16 xil hisob × 35 manzil va 7 taqiqlangan amal; ikkinchi bosqichsiz xodimga `MFA_REQUIRED`; 47 yopiq modul, 574 so‘rov, hammasi yopiq |
+| 3. Uch yo‘l | **sinovdan o‘tdi** | A, B va C hamma modul birga yoqilgan holda; pul faqat sun’iy |
+| 4. Kurslar va imtihon | **sinovdan o‘tdi**, bitta nuqson tuzatildi | 15 mavzu va restoranning 12 darsi alohida. 45 savol, 60 daqiqa, 60 %. Savol yetmasa imtihon ham endi yopiq. 8-mavzu: logotipsiz eng ko‘pi 75 ball |
+| 5. Qurilmalar | **qisman** | Faqat kompyuterdagi brauzerda telefon o‘lchami. Haqiqiy Android, iPhone, Safari va bildirishnoma **ochiq qoldi** |
+| 6. Yuklama | **mahalliy o‘lchandi** | Quyida. Haqiqiy server va odamlar bilan pilot o‘tkazilmagan |
+| 7. Tiklash va qaytish | **sinovdan o‘tdi**, jiddiy nuqson tuzatildi | Quyida. Haqiqiy serverda mashq qilinmagan |
+
+### Yuklama (sun’iy, bitta kompyuterda: 4 yadro, 16 GB; yuk beruvchi skript, sayt va baza bir joyda)
+
+To‘xtatish mezoni oldindan: xato 1 %, p95 1,5 s, xotira 1,5 GB yoki bitta yo‘qolgan ball.
+
+| Bir vaqtda | So‘rov/s | p95 | Xato | Protsessor | Xotira | Baza ulanishi | Yo‘qolgan ball |
+|---|---|---|---|---|---|---|---|
+| 30 faol odam | 21 | 18 ms | 0 | 17 % | 252 MB | 10 | 0 |
+| 60 | 40 | 23 ms | 0 | 25 % | 252 MB | 10 | 0 |
+| 120 | 83 | 22 ms | 0 | 38 % | 266 MB | 10 | 0 |
+| 240 | 165 | 17 ms | 0 | 55 % | 309 MB | 10 | 0 |
+| 480 | 308 | 300 ms | 0 | 90 % | 427 MB | 10 | 0 |
+| 960 | 362 | 3 457 ms | 0 | 120 % | 701 MB | 10 | 0 — **mezon bo‘yicha to‘xtadi** |
+| Arena 1 xona × 40 | 28 | 142 ms | 0 | 15 % | 255 MB | 10 | 0 |
+| Arena 3 × 40 | 82 | 299 ms | 0 | 27 % | 709 MB | 10 | 0 |
+| Arena 6 × 40 | 163 | 236 ms | 0 | 45 % | 708 MB | 10 | 0 |
+| Arena 12 × 40 | 314 | 325 ms | 0 | 70 % | 711 MB | 10 | 0 |
+
+- Arena’da savol hammaga 1,4–1,5 soniyada yetdi (sahifa har 1,5 soniyada so‘raydi). Uzilish bo‘lmadi.
+- **Ro‘yxatdan o‘tganlar soni — boshqa narsa.** Bazada 1 000, 10 000 va 100 000 hisob turganda 60 faol odam uchun p95 12, 18 va 54 ms.
+- **Kuchsiz joy:** 100 000 hisobda xodimning umumiy ro‘yxat sahifalari (`roster`, `studentsHub`) taxminan 2 soniyada ochiladi, administratorga 5,5 MB yuboradi va xotira 1,8 GB ga chiqdi. Hozirgi hajmda sezilmaydi, lekin hisoblar o‘n minglab bo‘lishidan oldin sahifalab berish kerak.
+- Bu raqamlar **kafolat emas**: haqiqiy server, internet va brauzer boshqacha. Jonli saytga yuk yuborilmadi. O‘lchov: `studyquest/scripts/unistay-load.mjs`.
+
+### Tiklash va qaytish mashqi
+
+- **Topilgan nuqson:** bazada bitta kassa yozuvi bo‘lsa, zaxiradan tiklash yiqilardi (`day` ustunini baza o‘zi hisoblaydi). Sinovlar buni ko‘rmagan, chunki sinov bazasida pul yozuvi yo‘q edi. Tuzatildi, doimiy sinovga kassa yozuvi qo‘shildi: tuzatishsiz yiqiladi, tuzatish bilan o‘tadi. Jonli kodda nuqson yangilanguncha qoladi, arxivlar buzilmagan.
+- Shifrlangan arxiv alohida bo‘sh bazaga tiklandi: 83 jadval, 37 231 qator, 2 010 hisob, 20 000 ball yozuvi, xarid, kassa, 3 000 hujjat, bitta fayl va nashr qilingan matn. Hammasi mos, 1,2 soniya. Sayt shu nusxada ochildi va bir xil ko‘rindi.
+- Yangi kod → eski kod (`53b27c3` va yangi ko‘chirma fayllari) → yangi kod: hisob, ball, reyting va matn bir xil, eski kodda yozilgan ball ham saqlandi.
+- **Serverdan tashqari nusxa hali yo‘q:** ikkinchi nusxa o‘sha serverda turadi. Server butunlay yo‘qolsa, zaxira ham yo‘qoladi. Buni egasi hal qiladi.
+
+### Sinovlar (2026-12-27, mahalliy, sun’iy hisoblar)
+
+- Server rejimi qabul sinovi: 24 ta, hammasi o‘tdi (3 tasi yangi: yopiq modullar, uch yo‘l, rollar).
+- Birlik va PostgreSQL: 1068 o‘tdi, 11 tasi o‘tkazib yuborildi. Birinchi yugurishda bittasi yiqildi: sinovdagi «45» izlovi sertifikatning tasodifiy raqamiga to‘g‘ri kelgan (ma’lumot chiqmagan). Sinov tuzatildi, qayta o‘tdi.
+- Brauzer: 220 o‘tdi, 28 tasi shu muhitga tegishli emas. Birinchi yugurishda imtihon sinovi yiqildi: u imtihonning eski matnini kutgan (`525f658` da GitHub tekshiruvi ham shundan yiqilgan). Yangi qoidaga moslandi, imtihon sinovlari qayta o‘tdi.
+
+### Tekshirilmagan
+
+- Haqiqiy Android, iPhone, Safari va telefonga keladigan bildirishnoma.
+- UZCLOUD serverida yuklama, tiklash va qaytish; haqiqiy bank to‘lovi; 20–30 kishilik pilot (sana va odamlarni egasi belgilaydi).
+
+### Ortga qaytarish
+
+`CHIQARISH.md`, 4-bo‘lim. Bu bosqichda baza o‘zgarmagan.
+
 ## Jurnal
 
 ### 2026-12-27 — «Administrator yordamchisi» vakolati
@@ -1523,6 +1661,11 @@ Egasi: «Isfandiyor Sayfiddinov akkauntini adminga yordamchi qil. Akkauntga ko�
 - «Hisoblar» menyusi ijrochi va moderatorga ko‘rinmaydi: ularga ro‘yxat baribir yopiq edi.
 - Hisobning o‘ziga vakolatni egasi saytdan beradi. Jonli bazaga tegilmagan.
 
+### 2026-12-27 — 20: olingan mahsulot qaytarilmaydi; jonli server yangilandi
+
+Egasi: «Qaytarish yo‘q, mahsulotni olganda ko‘rib oladi va qaytarilmaydi». Qoidalarning «Sotib olish» bo‘limiga va mahsulot sahifasidagi izohga uch tilda yozildi. Qoidalar matni o‘zgargani uchun yangilangandan keyin tasdiq yana so‘raladi. **Yurist ko‘rishi kerak:** «Iste’molchilarning huquqlarini himoya qilish to‘g‘risida»gi qonun nuqsonli va to‘g‘ri kelmagan tovar bo‘yicha xaridorga huquq berishi mumkin, qonun matni bu muhitdan o‘qilmadi. Bu matn hozircha faqat ishchi tarmoqda. Tekshirildi: Marketplace’ning birlik va PostgreSQL sinovlari (53 ta), to‘liq to‘plam server tarmog‘iga chiqarishdan oldin o‘tkaziladi.
+
+Egasi serverni `53b27c3` ga yangiladi: `schema` 20, zaxira ishlayapti, maxfiylik siyosatida uch tilda yangi matn turibdi (faqat o‘qish so‘rovlari bilan tekshirildi).
 
 ### 2026-12-27 — reyting sozlamasi va Marketplace qoidalari server tarmog‘iga qo‘shildi
 

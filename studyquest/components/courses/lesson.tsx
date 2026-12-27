@@ -15,6 +15,7 @@ import { useApp } from '../provider';
 import { ProgressBar, navigate } from '../nav';
 import { Button } from '../ui/button';
 import { AskButton } from '../lesson-ask';
+import { OfflineButton } from '../offline/save';
 import { LoadFailure } from '../load-failure';
 import { usePaidLocked, PaidCourseGate } from '../course-gate';
 import { priceAmount } from '@/lib/services';
@@ -353,6 +354,7 @@ export function MadeLesson({ id, at }: { id: string; at?: number }) {
           {lesson.files.length}
         </Button>
       )}
+      {!shut && <OfflineButton lesson={id} title={meta.title} />}
       {!shut && (
         <AskButton
           lesson={id}

@@ -1,4 +1,5 @@
 'use client';
+import { useOffline } from './offline/store';
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 import DOMPurify from 'dompurify';
 import { useApp } from './provider';
@@ -269,6 +270,8 @@ export function ReadingTools({
     pending.current = true;
     persistDraft(value);
   };
+  const { on: offlineOn, home: offline } = useOffline();
+  const canSave = offlineOn && !!offline?.lessons.some((l) => l.id === lesson.id);
   const download = () => {
     const items = collect();
     if (!items.length) {
@@ -330,10 +333,18 @@ export function ReadingTools({
                 'lesson.continuous-text.button',
               )}
         </Button>
-        <Button variant="ghost" onClick={download}>
-          {L('Internetsiz o‘qish', 'Read offline', 'Читать без сети', 'lesson.read-offline.button')}{' '}
-          ↓
-        </Button>
+        {/* 📥 24: dars telefonga to'liq saqlansa (dars tepasidagi tugma), alohida matn fayli takror bo'lib turmaydi */}
+        {!canSave && (
+          <Button variant="ghost" onClick={download}>
+            {L(
+              'Internetsiz o‘qish',
+              'Read offline',
+              'Читать без сети',
+              'lesson.read-offline.button',
+            )}{' '}
+            ↓
+          </Button>
+        )}
       </div>
       {panel && (
         <aside

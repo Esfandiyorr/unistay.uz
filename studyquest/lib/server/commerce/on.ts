@@ -20,5 +20,6 @@ export const COMMERCE = [
   'grant-ai',
   'passport',
   'marketplace',
+  'life-ai',
 ] as const;
 export const noticesOn = () => COMMERCE.some(commerceOn);

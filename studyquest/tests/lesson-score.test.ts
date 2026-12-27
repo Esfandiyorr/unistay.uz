@@ -22,6 +22,18 @@ describe('dars bali', () => {
     expect(topicScore({ slides: 18, quiz: 18 }, { ac: { xw0: 4, xwAll: 15 } }).correct).toBe(1);
   });
 
+  it('8-mavzu: logotip topshirig‘i yopiq — uning 25 balli qo‘shilmaydi, eng ko‘pi 75', () => {
+    const m8 = (
+      catalog.topics as { id: string; slides: number; quiz: number; task?: number }[]
+    ).find((t) => t.id === 'm8')!;
+    const all = { sl: seq(m8.slides, 'slide'), tm: { d: 3600 }, ac: seq(m8.quiz, 'test') };
+    expect(m8.task).toBe(25);
+    expect(topicScore(m8, all).points).toBe(75);
+    // administrator avval qo'ygan topshiriq bahosi saqlanadi, lekin 25 dan oshmaydi
+    expect(topicScore(m8, all, 21).points).toBe(96);
+    expect(topicScore(m8, all, 99).points).toBe(100);
+  });
+
   it('har mavzuda asl hisob (academicRecord) bilan bir xil', () => {
     for (const t of catalog.topics as { id: string; slides: number; quiz: number }[])
       for (const [s, sec, q] of [

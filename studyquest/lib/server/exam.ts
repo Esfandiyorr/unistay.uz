@@ -71,6 +71,8 @@ type StoredCert = {
 const CERT = /^[A-Z0-9-]{6,24}$/;
 /** Sertifikat uchun kerakli savollar soni: har mavzudan FINAL.perTopic tadan, hammasi. */
 const fullRun = () => topics().length * FINAL.perTopic;
+const NOT_READY =
+  'Yakuniy sinov hozircha yopiq: har mavzudan kamida 3 tadan savol yuklangach ochiladi.';
 
 const QID = /^m\d{1,2}-[a-z0-9]{1,10}$/;
 const RID = /^[a-z0-9]{8,40}$/;
@@ -420,6 +422,9 @@ export async function examAct(a: Actor, raw: unknown, now = Date.now()) {
         ),
       );
       check(qs.length, 409, 'Savollar hali yuklanmagan.');
+      // 25: har mavzudan 3 tadan (jami 45 ta) savol bo'lmasa — yakuniy sinov yopiq. Oldin boshlangani davom etadi
+      if (qs.length < fullRun() && !openRun(await runs(), now, has))
+        throw new ApiError(409, NOT_READY, 'FINAL_NOT_READY');
       const fresh = now.toString(36) + randomUUID().replace(/-/g, '').slice(0, 8);
       // bir vaqtda bitta ochiq sinov: ochig'i bo'lsa — o'sha qaytadi (vaqt qaytadan boshlanmaydi);
       // tranzaksiya — ikki oynadan bir vaqtda bosilsa ham ikkita sinov ochilmaydi

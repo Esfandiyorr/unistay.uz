@@ -72,6 +72,50 @@ const namedEntities = {
   rarr: '→',
   middot: '·',
 };
+/** 📥 24: internetsiz o'qish uchun o'sha slaydlar — xavfsiz oddiy yozuvda (HTML emas): «# » sarlavha, «- » ro'yxat,
+    «| a | b |» jadval, **qalin**. Faqat server o'qiydi (lib/server/offline.ts). */
+const offlineText = {};
+function readable(s) {
+  return uzQuotes(
+    s
+      .replace(/<!--[\s\S]*?-->/g, '')
+      .replace(/<(script|style|svg|button|select|textarea)\b[\s\S]*?<\/\1>/gi, ' ')
+      .replace(/\s+/g, ' ')
+      .replace(
+        /<span[^>]*class="(?:icon|ic|emoji)[^"]*"[^>]*>([^<]*)<\/span>\s*<(h[1-4])\b[^>]*>/gi,
+        '<$2>$1 ',
+      )
+      .replace(/<\/span>\s*(?=<span[^>]*class="pill)/gi, '</span> · ')
+      .replace(/<(h[1-4])\b[^>]*>([\s\S]*?)<\/\1>/gi, (_, _h, x) =>
+        ['\n\n# ', x.replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]+>/g, ''), '\n\n'].join(''),
+      )
+      .replace(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi, (_, x) => {
+        const cells = [...x.matchAll(/<t[hd]\b[^>]*>([\s\S]*?)<\/t[hd]>/gi)].map((c) =>
+          c[1]
+            .replace(/<[^>]+>/g, ' ')
+            .replace(/\|/g, '/')
+            .replace(/\s+/g, ' ')
+            .trim(),
+        );
+        return '\n| ' + cells.join(' | ') + ' |\n';
+      })
+      .replace(/<table\b[^>]*>/gi, '\n\n')
+      .replace(/<(b|strong)\b[^>]*>\s*([^<*]+?)\s*<\/\1>/gi, '**$2**')
+      .replace(/<br\s*\/?>/gi, '\n')
+      .replace(/<li\b[^>]*>/gi, '\n- ')
+      .replace(/<\/(p|div|ul|ol|table|section|summary|details|figcaption)>/gi, '\n\n')
+      .replace(/<(p|div|ul|ol)\b[^>]*>/gi, '\n\n')
+      .replace(/<[^>]+>/g, '')
+      .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+      .replace(/&(\w+);/g, (all, e) => namedEntities[e] ?? ' ')
+      .replace(/[ \t]*\n[ \t]*/g, '\n')
+      .replace(/\n- \n+/g, '\n- ')
+      .replace(/ {2,}/g, ' ')
+      .replace(/\|\n+(?=\|)/g, '|\n')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim(),
+  );
+}
 function slideTexts(entry, html) {
   const topic = topicByFile[entry];
   if (!topic || topic.kind === 'exam') return;
@@ -96,6 +140,10 @@ function slideTexts(entry, html) {
   );
   const test = uz.findIndex((t) => /^TEST\b|KROSSVORD|MASALALAR/i.test(t));
   slideText[topic.id] = { ...(test >= 0 ? { test } : {}), slides };
+  offlineText[topic.id] = parts.map((s, i) => ({
+    title: uzQuotes(uz[i]),
+    body: testSlide(uz[i]) ? '' : readable(s),
+  }));
 }
 fs.mkdirSync(path.join(out, 'quiz'), { recursive: true });
 /** `[` dan boshlangan massiv matnini (qatorlar ichidagi qavslarni hisobga olmay) qaytaradi. */
@@ -333,6 +381,7 @@ fs.writeFileSync(
   ),
 );
 fs.writeFileSync(path.join(app, 'lib/lesson-text.generated.json'), JSON.stringify(slideText));
+fs.writeFileSync(path.join(app, 'lib/lesson-offline.generated.json'), JSON.stringify(offlineText));
 /* 📖 Kutubxona: PDF kitoblarni sayt ichida ko'rsatish uchun pdf.js (eski brauzerlar ham — «legacy» to'plami).
    Saytga alohida fayl bo'lib qo'yiladi va faqat kitob ochilganda yuklanadi (components/book-reader.tsx). */
 const pdfjs = path.join(app, 'node_modules/pdfjs-dist/legacy/build'),

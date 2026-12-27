@@ -1,27 +1,22 @@
 <!doctype html>
 <html lang="uz">
-  <meta charset="utf-8" /><meta name="viewport" content="width=device-width" /><title>
-    Unistay · Offline
-  </title>
-  <body
-    style="
-      font-family: system-ui;
-      background: #f5f3ff;
-      color: #312e81;
-      display: grid;
-      place-content: center;
-      min-height: 90vh;
-      text-align: center;
-    "
-  >
-    <h1>Unistay</h1>
-    <p>Internetga ulaning va davom eting.</p>
-    <p>Reconnect to continue. Подключитесь к интернету.</p>
-    <button
-      onclick="location.reload()"
-      style="padding: 12px; border: 0; border-radius: 12px; background: #7c3aed; color: white"
-    >
-      Qayta urinish · Retry
-    </button>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Unistay</title>
+    <link rel="icon" href="/unistay-logo.svg" />
+    <link rel="stylesheet" href="/offline.css" />
+  </head>
+  <body>
+    <main id="app">
+      <section class="of-plain">
+        <h1>Unistay</h1>
+        <p>Internetga ulaning va davom eting.</p>
+        <p>Reconnect to continue. Подключитесь к интернету.</p>
+        <button class="of-main" id="retry" type="button">Qayta urinish · Retry</button>
+      </section>
+    </main>
+    <script type="module" src="/offline-app.js"></script>
   </body>
 </html>

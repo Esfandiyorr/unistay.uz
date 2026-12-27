@@ -15,6 +15,8 @@ import { revokeUserSessions } from './sessions';
 import { conflict } from './mode';
 import { requireChief } from '../admin/duties';
 import { forgetGrantUser } from '../grants';
+import { forgetLifeUser } from '../life';
+import { forgetOfflineUser } from '../offline';
 import { forgetPassportUser } from '../passport';
 import { forgetMarketUser } from '../market';
 
@@ -536,6 +538,10 @@ export async function anonymize(userId: string) {
     await forgetGrantUser(c, userId);
     // 🪪 pasport: savollarga javoblari, o'zi yozganlari, CV qoralamalari va havolasi
     await forgetPassportUser(c, userId);
+    // 🎯 shaxsiy reja: maqsad, qadamlar va bajarish tarixi
+    await forgetLifeUser(c, userId);
+    // 📥 internetsiz ishlangan mashqlar
+    await forgetOfflineUser(c, userId);
     // 🛍 bozor: e'lonlari, yozishmalari, bloklari, shikoyatlari va u haqidagi qarorlar
     await forgetMarketUser(c, userId);
     await c.query(

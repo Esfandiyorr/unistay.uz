@@ -12,6 +12,7 @@ import { openOrder, openServices } from './services';
 import { myLearners } from './unistay/course-made';
 import { usageWeek } from './usage';
 import { grantsOn, nextGrant } from './grants';
+import { lifeMine, lifeOn } from './life';
 import { marketOn, marketSummary } from './market';
 import { passportFill, passportOn } from './passport';
 
@@ -56,6 +57,10 @@ const SOURCES: { [K in Key]-?: Source<K> } = {
   },
   grant: { module: 'grant-ai', load: async (a) => (grantsOn() ? nextGrant(a) : null) },
   passport: { module: 'passport', load: async (a) => (passportOn() ? passportFill(a) : null) },
+  life: {
+    module: 'life-ai',
+    load: async (a) => (lifeOn() ? (await lifeMine(a)).week || null : null),
+  },
   market: {
     module: 'marketplace',
     load: async (a) => (marketOn() ? (await marketSummary(a)).items : null),

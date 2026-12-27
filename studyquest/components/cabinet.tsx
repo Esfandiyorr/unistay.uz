@@ -25,6 +25,7 @@ import { dueText, tr } from '@/lib/points';
 import { STAGE_LABEL } from '@/lib/services';
 import { money } from '@/lib/commerce/money';
 import { canSell } from '@/lib/market-seller';
+import { lifeWords } from '@/lib/life-text';
 import { dayDot } from '@/lib/passport';
 import { bookHref, deadlines, groupState, learns } from '@/lib/today';
 import { studiedCourses } from '@/lib/home-facts';
@@ -62,6 +63,7 @@ export function Cabinet() {
           <Asks mine={mine} L={L} />
           <Saved mine={mine} L={L} />
           <Market mine={mine} L={L} />
+          <PlanBox mine={mine} L={L} />
           <Grants mine={mine} L={L} />
           <Passport mine={mine} L={L} />
           <Awards mine={mine} L={L} />
@@ -731,6 +733,80 @@ function Grants({ mine, L }: { mine: Mine; L: T }) {
                     'Сохраняйте гранты, летние школы и стажировки, чтобы следить за сроками.',
                     'cabinet.save-grants-follow.empty',
                   )}
+            </p>
+          )
+        }
+      </Source>
+    </Box>
+  );
+}
+
+/** 🎯 23: shaxsiy reja — shu haftadagi bajarilgani va eng yaqin qadam; to'liq reja o'z sahifasida. */
+function PlanBox({ mine, L }: { mine: Mine; L: T }) {
+  const { feed } = useCabinet();
+  if (!feed?.life) return null;
+  const v = got(feed.life);
+  return (
+    <Box
+      id="plan"
+      pic="🎯"
+      title={L('Rejam', 'My plan', 'Мой план', 'cabinet.my-plan.title')}
+      all={{
+        href: v?.n === 0 ? 'reja/yangi' : 'reja',
+        label:
+          v?.n === 0
+            ? L('Reja tuzish', 'Make a plan', 'Составить план', 'cabinet.make-plan.label')
+            : L('To‘liq reja', 'The full plan', 'Весь план', 'cabinet.full-plan.label'),
+      }}
+    >
+      <Source part={feed.life} mine={mine}>
+        {(p) =>
+          p.next || p.week ? (
+            <ul>
+              {p.next && (
+                <Line
+                  href={'reja/' + p.next.plan}
+                  title={p.next.title || lifeWords(L).step[p.next.tpl || '']?.[0] || ''}
+                  note={L('{n} daqiqa', '{n} min', '{n} мин', 'cabinet.plan-minutes.text', {
+                    n: p.next.minutes,
+                  })}
+                />
+              )}
+              {p.week && (
+                <Line
+                  href="reja"
+                  title={L(
+                    'Shu hafta bajarildi: {done} / {total}',
+                    'Done this week: {done} / {total}',
+                    'Выполнено за неделю: {done} / {total}',
+                    'cabinet.plan-week.text',
+                    p.week,
+                  )}
+                />
+              )}
+            </ul>
+          ) : (
+            <p className="cb-empty">
+              {p.paused
+                ? L(
+                    'Reja tanaffusda.',
+                    'The plan is on a break.',
+                    'План на паузе.',
+                    'cabinet.plan-paused.empty',
+                  )
+                : p.n
+                  ? L(
+                      'Shu haftaga vazifa yo‘q.',
+                      'No tasks this week.',
+                      'На этой неделе задач нет.',
+                      'cabinet.plan-quiet.empty',
+                    )
+                  : L(
+                      'Maqsad tanlang: sayt uni haftalik kichik qadamlarga bo‘ladi.',
+                      'Choose a goal and the site breaks it into small weekly steps.',
+                      'Выберите цель, и сайт разобьёт её на небольшие шаги по неделям.',
+                      'cabinet.no-plan.empty',
+                    )}
             </p>
           )
         }

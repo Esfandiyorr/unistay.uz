@@ -11,6 +11,7 @@ studyquest/lib/catalog.generated.json
 studyquest/lib/topic-quiz.generated.json
 studyquest/lib/topic-outline.generated.json
 studyquest/lib/lesson-text.generated.json
+studyquest/lib/lesson-offline.generated.json
 studyquest/.studyquest-demo/
 studyquest/.env*
 !studyquest/.env.example

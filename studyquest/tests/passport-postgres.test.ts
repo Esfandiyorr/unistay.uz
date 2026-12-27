@@ -648,10 +648,9 @@ run('19: yutuqlar pasporti (PostgreSQL)', () => {
     };
     const check = (p: Person | null, id: string) => call(examGet, p, '/api/exam?cert=' + id);
     await load(1, 14);
-    // 14 mavzudan 42 savol: hammasi to'g'ri, lekin sertifikat yo'q
-    const early = await pass(malika);
-    expect(early).toMatchObject({ score: 42, total: 42, passed: true, partial: true });
-    expect(early.cert).toBeUndefined();
+    // 14 mavzudan 42 savol: yakuniy sinov ham, sertifikat ham yopiq
+    const early = await exam(malika, 'me', { op: 'start', mode: 'final' });
+    expect([early.status, early.json.code]).toEqual([409, 'FINAL_NOT_READY']);
     expect((await mine(malika)).certs).toEqual([]);
     await load(15, 15);
     const good = await pass(malika);
@@ -682,7 +681,8 @@ run('19: yutuqlar pasporti (PostgreSQL)', () => {
     };
     const text = await cvText();
     expect(text).toContain(good.cert);
-    expect(text).not.toMatch(/SN-777|45/);
+    // sertifikat raqami tasodifiy, ichida «45» uchrashi mumkin — u ball emas
+    expect(text.replaceAll(good.cert, '')).not.toMatch(/SN-777|45/);
     const token = ((await share(malika, onlyOf(v, 'cert'))).json as PassportView).share!.token;
     expect((await visit(token)).text).toContain(good.cert);
     // QR portfolioni ochmaydi, havola kaliti sertifikat o'rniga o'tmaydi

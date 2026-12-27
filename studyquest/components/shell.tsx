@@ -13,6 +13,8 @@ import {
   GraduationCap,
   Shield,
   Store,
+  HardDriveDownload,
+  Target,
   Search,
   Bell,
   Menu,
@@ -96,6 +98,8 @@ const InvitePage = part(() => import('./invite').then((m) => m.InvitePage));
 const TeacherApplyPage = part(() => import('./teacher-apply').then((m) => m.TeacherApplyPage));
 const GrantsPage = part(() => import('./grants/page').then((m) => m.GrantsPage));
 const MarketPage = part(() => import('./market/page').then((m) => m.MarketPage));
+const OfflinePage = part(() => import('./offline/page').then((m) => m.OfflinePage));
+const LifePage = part(() => import('./life/page').then((m) => m.LifePage));
 const PassportPage = part(() => import('./passport/page').then((m) => m.PassportPage));
 const PortfolioPage = part(() => import('./passport/public').then((m) => m.PortfolioPage));
 const SkinsPage = part(() => import('./skin-settings').then((m) => m.SkinsPage));
@@ -145,6 +149,8 @@ const EARLY: Record<string, { preload: () => void }> = {
   muharrir: CourseEditor,
   grantlar: GrantsPage,
   bozor: MarketPage,
+  reja: LifePage,
+  telefonda: OfflinePage,
   pasport: PassportPage,
   portfolio: PortfolioPage,
   sinov: TrialLesson,
@@ -361,6 +367,10 @@ export function StudyQuest() {
     grantsOn = standalone && !!data.enabledModules?.includes('grant-ai'),
     // 🛍 20: foydalanuvchilar bozori — faqat kirgan odamga (modul marketplace, faqat mustaqil rejim)
     marketOn = standalone && !!data.enabledModules?.includes('marketplace'),
+    // 🎯 23: shaxsiy haftalik reja (modul life-ai, faqat mustaqil rejim)
+    lifeOn = standalone && !!data.enabledModules?.includes('life-ai'),
+    // 📥 24: internetsiz darslar (modul offline, faqat mustaqil rejim)
+    offlineOn = standalone && !!data.enabledModules?.includes('offline'),
     // 🪪 19: «Men haqimda» savollari, yozuvlar va CV (modul passport, faqat mustaqil rejim)
     passportOn = standalone && !!data.enabledModules?.includes('passport'),
     // 💾 mustaqil rejim: administrator uchun «Zaxiralar» (modul backups)
@@ -400,6 +410,30 @@ export function StudyQuest() {
         ]
       : []),
     { id: 'badges', label: t(lang, 'badges', 'menu.achievements.label'), icon: Medal },
+    ...(lifeOn && user
+      ? [
+          {
+            id: 'reja',
+            label: tr(lang, 'Rejam', 'My plan', 'Мой план', 'menu.plan.label'),
+            icon: Target,
+          },
+        ]
+      : []),
+    ...(offlineOn && user
+      ? [
+          {
+            id: 'telefonda',
+            label: tr(
+              lang,
+              'Telefondagi darslar',
+              'Lessons on device',
+              'Уроки на устройстве',
+              'menu.offline.label',
+            ),
+            icon: HardDriveDownload,
+          },
+        ]
+      : []),
     ...(passportOn && user
       ? [
           {
@@ -745,6 +779,24 @@ export function StudyQuest() {
       <ModuleOff lang={lang} />
     ) : user ? (
       <MarketPage key={user.id} sub={view.split('/').slice(1).join('/')} />
+    ) : (
+      <AuthPanel />
+    );
+  // 📥 24: telefondagi darslar
+  else if (mainView === 'telefonda')
+    content = !offlineOn ? (
+      <ModuleOff lang={lang} />
+    ) : user ? (
+      <OfflinePage key={user.id} />
+    ) : (
+      <AuthPanel />
+    );
+  // 🎯 23: shaxsiy reja — faqat egasiga; kurs va guruh so'ralmaydi
+  else if (mainView === 'reja')
+    content = !lifeOn ? (
+      <ModuleOff lang={lang} />
+    ) : user ? (
+      <LifePage key={user.id} sub={view.split('/').slice(1).join('/')} />
     ) : (
       <AuthPanel />
     );
