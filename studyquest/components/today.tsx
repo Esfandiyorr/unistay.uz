@@ -34,7 +34,6 @@ import { DEFAULT_REMINDERS } from '@/lib/reminders';
 import { STAGE_LABEL } from '@/lib/services';
 import { tr } from '@/lib/points';
 import {
-  got,
   feedLost,
   freshAccount,
   groupState,
@@ -44,6 +43,7 @@ import {
   type TodayInput,
   type TodayItem,
 } from '@/lib/today';
+import { got } from '@/lib/cabinet';
 import { lifeWords } from '@/lib/life-text';
 import type { Lang } from '@/lib/types';
 import type { Vars } from '@/lib/cms/runtime';
