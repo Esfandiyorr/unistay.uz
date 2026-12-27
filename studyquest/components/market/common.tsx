@@ -169,9 +169,9 @@ export function DecisionBox({ d, onDone }: { d: Decision; onDone: () => void }) 
   const title =
     d.kind === 'ban'
       ? L(
-          'Bozorda cheklangansiz',
+          'Marketplace’da cheklangansiz',
           'You are limited in the marketplace',
-          'Вы ограничены на маркете',
+          'Вы ограничены на маркетплейсе',
           'market.decision-ban.title',
         )
       : d.kind === 'remove'

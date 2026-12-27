@@ -540,8 +540,13 @@ function Market({ mine, L }: { mine: Mine; L: T }) {
       pic="🛍️"
       title={
         sells
-          ? L('Bozordagi e’lonlarim', 'My marketplace', 'Мой маркет', 'cabinet.my-market.aria')
-          : L('Bozor', 'Marketplace', 'Маркет', 'menu.market.label')
+          ? L(
+              'Marketplace’dagi e’lonlarim',
+              'My marketplace',
+              'Мой маркетплейс',
+              'cabinet.my-market.aria',
+            )
+          : L('Marketplace', 'Marketplace', 'Маркетплейс', 'menu.market.label')
       }
       count={sells ? v?.live : undefined}
       all={
@@ -558,9 +563,9 @@ function Market({ mine, L }: { mine: Mine; L: T }) {
           : {
               href: 'bozor',
               label: L(
-                'Bozorni ochish',
+                'Marketplace’ni ochish',
                 'Open the marketplace',
-                'Открыть маркет',
+                'Открыть маркетплейс',
                 'cabinet.open-market.label',
               ),
             }

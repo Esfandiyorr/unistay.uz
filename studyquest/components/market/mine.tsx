@@ -141,9 +141,9 @@ function NotOpen() {
   return (
     <p className="gr-note">
       {L(
-        'Bozor hali ochilmagan: qoidalar tasdiqlangach, e’lonni tekshiruvga yuborasiz.',
+        'Marketplace hali ochilmagan: qoidalar tasdiqlangach, e’lonni tekshiruvga yuborasiz.',
         'The marketplace is not open yet. You can send the listing once its rules are approved.',
-        'Маркет ещё не открыт. Отправить объявление можно будет после утверждения правил.',
+        'Маркетплейс ещё не открыт. Отправить объявление можно будет после утверждения правил.',
         'market.not-open-yet.text',
       )}
     </p>
@@ -855,9 +855,9 @@ function Form({
               <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
               <span>
                 {L(
-                  'Bozor qoidalariga rioya qilaman, bu mahsulotni sotishga haqliman.',
+                  'Marketplace qoidalariga rioya qilaman, bu mahsulotni sotishga haqliman.',
                   'I follow the marketplace rules and have the right to sell this product.',
-                  'Я соблюдаю правила маркета и имею право продавать этот товар.',
+                  'Я соблюдаю правила маркетплейса и имею право продавать этот товар.',
                   'market.agree-rules.label',
                 )}{' '}
                 <a href="#bozor/qoidalar" target="_blank" rel="noreferrer">

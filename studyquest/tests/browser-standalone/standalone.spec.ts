@@ -3444,7 +3444,7 @@ test('20: bozor, savdo hammaga ochiq — kurssiz odam e’lon beradi → qoida t
   // ── 2) kursi, guruhi va obunasi yo'q odam telefondan e'lon beradi ──
   await s.goto('/#bozor');
   await s.reload();
-  await expect(s.getByRole('heading', { level: 1, name: 'Foydalanuvchilar bozori' })).toBeVisible();
+  await expect(s.getByRole('heading', { level: 1, name: 'Marketplace' })).toBeVisible();
   await s.getByRole('link', { name: 'E’lon berish' }).click();
   const form = s.locator('form.mk-form');
   const about = form.getByLabel(/^Qisqa tavsif/);
@@ -3496,7 +3496,7 @@ test('20: bozor, savdo hammaga ochiq — kurssiz odam e’lon beradi → qoida t
   await expect(c.getByText(/^Qoidalar tasdiqlangan:/)).toBeVisible();
   await s.reload();
   await expect(send).toBeDisabled();
-  await form.getByLabel(/Bozor qoidalariga rioya qilaman/).check();
+  await form.getByLabel(/Marketplace qoidalariga rioya qilaman/).check();
   await send.click();
   await expect(s.locator('.mk-state')).toContainText('Tekshiruvda');
 
@@ -3512,7 +3512,7 @@ test('20: bozor, savdo hammaga ochiq — kurssiz odam e’lon beradi → qoida t
   const hidden = async () => {
     await b1.goto('/#bozor');
     await b1.reload();
-    await expect(b1.getByRole('heading', { level: 1 })).toHaveText('Foydalanuvchilar bozori');
+    await expect(b1.getByRole('heading', { level: 1 })).toHaveText('Marketplace');
     await expect(b1.locator('.mk-card')).toHaveCount(0);
     expect((await call(b1, api)).text).not.toContain(title);
     expect((await call(b1, api + '?id=' + id)).status).toBe(404);
@@ -3556,7 +3556,7 @@ test('20: bozor, savdo hammaga ochiq — kurssiz odam e’lon beradi → qoida t
   await expect(s.locator('.mk-decision')).toContainText('O‘lchamini yozing.');
   await expect(s.locator('.mk-state')).toContainText('Tuzatish kerak');
   await about.fill('Qo‘lda tikilgan, paxta matoga ipak ip bilan. 90 × 120 sm.');
-  await form.getByLabel(/Bozor qoidalariga rioya qilaman/).check();
+  await form.getByLabel(/Marketplace qoidalariga rioya qilaman/).check();
   await send.click();
   await expect(s.locator('.mk-state')).toContainText('Tekshiruvda');
   const approve = async () => {
@@ -3657,7 +3657,7 @@ test('20: bozor, savdo hammaga ochiq — kurssiz odam e’lon beradi → qoida t
   await form.getByRole('button', { name: 'Saytda yangilash' }).click();
   await expect.poll(async () => (await call(b1, api + '?id=' + id)).text).toContain('600000');
   await form.getByLabel('Nomi', { exact: true }).fill(title + ' yangi');
-  await form.getByLabel(/Bozor qoidalariga rioya qilaman/).check();
+  await form.getByLabel(/Marketplace qoidalariga rioya qilaman/).check();
   await send.click();
   await expect(s.locator('.mk-state')).toContainText('Tekshiruvda');
   expect((await call(b1, api + '?id=' + id)).text).not.toContain(title + ' yangi');
@@ -3766,7 +3766,7 @@ test('20: bozor, hozirgi tartib — faqat administrator sotadi → oddiy odamda 
   await form.getByLabel(/^Hudud/).selectOption({ label: 'Surxondaryo' });
   await form.getByLabel('Uchrashib topshiriladi').check();
   await form.getByLabel(/^Bu kimniki/).selectOption({ label: 'O‘z ishi' });
-  await form.getByLabel(/Bozor qoidalariga rioya qilaman/).check();
+  await form.getByLabel(/Marketplace qoidalariga rioya qilaman/).check();
   await form.getByRole('button', { name: 'Tekshiruvga yuborish' }).click();
   await expect(c.locator('.mk-state')).toContainText('Tekshiruvda');
   expect((await call(b, api)).text).not.toContain(title);
@@ -3796,7 +3796,7 @@ test('20: bozor, hozirgi tartib — faqat administrator sotadi → oddiy odamda 
   await b.goto('/#profile');
   await b.reload();
   await expect(b.locator('[aria-labelledby="cb-market"]')).toContainText(title);
-  await expect(b.getByText('Bozordagi e’lonlarim')).toHaveCount(0);
+  await expect(b.getByText('Marketplace’dagi e’lonlarim')).toHaveCount(0);
   await c.goto('/#bozor/elonlarim/' + id);
   await c.locator('.mk-state').getByRole('button', { name: 'Sotildi' }).click();
   await c.getByRole('dialog').getByRole('button', { name: 'Sotildi' }).click();

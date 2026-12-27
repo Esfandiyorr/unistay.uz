@@ -178,15 +178,15 @@ Vakolat — asosiy rolga qo‘shimcha beriladigan aniq vazifa. Hech bir vakolat 
 - Xodim ishi: `#ishlar/men-haqimda`. Bu bo‘lim vakolat bilan berilmaydi: o‘qituvchi, moderator va boshqa xodimlar javoblarni ko‘rmaydi.
 - Boshqa odamning yozuvlari, CV’si va havola manzilini administrator ham saytdan ocholmaydi.
 
-## Foydalanuvchilar bozori (20-topshiriq)
+## Marketplace (20-topshiriq)
 
 | Kim | Nima qila oladi |
 | --- | --- |
 | Mehmon | Hech narsa: ro‘yxat, e’lon va rasm faqat kirgandan keyin ochiladi |
 | Kirgan odam (kurssiz, guruhsiz, Premiumsiz ham) | Mahsulotlarni ko‘radi, sotib olish uchun sotuvchiga yozadi, shikoyat qiladi, odamni bloklaydi, o‘ziga chiqqan qarorga e’tiroz bildiradi. E’lon bera olmaydi (`market-sellers` moduli yoqilsa, bera oladi) |
-| Moderator (vakolat yoki rol, ikki bosqichli kirish) | E’lonni tasdiqlaydi, sababini yozib qaytaradi yoki saytdan oladi. Shikoyat va e’tirozni ko‘radi, odamni bozorda 7, 30, 90 kunga yoki muddatsiz cheklaydi. O‘ziga oid ishni ko‘ra olmaydi |
-| Administrator | Hozircha yagona sotuvchi: e’lon beradi, «sotildi» yoki arxivga belgilaydi (ikki bosqichli kirish bilan). Moderatorning hamma ishi. O‘ziga oid ishni faqat alohida belgi bilan hal qiladi, bu tarixda qoladi. Administratorni bozorda cheklab bo‘lmaydi |
-| Bosh administrator | Yuqoridagilar va bozor qoidalarini tasdiqlash |
+| Moderator (vakolat yoki rol, ikki bosqichli kirish) | E’lonni tasdiqlaydi, sababini yozib qaytaradi yoki saytdan oladi. Shikoyat va e’tirozni ko‘radi, odamni Marketplace’da 7, 30, 90 kunga yoki muddatsiz cheklaydi. O‘ziga oid ishni ko‘ra olmaydi |
+| Administrator | Hozircha yagona sotuvchi: e’lon beradi, «sotildi» yoki arxivga belgilaydi (ikki bosqichli kirish bilan). Moderatorning hamma ishi. O‘ziga oid ishni faqat alohida belgi bilan hal qiladi, bu tarixda qoladi. Administratorni Marketplace’da cheklab bo‘lmaydi |
+| Bosh administrator | Yuqoridagilar va Marketplace qoidalarini tasdiqlash |
 
 - Sotuvchi alohida rol emas. `market-sellers` yoqilganda ham e’lon berish xodim vakolatini bermaydi, «Bugungi ishlar» ochilmaydi. O‘qituvchi, mentor va moderator ham hozircha e’lon bera olmaydi.
 - Suhbatni faqat ikki tomoni o‘qiydi. Moderator va administrator uni faqat shikoyat orqali va shikoyatgacha bo‘lgan qismini ochadi, har ochish jurnalda.

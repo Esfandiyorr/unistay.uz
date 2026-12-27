@@ -116,7 +116,7 @@ function Desk() {
         </small>
         <Button asChild variant="outline">
           <a href="#ishlar/bozor/qoidalar">
-            <ScrollText size={17} aria-hidden="true" /> Bozor qoidalari
+            <ScrollText size={17} aria-hidden="true" /> Marketplace qoidalari
           </a>
         </Button>
       </div>
@@ -124,7 +124,7 @@ function Desk() {
         <p className="fn-warn" role="status">
           {data.rules.changed
             ? 'Qoidalar matni o‘zgargan. Bosh administrator yangi matnni tasdiqlamaguncha e’lon nashr qilinmaydi.'
-            : 'Bozor qoidalari hali tasdiqlanmagan. Bosh administrator tasdiqlamaguncha e’lon nashr qilinmaydi.'}{' '}
+            : 'Marketplace qoidalari hali tasdiqlanmagan. Bosh administrator tasdiqlamaguncha e’lon nashr qilinmaydi.'}{' '}
           <a href="#ishlar/bozor/qoidalar">Qoidalarni ochish</a>
         </p>
       )}
@@ -652,7 +652,7 @@ function RulesPage() {
             : 'Bu — loyiha. Bosh administrator tasdiqlamaguncha birorta e’lon nashr qilinmaydi.'}
       </p>
       <p className="muted">
-        Matnni «Dizayn va kontent» → «Foydalanuvchilar bozori» → «Bozor qoidalari»da o‘zgartirasiz.
+        Matnni «Dizayn va kontent» → «Marketplace» → «Marketplace qoidalari»da o‘zgartirasiz.
         Tasdiqlashdan oldin uchala tilini o‘qing.
       </p>
       <div className="fn-seg" role="group" aria-label="Til">
@@ -934,7 +934,7 @@ function JudgeSheet({
           </label>
         )}
         <label className="ad-field">
-          Bozorda cheklash ({who})
+          Marketplace’da cheklash ({who})
           <select
             value={ban === null ? '' : String(ban)}
             onChange={(e) =>

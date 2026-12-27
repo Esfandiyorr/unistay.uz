@@ -62,7 +62,7 @@ export async function requireRules() {
   if (!s.ok)
     throw new ApiError(
       409,
-      'Bozor qoidalari hali tasdiqlanmagan. Qoralama saqlanib turadi, keyinroq yuborasiz.',
+      'Marketplace qoidalari hali tasdiqlanmagan. Qoralama saqlanib turadi, keyinroq yuborasiz.',
       'RULES',
     );
   return s.hash;

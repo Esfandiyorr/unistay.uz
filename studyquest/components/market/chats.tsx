@@ -206,9 +206,9 @@ function Chat({
       'market.shut-removed.text',
     ),
     ban: L(
-      'Siz bozorda cheklangansiz, xabar yubora olmaysiz.',
+      'Siz Marketplace’da cheklangansiz, xabar yubora olmaysiz.',
       'You are limited in the marketplace and cannot send messages.',
-      'Вы ограничены на маркете и не можете писать.',
+      'Вы ограничены на маркетплейсе и не можете писать.',
       'market.shut-ban.text',
     ),
   };

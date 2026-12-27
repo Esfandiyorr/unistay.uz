@@ -392,7 +392,7 @@ export function StudyQuest() {
       ? [
           {
             id: 'bozor',
-            label: tr(lang, 'Bozor', 'Marketplace', 'Маркет', 'menu.market.label'),
+            label: tr(lang, 'Marketplace', 'Marketplace', 'Маркетплейс', 'menu.market.label'),
             icon: Store,
           },
         ]

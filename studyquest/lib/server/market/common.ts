@@ -147,7 +147,7 @@ export async function requireFree(uid: string, c: Db | null = null) {
   check(
     !(await banOf(uid, c)),
     403,
-    'Siz bozorda vaqtincha cheklangansiz. Sababi va e’tiroz yo‘li — «Xabarlar» bo‘limida.',
+    'Siz Marketplace’da vaqtincha cheklangansiz. Sababi va e’tiroz yo‘li — «Xabarlar» bo‘limida.',
   );
 }
 

@@ -79,7 +79,7 @@ const kindNames = (lang: Lang): Record<SearchKind, string> => ({
   guide: tr(lang, 'Qo‘llanma', 'Guide', 'Пособие', 'search.guide.label'),
   service: tr(lang, 'Xizmat', 'Service', 'Услуга', 'search.service.label'),
   grant: tr(lang, 'Grant', 'Grant', 'Грант', 'search.grant.label'),
-  item: tr(lang, 'Bozor', 'Marketplace', 'Маркет', 'search.item.label'),
+  item: tr(lang, 'Marketplace', 'Marketplace', 'Маркетплейс', 'search.item.label'),
   news: tr(lang, 'E’lon', 'News', 'Объявление', 'search.news.label'),
   help: tr(lang, 'Yordam', 'Help', 'Помощь', 'search.help.label'),
   page: tr(lang, 'Sahifa', 'Page', 'Страница', 'search.page.label'),

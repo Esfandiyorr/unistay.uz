@@ -148,7 +148,7 @@ describe('modul', () => {
   it('standart holatda yopiq, hammaga bir xil ochiladi va kurs, guruh yoki Premium so‘ramaydi', () => {
     const m = MODULES.find((x) => x.code === 'marketplace')!;
     expect(m.standalone).toBe('off');
-    expect(m.title).toBe('Foydalanuvchilar bozori');
+    expect(m.title).toBe('Marketplace');
     const on = (x: string) => enabledModules(x).some((y) => y.code === 'marketplace');
     expect(on('')).toBe(false);
     expect(on('+marketplace')).toBe(true);

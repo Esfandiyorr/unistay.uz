@@ -689,8 +689,8 @@ export async function marketWork(a: Actor): Promise<Omit<Task, 'v'>[]> {
             key: 'mk:rules',
             section: 'market' as const,
             title: rules.changed
-              ? 'Bozor qoidalari o‘zgardi — qayta tasdiqlang'
-              : 'Bozor qoidalarini o‘qib, tasdiqlang',
+              ? 'Marketplace qoidalari o‘zgardi — qayta tasdiqlang'
+              : 'Marketplace qoidalarini o‘qib, tasdiqlang',
             detail: 'Tasdiqlanmaguncha e’lon nashr qilinmaydi',
             at: rules.at || Date.now(),
             href: '#ishlar/bozor/qoidalar',
@@ -748,7 +748,7 @@ export async function marketReportWork(a: Actor): Promise<Omit<Task, 'v'>[]> {
       .map((d) => ({
         key: 'md:' + d.id,
         section: 'market-reports' as const,
-        title: `E’tiroz: ${d.title || 'bozordagi cheklov'}`.slice(0, 160),
+        title: `E’tiroz: ${d.title || 'Marketplace’dagi cheklov'}`.slice(0, 160),
         detail: nameOf(d.who),
         at: d.appeal_at!.getTime(),
         href: '#ishlar/bozor-shikoyat/' + d.id,

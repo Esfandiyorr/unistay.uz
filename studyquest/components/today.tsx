@@ -506,7 +506,7 @@ export function rowOf(x: TodayItem, lang: Lang, now: number): Row {
     case 'market':
       return {
         icon: Store,
-        kicker: L('Bozor', 'Marketplace', 'Маркет', 'home.today-market.text'),
+        kicker: L('Marketplace', 'Marketplace', 'Маркетплейс', 'home.today-market.text'),
         title: x.title,
         note: x.reply
           ? L(

@@ -676,7 +676,7 @@ export const MODULES: UnistayModule[] = [
   {
     // 20: hamma kirgan foydalanuvchiga. E'lon berish xodim vakolatini bermaydi; tekshiruvchi — «moderator» vakolati
     code: 'marketplace',
-    title: 'Foydalanuvchilar bozori',
+    title: 'Marketplace',
     roles: [
       'independent',
       'student',
@@ -696,7 +696,7 @@ export const MODULES: UnistayModule[] = [
     // 20: yopiq turganda bozorga mahsulotni faqat administrator qo'yadi, boshqalar ko'radi va sotuvchiga yozadi.
     // Yoqilsa — har bir kirgan odam e'lon beradi. «marketplace» moduli ham yoqilgan bo'lishi kerak
     code: 'market-sellers',
-    title: 'Bozor: foydalanuvchilar ham e’lon beradi',
+    title: 'Marketplace: foydalanuvchilar ham e’lon beradi',
     roles: [
       'independent',
       'student',

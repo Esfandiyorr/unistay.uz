@@ -67,14 +67,7 @@ function Head({ sub }: { sub: string }) {
     <header className="page-heading gr-head">
       <div className="mk-title">
         <div>
-          <h1>
-            {L(
-              'Foydalanuvchilar bozori',
-              'User marketplace',
-              'Маркет пользователей',
-              'market.marketplace.title',
-            )}
-          </h1>
+          <h1>{L('Marketplace', 'Marketplace', 'Маркетплейс', 'market.marketplace.title')}</h1>
           <p>
             {sells.all
               ? L(
@@ -103,9 +96,9 @@ function Head({ sub }: { sub: string }) {
       <nav
         className="gr-tabs"
         aria-label={L(
-          'Bozor bo‘limi',
+          'Marketplace bo‘limi',
           'Marketplace section',
-          'Раздел маркета',
+          'Раздел маркетплейса',
           'market.section.aria',
         )}
       >

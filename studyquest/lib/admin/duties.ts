@@ -34,7 +34,7 @@ export const DUTY_INFO: Record<Duty, { title: string; text: string }> = {
   },
   moderator: {
     title: 'Moderator',
-    text: 'Tekshiruvga yuborilgan materiallarni tasdiqlash va muammo xabarlarini ko‘rib chiqish. Bozor yoqilgan bo‘lsa — e’lon va shikoyatlar ham.',
+    text: 'Tekshiruvga yuborilgan materiallarni tasdiqlash va muammo xabarlarini ko‘rib chiqish. Marketplace yoqilgan bo‘lsa — e’lon va shikoyatlar ham.',
   },
   'grant-editor': {
     title: 'Grantlar: kirituvchi',
@@ -88,8 +88,8 @@ export const SECTION_TITLE: Record<Section, string> = {
   library: 'Kutubxona',
   files: 'Muammoli fayllar',
   grants: 'Grantlar katalogi',
-  market: 'Bozor e’lonlari',
-  'market-reports': 'Bozor: shikoyat va e’tirozlar',
+  market: 'Marketplace e’lonlari',
+  'market-reports': 'Marketplace: shikoyat va e’tirozlar',
   about: 'Men haqimda: savol va javoblar',
   system: 'Tizim',
   manual: 'Qo‘lda qo‘shilgan',

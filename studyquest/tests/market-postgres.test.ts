@@ -764,6 +764,17 @@ run('20: foydalanuvchilar bozori (PostgreSQL)', () => {
       expect(ok.status, ok.text).toBe(200);
       expect(await ids(malika)).toContain(own);
       expect((await find(malika, 'atlas daftari')).length).toBe(1);
+      // bo'limning o'zini yangi nomi bilan ham, eski «bozor» so'zi bilan ham topadi
+      for (const q of ['marketplace', 'bozor', 'do‘kon']) {
+        const { hits } = (await call(searchPost, malika, '/api/search', { q, ui: 'uz' })).json;
+        expect(
+          hits.some(
+            (h: { href: string; title: string }) =>
+              h.href === '#bozor' && h.title === 'Marketplace',
+          ),
+          q,
+        ).toBe(true);
+      }
       const asked = (await say(malika, { item: own }, 'Narxi oxirgimi?')).json.chat.id;
       expect((await say(admin, { chat: asked }, 'Ha')).status).toBe(200);
       await go(admin, 'sold', own);

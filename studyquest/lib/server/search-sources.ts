@@ -633,9 +633,9 @@ const PAGES: Page[] = [
     id: 'market',
     href: '#bozor',
     key: 'menu.market.label',
-    def: ['Bozor', 'Marketplace', 'Маркет'],
+    def: ['Marketplace', 'Marketplace', 'Маркетплейс'],
     words:
-      'foydalanuvchilar bozori e’lon sotish sotib olish mahsulot hunarmandchilik shablon sell buy продать купить объявление',
+      'bozor market do‘kon маркет e’lon sotish sotib olish mahsulot hunarmandchilik shablon sell buy продать купить объявление',
     on: (c) => signed(c) && marketOn(),
   },
   {

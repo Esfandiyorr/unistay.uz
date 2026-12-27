@@ -95,14 +95,14 @@ const PLACES: Place[] = [
     id: 'bozor',
     need: 'market',
     module: 'marketplace',
-    title: 'Bozor e’lonlari',
+    title: 'Marketplace e’lonlari',
     body: (id) => <MarketDesk key={id} initial={id} />,
   },
   {
     id: 'bozor-shikoyat',
     need: 'market-reports',
     module: 'marketplace',
-    title: 'Bozor: shikoyat va e’tirozlar',
+    title: 'Marketplace: shikoyat va e’tirozlar',
     body: (id) => <MarketReports key={id} initial={id} />,
   },
   {
