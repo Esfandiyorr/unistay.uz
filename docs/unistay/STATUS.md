@@ -1651,6 +1651,10 @@ To‘xtatish mezoni oldindan: xato 1 %, p95 1,5 s, xotira 1,5 GB yoki bitta yo�
 
 ## Jurnal
 
+### 2026-12-27 — 23, 24 va 25 server tarmog‘iga qo‘shildi
+
+Egasi «Ha, buyruqni ber» deb ruxsat berdi. `b8f151b` `claude/bold-hypatia-4zksoh` ga qo‘shildi (oddiy davom, GitHub tekshiruvlari yashil). Serverdagi yangilash buyrug‘ini egasi bajaradi. Baza 20 dan 22-ko‘chirmaga o‘tadi, `.env` o‘zgarmaydi, `life-ai` va `offline` yopiq qoladi. Yangilangandan keyin Marketplace qoidalari qayta tasdiqlanadi.
+
 ### 2026-12-27 — 20: olingan mahsulot qaytarilmaydi; jonli server yangilandi
 
 Egasi: «Qaytarish yo‘q, mahsulotni olganda ko‘rib oladi va qaytarilmaydi». Qoidalarning «Sotib olish» bo‘limiga va mahsulot sahifasidagi izohga uch tilda yozildi. Qoidalar matni o‘zgargani uchun yangilangandan keyin tasdiq yana so‘raladi. **Yurist ko‘rishi kerak:** «Iste’molchilarning huquqlarini himoya qilish to‘g‘risida»gi qonun nuqsonli va to‘g‘ri kelmagan tovar bo‘yicha xaridorga huquq berishi mumkin, qonun matni bu muhitdan o‘qilmadi. Bu matn hozircha faqat ishchi tarmoqda. Tekshirildi: Marketplace’ning birlik va PostgreSQL sinovlari (53 ta), to‘liq to‘plam server tarmog‘iga chiqarishdan oldin o‘tkaziladi.
