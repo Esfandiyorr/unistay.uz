@@ -242,7 +242,8 @@ describe('kim nimani ko‘radi', () => {
     expect(groupState(alone())).toMatchObject({ state: 'out' });
     expect([none, pending, alone()].map(seesRanking)).toEqual([false, false, false]);
     expect(seesRanking(person())).toBe(true);
-    // modul yopiq bo'lsa — avvalgidek
-    expect(seesRanking({ ...none, cabinet: undefined })).toBe(true);
+    // kabinet moduli yopiq bo'lsa ham shu qoida: server guruhsiz odamga qator bermaydi
+    expect(seesRanking({ ...none, cabinet: undefined })).toBe(false);
+    expect(seesRanking({ ...person(), cabinet: undefined })).toBe(true);
   });
 });

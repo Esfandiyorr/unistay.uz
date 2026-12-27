@@ -100,6 +100,8 @@ const ACTION: Record<string, string> = {
   'siteText:set': 'Sayt matni o‘zgardi',
   'backup:run': 'Zaxira olindi',
   siteSettings: 'Platforma sozlamasi o‘zgardi',
+  'rankingScope:group': 'Reyting: har kim faqat o‘z guruhini ko‘radi',
+  'rankingScope:all': 'Umumiy reyting yoqildi',
   settings: 'Ball sozlamasi o‘zgardi',
   legacyStudent: 'Foydalanuvchi hisobi o‘zgardi',
   legacyResetPassword: 'Foydalanuvchi paroli tiklandi',

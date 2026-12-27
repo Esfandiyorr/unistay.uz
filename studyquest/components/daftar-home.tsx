@@ -518,7 +518,9 @@ function DaftarLinks({ only }: { only?: string }) {
         'Учимся вместе',
         'home.learning-together.label',
       ),
-      hint: L('Guruh reytingi', 'Group ranking', 'Рейтинг группы', 'home.group-ranking.text'),
+      hint: data?.rankingAll
+        ? L('Umumiy reyting', 'Overall ranking', 'Общий рейтинг', 'home.overall-ranking.text')
+        : L('Guruh reytingi', 'Group ranking', 'Рейтинг группы', 'home.group-ranking.text'),
       closed: !ranking,
     },
   ].filter((x) => !x.closed && (!only || x.id === only));

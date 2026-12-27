@@ -5,6 +5,7 @@ import { useApp } from './provider';
 import { AvatarPicker } from './parts';
 import { BUILTIN_AVATARS, type AvatarItem, type AvatarShop } from '@/lib/avatars';
 import { tr } from '@/lib/points';
+import { rankingScopeOf, type RankingScope } from '@/lib/ranking';
 import type { Lang } from '@/lib/types';
 import type { Vars } from '@/lib/cms/runtime';
 
@@ -45,7 +46,13 @@ type AvatarState = {
   catalog?: AvatarItem[];
   shop?: AvatarShop;
 };
-export type BoardResponse = { leaderboard?: BoardEntry[]; avatars?: AvatarState; error?: string };
+export type BoardResponse = {
+  leaderboard?: BoardEntry[];
+  avatars?: AvatarState;
+  /** o'z guruhi yoki umumiy reyting (administrator sozlaydi) */
+  scope?: RankingScope;
+  error?: string;
+};
 
 /* Kutubxona ro'yxati (asl qahramonlar + administrator yuklaganlari) serverdan reyting bilan birga keladi.
    Kelguncha — asl 10 tasi. */
@@ -63,11 +70,13 @@ export function useAcademicBoard(enabled = true) {
   const { request } = useApp();
   const [rows, setRows] = useState<BoardEntry[]>([]),
     [avatars, setAvatars] = useState<AvatarState>({ owners: {}, me: null }),
+    [scope, setScope] = useState<RankingScope>('group'),
     [loading, setLoading] = useState(enabled),
     [error, setError] = useState('');
   const apply = useCallback((v: BoardResponse) => {
     setAvatarCatalog(v.avatars?.catalog);
     setRows(v.leaderboard || []);
+    setScope(rankingScopeOf(v.scope));
     setAvatars(v.avatars || { owners: {}, me: null });
   }, []);
   const load = useCallback(async () => {
@@ -88,7 +97,7 @@ export function useAcademicBoard(enabled = true) {
       live = false;
     };
   }, [load, enabled]);
-  return { rows, avatars, loading, error, apply, load };
+  return { rows, avatars, scope, loading, error, apply, load };
 }
 export type AcademicBoard = ReturnType<typeof useAcademicBoard>;
 

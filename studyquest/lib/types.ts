@@ -205,6 +205,8 @@ export type Data = {
   courseShop?: CourseShop;
   /** 🗂 12: shaxsiy kabinet va «Bugun»dagi eng muhim ish yoqilgan (modul my-cabinet) */
   cabinet?: true;
+  /** 🏆 administrator umumiy reytingni yoqqan (yo'q — har kim faqat o'z guruhini ko'radi) — lib/ranking.ts */
+  rankingAll?: true;
   /** 🔎 13: bitta aqlli qidiruv yoqilgan (modul smart-search; mehmon uchun ham) — lib/server/search.ts */
   search?: true;
   /** 💼 «Pullik xizmatlar» bo'limi menyuda ko'rinadimi (yo'q — vaqtincha yopiq) — lib/server/services.ts */

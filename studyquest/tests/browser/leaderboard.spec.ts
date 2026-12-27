@@ -95,3 +95,50 @@ test('top ten rows are coloured, the rest plain, and every student sees their pl
   await page.setViewportSize({ width: 360, height: 780 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
 });
+
+test('the ranking shows only the own group; the administrator can switch to the overall ranking', async ({
+  browser,
+}) => {
+  const open = async (id: string) => {
+    const page = await (await browser.newContext()).newPage();
+    await page.request.post('/api/auth/demo', { data: { id } });
+    return page;
+  };
+  const admin = await open('demo-admin'),
+    learner = await open('demo-student');
+  const set = (page: typeof admin, op: string) =>
+    page.request.post('/api/platform', { data: { action: 'rankingScope', input: { op } } });
+  const note = learner.locator('.rk-scope');
+  try {
+    // standart: faqat o'z guruhi; o'quvchi sozlamani o'zgartira olmaydi
+    await learner.goto('/#ranking', { waitUntil: 'domcontentloaded' });
+    await expect(note).toHaveText('Faqat o‘z guruhingiz ko‘rinadi: AP-223.');
+    expect((await set(learner, 'all')).status()).toBe(403);
+    expect((await learner.request.get('/api/platform?view=rankingScope')).status()).toBe(403);
+
+    // administrator: reyting sahifasidagi havola → «Reyting» bo'limi → «Umumiy reyting»
+    await admin.goto('/#ranking', { waitUntil: 'domcontentloaded' });
+    await expect(admin.locator('.rk-scope')).toContainText('Sizga hamma guruh ko‘rinadi');
+    await admin.locator('.rk-scope').getByRole('link', { name: 'O‘zgartirish' }).click();
+    const card = admin.locator('.skin-admin[data-scope]');
+    await expect(card).toHaveAttribute('data-scope', 'group');
+    await expect(card.getByRole('button', { name: 'Saqlash' })).toBeDisabled();
+    await card.getByRole('radio', { name: /^Umumiy reyting/ }).check();
+    await card.getByRole('button', { name: 'Saqlash' }).click();
+    await expect(card).toHaveAttribute('data-scope', 'all');
+    await admin.reload({ waitUntil: 'domcontentloaded' });
+    await expect(card.getByRole('radio', { name: /^Umumiy reyting/ })).toBeChecked();
+
+    await learner.reload({ waitUntil: 'domcontentloaded' });
+    await expect(note).toHaveText('Umumiy reyting: hamma guruhlar.');
+  } finally {
+    // server umumiy: boshqa sinovlar uchun standart holatga qaytariladi
+    expect((await set(admin, 'group')).status()).toBe(200);
+  }
+  await learner.reload({ waitUntil: 'domcontentloaded' });
+  await expect(note).toHaveAttribute('data-scope', 'group');
+  await learner.setViewportSize({ width: 360, height: 780 });
+  expect(await learner.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
+  await admin.context().close();
+  await learner.context().close();
+});

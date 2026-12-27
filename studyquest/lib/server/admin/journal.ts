@@ -66,6 +66,7 @@ export async function journal(
 /* ---------- /api/platform amallari: qaysi biri jurnalga tushadi ---------- */
 const SECTION: Record<string, string> = {
   siteSettings: 'settings',
+  rankingScope: 'settings',
   settings: 'settings',
   role: 'roles',
   news: 'news',

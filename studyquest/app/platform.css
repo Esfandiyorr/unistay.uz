@@ -544,6 +544,10 @@ a.stat-card {
 .soft-empty .row-actions {
   grid-column: 2;
 }
+/* chap tomonida belgisi yo'q quti: matn to'liq kenglikda (aks holda 54px ustunga tushib, har qatorda bitta so'z) */
+.soft-empty:not(:has(> span)) {
+  grid-template-columns: minmax(0, 1fr);
+}
 
 /* ---------- Fan kartochkasi ---------- */
 .course-card {
@@ -4309,6 +4313,23 @@ a.stat-card {
   margin: -4px 0 14px;
   font-size: 13px;
   color: var(--muted);
+}
+.rk-scope {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 8px 0 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+.rk-scope svg {
+  flex-shrink: 0;
+}
+.rk-scope a {
+  color: var(--violet);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .rk-avatar {
   display: inline-grid;

@@ -660,12 +660,12 @@ const PAGES: Page[] = [
     key: 'courses.leaderboard.button',
     def: three('ranking'),
     words: 'ball o‘rin points баллы',
-    // kabinet yoqilganda reytingni guruhi tasdiqlangan o'quvchi ko'radi (lib/today.ts seesRanking)
+    // reytingni guruhi tasdiqlangan o'quvchi ko'radi (lib/today.ts seesRanking)
     on: (c) =>
       !!c.a &&
       !c.shut('ranking') &&
       !moduleOff('ranking') &&
-      (!cabinetOn() || c.a.role !== 'student' || groupedStudent(c.a)),
+      (c.a.role !== 'student' || groupedStudent(c.a)),
   },
   {
     id: 'news',

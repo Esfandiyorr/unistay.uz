@@ -422,7 +422,7 @@ Mustaqil rejimda faqat ro‘yxatda **yoqilgan** modullar ishlaydi (`studyquest/l
 - `courses` — kurslar va darslar;
 - `quizzes` — testlar;
 - `lesson-points` — darslar bali, «Mavzular holati» va xodimning «Ballar» sahifasi (pastda);
-- `ranking` — reyting va yutuqlar. O‘quvchi faqat o‘z guruhini ko‘radi, o‘qituvchi — biriktirilgan guruhlarini, administrator — hammani.
+- `ranking` — reyting va yutuqlar. Standart holatda foydalanuvchi faqat o‘z guruhini ko‘radi, o‘qituvchi — biriktirilgan guruhlarini, administrator — hammani. Umumiy reyting: «Administrator paneli → Sayt boshqaruvi → Reyting» → «Umumiy reyting» → «Saqlash»; «Faqat o‘z guruhi» tanlansa, boshqa guruhlar shu zahoti yopiladi. Migratsiya va `.env` o‘zgarishi kerak emas.
 
 **Ball qoidasi avvalgidek** (dars dvigateli o‘zgarmagan). Har mavzu 100 ball: slaydlar 30, faol o‘qish vaqti 20 (1 soat), test 50 (2 ta hisoblanadigan urinish). Ball faqat mavzu ball uchun ochiq paytda qo‘shiladi, haftaning yakshanbasi 23:59 dan keyin mavzu o‘qish rejimiga o‘tadi. Yangi serverda boshlang‘ich holat: 1–7-mavzular o‘qish rejimida, 8–15 yopiq.
 

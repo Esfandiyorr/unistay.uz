@@ -28,6 +28,7 @@ import { joinCourseRow } from './joined';
 /* 🏅 Taqdimotli darslar bali (mustaqil rejim, PostgreSQL):
    - ball faqat mavzu ball uchun ochiq paytda qo'shiladi, umumiy ballni server hisoblaydi, hech narsa kamaymaydi;
    - guruh tasdig'ini kutayotgan ham, guruhsiz ham ball yig'adi; reytingda faqat o'z guruhi ko'rinadi;
+   - umumiy reytingni faqat administrator yoqadi (lib/server/ranking-scope.ts), guruhsiz odamga u ham yopiq;
    - o'qituvchi faqat o'z guruhini ko'radi va baholaydi (ikki bosqichli kirish bilan).
    BAZA TOZALANADI — faqat sinov bazasi: UNISTAY_TEST_DATABASE_URL va UNISTAY_TEST_MIGRATE_URL. */
 
@@ -242,6 +243,67 @@ describe.skipIf(!APP_URL || !OWNER_URL)('darslar bali (PostgreSQL)', () => {
     expect((await board(teacher)).map((r) => r.id)).toEqual([ali.id, zarina.id, vali.id]);
     expect((await board(other)).map((r) => r.id)).toEqual([begona.id]);
     expect((await board(admin)).length).toBe(4);
+  });
+
+  it('umumiy reyting: faqat administrator yoqadi, guruhi borlar hammani ko‘radi, o‘chirilsa shu zahoti yopiladi', async () => {
+    const scope = (who: Who, op: unknown) =>
+      post(platformPost, who, '/api/platform', { action: 'rankingScope', input: { op } });
+    const setting = (who: Who) => get(platformGet, who, '/api/platform?view=rankingScope');
+    const view = async (who: Who) =>
+      (await get(platformGet, who, '/api/platform?view=academic')).json;
+    const ids = async (who: Who) => (await board(who)).map((r) => r.id).sort();
+    const everyone = [ali.id, vali.id, zarina.id, begona.id].sort();
+    const yolgiz = await account('Yolgiz', 'student');
+
+    // standart — o'z guruhi; o'quvchi ham, o'qituvchi ham sozlamani ko'rmaydi va o'zgartirmaydi
+    expect((await setting(admin)).json).toEqual({ scope: 'group', at: 0, by: '' });
+    for (const who of [ali, yolgiz, teacher]) {
+      expect((await setting(who)).status).toBe(403);
+      expect((await scope(who, 'all')).status).toBe(403);
+    }
+    // ikki bosqichli kirishi yo'q administrator ham o'zgartirmaydi
+    expect((await scope(await account('Kodsiz', 'admin', null, false), 'all')).status).toBe(403);
+    expect((await scope(admin, 'hamma')).status).toBe(400);
+    expect((await view(ali)).scope).toBe('group');
+    expect(await ids(ali)).toEqual([ali.id, vali.id, zarina.id].sort());
+
+    expect((await scope(admin, 'all')).json).toMatchObject({ scope: 'all', by: 'Admin' });
+    expect((await view(ali)).scope).toBe('all');
+    for (const who of [ali, begona, teacher, other, admin])
+      expect(await ids(who)).toEqual(everyone);
+    // guruhi yo'q odamga umumiy reyting ham berilmaydi
+    expect(await ids(yolgiz)).toEqual([]);
+    expect((await get(platformGet, ali, '/api/platform')).json.rankingAll).toBe(true);
+    // reytingdan yashiringan odam umumiy ro'yxatda ham yo'q
+    await query(
+      `update users set data = data || '{"leaderboardVisible": false}'::jsonb where id = $1`,
+      [begona.id],
+    );
+    expect(await ids(ali)).not.toContain(begona.id);
+    await query(
+      `update users set data = data || '{"leaderboardVisible": true}'::jsonb where id = $1`,
+      [begona.id],
+    );
+    // baholash doirasi o'zgarmaydi: o'qituvchi jurnalida faqat o'z guruhi
+    const list = (await get(staffGet, teacher, '/api/lesson-points/staff')).json.students;
+    expect(list.map((s: { name: string }) => s.name).sort()).toEqual(['Ali', 'Vali', 'Zarina']);
+
+    expect((await scope(admin, 'group')).status).toBe(200);
+    expect(await ids(ali)).toEqual([ali.id, vali.id, zarina.id].sort());
+    expect(await ids(begona)).toEqual([begona.id]);
+    expect((await get(platformGet, ali, '/api/platform')).json).not.toHaveProperty('rankingAll');
+    const log = await query<{ action: string }>(
+      `select action from audit_log where action like 'settings.ranking_scope%' order by id`,
+    );
+    expect(log.map((x) => x.action)).toEqual([
+      'settings.ranking_scope:all',
+      'settings.ranking_scope:group',
+    ]);
+    // modul o'chirilsa sozlama ham yopiladi
+    process.env.UNISTAY_MODULES = '-ranking';
+    expect((await setting(admin)).status).toBe(404);
+    expect((await scope(admin, 'all')).status).toBe(404);
+    delete process.env.UNISTAY_MODULES;
   });
 
   it('o‘qituvchi: faqat o‘z guruhi; amaliy baho +2 dan, ikkinchi urinish, tuzatishlar tarixi', async () => {

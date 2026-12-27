@@ -1,6 +1,7 @@
 import 'server-only';
 import type { PoolClient } from 'pg';
 import type { Actor, User } from '../../types';
+import { learnerSees, type RankingScope } from '../../ranking';
 import {
   LESSON_ID,
   mergeTopic,
@@ -210,13 +211,14 @@ export async function pointsBoard(now = Date.now()): Promise<BoardRow[]> {
     .sort((x, y) => y.academicPoints - x.academicPoints || x.name.localeCompare(y.name));
 }
 /** Kim kimni ko'radi: administrator — hamma, o'qituvchi — o'z guruhlari, o'quvchi — o'z guruhi (guruhsiz yoki shu
- *  kursda «Guruhim yo'q» degan — hech kim). */
-export async function boardFilter(a: Actor) {
+ *  kursda «Guruhim yo'q» degan — hech kim). Administrator umumiy reytingni yoqqan bo'lsa (ranking-scope.ts) —
+ *  o'qituvchi va guruhi bor o'quvchi hamma guruhlarni ko'radi. */
+export async function boardFilter(a: Actor, scope: RankingScope) {
   if (a.role === 'student') {
     const group = a.classId && (await joinsOf(a.id)).courses[MAIN] ? a.classId : '';
-    return (r: { classId: string }) => !!group && r.classId === group;
+    return learnerSees(group, scope);
   }
-  if (permit(a, 'students', 'read') === 'all') return () => true;
+  if (permit(a, 'students', 'read') === 'all' || scope === 'all') return () => true;
   const groups = new Set(await staffGroups(a.id));
   return (r: { classId: string }) => groups.has(r.classId);
 }

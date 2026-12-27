@@ -22,6 +22,7 @@ export const BO_SECTIONS = [
   'services',
   'exam',
   'learn',
+  'ranking',
   'staff',
   'edu',
   'dbSecurity',

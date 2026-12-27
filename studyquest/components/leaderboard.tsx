@@ -63,7 +63,7 @@ export function Leaderboard({ embedded = false }: { embedded?: boolean }) {
     L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
       tr(lang, uz, en, ru, key, vars);
   const board = useAcademicBoard(),
-    { rows, loading, error } = board;
+    { rows, scope, loading, error } = board;
   const [period, setPeriod] = useState<Period>('all'),
     [group, setGroup] = useState(''),
     [picking, setPicking] = useState(false);
@@ -88,6 +88,9 @@ export function Leaderboard({ embedded = false }: { embedded?: boolean }) {
   const ahead = myIndex > 0 ? visible[myIndex - 1] : null;
   const amStudent = data?.user?.role === 'student' && rows.some((r) => r.id === myId);
   const unit = L('ball', 'pts', 'б.', 'points.pts.text');
+  // administrator doim hamma guruhni ko'radi; mustaqil rejimdan tashqarida o'qituvchi ham
+  const role = data?.user?.role,
+    seesAll = role === 'admin' || (role === 'teacher' && !data?.enabledModules);
   const tabs: [Period, typeof Trophy, string][] = [
     ['day', CalendarDays, L('Kunlik', 'Today', 'За день', 'points.today.text')],
     ['week', CalendarRange, L('Haftalik', 'This week', 'За неделю', 'points.this-week.text')],
@@ -115,6 +118,62 @@ export function Leaderboard({ embedded = false }: { embedded?: boolean }) {
               'points.points-come-only-from.text',
             )}
           </p>
+          {!loading && !error && role && (role !== 'student' || !!myGroup) && (
+            // 🏆 kim ko'rinayotgani: o'z guruhi yoki hamma guruhlar (administrator sozlaydi)
+            <p className="rk-scope" data-scope={scope}>
+              <Users size={15} aria-hidden="true" />
+              {seesAll ? (
+                <span>
+                  {scope === 'all'
+                    ? L(
+                        'Umumiy reyting yoqilgan: foydalanuvchilar hamma guruhni ko‘radi.',
+                        'The overall ranking is on: people see every group.',
+                        'Общий рейтинг включён: пользователи видят все группы.',
+                        'points.scope-admin-all.text',
+                      )
+                    : L(
+                        'Foydalanuvchilar faqat o‘z guruhini ko‘radi. Sizga hamma guruh ko‘rinadi.',
+                        'People see only their own group. You see every group.',
+                        'Пользователи видят только свою группу. Вам видны все группы.',
+                        'points.scope-admin-group.text',
+                      )}{' '}
+                  {role === 'admin' && (
+                    <a href="#admin/ranking">
+                      {L('O‘zgartirish', 'Change', 'Изменить', 'points.scope-change.link')}
+                    </a>
+                  )}
+                </span>
+              ) : scope === 'all' ? (
+                <span>
+                  {L(
+                    'Umumiy reyting: hamma guruhlar.',
+                    'Overall ranking: all groups.',
+                    'Общий рейтинг: все группы.',
+                    'points.scope-all.text',
+                  )}
+                </span>
+              ) : role === 'student' ? (
+                <span>
+                  {L(
+                    'Faqat o‘z guruhingiz ko‘rinadi: {group}.',
+                    'Only your own group is shown: {group}.',
+                    'Показана только ваша группа: {group}.',
+                    'points.scope-group.text',
+                    { group: myGroup },
+                  )}
+                </span>
+              ) : (
+                <span>
+                  {L(
+                    'Faqat o‘zingizga biriktirilgan guruhlar ko‘rinadi.',
+                    'Only the groups assigned to you are shown.',
+                    'Показаны только закреплённые за вами группы.',
+                    'points.scope-teacher.text',
+                  )}
+                </span>
+              )}
+            </p>
+          )}
         </div>
       </div>
 

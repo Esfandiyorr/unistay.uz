@@ -23,6 +23,7 @@ import {
 } from '@/lib/server/unistay/course-groups';
 import { COURSE_JOIN_FIRST, courseMembers, requireCourse } from '@/lib/server/course-access';
 import { boardFilter, pointsBoard } from '@/lib/server/unistay/lesson-points';
+import type { RankingScope } from '@/lib/ranking';
 import { Platform } from '@/lib/server/platform';
 import { repository } from '@/lib/server/repository';
 import { migrate } from '../scripts/unistay-migrate.mjs';
@@ -276,15 +277,17 @@ describe.skipIf(!APP_URL || !OWNER_URL)('ro‘yxatdan o‘tish va kursda guruh (
     expect((await state(zarina)).entry).toEqual({ ok: true, via: 'grant' });
     expect((await sessionActor(req(zarina))).classId).toBe('');
     // guruhsiz foydalanuvchi guruh a'zolarining ismi va balini ko'rmaydi, guruhdagi — faqat o'z guruhini
-    const seen = async (token: string) => {
+    const seen = async (token: string, scope: RankingScope = 'group') => {
       const [board, mine] = [
         await pointsBoard(),
-        await boardFilter(await sessionActor(req(token))),
+        await boardFilter(await sessionActor(req(token)), scope),
       ];
       return board.filter(mine).map((u) => u.id);
     };
     expect(await seen(zarina)).toEqual([]);
     expect(await seen(ali)).toEqual([aliId]);
+    // umumiy reyting yoqilganda ham guruhsiz odamga ro'yxat berilmaydi
+    expect(await seen(zarina, 'all')).toEqual([]);
     // hamma hisobni yuklaydigan eski umumiy reyting mustaqil rejimda hech kimga berilmaydi
     const service = new Platform(await repository());
     expect(await service.leaderboard(await sessionActor(req(ali)), 'all', '')).toEqual([]);

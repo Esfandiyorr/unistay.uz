@@ -399,7 +399,6 @@ export function groupState(d: Data) {
 }
 /** Guruh reytingi ko'rinadimi: tasdiqlangan guruhi yo'q odamga bo'sh reyting chiqmaydi (server ham qator bermaydi). */
 export const seesRanking = (d: Data) =>
-  !d.cabinet ||
   d.user?.role !== 'student' ||
   (groupState(d)?.state === 'approved' &&
     // asosiy kursda «Guruhim yo'q» degan odam uning reytingida yo'q (guruhi boshqa kurs uchun tasdiqlangan bo'lsa ham)

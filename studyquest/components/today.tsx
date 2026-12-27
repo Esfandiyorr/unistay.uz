@@ -21,11 +21,12 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { useApp } from './provider';
+import { Button } from './ui/button';
 import { useCabinet } from './cabinet-feed';
 import { useLearnFeed } from './learn-feed';
 import { useResume } from './resume';
 import { canJoinLive, gameName, gamePath, useNews } from './announcements';
-import { adminChatPath } from './nav';
+import { adminChatPath, navigate } from './nav';
 import type { ReminderCard } from './home-reminders';
 import { isPlayApp } from '@/lib/play-app';
 import { DEFAULT_REMINDERS } from '@/lib/reminders';
@@ -810,24 +811,29 @@ export function NoGroupRanking() {
   const pending = data && groupState(data)?.state === 'pending';
   return (
     <div className="soft-empty panel" data-testid="no-group-ranking">
+      <span>🏆</span>
       <p>
         {pending
           ? tr(
               lang,
-              'Guruh reytingi so‘rovingiz tasdiqlangach ochiladi. O‘z ballaringiz kabinetda ko‘rinadi.',
-              'The group ranking opens once your request is approved. Your own points are in your account.',
-              'Рейтинг группы откроется после подтверждения запроса. Ваши баллы видны в кабинете.',
+              'Reyting so‘rovingiz tasdiqlangach ochiladi. O‘z ballaringiz kabinetda ko‘rinadi.',
+              'The ranking opens once your request is approved. Your own points are in your account.',
+              'Рейтинг откроется после подтверждения запроса. Ваши баллы видны в кабинете.',
               'points.group-ranking-opens-once.empty',
             )
           : tr(
               lang,
-              'Reyting guruh ichida yuritiladi. O‘z ballaringiz kabinetda ko‘rinadi.',
-              'The ranking is kept within a group. Your own points are in your account.',
-              'Рейтинг ведётся внутри группы. Ваши баллы видны в кабинете.',
+              'Reyting guruhi tasdiqlangan foydalanuvchilarga ochiladi. O‘z ballaringiz kabinetda ko‘rinadi.',
+              'The ranking opens to people with an approved group. Your own points are in your account.',
+              'Рейтинг открыт тем, у кого подтверждена группа. Ваши баллы видны в кабинете.',
               'points.ranking-kept-within-group.empty',
             )}
       </p>
-      <a href="#profile">{tr(lang, 'Kabinet', 'Account', 'Кабинет', 'points.account.label')}</a>
+      <div className="row-actions">
+        <Button variant="outline" size="sm" onClick={() => navigate('profile')}>
+          {tr(lang, 'Kabinet', 'Account', 'Кабинет', 'points.account.label')}
+        </Button>
+      </div>
     </div>
   );
 }

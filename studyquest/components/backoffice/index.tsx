@@ -22,6 +22,7 @@ import { CourseAccessAdmin } from './course-access-admin';
 import { ServicesAdmin } from './services-admin';
 import { ExamAdmin } from './exam-admin';
 import { LearnAdmin } from './learn-admin';
+import { RankingAdmin } from './ranking-admin';
 import { RemindersAdmin } from './reminders-admin';
 import { EduAdmin } from './edu-admin';
 import { DbSecurityAdmin } from './db-security-admin';
@@ -49,6 +50,7 @@ const CARD_MODULES: Record<string, string[]> = {
   edu: ['content'],
   exam: ['exam'],
   learn: ['lesson-questions', 'lesson-resume', 'mistakes', 'arena'],
+  ranking: ['ranking'],
   library: ['library'],
   content: ['cms', 'content'],
   news: ['announcements'],
@@ -273,6 +275,16 @@ export function BackOffice({
       ),
     },
     {
+      id: 'ranking',
+      icon: '🏆',
+      title: L('Reyting', 'Ranking', 'Рейтинг'),
+      text: L(
+        'Foydalanuvchilar reytingda faqat o‘z guruhini yoki hamma guruhlarni (umumiy reyting) ko‘radi — shu yerda tanlanadi.',
+        'Choose whether people see only their own group in the ranking or all groups together (overall ranking).',
+        'Выберите, что видят пользователи: рейтинг только своей группы или всех групп вместе (общий рейтинг).',
+      ),
+    },
+    {
       id: 'courseAccess',
       icon: '🔑',
       title: on
@@ -443,6 +455,14 @@ export function BackOffice({
         'Вопросы и тетрадь ошибок',
       ),
     },
+    ranking: {
+      art: 'medal',
+      short: L(
+        'O‘z guruhi yoki umumiy reyting',
+        'Own group or overall ranking',
+        'Своя группа или общий рейтинг',
+      ),
+    },
     library: {
       art: 'books',
       short: L(
@@ -586,6 +606,7 @@ export function BackOffice({
     else if (section === 'services') body = <ServicesAdmin />;
     else if (section === 'exam') body = <ExamAdmin />;
     else if (section === 'learn') body = <LearnAdmin />;
+    else if (section === 'ranking') body = <RankingAdmin />;
     else if (section === 'promo') body = <PromoAdmin />;
     else if (section === 'video') body = <VideoAdmin />;
     else if (section === 'edu') body = <EduAdmin />;
@@ -644,7 +665,7 @@ export function BackOffice({
         'Tests, videos, books and games',
         'Тесты, видео, книги и игры',
       ),
-      ids: ['quiz', 'video', 'exam', 'learn', 'library', 'edu', 'live'],
+      ids: ['quiz', 'video', 'exam', 'learn', 'ranking', 'library', 'edu', 'live'],
     },
     {
       id: 'site',

@@ -2,6 +2,7 @@ import 'server-only';
 import { randomUUID, randomInt } from 'node:crypto';
 import { z } from 'zod';
 import type { Actor, Course, Lesson, Quiz, Question, Settings, User } from '../types';
+import { learnerSees, type RankingScope } from '../ranking';
 import type { Repository, Tx, Row } from './repository';
 import { standalone } from './unistay/mode';
 import { ApiError, check, staff, administrator } from './auth';
@@ -858,11 +859,12 @@ export class Platform {
         }),
       );
   }
-  async leaderboard(a: Actor, period: string, subject: string) {
+  async leaderboard(a: Actor, period: string, subject: string, scope: RankingScope = 'group') {
     // 🐘 mustaqil rejimda istalgan odam ro'yxatdan o'ta oladi: guruhsiz foydalanuvchiga guruh a'zolarining ismi
     // va bali ko'rsatilmaydi (guruhga qo'shilgan o'quvchi — faqat o'z guruhini ko'radi)
     // va hech kimga butun sayt ro'yxati berilmaydi: guruh reytingi — unistay/lesson-points.ts (pointsBoard)
     if (standalone()) return [];
+    const seen = a.role === 'student' ? learnerSees(a.classId || '', scope) : () => true;
     const [users, events] = await Promise.all([
       this.db.list('users'),
       this.db.list('xpTransactions'),
@@ -884,7 +886,7 @@ export class Platform {
           u.learnerType === 'university' &&
           !u.blocked &&
           u.leaderboardVisible !== false &&
-          (!a.classId || u.classId === a.classId),
+          seen(u as { classId: string }),
       )
       .map((u) => ({
         id: u.id,

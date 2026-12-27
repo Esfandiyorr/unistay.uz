@@ -100,6 +100,8 @@ import {
 import { quotaExceeded } from '@/lib/server/quota';
 import { dbUnavailable, dbUnavailableMessage } from '@/lib/server/db-health';
 import { limitedCatalog } from '@/lib/server/limited';
+import { rankingScope, rankingSetting, setRankingScope } from '@/lib/server/ranking-scope';
+import { learnerSees, type RankingScope } from '@/lib/ranking';
 import { sitePolicy, clearPolicyCache, normalizePolicy } from '@/lib/server/site-policy';
 import { announceRows, announceStamp, announceTick } from '@/lib/server/announce';
 import { ownRoster } from '@/lib/server/roster';
@@ -208,6 +210,15 @@ async function academicBoard() {
   if (standalone()) return pointsBoard();
   return new Academic(await repository()).publicBoard();
 }
+/** Demo va eski rejim: xodim — hamma, o'quvchi — o'z guruhi yoki (yoqilgan bo'lsa) umumiy reyting. */
+const legacySees = (
+  a: Actor,
+  board: { id: string; classId: string }[],
+  scope: RankingScope,
+): ((r: { classId: string }) => boolean) =>
+  a.role === 'student'
+    ? learnerSees(board.find((r) => r.id === a.id)?.classId || a.classId || '', scope)
+    : () => true;
 function lessonResponse(content: unknown, topic: string) {
   const response = NextResponse.json(content, {
     headers: { 'Cache-Control': 'private, no-store' },
@@ -353,14 +364,17 @@ export async function GET(req: NextRequest) {
     if (req.nextUrl.searchParams.get('view') === 'academic') {
       const a = await actor(req, true);
       if ((await sitePolicy()).maintenance) administrator(a);
+      // 🏆 o'z guruhi (standart) yoki umumiy reyting — administrator sozlaydi (lib/server/ranking-scope.ts)
+      const scope = await rankingScope();
       // 🐘 mustaqil rejimda ro'yxatdan o'tish hammaga ochiq: o'quvchiga faqat o'z guruhi, o'qituvchiga — o'z
       // guruhlari, administratorga — hammasi. Avatarlar — «content» moduli yoqilganda.
       if (standalone()) {
-        const [board, seen] = await Promise.all([pointsBoard(), boardFilter(a)]);
+        const [board, seen] = await Promise.all([pointsBoard(), boardFilter(a, scope)]);
         const headers = { 'Cache-Control': 'private, no-store' };
         if (!standaloneActionAllowed('avatarPick'))
           return NextResponse.json(
             {
+              scope,
               leaderboard: board.filter(seen),
               avatars: { owners: {}, catalog: [], shop: AVATAR_SHOP_DEFAULT, me: null },
             },
@@ -369,7 +383,7 @@ export async function GET(req: NextRequest) {
         const [stored, catalog] = await Promise.all([readAvatars(), avatarLibrary()]);
         const avatars = await releaseStale(board, stored, catalog).catch(() => stored);
         return NextResponse.json(
-          limitBoard(await accountAvatarView(a, board, avatars, catalog), seen, a.id),
+          { ...limitBoard(await accountAvatarView(a, board, avatars, catalog), seen, a.id), scope },
           { headers },
         );
       }
@@ -381,8 +395,17 @@ export async function GET(req: NextRequest) {
       // 🔄 huquqi tugaganlarning (top-10 dan tushgan, obuna/sotib olingan muddati tugagan) avatari bo'shatiladi
       const avatars = await releaseStale(board, stored, catalog).catch(() => stored);
       // Reyting qatorlarida amaldagi avatar; talabaga — o'rni va avatar tanlash huquqi; kutubxona ro'yxati.
-      return NextResponse.json(await accountAvatarView(a, board, avatars, catalog), {
-        headers: { 'Cache-Control': 'no-store' },
+      const view = await accountAvatarView(a, board, avatars, catalog);
+      return NextResponse.json(
+        { ...limitBoard(view, legacySees(a, board, scope), a.id), scope },
+        { headers: { 'Cache-Control': 'private, no-store' } },
+      );
+    }
+    if (req.nextUrl.searchParams.get('view') === 'rankingScope') {
+      const a = await staffActorOf(req);
+      administrator(a);
+      return NextResponse.json(await rankingSetting(), {
+        headers: { 'Cache-Control': 'private, no-store' },
       });
     }
     if (req.nextUrl.searchParams.get('view') === 'liveAdmin') {
@@ -662,6 +685,7 @@ export async function GET(req: NextRequest) {
           a,
           req.nextUrl.searchParams.get('period') || 'all',
           req.nextUrl.searchParams.get('course') || '',
+          await rankingScope(),
         ),
         deletedStudentIds(),
       ]);
@@ -781,6 +805,7 @@ export async function GET(req: NextRequest) {
         mode,
         // 🗂 12: shaxsiy kabinet va «Bugun»dagi eng muhim ish (modul yopiq bo'lsa — hech narsa o'zgarmaydi)
         ...(cabinetOn() ? { cabinet: true } : {}),
+        ...((await rankingScope()) === 'all' ? { rankingAll: true } : {}),
         ...(searchOn() ? { search: true } : {}),
         // 🔔 to'lov, qaytarish, kurs va ariza xabarlari (15–16.1 bo'limlari yoqilganda)
         ...(noticesOn() ? { notices: await myNotices(a).catch(() => null) } : {}),
@@ -913,6 +938,10 @@ async function perform(
       await legacyDb().ref('meta/platformPolicy').set(policy);
       clearPolicyCache();
       return NextResponse.json({ ok: true });
+    }
+    if (p.action === 'rankingScope') {
+      // 🏆 har kim o'z guruhini ko'radi yoki umumiy reyting (administrator)
+      return NextResponse.json(await setRankingScope(await staffActor(req), p.input));
     }
     if (p.action === 'news') {
       const a = await staffActor(req);
@@ -1070,7 +1099,9 @@ async function perform(
           : p.action === 'avatarOrder'
             ? await orderAvatar(a, board, p.input, catalog)
             : await manageAvatars(a, board, p.input, catalog);
-      return NextResponse.json(standalone() ? limitBoard(view, await boardFilter(a), a.id) : view);
+      const scope = await rankingScope();
+      const seen = standalone() ? await boardFilter(a, scope) : legacySees(a, board, scope);
+      return NextResponse.json({ ...limitBoard(view, seen, a.id), scope });
     }
     if (p.action === 'topicMode') {
       const a = await staffActor(req);

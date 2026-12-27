@@ -1963,6 +1963,37 @@ test('UZCLOUD 12: yangi hisob → buyurtma → guruh so‘rovi → guruh almashd
     reason: 'Sinov: guruh almashdi',
   });
   expect(await board()).not.toContain(MATE.name);
+
+  // ── administrator umumiy reytingni yoqadi: hamma guruh ko'rinadi; qaytarsa — shu zahoti faqat o'z guruhi ──
+  await user.goto('/#ranking');
+  await user.reload();
+  const scopeNote = user.locator('.rk-scope');
+  await expect(scopeNote).toHaveText('Faqat o‘z guruhingiz ko‘rinadi: KB-2.');
+  await expect(user.locator('.rk-list')).not.toContainText(MATE.name);
+  expect(
+    (
+      await call(user, '/api/platform', 'POST', {
+        action: 'rankingScope',
+        input: { op: 'all' },
+      })
+    ).status,
+  ).toBe(403);
+  await page.goto('/#admin/ranking');
+  const scopeCard = page.locator('.skin-admin[data-scope]');
+  await expect(scopeCard).toHaveAttribute('data-scope', 'group');
+  await scopeCard.getByRole('radio', { name: /^Umumiy reyting/ }).check();
+  await scopeCard.getByRole('button', { name: 'Saqlash' }).click();
+  await expect(scopeCard).toHaveAttribute('data-scope', 'all');
+  await user.reload();
+  await expect(scopeNote).toHaveText('Umumiy reyting: hamma guruhlar.');
+  await expect(user.locator('.rk-list')).toContainText(MATE.name);
+  await user.locator('.rk-groups').getByRole('button', { name: 'KB-2' }).click();
+  await expect(user.locator('.rk-list')).not.toContainText(MATE.name);
+  await scopeCard.getByRole('radio', { name: /^Faqat o‘z guruhi/ }).check();
+  await scopeCard.getByRole('button', { name: 'Saqlash' }).click();
+  await expect(scopeCard).toHaveAttribute('data-scope', 'group');
+  expect(await board()).not.toContain(MATE.name);
+
   await user.goto('/#profile');
   await user.reload();
   await expect(group).toHaveAttribute('data-state', 'approved');

@@ -260,12 +260,19 @@ function Group({ L }: { L: T }) {
             </small>
             {!u.closed?.includes('ranking') && (
               <a className="cb-in" href="#ranking">
-                {L(
-                  'Guruh reytingi',
-                  'Group ranking',
-                  'Рейтинг группы',
-                  'cabinet.group-ranking.label',
-                )}
+                {d.rankingAll
+                  ? L(
+                      'Umumiy reyting',
+                      'Overall ranking',
+                      'Общий рейтинг',
+                      'cabinet.overall-ranking.label',
+                    )
+                  : L(
+                      'Guruh reytingi',
+                      'Group ranking',
+                      'Рейтинг группы',
+                      'cabinet.group-ranking.label',
+                    )}
               </a>
             )}
           </>

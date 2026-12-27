@@ -213,10 +213,10 @@ export const MODULES: UnistayModule[] = [
     standalone: 'on',
     source: 'postgres',
     prompt: '03',
-    // academic — kurs ichidagi reyting (mustaqil rejimda faqat o'z guruhi)
-    views: ['leaderboard', 'academic'],
+    // academic — kurs ichidagi reyting (o'z guruhi yoki umumiy: rankingScope, faqat administrator)
+    views: ['leaderboard', 'academic', 'rankingScope'],
     features: ['ranking', 'badges'],
-    actions: ['challenge'],
+    actions: ['challenge', 'rankingScope'],
   },
   {
     code: 'teaching',
