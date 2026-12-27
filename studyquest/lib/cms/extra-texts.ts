@@ -176,6 +176,8 @@ const NOTIFY: [string, string, string][] = [
     'Grantlar',
     '«{name}» — hujjatlaringizni tekshiring va rasmiy saytga o‘zingiz yuboring.',
   ],
+  ['life-remind.title', 'Shaxsiy reja', '🎯 Bugungi qadamingiz'],
+  ['life-remind.text', 'Shaxsiy reja', 'Rejangizda bugunga {minutes} daqiqalik ish bor.'],
   ['grant-change.title', 'Grantlar', '🔄 Saqlagan imkoniyatingiz yangilandi'],
   ['grant-change.text', 'Grantlar', '«{name}» — o‘zgardi: {what}.'],
   ['grant-change.deadline', 'Grantlar', 'muddat'],

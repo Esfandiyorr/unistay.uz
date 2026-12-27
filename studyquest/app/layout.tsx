@@ -27,6 +27,7 @@ import './join.css';
 import './grants.css';
 import './market.css';
 import './passport.css';
+import './life.css';
 export const metadata: Metadata = {
   title: 'Unistay',
   description:

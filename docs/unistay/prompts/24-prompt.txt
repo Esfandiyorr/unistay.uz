@@ -1,0 +1,77 @@
+24-PROMPT — Internetsiz dars, mashq va qayta ulanish
+
+UniStay · unistay.uz · Esfandiyorr/Tadbirkorlik-asoslari
+Ishchi tarmoq — claude/bold-hypatia-4zksoh. Avval joriy kod, saqlanmagan
+ishlar, AGENTS.md hamda docs/unistay/ ichidagi STATUS.md, UZCLOUD.md,
+ROLES.md va prompts/11-25-asos.md ni o‘qi. 535db60 — tayanch holat. Yangi
+ishlarni saqla. Mavjud yechimni top, qisqa reja tuz va faqat shu
+bosqichni kodda bajar.
+
+Faqat UzCloud mustaqil rejimi, Next.js va PostgreSQL 16 bilan ishla.
+Firebase ishlatma, eski hisoblarni import qilma. Baza o‘zgarishini yangi
+migratsiyada yoz. Eski migratsiyani tahrirlama. Yangi bo‘limni
+studyquest/lib/unistay/modules.ts da avval yopiq qoldir, sinovda alohida
+yoq. O‘chiq modul menyu, URL va API orqali ochilmasin. Har so‘rovda
+ruxsatni serverda tekshir. Hisoblar, narxlar, ball, baho, reyting va
+dizayn tanlovini saqla.
+
+Hamma «foydalanuvchi» bo‘lib ro‘yxatdan o‘tadi. Kurs ixtiyoriy. Kursga
+kirmagan odam ham boshqa ochiq xizmatlardan foydalanadi. Guruh faqat kurs
+ichida butun sayt uchun bitta ro‘yxatdan tanlanadi yoki «Guruhim yo‘q»
+belgilanadi. Bitta odamda ko‘pi bilan bitta tasdiqlangan guruh bor.
+Guruh, kursga yozilish va pullik kirish huquqini alohida tekshir.
+O‘qituvchi faqat o‘ziga biriktirilgan guruhlarni ko‘rsin.
+
+Maqsad
+Foydalanuvchi ruxsat etilgan darsni telefonga saqlaydi, mashqni bajaradi
+va internet qaytgach nima qabul qilinganini aniq ko‘radi.
+
+Vazifa
+1. offline modulida mavjud matn yuklash, PWA, service worker, «Internet
+yo‘q», «Davom etish» va /api/lesson-points yo‘llarini solishtir. Dars
+egasining saqlashga ruxsatini tekshir. Har darsga «Telefonga saqlash»,
+hajm, versiya, oxirgi yangilanish va «Qurilmadan olib tashlash»ni qo‘sh.
+Matn, rasmlar va mashqni tanlab olish mumkin bo‘lsin.
+2. Yuklash bo‘linsa qayta davom ettir. Yetarli joy bo‘lmasa eski nusxani
+yo‘qotma. Foydalanuvchi, kurs, mavzu va versiya bo‘yicha saqla. Boshqa
+akkaunt kira olmasin. Maxfiy javob, shaxsiy xabar, to‘lov, admin
+sahifasi, seans yoki imtihon kalitini umumiy keshga qo‘yma. Chiqishdan
+oldin yuborilmagan ishni ko‘rsat, hisob almashganda yopiq nusxalar va
+navbatni boshqa odamga o‘tkazma.
+3. Oflayn ruxsat etilgan mashq javobi, oxirgi joy va progressni navbatga
+yoz. Har amal takrorlanmas ID, urinish, material versiyasi va tartibga
+ega bo‘lsin. «Telefonda saqlandi», «Yuborilmoqda», «Server qabul qildi»
+yoki «Tekshirish kerak» holatini ko‘rsat. Internet qaytganda avtomatik va
+qo‘lda qayta yuborish bir natija bersin. Eski qurilma yangi progressni
+ustidan yozmasin.
+4. Server joriy huquq, mavzu holati, urinish, vaqt va versiyani qayta
+tekshirsin. Qurilma hisoblagan ball yoki sarflangan vaqtni rasmiy deb
+qabul qilma. Rasmiy yakuniy imtihon onlayn qolsin. Mavjud ikki urinish,
+mavzu yopilishi va dars bali tartibini saqla. Oflayn javobga faqat server
+tasdiqlagan amaldagi qoida bo‘yicha ball yoz. Muddati o‘tgan mashq
+saqlanadi, asossiz ball berilmaydi.
+5. Ochiq darslar bilan boshla. Pullik dars uchun ruxsat tugagach oflayn
+ochishni ishonchli cheklab bo‘lmasa uni onlayn qoldir. Muddatli himoya
+sinovdan o‘tsa ham internet yo‘qligida muddatidan oldin bekor qilingan
+huquqni darhol bilib bo‘lmasligini tushuntir. Qayta ulanishda ruxsatni
+yangila va yopilgan materialni tozala.
+
+Sinov
+Samolyot rejimi, yarim yuklama, qurilma xotirasi to‘lishi, ikki qurilma,
+hisob almashishi, eski versiya, hafta chegarasi va uzilgan tasdiqni
+tekshir. Bir xil javob uch marta borsa bazada bitta natija qolsin.
+Qurilma vaqtini o‘zgartirish yopiq dars va qo‘shimcha urinishni ochmasin.
+
+Yakun
+Matnlarni «Dizayn va kontent» orqali o‘zbek, ingliz va rus tillarida
+boshqar. Telefon va kompyuterda asl hamda «Daftar» dizaynini, yorug‘ va
+tungi rejimni tekshir. Sun’iy hisoblar bilan tegishli avtomatik
+sinovlarni bajar. Sir va shaxsiy ma’lumotni oshkor qilma. Tasdiqsiz jonli
+saytni o‘zgartirma, haqiqiy pul olma va tashqi xizmat ulama.
+STATUS.md ni yangila. Natija, sinov dalili, tekshirilmagan joy va ortga
+qaytish usulini oddiy o‘zbekchada yoz. Server uchun loyihaga mos bitta
+xavfsiz tekshiruv buyrug‘i va saytda qayerni bosib tekshirishimni
+ko‘rsat. Keyingi bosqichga o‘tma.
+
+
+25 · Yakuniy sinov va chiqarish qarori

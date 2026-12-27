@@ -728,10 +728,21 @@ export const MODULES: UnistayModule[] = [
     prompt: '22',
   },
   {
+    // 23: tayyor shablondan shaxsiy reja, tashqi xizmat va AI yo'q (22 qilinmagan). Rejani faqat egasi ko'radi
     code: 'life-ai',
-    title: 'Life AI va haftalik qadam',
-    roles: ['student', 'mentor', 'admin'],
+    title: 'Shaxsiy reja (Life AI) va haftalik qadam',
+    roles: [
+      'independent',
+      'student',
+      'teacher',
+      'mentor',
+      'executor',
+      'partner',
+      'moderator',
+      'admin',
+    ],
     standalone: 'off',
+    api: ['/api/life', '/api/notices'],
     source: 'postgres',
     prompt: '23',
   },

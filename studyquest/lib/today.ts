@@ -9,6 +9,7 @@ import {
 } from './cabinet';
 import { daysLeft, studiedCourses } from './home-facts';
 import type { MistakesFeed, Place } from './learn';
+import type { LifeNext } from './life-plan';
 import { lessonHref } from './lesson-questions';
 import { accessOf, topicPoints } from './points';
 import type { OrderStage } from './services';
@@ -63,6 +64,8 @@ export type TodayItem = Base &
     | { kind: 'grant'; title: string; days: number; left: number }
     /** 🛍 bozor (20): o'qilmagan xabarli suhbat yoki egasidan ish kutayotgan e'lon */
     | { kind: 'market'; title: string; n: number; reply?: true }
+    /** 🎯 shaxsiy reja (23): eng yaqin bitta qadam */
+    | ({ kind: 'plan' } & LifeNext)
   );
 export type TodayInput = {
   d: Data;
@@ -285,6 +288,19 @@ export function todayItems(input: TodayInput): TodayItem[] {
       href: market.fix.n > 1 ? 'bozor/elonlarim' : 'bozor/elonlarim/' + market.fix.id,
       title: market.fix.title,
       n: market.fix.n,
+    });
+
+  // 🎯 shaxsiy reja: bugungi qadam — 3-guruhda, shu haftaning keyingi kunidagisi — pastda, xotirjam
+  const step = got(feed?.life)?.next;
+  if (step)
+    all.push({
+      kind: 'plan',
+      key: 'plan',
+      rank: step.days === 0 ? 3 : 4,
+      at: now,
+      href: 'reja/' + step.plan,
+      ...step,
+      ...(step.days === 0 ? {} : { quiet: true as const }),
     });
 
   /* 3 — davom ettiriladigan mashg'ulot */

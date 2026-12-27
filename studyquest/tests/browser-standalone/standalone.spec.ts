@@ -3850,3 +3850,98 @@ test('20: bozor, hozirgi tartib — faqat administrator sotadi → oddiy odamda 
   expect((await call(b, api)).text).not.toContain(title);
   for (const x of [chief, xaridor.ctx]) await x.close();
 });
+
+/* ───────────── 23: shaxsiy reja ───────────── */
+
+test('23: shaxsiy reja — kursi yo‘q odam reja tuzadi → bajaradi → 120 daqiqa 60 ga tushadi, bajarilgani qoladi → tanaffus → arxiv; begonaga ko‘rinmaydi; modul yopilsa yopiq', async ({
+  browser,
+}) => {
+  test.setTimeout(150_000);
+  const modules = async (list: string) => {
+    extraEnv = { UNISTAY_MODULES: list };
+    await stopServer();
+    await startServer();
+  };
+  await modules('+life-ai,+my-cabinet');
+  const own = await newcomer(browser, 'Rejali');
+  const a = own.page;
+  // «Bugun» kartasidagi taklifdan boshlanadi: kurs ham, guruh ham so'ralmaydi
+  await a.locator('a[href="#reja/yangi"]').first().click();
+  await expect(a.getByRole('heading', { level: 1, name: 'Rejam' })).toBeVisible();
+  await expect(a.getByLabel('Eslatib turilsin')).toHaveCount(0);
+  await a.getByText('Kasbni o‘rganish').click();
+  await expect(a.locator('.lf-preview li h3')).toHaveCount(3);
+  await expect(a.getByLabel('Eslatib turilsin')).not.toBeChecked();
+  await a.getByRole('button', { name: 'Rejani boshlash' }).click();
+  const week = a.getByTestId('plan-week');
+  await expect(week.locator('.lf-task').first()).toBeVisible();
+  await expect(a.getByText('Haftasiga 2 soat')).toBeVisible();
+  const name = await week.locator('.lf-task b').first().innerText();
+  await a
+    .getByRole('button', { name: 'Bajarildi: ' + name })
+    .first()
+    .click();
+  await expect(week.locator('.lf-task[data-done]')).toHaveCount(1);
+  await expect(a.locator('.lf-bar')).toContainText('Bajarilgan qadamlar: 1 /');
+
+  // hozirgi va yangi reja yonma-yon; bekor qilinsa hech narsa o'zgarmaydi
+  await a.getByRole('button', { name: 'Vaqt va muddat' }).click();
+  const box = a.getByRole('dialog');
+  await expect(a.getByTestId('plan-compare')).toHaveCount(0);
+  await box.getByLabel('Haftada bo‘sh vaqt').selectOption('60');
+  await expect(a.getByTestId('plan-compare').locator('section')).toHaveCount(2);
+  await box.getByRole('button', { name: 'Bekor qilish' }).click();
+  await expect(a.getByText('Haftasiga 2 soat')).toBeVisible();
+  await a.getByRole('button', { name: 'Vaqt va muddat' }).click();
+  await box.getByLabel('Haftada bo‘sh vaqt').selectOption('60');
+  await box.getByRole('button', { name: 'Yangi rejani tasdiqlash' }).click();
+  await expect(a.getByText('Haftasiga 1 soat')).toBeVisible();
+  await expect(week.locator('.lf-task[data-done]')).toHaveCount(1);
+  await expect(a.locator('.lf-bar')).toContainText('Bajarilgan qadamlar: 1 /');
+
+  // o'z vazifasi qo'shiladi va «Bugun»da eng yaqin qadam ko'rinadi
+  await week.getByRole('button', { name: 'Vazifa qo‘shish' }).click();
+  await box.getByLabel('Vazifa').fill('Ustoz bilan gaplashish');
+  await box.getByLabel('Qancha vaqt oladi?').selectOption('15');
+  await box.getByRole('button', { name: 'Saqlash' }).click();
+  await expect(box).toHaveCount(0);
+  await a.reload();
+  await expect(week).toContainText('Ustoz bilan gaplashish');
+  await a.goto('/#home');
+  await expect(a.locator('a[href^="#reja/lp_"]').first()).toBeVisible();
+
+  // begona odam: ro'yxatida yo'q, belgisi bilan ham ochilmaydi
+  const plan = ((await call(a, '/api/life')).json as { plans: { id: string; v: number }[] })
+    .plans[0];
+  const other = await newcomer(browser, 'Begona');
+  expect((await call(other.page, '/api/life?plan=' + plan.id)).status).toBe(404);
+  expect(
+    (await call(other.page, '/api/life', 'POST', { op: 'archive', id: plan.id, v: plan.v })).status,
+  ).toBe(404);
+
+  // tanaffus: «Bugun»dan yo'qoladi; davom ettirish va arxiv
+  await a.goto('/#reja');
+  await a.getByRole('button', { name: 'Tanaffus' }).click();
+  await expect(a.getByText('Eslatma kelmaydi va reja «Bugun»da chiqmaydi.')).toBeVisible();
+  await a.goto('/#home');
+  await a.reload();
+  await expect(a.locator('main')).toBeVisible();
+  await expect(a.locator('a[href^="#reja/lp_"]')).toHaveCount(0);
+  await a.goto('/#reja');
+  await a.getByRole('button', { name: 'Davom ettirish' }).click();
+  await a.getByRole('button', { name: 'Arxivlash' }).click();
+  await a.getByRole('link', { name: 'Arxiv' }).click();
+  await a.locator('.lf-old a').click();
+  await expect(a.locator('.lf-past')).toContainText(name);
+  await expect(a.getByRole('button', { name: 'Vaqt va muddat' })).toHaveCount(0);
+
+  // modul yopiq: menyu, manzil va API
+  await modules('+my-cabinet');
+  await a.goto('/#reja');
+  await a.reload();
+  await expect(a.locator('.feature-closed')).toBeVisible();
+  await expect(a.locator('a[href^="#reja"]')).toHaveCount(0);
+  const r = await call(a, '/api/life');
+  expect([r.status, r.json.code]).toEqual([404, 'MODULE_DISABLED']);
+  for (const x of [own.ctx, other.ctx]) await x.close();
+});

@@ -1,0 +1,88 @@
+25-PROMPT — Yakuniy sinov va chiqarish qarori
+
+UniStay · unistay.uz · Esfandiyorr/Tadbirkorlik-asoslari
+Ishchi tarmoq — claude/bold-hypatia-4zksoh. Avval joriy kod, saqlanmagan
+ishlar, AGENTS.md hamda docs/unistay/ ichidagi STATUS.md, UZCLOUD.md,
+ROLES.md va prompts/11-25-asos.md ni o‘qi. 535db60 — tayanch holat. Yangi
+ishlarni saqla. Mavjud yechimni top, qisqa reja tuz va faqat shu
+bosqichni kodda bajar.
+
+Faqat UzCloud mustaqil rejimi, Next.js va PostgreSQL 16 bilan ishla.
+Firebase ishlatma, eski hisoblarni import qilma. Baza o‘zgarishini yangi
+migratsiyada yoz. Eski migratsiyani tahrirlama. Yangi bo‘limni
+studyquest/lib/unistay/modules.ts da avval yopiq qoldir, sinovda alohida
+yoq. O‘chiq modul menyu, URL va API orqali ochilmasin. Har so‘rovda
+ruxsatni serverda tekshir. Hisoblar, narxlar, ball, baho, reyting va
+dizayn tanlovini saqla.
+
+Hamma «foydalanuvchi» bo‘lib ro‘yxatdan o‘tadi. Kurs ixtiyoriy. Kursga
+kirmagan odam ham boshqa ochiq xizmatlardan foydalanadi. Guruh faqat kurs
+ichida butun sayt uchun bitta ro‘yxatdan tanlanadi yoki «Guruhim yo‘q»
+belgilanadi. Bitta odamda ko‘pi bilan bitta tasdiqlangan guruh bor.
+Guruh, kursga yozilish va pullik kirish huquqini alohida tekshir.
+O‘qituvchi faqat o‘ziga biriktirilgan guruhlarni ko‘rsin.
+
+Maqsad
+Ishlayotgan unistay.uz uchun har yangilanishda qaysi funksiyani ochish,
+qaysi birini yopiq qoldirish va qachon orqaga qaytish aniq bo‘lsin.
+
+Vazifa
+1. UzCloud allaqachon ishchi muhit. Yangilanishga nomzod kod, joriy
+nashr, migratsiyalar, faol modullar va qaytish versiyasini ajrat.
+Eskirgan STATUS.md yozuvlarini yangi dalillar bilan solishtir. Yangi
+ko‘chirish, DNS almashtirish yoki eski Firebase importini boshlama.
+Sinovni ajratilgan, ishlab turgan tizimga o‘xshash muhitda o‘tkaz.
+2. Mehmon, yangi foydalanuvchi, guruhsiz o‘quvchi, so‘rovi kutilayotgan,
+tasdiqlangan, o‘tkazilgan va pullik ruxsatli hisoblarni sinab ko‘r.
+O‘qituvchi, mentor, ijrochi, hamkor, moderator va administrator uchun
+ruxsat etilgan hamda taqiqlangan amallarni tekshir. Xodimning ikki
+bosqichli kirishi va o‘chiq modulning menyu, URL va API orqali ham
+yopiqligini tasdiqla.
+3. Uchta to‘liq yo‘lni alohida bajar. A — yangi hisob, guruhsiz xizmat,
+buyurtma, xabar va kitob. B — bepul kurs, guruh tanlovi yoki «Guruhim
+yo‘q», dars, savol, ball, xatolar, Arena va ruxsatli reyting. C — pullik
+kurs, qo‘lda yoki sinov to‘lovi, takror xabar, fayl, qaytarish va boshqa
+huquqlar saqlanishi. Qo‘shimcha ochiladigan modullar uchun 11–24 dagi
+qabul sinovlarini ham bajar.
+4. «Tadbirkorlik asoslari»ning 15 mavzusi va restoran kursining 12
+darsini aralashtirma. Test bazasini tekshir. Asosiy kursda har mavzudan 3
+tadan yaroqli savol, jami 45 ta, 60 daqiqa va o‘tish chegarasi 60%
+bo‘lsin. Kam bo‘lsa test va sertifikatni yopiq qoldir. Sun’iy test
+natijasini haqiqiy sertifikatga aylantirma. 8-mavzuda logotip topshirig‘i
+yopiq bo‘lsa 25 ballni qo‘shib yuborma. Hujjatdagi 75 ball chegarasini
+joriy kod bilan tekshir.
+5. Haqiqiy Android va iPhone, jumladan Safari, kompyuter, sust internet,
+uch til, ikkala dizayn, tungi rejim, rasmni bosib turib o‘ngga surish va
+bildirishnomani tekshir. Haqiqiy qurilma yo‘q bo‘lsa emulyator natijasini
+ajrat va haqiqiy sinovni ochiq qoldir.
+6. Nazoratli muhitda 20–30 kishilik pilotdan boshlab kelishilgan yukni
+bosqichma-bosqich oshir. Bir xonada 40 kishi va parallel xonalarni ham
+sinab ko‘r. 1 000, 10 000 yoki 100 000 ro‘yxatdan o‘tgan hisobni bir
+vaqtdagi faol odamlar sonidan ajrat. Javob vaqti p95, xato ulushi,
+protsessor, xotira, baza ulanishlari, real vaqt uzilishi va yo‘qolgan
+ballni hisobotga yoz. To‘xtatish mezonini oldindan belgilab, jonli saytga
+yuklama yuborma.
+7. Shifrlangan zaxirani alohida bo‘sh bazaga tikla. Hisoblar, guruh,
+ball, CMS, fayllar va buyurtmalarni solishtir. Nusxa yoshi, tiklash
+vaqti, serverdan tashqari nusxa holati va ilovani avvalgi versiyaga
+xavfsiz qaytarishni tekshir. Yangi yozuvlarni yo‘qotadigan tiklashni
+jonli bazada bajarma.
+
+Qaror
+Har modulga «Ochishga tayyor», «Yopiq sinov» yoki «To‘xtatish» deb dalil
+bilan baho ber. Begona ma’lumot ko‘rinsa, ball yo‘qolsa, pul takror
+yozilsa yoki tiklash ishlamasa ta’sirlangan relizni to‘xtat. Yopiq
+ixtiyoriy modul asosiy saytni to‘xtatmasin. Foydalanuvchi va admin uchun
+qisqa yo‘riqnoma, chiqarish ketma-ketligi, kuzatuv va ortga qaytish
+mezonini yoz. Mening alohida «saytga chiqar» tasdig‘imsiz nashr qilma.
+
+Yakun
+Matnlarni «Dizayn va kontent» orqali o‘zbek, ingliz va rus tillarida
+boshqar. Telefon va kompyuterda asl hamda «Daftar» dizaynini, yorug‘ va
+tungi rejimni tekshir. Sun’iy hisoblar bilan tegishli avtomatik
+sinovlarni bajar. Sir va shaxsiy ma’lumotni oshkor qilma. Tasdiqsiz jonli
+saytni o‘zgartirma, haqiqiy pul olma va tashqi xizmat ulama.
+STATUS.md ni yangila. Natija, sinov dalili, tekshirilmagan joy va ortga
+qaytish usulini oddiy o‘zbekchada yoz. Server uchun loyihaga mos bitta
+xavfsiz tekshiruv buyrug‘i va saytda qayerni bosib tekshirishimni
+ko‘rsat. Keyingi bosqichga o‘tma.

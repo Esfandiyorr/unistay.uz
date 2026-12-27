@@ -179,6 +179,10 @@ Vakolat — asosiy rolga qo‘shimcha beriladigan aniq vazifa. Hech bir vakolat 
 - Xodim ishi: `#ishlar/men-haqimda`. Bu bo‘lim vakolat bilan berilmaydi: o‘qituvchi, moderator va boshqa xodimlar javoblarni ko‘rmaydi.
 - Boshqa odamning yozuvlari, CV’si va havola manzilini administrator ham saytdan ocholmaydi.
 
+## Shaxsiy reja (23-topshiriq)
+
+Modul `life-ai`. Kirgan har kim o‘z rejasini tuzadi, ko‘radi va o‘chiradi. Boshqa odamning rejasi hech kimga, xodim va administratorga ham ochilmaydi (404). Reja ball, baho va reytingga ta’sir qilmaydi.
+
 ## Marketplace (20-topshiriq)
 
 | Kim | Nima qila oladi |

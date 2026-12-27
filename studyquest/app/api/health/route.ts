@@ -8,6 +8,7 @@ import { noticesOn } from '@/lib/server/commerce/on';
 import { pushLater } from '@/lib/server/commerce/notices';
 import { applyOn, sweepDocs } from '@/lib/server/teacher-apply';
 import { grantsOn, sweepGrants } from '@/lib/server/grants';
+import { lifeOn, sweepLife } from '@/lib/server/life';
 import { marketOn, sweepMarket } from '@/lib/server/market';
 
 export const runtime = 'nodejs';
@@ -28,6 +29,8 @@ export async function GET() {
   if (h.status === 'ok' && grantsOn()) later(() => sweepGrants());
   // 🛍 bozor: 180 kun jim turgan suhbatlar o'chiriladi (soatiga bir marta)
   if (h.status === 'ok' && marketOn()) later(() => sweepMarket());
+  // 🎯 shaxsiy reja: egasi yoqqan eslatma, kuniga bitta (10 daqiqada bir tekshiriladi)
+  if (h.status === 'ok' && lifeOn()) later(() => sweepLife());
   return NextResponse.json(h, {
     status: h.status === 'ok' ? 200 : 503,
     headers: { 'Cache-Control': 'no-store' },
