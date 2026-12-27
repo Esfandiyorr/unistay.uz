@@ -3825,6 +3825,7 @@ test('20: bozor, hozirgi tartib — faqat administrator sotadi → oddiy odamda 
   await b.locator('.mk-card').filter({ hasText: title }).click();
   await expect(b.locator('.mk-ask')).toContainText('Sotib olish uchun shu yerdan yozing.');
   await expect(b.getByRole('heading', { name: 'Sotuvchi: UniStay' })).toBeVisible();
+  await expect(b.locator('.mk-ask')).toContainText('qaytarib olinmaydi');
   await expect(b.locator('.mk-ask')).toContainText('onlayn to‘lov yo‘q');
   await expect(b.locator('.mk-item')).not.toContainText('Egasi');
   await b.getByLabel('Xabar', { exact: true }).fill('Shuni sotib olmoqchiman');

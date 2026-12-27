@@ -1482,7 +1482,7 @@ Quyidagi jadvalda «sotuvchi» — hozir faqat administrator.
 
 ### Egasi hal qiladigan narsalar
 
-1. Qoidalarni saytda o‘qib tasdiqlash yoki tuzatish. Qaytarish va almashtirish muddati yozilmagan: matnda «sotib olishdan oldin yozishmada kelishiladi» deyilgan. Aniq shartni egasi belgilaydi. Loyiha yuridik maslahat emas: ruxsatnoma talab qiladigan tovarlar ro‘yxatini yurist ko‘rib chiqqani yaxshi.
+1. Qoidalarni saytda o‘qib tasdiqlash yoki tuzatish. Qaytarish: egasining qarori bilan yo‘q, xaridor mahsulotni olayotganda ko‘rib oladi (2026-12-27). Loyiha yuridik maslahat emas: ruxsatnoma talab qiladigan tovarlar ro‘yxatini yurist ko‘rib chiqqani yaxshi.
 2. Kim moderator bo‘lishi. Bitta odam yetmaydi: e’tirozni qaror chiqargan moderator emas, boshqasi ko‘radi.
 3. Yozishmani 180 kundan keyin o‘chirish muddati to‘g‘rimi.
 4. Sayt ichidagi to‘lov, komissiya, yetkazish kafolati va pullik reklama: hech biri qilinmagan, alohida qaror kerak.
@@ -1512,6 +1512,12 @@ Quyidagi jadvalda «sotuvchi» — hozir faqat administrator.
 Ekran rasmlari: `screenshots-20/`. `bozor`, `mahsulot`, `kabinet`, `admin-bozor` va `elon-berish-yopiq-telefon` — hozirgi tartib (faqat administrator sotadi), «Daftar» dizaynida. Foydalanuvchining e’lon berishi ko‘rinadigan rasmlar `market-sellers` yoqilgan holatdan.
 
 ## Jurnal
+
+### 2026-12-27 — 20: olingan mahsulot qaytarilmaydi; jonli server yangilandi
+
+Egasi: «Qaytarish yo‘q, mahsulotni olganda ko‘rib oladi va qaytarilmaydi». Qoidalarning «Sotib olish» bo‘limiga va mahsulot sahifasidagi izohga uch tilda yozildi. Qoidalar matni o‘zgargani uchun yangilangandan keyin tasdiq yana so‘raladi. **Yurist ko‘rishi kerak:** «Iste’molchilarning huquqlarini himoya qilish to‘g‘risida»gi qonun nuqsonli va to‘g‘ri kelmagan tovar bo‘yicha xaridorga huquq berishi mumkin, qonun matni bu muhitdan o‘qilmadi. Bu matn hozircha faqat ishchi tarmoqda. Tekshirildi: Marketplace’ning birlik va PostgreSQL sinovlari (53 ta), to‘liq to‘plam server tarmog‘iga chiqarishdan oldin o‘tkaziladi.
+
+Egasi serverni `53b27c3` ga yangiladi: `schema` 20, zaxira ishlayapti, maxfiylik siyosatida uch tilda yangi matn turibdi (faqat o‘qish so‘rovlari bilan tekshirildi).
 
 ### 2026-12-27 — reyting sozlamasi va Marketplace qoidalari server tarmog‘iga qo‘shildi
 

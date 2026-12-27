@@ -167,9 +167,9 @@ function Body({ x, reload }: { x: ItemPage; reload: () => Promise<void> }) {
                       'market.no-payments.text',
                     )
                   : L(
-                      'Marketplace’da onlayn to‘lov yo‘q. Karta PIN-kodi, CVV yoki SMS-kodni hech kimga aytmang.',
-                      'There is no online payment in the marketplace. Never share your card PIN, CVV or SMS code.',
-                      'Онлайн-оплаты в маркетплейсе нет. Никому не сообщайте PIN-код, CVV и код из SMS.',
+                      'Mahsulotni olayotganda tekshirib oling, u qaytarib olinmaydi. Marketplace’da onlayn to‘lov yo‘q. Karta PIN-kodi, CVV yoki SMS-kodni hech kimga aytmang.',
+                      'Check the product when you receive it, it cannot be returned. There is no online payment in the marketplace. Never share your card PIN, CVV or SMS code.',
+                      'Проверьте товар при получении, он не подлежит возврату. Онлайн-оплаты в маркетплейсе нет. Никому не сообщайте PIN-код, CVV и код из SMS.',
                       'market.shop-payments.text',
                     )}{' '}
                 <a href="#bozor/qoidalar">

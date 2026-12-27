@@ -466,15 +466,15 @@ const shopRules = (L: Say): Rules => {
       title: L('Sotib olish', 'Buying', 'Покупка', 'market.shop-money.title'),
       points: [
         L(
-          'Marketplace’da onlayn to‘lov yo‘q. Narx, to‘lov, topshirish va qaytarish shartlari sotib olishdan oldin yozishmada kelishiladi.',
-          'There is no online payment in the marketplace. The price, payment, handover and return terms are agreed in the chat before you buy.',
-          'Онлайн-оплаты в маркетплейсе нет. Цену, оплату, передачу и условия возврата согласуют в переписке до покупки.',
+          'Marketplace’da onlayn to‘lov yo‘q. Narx, to‘lov va topshirish sotib olishdan oldin yozishmada kelishiladi.',
+          'There is no online payment in the marketplace. The price, payment and handover are agreed in the chat before you buy.',
+          'Онлайн-оплаты в маркетплейсе нет. Цену, оплату и передачу согласуют в переписке до покупки.',
           'market.shop-money-terms.text',
         ),
         L(
-          'Mahsulotni olayotganda tekshiring. Tavsifga mos kelmasa, shu yozishmada yozing.',
-          'Check the product when you receive it. If it does not match the description, write in the same chat.',
-          'Проверьте товар при получении. Если он не соответствует описанию, напишите в той же переписке.',
+          'Mahsulotni olayotganda ko‘rib, tekshirib oling. Olingan mahsulot qaytarib olinmaydi.',
+          'Look the product over and check it when you receive it. Once taken, it cannot be returned.',
+          'Осмотрите и проверьте товар при получении. Полученный товар возврату не подлежит.',
           'market.shop-money-check.text',
         ),
         L(
