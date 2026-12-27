@@ -24,11 +24,13 @@ import { LoadFail, Pager, isStale, timeText, useAdminData } from './kit';
 /* 🧑‍💼 10: «Xodimlar va vakolatlar» — kim nimani boshqara oladi va kim nimani o'zgartirgani (jurnal). */
 type View = StaffView & { found?: StaffPerson[] };
 export function StaffDuties() {
-  const { toast } = useApp();
+  const { toast, data: app } = useApp();
   const { data, setData, error, busy, setBusy, load, send } =
     useAdminData<View>('/api/admin/staff');
   const [q, setQ] = useState('');
   const [found, setFound] = useState<StaffPerson[] | null>(null);
+  // saqlangan amal jurnalda darhol ko'rinsin
+  const [saves, setSaves] = useState(0);
   if (!data)
     return error ? (
       <LoadFail detail={error.message} retry={load} busy={busy === 'load'} />
@@ -60,6 +62,7 @@ export function StaffDuties() {
       const v = await send<View>('/api/admin/staff', body);
       setData(v);
       setFound((f) => f?.filter((x) => x.id !== p.id) || null);
+      setSaves((n) => n + 1);
       toast('Saqlandi');
     } catch (e) {
       toast((e as Error).message);
@@ -94,8 +97,9 @@ export function StaffDuties() {
         <section className="bo-card" aria-labelledby="ad-find-title">
           <h3 id="ad-find-title">Yangi xodim</h3>
           <p className="bo-hint">
-            Hisobni toping, vakolatini belgilab, «Saqlash»ni bosing. Xodimga ikki bosqichli kirish
-            majburiy: u keyingi kirishda telefonidagi kod ilovasini ulaydi.
+            Hisobni toping, vakolatini belgilab, «Saqlash»ni bosing.
+            {!!app?.enabledModules &&
+              ' Xodim bo‘limlari u Profil → Sozlamalar’da ikki bosqichli kirishni yoqqach ochiladi.'}
           </p>
           <form
             className="ad-search"
@@ -129,7 +133,7 @@ export function StaffDuties() {
           )}
         </section>
       )}
-      <Journal />
+      <Journal key={saves} />
     </>
   );
 }
