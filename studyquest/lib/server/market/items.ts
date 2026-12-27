@@ -37,7 +37,7 @@ import {
   full,
   ITEM,
   LIVE,
-  nameOf,
+  sellerOf,
   notFound,
   requireFree,
   requireSeller,
@@ -62,7 +62,7 @@ export const listInput = z.object({
   sort: z.enum(['new', 'cheap']).catch('new'),
   from: z.coerce.number().int().min(0).max(5000).catch(0),
 });
-type Named = ItemRow & { owner: string | null };
+type Named = ItemRow & { owner: string | null; owner_role: string | null };
 const cardOf = (r: Named, me: string): ItemCard => {
   const { form, cat, title, cond, price, area, pics } = full(r.pub);
   return {
@@ -75,7 +75,7 @@ const cardOf = (r: Named, me: string): ItemCard => {
     area,
     pic: pics[0] || '',
     at: r.pub_at!.getTime(),
-    seller: nameOf(r.owner),
+    seller: sellerOf(r.owner, r.owner_role),
     ...(r.owner_id === me ? { mine: true as const } : {}),
   };
 };
@@ -92,7 +92,7 @@ export async function marketList(a: Actor, x: z.infer<typeof listInput>): Promis
   const values = [a.id, x.form, x.cat, x.area, words];
   const [rows, [count], rules] = await Promise.all([
     query<Named>(
-      `select i.*, u.display_name as owner from market_items i join users u on u.id = i.owner_id
+      `select i.*, u.display_name as owner, u.role as owner_role from market_items i join users u on u.id = i.owner_id
         where ${where}
         order by ${x.sort === 'cheap' ? `(i.pub->>'price')::numeric nulls last, ` : ''}i.pub_at desc, i.id
         limit ${MARKET.page} offset $6`,
@@ -118,7 +118,7 @@ export async function marketItem(a: Actor, id: string): Promise<ItemPage> {
   const [r] = await query<
     Named & { live: boolean; shut: boolean; chat: string | null; blocked: boolean }
   >(
-    `select i.*, u.display_name as owner, (${LIVE()}) as live, ${BLOCKED('i.owner_id', '$2')} as shut,
+    `select i.*, u.display_name as owner, u.role as owner_role, (${LIVE()}) as live, ${BLOCKED('i.owner_id', '$2')} as shut,
             exists (select 1 from market_blocks k where k.user_id = $2 and k.other_id = i.owner_id) as blocked,
             (select h.id from market_chats h where h.item_id = i.id and h.buyer_id = $2) as chat
        from market_items i join users u on u.id = i.owner_id where i.id = $1`,
@@ -133,7 +133,7 @@ export async function marketItem(a: Actor, id: string): Promise<ItemPage> {
     place: r.place === 'live' && !r.live ? 'archive' : r.place,
     data: full(r.pub),
     at: r.pub_at!.getTime(),
-    seller: nameOf(r.owner),
+    seller: sellerOf(r.owner, r.owner_role),
     mine,
     ...(r.chat ? { chat: r.chat } : {}),
     ...(r.blocked ? { blocked: true as const } : {}),
@@ -508,12 +508,12 @@ const freshChats = (a: Actor) =>
 /** Qidiruv: faqat saytda ochiq e'lonlar — ro'yxatdagi shartning o'zi. */
 export const marketDocs = async (a: Actor) =>
   (
-    await query<{ id: string; pub: MarketData; owner: string | null }>(
-      `select i.id, i.pub, u.display_name as owner from market_items i join users u on u.id = i.owner_id
+    await query<{ id: string; pub: MarketData; owner: string | null; owner_role: string | null }>(
+      `select i.id, i.pub, u.display_name as owner, u.role as owner_role from market_items i join users u on u.id = i.owner_id
         where ${LIVE()} and not ${BLOCKED('i.owner_id', '$1')} order by i.pub_at desc limit 500`,
       [a.id],
     )
-  ).map((r) => ({ id: r.id, g: full(r.pub), seller: nameOf(r.owner) }));
+  ).map((r) => ({ id: r.id, g: full(r.pub), seller: sellerOf(r.owner, r.owner_role) }));
 
 /** Hisob o'chirilganda: e'lonlari, suhbatlari, bloklari va shikoyatlari. Rasmlari — accounts.ts da. */
 export async function forgetMarketUser(c: Db, uid: string) {

@@ -30,6 +30,7 @@ import {
   nameOf,
   notFound,
   requireFree,
+  sellerOf,
   type ItemRow,
 } from './common';
 
@@ -47,6 +48,7 @@ type Row = {
   pub: MarketData | null;
   place: Place;
   who: string | null;
+  who_role: string | null;
   active: boolean;
   last_body: string | null;
   last_by: string | null;
@@ -54,7 +56,7 @@ type Row = {
   fresh: string;
 };
 const CHATS = `select h.id, h.item_id, h.seller_id, h.buyer_id, h.seller_seen, h.buyer_seen, i.pub, i.place,
-    o.display_name as who, o.status = 'active' as active, l.body as last_body, l.by_id as last_by, l.at as last_at,
+    o.display_name as who, o.role as who_role, o.status = 'active' as active, l.body as last_body, l.by_id as last_by, l.at as last_at,
     (select count(*) from market_messages m where m.chat_id = h.id and m.by_id <> $1
        and m.id > case when h.seller_id = $1 then h.seller_seen else h.buyer_seen end) as fresh
   from market_chats h join market_items i on i.id = h.item_id
@@ -68,7 +70,7 @@ const rowOf = (r: Row, me: string): ChatRow => {
     id: r.id,
     item: { id: r.item_id, title: g.title, pic: g.pics[0] || '', place: r.place },
     as: r.seller_id === me ? 'seller' : 'buyer',
-    who: nameOf(r.who),
+    who: r.seller_id === me ? nameOf(r.who) : sellerOf(r.who, r.who_role),
     last:
       r.last_body !== null && r.last_at
         ? { text: r.last_body.slice(0, 120), at: r.last_at.getTime(), mine: r.last_by === me }
@@ -78,12 +80,12 @@ const rowOf = (r: Row, me: string): ChatRow => {
 };
 const blockedList = async (a: Actor): Promise<Blocked[]> =>
   (
-    await query<{ id: string; name: string | null; at: Date }>(
-      `select k.id, u.display_name as name, k.at from market_blocks k join users u on u.id = k.other_id
+    await query<{ id: string; name: string | null; role: string | null; at: Date }>(
+      `select k.id, u.display_name as name, u.role, k.at from market_blocks k join users u on u.id = k.other_id
         where k.user_id = $1 order by k.at desc limit 200`,
       [a.id],
     )
-  ).map((b) => ({ id: b.id, who: nameOf(b.name), at: b.at.getTime() }));
+  ).map((b) => ({ id: b.id, who: sellerOf(b.name, b.role), at: b.at.getTime() }));
 export async function myChats(a: Actor): Promise<ChatList> {
   const [rows, blocked, ban] = await Promise.all([
     query<Row>(`${CHATS} order by h.last_at desc limit 200`, [a.id]),

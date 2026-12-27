@@ -3754,15 +3754,26 @@ test('20: bozor, hozirgi tartib — faqat administrator sotadi → oddiy odamda 
   const b = xaridor.page;
   await b.goto('/#bozor');
   await b.reload();
-  await expect(b.getByText('Mahsulotlarni UniStay qo‘yadi.')).toBeVisible();
+  await expect(b.getByText('Mahsulotlarni faqat UniStay sotadi.')).toBeVisible();
   await expect(b.locator('a[href="#bozor/yangi"], a[href="#bozor/elonlarim"]')).toHaveCount(0);
   for (const path of ['yangi', 'elonlarim']) {
     await b.goto('/#bozor/' + path);
     await expect(
-      b.getByRole('heading', { name: 'Hozircha mahsulotni UniStay qo‘yadi' }),
+      b.getByRole('heading', { name: 'Hozircha mahsulotni faqat UniStay sotadi' }),
     ).toBeVisible();
     await expect(b.locator('form.mk-form')).toHaveCount(0);
   }
+  // qoidalar va maxfiylik matni ham shu tartibni aytadi
+  await b.goto('/#bozor/qoidalar');
+  await expect(b.locator('.mk-rules section').first()).toContainText('Kim sotadi');
+  await expect(b.locator('.mk-rules')).toContainText('bir-biriga narsa sota olmaydi');
+  await expect(b.locator('.mk-rules')).not.toContainText('ikki tomon');
+  for (const [lang, text] of [
+    ['uz', 'mahsulotlarni hozircha faqat UniStay sotadi'],
+    ['en', 'for now only UniStay sells products'],
+    ['ru', 'товары пока продаёт только UniStay'],
+  ])
+    expect(await (await b.request.get('/privacy?lang=' + lang)).text()).toContain(text);
   const data = {
     form: 'thing',
     cat: 'craft',
@@ -3813,6 +3824,9 @@ test('20: bozor, hozirgi tartib — faqat administrator sotadi → oddiy odamda 
   await b.reload();
   await b.locator('.mk-card').filter({ hasText: title }).click();
   await expect(b.locator('.mk-ask')).toContainText('Sotib olish uchun shu yerdan yozing.');
+  await expect(b.getByRole('heading', { name: 'Sotuvchi: UniStay' })).toBeVisible();
+  await expect(b.locator('.mk-ask')).toContainText('onlayn to‘lov yo‘q');
+  await expect(b.locator('.mk-item')).not.toContainText('Egasi');
   await b.getByLabel('Xabar', { exact: true }).fill('Shuni sotib olmoqchiman');
   await b.getByRole('button', { name: 'Yuborish', exact: true }).click();
   await expect(b).toHaveURL(/#bozor\/xabarlar\/mc_/);

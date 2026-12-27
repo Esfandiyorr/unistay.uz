@@ -1,5 +1,5 @@
 'use client';
-import { useNames } from './common';
+import { useNames, useSellers } from './common';
 import { marketRules } from '@/lib/market-text';
 import type { RulesText } from '@/lib/market';
 
@@ -7,7 +7,8 @@ import type { RulesText } from '@/lib/market';
    qilinmaydi (lib/server/market/rules.ts). */
 export function RulesView() {
   const { L } = useNames();
-  return <RulesList list={marketRules(L)} />;
+  const { all } = useSellers();
+  return <RulesList list={marketRules(L, all)} />;
 }
 export const RulesList = ({ list }: { list: RulesText }) => (
   <div className="mk-rules">

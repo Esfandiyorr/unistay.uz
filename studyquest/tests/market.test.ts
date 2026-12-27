@@ -127,17 +127,35 @@ describe('qoidalar va nomlar', () => {
   );
   it('taqiqlar uch tilda, har sababning nomi bor', () => {
     for (const L of all) {
-      const rules = marketRules(L);
-      for (const r of RULES)
-        expect(rules.some((x) => x.id === r && x.points.length > 0)).toBe(true);
-      expect(rules.at(-1)?.id).toBe('money');
+      for (const everyone of [false, true]) {
+        const rules = marketRules(L, everyone);
+        for (const r of RULES)
+          expect(rules.some((x) => x.id === r && x.points.length > 0)).toBe(true);
+        expect(rules.at(-1)?.id).toBe('money');
+      }
       for (const r of REASONS) expect(reasonNames(L)[r]).toBeTruthy();
       for (const c of CATS) expect(marketNames(L).cat[c]).toBeTruthy();
     }
     // uchala tilda bandlar soni bir xil
-    expect(
-      new Set(all.map((L) => JSON.stringify(marketRules(L).map((r) => r.points.length)))),
-    ).toHaveProperty('size', 1);
+    for (const everyone of [false, true])
+      expect(
+        new Set(
+          all.map((L) => JSON.stringify(marketRules(L, everyone).map((r) => r.points.length))),
+        ),
+      ).toHaveProperty('size', 1);
+  });
+  it('hozirgi tartib: qoidalar faqat sayt sotishini aytadi, bir-biriga sotish haqida gap yo‘q', () => {
+    const text = (everyone: boolean) => all.map((L) => JSON.stringify(marketRules(L, everyone)));
+    const [uz, en, ru] = text(false);
+    expect(marketRules(all[0], false)[0].id).toBe('who');
+    expect(uz).toContain('hamma mahsulotni UniStay sotadi. E’lonni faqat administrator qo‘yadi');
+    expect(uz).toContain('bir-biriga narsa sota olmaydi');
+    expect(en).toContain('users cannot add listings or sell to each other');
+    expect(ru).toContain('Пользователи пока не могут размещать объявления');
+    for (const x of ['ikki tomon', 'sotuvchi cheklanadi', 'komissiya olmaydi', 'kafolat bermaydi'])
+      expect(uz).not.toContain(x);
+    // savdo hammaga ochilsa, boshqa matn chiqadi (va tasdiq qayta so'raladi)
+    expect(text(true)[0]).not.toContain('faqat administrator qo‘yadi');
   });
   it('cheklash muddatlari: 7, 30, 90 kun va muddatsiz', () => {
     expect([...BAN_DAYS]).toEqual([7, 30, 90, 0]);

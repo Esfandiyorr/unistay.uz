@@ -255,81 +255,47 @@ export const gapNames = (L: Say): Record<Gap, string> => ({
   ),
 });
 
-/** 📜 Bozor qoidalari — LOYIHA. Bosh administrator tasdiqlamaguncha hech bir e'lon nashr qilinmaydi. */
-export const marketRules = (L: Say): { id: Rule | 'money'; title: string; points: string[] }[] => [
-  {
-    id: 'illegal',
-    title: L(
-      'Sotish taqiqlangan narsalar',
-      'Things you cannot sell',
-      'Что нельзя продавать',
-      'market.rule-illegal.title',
+/* 📜 Marketplace qoidalari. Qaysi matn amal qilishi «market-sellers» moduliga bog'liq:
+   - yopiq (hozirgi tartib, egasining qarori) — faqat UniStay sotadi: shopRules;
+   - yoqilsa — har kim e'lon beradi: sellerRules.
+   Modul almashsa matn ham almashadi, shuning uchun bosh administrator yangisini tasdiqlamaguncha yangi e'lon chiqmaydi. */
+type Rules = { id: Rule | 'who' | 'money'; title: string; points: string[] }[];
+/** Ikkala tartibda ham bir xil taqiqlar. */
+const bans = (L: Say) => ({
+  illegal: [
+    L(
+      'Qurol, o‘q-dori, portlovchi va pirotexnika buyumlari.',
+      'Weapons, ammunition, explosives and fireworks.',
+      'Оружие, боеприпасы, взрывчатка и пиротехника.',
+      'market.rule-illegal-weapons.text',
     ),
-    points: [
-      L(
-        'Qurol, o‘q-dori, portlovchi va pirotexnika buyumlari.',
-        'Weapons, ammunition, explosives and fireworks.',
-        'Оружие, боеприпасы, взрывчатка и пиротехника.',
-        'market.rule-illegal-weapons.text',
-      ),
-      L(
-        'Giyohvandlik va kuchli ta’sir qiluvchi moddalar, dori vositalari.',
-        'Drugs, potent substances and medicines.',
-        'Наркотики, сильнодействующие вещества и лекарства.',
-        'market.rule-illegal-drugs.text',
-      ),
-      L(
-        'Alkogol, tamaki, elektron sigaret va qimor buyumlari.',
-        'Alcohol, tobacco, e-cigarettes and gambling items.',
-        'Алкоголь, табак, электронные сигареты и предметы для азартных игр.',
-        'market.rule-illegal-alcohol.text',
-      ),
-      L(
-        'O‘g‘irlangan yoki soxta buyum, qalbaki hujjat, pul va muhr.',
-        'Stolen or fake goods, forged documents, money and stamps.',
-        'Краденое и подделки, фальшивые документы, деньги и печати.',
-        'market.rule-illegal-fake.text',
-      ),
-      L(
-        'Pornografik, zo‘ravonlik yoki nafratga chaqiruvchi mahsulot.',
-        'Pornographic, violent or hateful products.',
-        'Порнография, призывы к насилию или ненависти.',
-        'market.rule-illegal-hate.text',
-      ),
-      L(
-        'Qonunda ruxsatnoma yoki litsenziya talab qilinadigan, lekin sizda u yo‘q bo‘lgan har qanday tovar.',
-        'Anything that legally needs a permit or licence you do not have.',
-        'Любой товар, для которого по закону нужны разрешение или лицензия, а у вас их нет.',
-        'market.rule-illegal-licence.text',
-      ),
-    ],
-  },
-  {
-    id: 'fraud',
-    title: L('Firibgarlik', 'Fraud', 'Мошенничество', 'market.rule-fraud.title'),
-    points: [
-      L(
-        'O‘zingizda yo‘q narsani sotish, begona rasmni o‘zingizniki deb ko‘rsatish.',
-        'Selling what you do not have or passing off someone else’s photo as yours.',
-        'Продавать то, чего у вас нет, или выдавать чужое фото за своё.',
-        'market.rule-fraud-photo.text',
-      ),
-      L(
-        'Kamchilikni yashirish, soxta chegirma va «kafolatlangan daromad» va’dasi.',
-        'Hiding defects, fake discounts and promises of “guaranteed income”.',
-        'Скрывать недостатки, обещать ложные скидки и «гарантированный доход».',
-        'market.rule-fraud-promise.text',
-      ),
-      L(
-        'Karta PIN-kodi, CVV yoki SMS-kodni so‘rash. Ularni hech kimga aytmang.',
-        'Asking for a card PIN, CVV or SMS code. Never share them with anyone.',
-        'Спрашивать PIN-код, CVV или код из SMS. Никому их не сообщайте.',
-        'market.rule-fraud-codes.text',
-      ),
-    ],
-  },
-  {
-    id: 'private',
+    L(
+      'Giyohvandlik va kuchli ta’sir qiluvchi moddalar, dori vositalari.',
+      'Drugs, potent substances and medicines.',
+      'Наркотики, сильнодействующие вещества и лекарства.',
+      'market.rule-illegal-drugs.text',
+    ),
+    L(
+      'Alkogol, tamaki, elektron sigaret va qimor buyumlari.',
+      'Alcohol, tobacco, e-cigarettes and gambling items.',
+      'Алкоголь, табак, электронные сигареты и предметы для азартных игр.',
+      'market.rule-illegal-alcohol.text',
+    ),
+    L(
+      'O‘g‘irlangan yoki soxta buyum, qalbaki hujjat, pul va muhr.',
+      'Stolen or fake goods, forged documents, money and stamps.',
+      'Краденое и подделки, фальшивые документы, деньги и печати.',
+      'market.rule-illegal-fake.text',
+    ),
+    L(
+      'Pornografik, zo‘ravonlik yoki nafratga chaqiruvchi mahsulot.',
+      'Pornographic, violent or hateful products.',
+      'Порнография, призывы к насилию или ненависти.',
+      'market.rule-illegal-hate.text',
+    ),
+  ],
+  private: {
+    id: 'private' as const,
     title: L('Shaxsiy ma’lumotlar', 'Personal data', 'Личные данные', 'market.rule-private.title'),
     points: [
       L(
@@ -352,86 +318,279 @@ export const marketRules = (L: Say): { id: Rule | 'money'; title: string; points
       ),
     ],
   },
-  {
-    id: 'rights',
-    title: L('Begona asarlar', 'Other people’s work', 'Чужие работы', 'market.rule-rights.title'),
-    points: [
-      L(
-        'Kitob, kurs, musiqa, dizayn yoki dasturning ruxsatsiz nusxasini sotish taqiqlanadi.',
-        'Selling unauthorised copies of books, courses, music, designs or software is forbidden.',
-        'Запрещено продавать копии книг, курсов, музыки, дизайна или программ без разрешения.',
-        'market.rule-rights-copies.text',
-      ),
-      L(
-        'Buzilgan dastur, faollashtirish kaliti va pullik xizmatlarga umumiy kirish sotilmaydi.',
-        'Cracked software, activation keys and shared access to paid services cannot be sold.',
-        'Нельзя продавать взломанные программы, ключи активации и общий доступ к платным сервисам.',
-        'market.rule-rights-keys.text',
-      ),
-      L(
-        'Boshqa odam ishini sotsangiz, uning yozma ruxsati bo‘lishi kerak.',
-        'To sell someone else’s work you need their written permission.',
-        'Чтобы продавать чужую работу, нужно письменное разрешение автора.',
-        'market.rule-rights-permit.text',
-      ),
-    ],
-  },
-  {
-    id: 'graded',
-    title: L(
-      'O‘qishdagi halollik',
-      'Academic honesty',
-      'Честность в учёбе',
-      'market.rule-graded.title',
+  rightsTitle: L(
+    'Begona asarlar',
+    'Other people’s work',
+    'Чужие работы',
+    'market.rule-rights.title',
+  ),
+  rights: [
+    L(
+      'Kitob, kurs, musiqa, dizayn yoki dasturning ruxsatsiz nusxasini sotish taqiqlanadi.',
+      'Selling unauthorised copies of books, courses, music, designs or software is forbidden.',
+      'Запрещено продавать копии книг, курсов, музыки, дизайна или программ без разрешения.',
+      'market.rule-rights-copies.text',
     ),
-    points: [
-      L(
-        'Baholanadigan tayyor ish: kurs ishi, diplom, referat, laboratoriya yoki uy vazifasi sotilmaydi.',
-        'Ready-made graded work cannot be sold: course papers, theses, essays, lab reports or homework.',
-        'Нельзя продавать готовые работы на оценку: курсовые, дипломы, рефераты, лабораторные и домашние задания.',
-        'market.rule-graded-work.text',
-      ),
-      L(
-        'Imtihon va test savollari yoki javoblarini sotish taqiqlanadi.',
-        'Selling exam or test questions and answers is forbidden.',
-        'Запрещено продавать вопросы и ответы к экзаменам и тестам.',
-        'market.rule-graded-answers.text',
-      ),
-      L(
-        'Bo‘sh shablon va o‘zingiz yozgan o‘quv qo‘llanma mumkin.',
-        'Blank templates and study guides you wrote yourself are allowed.',
-        'Пустые шаблоны и написанные вами учебные пособия можно.',
-        'market.rule-graded-allowed.text',
-      ),
-    ],
-  },
-  {
-    id: 'money',
-    title: L(
-      'Pul va topshirish',
-      'Money and handover',
-      'Деньги и передача',
-      'market.rule-money.title',
+    L(
+      'Buzilgan dastur, faollashtirish kaliti va pullik xizmatlarga umumiy kirish sotilmaydi.',
+      'Cracked software, activation keys and shared access to paid services cannot be sold.',
+      'Нельзя продавать взломанные программы, ключи активации и общий доступ к платным сервисам.',
+      'market.rule-rights-keys.text',
     ),
-    points: [
-      L(
-        'UniStay to‘lovni qabul qilmaydi, komissiya olmaydi va yetkazib berishga kafolat bermaydi. Narx va topshirishni ikki tomon o‘zi kelishadi.',
-        'UniStay does not take payments, charge commission or guarantee delivery. The two sides agree on price and handover themselves.',
-        'UniStay не принимает оплату, не берёт комиссию и не гарантирует доставку. О цене и передаче стороны договариваются сами.',
-        'market.rule-money-none.text',
+  ],
+  gradedTitle: L(
+    'O‘qishdagi halollik',
+    'Academic honesty',
+    'Честность в учёбе',
+    'market.rule-graded.title',
+  ),
+  graded: [
+    L(
+      'Baholanadigan tayyor ish: kurs ishi, diplom, referat, laboratoriya yoki uy vazifasi sotilmaydi.',
+      'Ready-made graded work cannot be sold: course papers, theses, essays, lab reports or homework.',
+      'Нельзя продавать готовые работы на оценку: курсовые, дипломы, рефераты, лабораторные и домашние задания.',
+      'market.rule-graded-work.text',
+    ),
+    L(
+      'Imtihon va test savollari yoki javoblarini sotish taqiqlanadi.',
+      'Selling exam or test questions and answers is forbidden.',
+      'Запрещено продавать вопросы и ответы к экзаменам и тестам.',
+      'market.rule-graded-answers.text',
+    ),
+  ],
+});
+/** Hozirgi tartib: mahsulotni faqat sayt sotadi. */
+const shopRules = (L: Say): Rules => {
+  const b = bans(L);
+  return [
+    {
+      id: 'who',
+      title: L('Kim sotadi', 'Who sells', 'Кто продаёт', 'market.shop-who.title'),
+      points: [
+        L(
+          'Marketplace’dagi hamma mahsulotni UniStay sotadi. E’lonni faqat administrator qo‘yadi.',
+          'Every product in the marketplace is sold by UniStay. Only the administrator adds listings.',
+          'Все товары в маркетплейсе продаёт UniStay. Объявления размещает только администратор.',
+          'market.shop-who-sells.text',
+        ),
+        L(
+          'Foydalanuvchilar hozircha e’lon bera olmaydi va bu yerda bir-biriga narsa sota olmaydi.',
+          'For now, users cannot add listings or sell to each other here.',
+          'Пользователи пока не могут размещать объявления и продавать здесь вещи друг другу.',
+          'market.shop-who-users.text',
+        ),
+        L(
+          'Siz mahsulotlarni ko‘rasiz va sotib olish uchun UniStay’ga sayt ichida yozasiz.',
+          'You browse the products and write to UniStay inside the site to buy.',
+          'Вы смотрите товары, а чтобы купить, пишете UniStay на сайте.',
+          'market.shop-who-buy.text',
+        ),
+      ],
+    },
+    {
+      id: 'illegal',
+      title: L(
+        'Nimalar sotilmaydi',
+        'What is not sold here',
+        'Что здесь не продаётся',
+        'market.shop-illegal.title',
       ),
-      L(
-        'Buyumni jamoat joyida ko‘rib oling va ko‘rmasdan oldindan pul o‘tkazmang.',
-        'Meet in a public place, check the item, and do not pay before you see it.',
-        'Встречайтесь в людном месте, осматривайте вещь и не платите заранее, не увидев её.',
-        'market.rule-money-meet.text',
+      points: [
+        ...b.illegal,
+        L(
+          'Qonunda ruxsatnoma yoki litsenziya talab qilinadigan, lekin UniStay’da u yo‘q bo‘lgan tovar.',
+          'Anything that legally needs a permit or licence UniStay does not have.',
+          'Товар, для которого по закону нужны разрешение или лицензия, а у UniStay их нет.',
+          'market.shop-illegal-licence.text',
+        ),
+      ],
+    },
+    {
+      id: 'fraud',
+      title: L(
+        'Firibgarlikdan saqlaning',
+        'Beware of fraud',
+        'Остерегайтесь мошенников',
+        'market.shop-fraud.title',
       ),
-      L(
-        'Qoida buzilsa, e’lon qaytariladi yoki olib tashlanadi, takrorlansa sotuvchi cheklanadi. Har qarorga e’tiroz bildirish mumkin.',
-        'If a rule is broken, the listing is returned or removed, and repeated cases limit the seller. Every decision can be appealed.',
-        'При нарушении объявление возвращают или снимают, при повторе продавца ограничивают. Любое решение можно обжаловать.',
-        'market.rule-money-decision.text',
+      points: [
+        L(
+          'E’londa mahsulotning o‘z rasmi, haqiqiy holati va ma’lum kamchiliklari ko‘rsatiladi.',
+          'A listing shows the product’s own photo, its real condition and any known defects.',
+          'В объявлении показаны фото самого товара, его настоящее состояние и известные недостатки.',
+          'market.shop-fraud-honest.text',
+        ),
+        L(
+          'Boshqa odam Marketplace nomidan narsa sotmoqchi bo‘lsa yoki pul so‘rasa, to‘lamang va bizga xabar bering.',
+          'If someone else offers you goods or asks for money in the name of the marketplace, do not pay and tell us.',
+          'Если кто-то другой от имени маркетплейса предлагает товар или просит деньги, не платите и сообщите нам.',
+          'market.shop-fraud-others.text',
+        ),
+        L(
+          'UniStay karta PIN-kodi, CVV yoki SMS-kodni so‘ramaydi. Ularni hech kimga aytmang.',
+          'UniStay never asks for a card PIN, CVV or SMS code. Do not share them with anyone.',
+          'UniStay не спрашивает PIN-код, CVV и код из SMS. Никому их не сообщайте.',
+          'market.shop-fraud-codes.text',
+        ),
+      ],
+    },
+    b.private,
+    {
+      id: 'rights',
+      title: b.rightsTitle,
+      points: [
+        ...b.rights,
+        L(
+          'Boshqa odamning ishi faqat uning yozma ruxsati bilan sotiladi.',
+          'Someone else’s work is sold only with their written permission.',
+          'Чужая работа продаётся только с письменного разрешения автора.',
+          'market.shop-rights-permit.text',
+        ),
+      ],
+    },
+    {
+      id: 'graded',
+      title: b.gradedTitle,
+      points: [
+        ...b.graded,
+        L(
+          'Bo‘sh shablon va o‘quv qo‘llanma sotilishi mumkin.',
+          'Blank templates and study guides may be sold.',
+          'Пустые шаблоны и учебные пособия продавать можно.',
+          'market.shop-graded-allowed.text',
+        ),
+      ],
+    },
+    {
+      id: 'money',
+      title: L('Sotib olish', 'Buying', 'Покупка', 'market.shop-money.title'),
+      points: [
+        L(
+          'Marketplace’da onlayn to‘lov yo‘q. Narx, to‘lov, topshirish va qaytarish shartlari sotib olishdan oldin yozishmada kelishiladi.',
+          'There is no online payment in the marketplace. The price, payment, handover and return terms are agreed in the chat before you buy.',
+          'Онлайн-оплаты в маркетплейсе нет. Цену, оплату, передачу и условия возврата согласуют в переписке до покупки.',
+          'market.shop-money-terms.text',
+        ),
+        L(
+          'Mahsulotni olayotganda tekshiring. Tavsifga mos kelmasa, shu yozishmada yozing.',
+          'Check the product when you receive it. If it does not match the description, write in the same chat.',
+          'Проверьте товар при получении. Если он не соответствует описанию, напишите в той же переписке.',
+          'market.shop-money-check.text',
+        ),
+        L(
+          'Yozishmada haqorat qilgan, qo‘rqitgan yoki aldagan foydalanuvchi Marketplace’da cheklanadi. Bu qarorga e’tiroz bildirish mumkin.',
+          'A user who insults, threatens or deceives in the chat is restricted in the marketplace. This decision can be appealed.',
+          'Пользователя, который оскорбляет, угрожает или обманывает в переписке, ограничивают в маркетплейсе. Решение можно обжаловать.',
+          'market.shop-money-chat.text',
+        ),
+      ],
+    },
+  ];
+};
+/** «market-sellers» yoqilganda: foydalanuvchilar bir-biriga sotadi. */
+const sellerRules = (L: Say): Rules => {
+  const b = bans(L);
+  return [
+    {
+      id: 'illegal',
+      title: L(
+        'Sotish taqiqlangan narsalar',
+        'Things you cannot sell',
+        'Что нельзя продавать',
+        'market.rule-illegal.title',
       ),
-    ],
-  },
-];
+      points: [
+        ...b.illegal,
+        L(
+          'Qonunda ruxsatnoma yoki litsenziya talab qilinadigan, lekin sizda u yo‘q bo‘lgan har qanday tovar.',
+          'Anything that legally needs a permit or licence you do not have.',
+          'Любой товар, для которого по закону нужны разрешение или лицензия, а у вас их нет.',
+          'market.rule-illegal-licence.text',
+        ),
+      ],
+    },
+    {
+      id: 'fraud',
+      title: L('Firibgarlik', 'Fraud', 'Мошенничество', 'market.rule-fraud.title'),
+      points: [
+        L(
+          'O‘zingizda yo‘q narsani sotish, begona rasmni o‘zingizniki deb ko‘rsatish.',
+          'Selling what you do not have or passing off someone else’s photo as yours.',
+          'Продавать то, чего у вас нет, или выдавать чужое фото за своё.',
+          'market.rule-fraud-photo.text',
+        ),
+        L(
+          'Kamchilikni yashirish, soxta chegirma va «kafolatlangan daromad» va’dasi.',
+          'Hiding defects, fake discounts and promises of “guaranteed income”.',
+          'Скрывать недостатки, обещать ложные скидки и «гарантированный доход».',
+          'market.rule-fraud-promise.text',
+        ),
+        L(
+          'Karta PIN-kodi, CVV yoki SMS-kodni so‘rash. Ularni hech kimga aytmang.',
+          'Asking for a card PIN, CVV or SMS code. Never share them with anyone.',
+          'Спрашивать PIN-код, CVV или код из SMS. Никому их не сообщайте.',
+          'market.rule-fraud-codes.text',
+        ),
+      ],
+    },
+    b.private,
+    {
+      id: 'rights',
+      title: b.rightsTitle,
+      points: [
+        ...b.rights,
+        L(
+          'Boshqa odam ishini sotsangiz, uning yozma ruxsati bo‘lishi kerak.',
+          'To sell someone else’s work you need their written permission.',
+          'Чтобы продавать чужую работу, нужно письменное разрешение автора.',
+          'market.rule-rights-permit.text',
+        ),
+      ],
+    },
+    {
+      id: 'graded',
+      title: b.gradedTitle,
+      points: [
+        ...b.graded,
+        L(
+          'Bo‘sh shablon va o‘zingiz yozgan o‘quv qo‘llanma mumkin.',
+          'Blank templates and study guides you wrote yourself are allowed.',
+          'Пустые шаблоны и написанные вами учебные пособия можно.',
+          'market.rule-graded-allowed.text',
+        ),
+      ],
+    },
+    {
+      id: 'money',
+      title: L(
+        'Pul va topshirish',
+        'Money and handover',
+        'Деньги и передача',
+        'market.rule-money.title',
+      ),
+      points: [
+        L(
+          'UniStay to‘lovni qabul qilmaydi, komissiya olmaydi va yetkazib berishga kafolat bermaydi. Narx va topshirishni ikki tomon o‘zi kelishadi.',
+          'UniStay does not take payments, charge commission or guarantee delivery. The two sides agree on price and handover themselves.',
+          'UniStay не принимает оплату, не берёт комиссию и не гарантирует доставку. О цене и передаче стороны договариваются сами.',
+          'market.rule-money-none.text',
+        ),
+        L(
+          'Buyumni jamoat joyida ko‘rib oling va ko‘rmasdan oldindan pul o‘tkazmang.',
+          'Meet in a public place, check the item, and do not pay before you see it.',
+          'Встречайтесь в людном месте, осматривайте вещь и не платите заранее, не увидев её.',
+          'market.rule-money-meet.text',
+        ),
+        L(
+          'Qoida buzilsa, e’lon qaytariladi yoki olib tashlanadi, takrorlansa sotuvchi cheklanadi. Har qarorga e’tiroz bildirish mumkin.',
+          'If a rule is broken, the listing is returned or removed, and repeated cases limit the seller. Every decision can be appealed.',
+          'При нарушении объявление возвращают или снимают, при повторе продавца ограничивают. Любое решение можно обжаловать.',
+          'market.rule-money-decision.text',
+        ),
+      ],
+    },
+  ];
+};
+/** Hozir amal qiladigan qoidalar: everyone — e'lonni har kim beradi («market-sellers» yoqilgan). */
+export const marketRules = (L: Say, everyone: boolean): Rules =>
+  everyone ? sellerRules(L) : shopRules(L);

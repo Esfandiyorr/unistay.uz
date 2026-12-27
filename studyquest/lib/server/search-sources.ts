@@ -17,7 +17,7 @@ import { cabinetOn } from './cabinet';
 import { groupedStudent, myJoins, openCourses, paidView, withVisible } from './course-access';
 import { demoAcademic, withCourse, withLimits } from './lesson-view';
 import { grantDocs, grantsOn } from './grants';
-import { marketDocs, marketOn } from './market';
+import { marketDocs, marketOn, sellersOpen } from './market';
 import { marketNames } from '../market-text';
 import { passportOn } from './passport';
 import { myReading, readLibrary, viewerOf } from './library';
@@ -510,7 +510,7 @@ let help: HelpTexts | null = null;
 function helpTexts(): HelpTexts {
   if (help) return help;
   // operator nomi va pochtasi o'rniga sayt nomi: shaxsiy ma'lumot qidiruvga tushmaydi
-  const who = { operator: APP_NAME, email: '', own: standalone() };
+  const who = { operator: APP_NAME, email: '', own: standalone(), sellers: sellersOpen() };
   const read: Record<HelpId, (l: Lang) => HelpText> = {
     about: (l) => ABOUT[l],
     contact: (l) => ({ ...CONTACT[l], cards: CONTACT[l].ways }),

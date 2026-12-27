@@ -2,7 +2,7 @@
 import { useState, type FormEvent } from 'react';
 import { ArrowLeft, ScrollText } from 'lucide-react';
 import { Button } from '../ui/button';
-import { Pic, priceOf } from '../market/common';
+import { Pic, priceOf, useSellers } from '../market/common';
 import { RulesList } from '../market/rules';
 import { actionText, Fault, nameActions, useDo } from './finance/common';
 import { Confirm, LoadFail, Sheet, timeText, useAdminData } from './kit';
@@ -101,6 +101,7 @@ const LISTS = [
   ['removed', 'Olingan'],
 ] as const;
 function Desk() {
+  const { all } = useSellers();
   const [list, setList] = useState<(typeof LISTS)[number][0]>('review');
   const [q, setQ] = useState('');
   const [find, setFind] = useState('');
@@ -111,8 +112,9 @@ function Desk() {
     <div className="gd">
       <div className="gd-top">
         <small>
-          E’lon saytga faqat moderator tasdiqlagach chiqadi. Pul, komissiya va yetkazib berish bu
-          bo‘limda yo‘q.
+          {all
+            ? 'E’lon saytga faqat moderator tasdiqlagach chiqadi. Pul, komissiya va yetkazib berish bu bo‘limda yo‘q.'
+            : 'Mahsulotni faqat administrator qo‘yadi va sayt sotadi. Har bir e’lon saytga chiqishidan oldin shu yerda tekshiriladi.'}
         </small>
         <Button asChild variant="outline">
           <a href="#ishlar/bozor/qoidalar">
@@ -633,6 +635,7 @@ const LANG: [Lang, string][] = [
 ];
 function RulesPage() {
   const { data, error, busy, load } = useAdminData<RulesDesk>(API + '?view=rules');
+  const { all } = useSellers();
   const [lang, setLang] = useState<Lang>('uz');
   const [ask, setAsk] = useState(false);
   const act = useDo(async () => {
@@ -683,7 +686,11 @@ function RulesPage() {
       {ask && (
         <Confirm
           title="Qoidalar tasdiqlansinmi?"
-          text="Shundan keyin foydalanuvchilar e’lonni tekshiruvga yuboradi, moderator tasdiqlagani saytga chiqadi."
+          text={
+            all
+              ? 'Shundan keyin foydalanuvchilar e’lonni tekshiruvga yuboradi, moderator tasdiqlagani saytga chiqadi.'
+              : 'Shundan keyin administrator qo‘ygan mahsulotlarni saytga chiqarish mumkin bo‘ladi.'
+          }
           yes="Tasdiqlash"
           busy={act.busy}
           onClose={() => setAsk(false)}

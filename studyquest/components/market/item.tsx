@@ -5,11 +5,20 @@ import { useApp } from '../provider';
 import { Button } from '../ui/button';
 import { Confirm } from '../admin/kit';
 import { Lost, useGrantData, Wait } from '../grants/common';
-import { Back, MARKET_API, Pic, priceOf, ReportSheet, useAct, useNames } from './common';
+import {
+  Back,
+  MARKET_API,
+  Pic,
+  priceOf,
+  ReportSheet,
+  useAct,
+  useNames,
+  useSellers,
+} from './common';
 import { Compose } from './chats';
 import type { ChatPage, ItemPage, MarketData } from '@/lib/market';
 
-/* 🛍 20: bitta e'lon — rasmlar, tavsif, sotuvchi (qisqa ism) va unga yozish. Telefon va manzil ko'rsatilmaydi. */
+/* 🛍 20: bitta e'lon — rasmlar, tavsif, sotuvchi (sayt yoki qisqa ism) va unga yozish. Telefon va manzil ko'rsatilmaydi. */
 export function ItemView({ id }: { id: string }) {
   const { L } = useNames();
   const { data, error, load } = useGrantData<ItemPage>(
@@ -48,6 +57,7 @@ export function ItemView({ id }: { id: string }) {
 function Body({ x, reload }: { x: ItemPage; reload: () => Promise<void> }) {
   const { lang, toast } = useApp();
   const { L } = useNames();
+  const { all } = useSellers();
   const [report, setReport] = useState(false);
   const [block, setBlock] = useState(false);
   const act = useAct();
@@ -149,12 +159,19 @@ function Body({ x, reload }: { x: ItemPage; reload: () => Promise<void> }) {
             <p className="gr-note">
               <ShieldCheck size={18} aria-hidden="true" />
               <span>
-                {L(
-                  'UniStay to‘lov olmaydi va yetkazib berishga kafolat bermaydi. Buyumni ko‘rmasdan pul o‘tkazmang.',
-                  'UniStay does not take payments or guarantee delivery. Do not send money before you see the item.',
-                  'UniStay не принимает оплату и не гарантирует доставку. Не переводите деньги, не увидев вещь.',
-                  'market.no-payments.text',
-                )}{' '}
+                {all
+                  ? L(
+                      'UniStay to‘lov olmaydi va yetkazib berishga kafolat bermaydi. Buyumni ko‘rmasdan pul o‘tkazmang.',
+                      'UniStay does not take payments or guarantee delivery. Do not send money before you see the item.',
+                      'UniStay не принимает оплату и не гарантирует доставку. Не переводите деньги, не увидев вещь.',
+                      'market.no-payments.text',
+                    )
+                  : L(
+                      'Marketplace’da onlayn to‘lov yo‘q. Karta PIN-kodi, CVV yoki SMS-kodni hech kimga aytmang.',
+                      'There is no online payment in the marketplace. Never share your card PIN, CVV or SMS code.',
+                      'Онлайн-оплаты в маркетплейсе нет. Никому не сообщайте PIN-код, CVV и код из SMS.',
+                      'market.shop-payments.text',
+                    )}{' '}
                 <a href="#bozor/qoidalar">
                   {L(
                     'Marketplace qoidalari',

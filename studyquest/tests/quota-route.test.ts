@@ -120,6 +120,8 @@ it('returns minimal academic rows to verified users without Firestore while keep
   expect(body.avatars.catalog.map((a: { id: string }) => a.id)).toEqual([...AVATAR_IDS]);
   delete body.avatars.catalog;
   expect(body).toEqual({
+    // standart sozlama: har kim faqat o'z guruhini ko'radi
+    scope: 'group',
     leaderboard: [
       {
         id: 'legacy_alice',

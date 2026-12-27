@@ -157,17 +157,17 @@ function AdminOnly() {
       <PackageOpen size={30} aria-hidden="true" />
       <h2>
         {L(
-          'Hozircha mahsulotni UniStay qo‘yadi',
-          'For now, products are added by UniStay',
-          'Пока товары размещает UniStay',
+          'Hozircha mahsulotni faqat UniStay sotadi',
+          'For now, only UniStay sells products',
+          'Пока товары продаёт только UniStay',
           'market.admin-only.title',
         )}
       </h2>
       <p>
         {L(
-          'Siz mahsulotlarni ko‘rasiz va sotuvchiga sayt ichida yozasiz.',
-          'You can browse products and write to the seller inside the site.',
-          'Вы можете смотреть товары и писать продавцу на сайте.',
+          'Siz mahsulotlarni ko‘rasiz va sotib olish uchun sayt ichida yozasiz.',
+          'You can browse the products and write inside the site to buy.',
+          'Вы можете смотреть товары и писать на сайте, чтобы купить.',
           'market.admin-only.text',
         )}
       </p>

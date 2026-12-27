@@ -722,8 +722,17 @@ run('20: foydalanuvchilar bozori (PostgreSQL)', () => {
     const wait = await draft(yangi, { title: 'Kutayotgan stol', cat: 'home', origin: 'owned' });
     await go(yangi, 'submit', wait, { agree: true });
     const chat = (await say(anvar, { item: old }, 'Chiroq ishlaydimi?')).json.chat.id;
+    const accept = async () =>
+      good(chief, { op: 'rules', hash: (await get(chief, '?view=desk')).json.rules.hash });
     process.env.UNISTAY_MODULES = MODULES.replace('+market-sellers,', '');
     try {
+      // qoidalar ham almashadi: «faqat sayt sotadi» matni alohida tasdiqlanmaguncha yangi e'lon yuborilmaydi
+      const rules = (await get(chief, '?view=rules')).json;
+      expect(rules).toMatchObject({ ok: false, changed: true });
+      expect(JSON.stringify(rules.texts.uz)).toContain('hamma mahsulotni UniStay sotadi');
+      const first = await draft(admin, { title: 'Katta atlas daftari', cat: 'book' });
+      expect((await step(admin, 'submit', first, { agree: true })).status).toBe(409);
+      expect(await accept()).toMatchObject({ ok: true });
       // e'lon yozish, yuborish, nusxalash va rasm yuklash — administratordan boshqa hech kimga
       const teacher = await account('Sinov Ustoz', 'teacher');
       for (const p of [yangi, mod, teacher]) {
@@ -757,7 +766,7 @@ run('20: foydalanuvchilar bozori (PostgreSQL)', () => {
       expect((await say(yangi, { chat }, 'Ha, ishlaydi')).status).toBe(200);
 
       // administrator qo'yadi, o'zi tekshirib chiqaradi; foydalanuvchi ko'radi va yozadi
-      const own = await draft(admin, { title: 'Katta atlas daftari', cat: 'book' });
+      const own = first;
       await go(admin, 'submit', own, { agree: true });
       expect(await ids(malika)).not.toContain(own);
       const ok = await judge(admin, 'approve', own, { seen: SEEN, self: true });
@@ -775,15 +784,34 @@ run('20: foydalanuvchilar bozori (PostgreSQL)', () => {
           q,
         ).toBe(true);
       }
-      const asked = (await say(malika, { item: own }, 'Narxi oxirgimi?')).json.chat.id;
-      expect((await say(admin, { chat: asked }, 'Ha')).status).toBe(200);
+      // xaridorga sotuvchi — sayt: xodimning ismi hech qayerda chiqmaydi, moderator esa kim qo'yganini ko'radi
+      const page = (await get(malika, '?id=' + own)).json;
+      expect(page.seller).toBe('UniStay');
+      const talk = (await say(malika, { item: own }, 'Narxi oxirgimi?')).json;
+      expect(talk.chat).toMatchObject({ as: 'buyer', who: 'UniStay' });
+      const shown = JSON.stringify([
+        page,
+        talk,
+        (await get(malika)).json,
+        (await get(malika, '?view=chats')).json.list.filter(
+          (x: { item: { id: string } }) => x.item.id === own,
+        ),
+      ]);
+      expect(shown).not.toContain('Ikkinchi');
+      expect((await seen(chief, own)).seller.name).toBe('Ikkinchi A.');
+      const asked = talk.chat.id;
+      const back = await say(admin, { chat: asked }, 'Ha');
+      expect(back.status).toBe(200);
+      expect(back.json.chat).toMatchObject({ as: 'seller', who: 'Malika S.' });
       await go(admin, 'sold', own);
       expect(await ids(malika)).not.toContain(own);
     } finally {
       process.env.UNISTAY_MODULES = MODULES;
     }
-    // keyin yoqilsa, hech narsa yo'qolmagan
+    // keyin yoqilsa, hech narsa yo'qolmagan; qoidalar yana almashgani uchun tasdiq qayta so'raladi
     expect(await ids(malika)).toContain(old);
+    expect((await judge(mod, 'approve', wait, { seen: SEEN })).status).toBe(409);
+    await accept();
     await approve(wait);
     for (const id of [old, wait]) await go(yangi, 'archive', id);
   });

@@ -10,7 +10,7 @@ import {
   type Reason,
   type Stage,
 } from '../../market';
-import { SELLERS } from '../../market-seller';
+import { SELLERS, SHOP } from '../../market-seller';
 import { foldText } from '../../search-match';
 import type { Actor } from '../../types';
 import { hasDuty, requireDuty } from '../admin/duties';
@@ -103,6 +103,9 @@ export const findOf = (d: MarketData) =>
   );
 export const ms = (d: Date | null) => (d ? d.getTime() : null);
 export const nameOf = (name: string | null) => shortName(name || '');
+/** Xaridorga ko'rinadigan sotuvchi. Kim qo'ygani moderator bo'limida va jurnalda o'z ismi bilan qoladi. */
+export const sellerOf = (name: string | null, role: string | null) =>
+  role === 'admin' ? SHOP : nameOf(name);
 export const decisionOf = (d: DecisionRow): Decision => ({
   id: d.id,
   kind: d.kind,

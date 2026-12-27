@@ -12,11 +12,12 @@ import { currentLive } from '../cms/live';
 import { decide } from '../commerce/core';
 import { siteGet } from '../site-content';
 import { transaction } from '../unistay/db';
-import { requireModerator } from './common';
+import { requireModerator, sellersOpen } from './common';
 
 /* 📜 Qoidalar tasdig'i: bosh administrator aynan qaysi matnni tasdiqlagani nazorat summasi bilan saqlanadi. Matn keyin
    «Dizayn va kontent»da o'zgarsa (uch tildan birida ham) summa mos kelmaydi va yangi e'lon nashr qilinmaydi — egasi
-   yangi matnni o'qib, qayta tasdiqlaguncha. Saytda turgan e'lonlarga bu ta'sir qilmaydi. */
+   yangi matnni o'qib, qayta tasdiqlaguncha. Saytda turgan e'lonlarga bu ta'sir qilmaydi. «market-sellers» moduli
+   yoqilsa yoki yopilsa ham matn almashadi va tasdiq qayta so'raladi. */
 const PATH = 'marketRules';
 type Saved = { hash: string; at: number; by: string; v: number };
 
@@ -38,7 +39,12 @@ async function rulesTexts() {
         });
       return [base, ...own].join(' / ');
     };
-  return { uz: marketRules(read('uz')), en: marketRules(read('en')), ru: marketRules(read('ru')) };
+  const all = sellersOpen();
+  return {
+    uz: marketRules(read('uz'), all),
+    en: marketRules(read('en'), all),
+    ru: marketRules(read('ru'), all),
+  };
 }
 const hashOf = (t: Awaited<ReturnType<typeof rulesTexts>>) =>
   createHash('sha256').update(JSON.stringify(t)).digest('hex').slice(0, 32);

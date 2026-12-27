@@ -5,7 +5,7 @@
 export type LegalLang = 'uz' | 'ru' | 'en';
 export const LEGAL_LANGS: LegalLang[] = ['uz', 'ru', 'en'];
 export const legalLang = (v: unknown): LegalLang => (v === 'ru' || v === 'en' ? v : 'uz');
-export const LEGAL_UPDATED = '2026-12-26';
+export const LEGAL_UPDATED = '2026-12-27';
 export const APP_NAME = 'Unistay';
 
 /** p — ro'yxatdan oldingi matn, ul — ro'yxat, note — ro'yxatdan keyingi izoh */
@@ -17,8 +17,9 @@ export type LegalSection = {
   note?: string[];
 };
 export type LegalDoc = { title: string; lead: string; updated: string; sections: LegalSection[] };
-/** own — sayt o'z serverida (UZCLOUD) ishlayapti: ma'lumot Firebase va Vercel'ga bormaydi. */
-type Who = { operator: string; email: string; own?: boolean };
+/** own — sayt o'z serverida (UZCLOUD) ishlayapti: ma'lumot Firebase va Vercel'ga bormaydi.
+    sellers — Marketplace'da foydalanuvchilar ham sotadi («market-sellers» moduli); yo'q bo'lsa — faqat sayt sotadi. */
+type Who = { operator: string; email: string; own?: boolean; sellers?: boolean };
 
 const contact = (w: Who, l: LegalLang) => {
   const chat =
@@ -71,7 +72,9 @@ export function privacyDoc(l: LegalLang, w: Who): LegalDoc {
             'Подготовка к итоговому тесту: когда открыт раздел, верно или неверно вы ответили на каждый вопрос и результаты итоговых тестов. При успешной сдаче выдаётся сертификат. По ссылке или QR-коду для проверки подлинности видны только ваше имя, название курса, дата и текущее состояние сертификата; балл и группу видите только вы и администратор.',
             ...(w.own
               ? [
-                  'Маркетплейс: объявления, которые вы размещаете (текст, фото, цена, область), после проверки видят все вошедшие пользователи вместе с вашим именем и первой буквой фамилии. Телефон, логин и адрес не показываются. Данные съёмки и место удаляются из фото. Переписку по объявлению читаете только вы и второй участник; модератор открывает её, только если один из вас подал жалобу, и это записывается в журнал. Переписка удаляется через 180 дней после последнего сообщения. Продавцу не сообщают, кто пожаловался. Оплату сайт не принимает. Всё это удаляется вместе с аккаунтом.',
+                  w.sellers
+                    ? 'Маркетплейс: объявления, которые вы размещаете (текст, фото, цена, область), после проверки видят все вошедшие пользователи вместе с вашим именем и первой буквой фамилии. Телефон, логин и адрес не показываются. Данные съёмки и место удаляются из фото. Переписку по объявлению читаете только вы и второй участник; модератор открывает её, только если один из вас подал жалобу, и это записывается в журнал. Переписка удаляется через 180 дней после последнего сообщения. Продавцу не сообщают, кто пожаловался. Оплату сайт не принимает. Всё это удаляется вместе с аккаунтом.'
+                    : 'Маркетплейс: товары пока продаёт только UniStay, пользователи объявлений не размещают. Если вы пишете о товаре, администратор, который его разместил, видит ваше имя, первую букву фамилии и ваши сообщения. Телефон, логин и адрес не показываются. Переписку читаете только вы и этот администратор; модератор открывает её, только если один из вас подал жалобу, и это записывается в журнал. Собеседнику не сообщают, кто пожаловался. Переписка удаляется через 180 дней после последнего сообщения или вместе с аккаунтом. Онлайн-оплаты в маркетплейсе нет.',
                 ]
               : []),
             'Гранты: если вы сохраните грант или заполните данные для сравнения (уровень, направление, средний балл, языки), их видите только вы; данные для сравнения хранятся с вашего согласия и удаляются одной кнопкой. Заявку сайт никуда не отправляет.',
@@ -167,7 +170,9 @@ export function privacyDoc(l: LegalLang, w: Who): LegalDoc {
             'Final exam preparation: when the section was opened for you, whether each of your answers was right or wrong, and your final exam results. If you pass, you get a certificate. Anyone with its link or QR code can check that it is genuine and sees only your name, the course, the date and the current status; only you and the administrator see the score and group.',
             ...(w.own
               ? [
-                  'Marketplace: once checked, your listings (text, pictures, price, region) are visible to every signed-in user together with your first name and the first letter of your surname. Your phone, login and address are not shown. Camera details and location are removed from the pictures. Only you and the other person read the conversation about a listing; a moderator opens it only if one of you complains, and this is logged. A conversation is deleted 180 days after its last message. The seller is not told who complained. The site does not take payments. All of this is deleted with your account.',
+                  w.sellers
+                    ? 'Marketplace: once checked, your listings (text, pictures, price, region) are visible to every signed-in user together with your first name and the first letter of your surname. Your phone, login and address are not shown. Camera details and location are removed from the pictures. Only you and the other person read the conversation about a listing; a moderator opens it only if one of you complains, and this is logged. A conversation is deleted 180 days after its last message. The seller is not told who complained. The site does not take payments. All of this is deleted with your account.'
+                    : 'Marketplace: for now only UniStay sells products and users do not add listings. If you write about a product, the administrator who added it sees your first name, the first letter of your surname and what you write. Your phone, login and address are not shown. Only you and that administrator read the conversation; a moderator opens it only if one of you complains, and this is logged. The other person is not told who complained. A conversation is deleted 180 days after its last message, or together with your account. There is no online payment in the marketplace.',
                 ]
               : []),
             'Grants: if you save a grant or fill in the details for matching (level, field, grade average, languages), only you can see them; the matching details are kept with your consent and can be deleted with one button. The site never sends an application anywhere.',
@@ -262,7 +267,9 @@ export function privacyDoc(l: LegalLang, w: Who): LegalDoc {
           'Yakuniy testga tayyorgarlik: bo‘lim ochilgan vaqt, har savolga javobingiz to‘g‘ri yoki xato bo‘lgani, yakuniy sinovlar natijasi. Yakuniy sinovdan o‘tsangiz, sertifikat beriladi. Havolasi yoki QR-kodi bor odam haqiqiyligini tekshirish uchun faqat ismingiz, kurs nomi, sana va sertifikatning hozirgi holatini ko‘radi; ball va guruhingizni faqat o‘zingiz va administrator ko‘radi.',
           ...(w.own
             ? [
-                'Marketplace: siz joylagan e’lonlar (matn, rasm, narx, viloyat) tekshiruvdan keyin ismingiz va familiyangizning bosh harfi bilan saytga kirgan hamma odamga ko‘rinadi. Telefon, login va manzil ko‘rsatilmaydi. Rasm ichidagi suratga olish ma’lumotlari va joylashuv olib tashlanadi. E’lon bo‘yicha yozishmani faqat siz va suhbatdoshingiz o‘qiydi; moderator uni faqat ikkingizdan biri shikoyat qilsa ochadi va bu jurnalga yoziladi. Yozishma oxirgi xabardan 180 kun keyin o‘chiriladi. Kim shikoyat qilgani sotuvchiga aytilmaydi. Sayt to‘lov qabul qilmaydi. Hisob o‘chirilsa, bularning hammasi o‘chadi.',
+                w.sellers
+                  ? 'Marketplace: siz joylagan e’lonlar (matn, rasm, narx, viloyat) tekshiruvdan keyin ismingiz va familiyangizning bosh harfi bilan saytga kirgan hamma odamga ko‘rinadi. Telefon, login va manzil ko‘rsatilmaydi. Rasm ichidagi suratga olish ma’lumotlari va joylashuv olib tashlanadi. E’lon bo‘yicha yozishmani faqat siz va suhbatdoshingiz o‘qiydi; moderator uni faqat ikkingizdan biri shikoyat qilsa ochadi va bu jurnalga yoziladi. Yozishma oxirgi xabardan 180 kun keyin o‘chiriladi. Kim shikoyat qilgani sotuvchiga aytilmaydi. Sayt to‘lov qabul qilmaydi. Hisob o‘chirilsa, bularning hammasi o‘chadi.'
+                  : 'Marketplace: mahsulotlarni hozircha faqat UniStay sotadi, foydalanuvchilar e’lon bermaydi. Mahsulot haqida yozsangiz, uni qo‘ygan administrator ismingizni, familiyangizning bosh harfini va yozganlaringizni ko‘radi. Telefon, login va manzilingiz ko‘rsatilmaydi. Yozishmani faqat siz va shu administrator o‘qiydi; moderator uni faqat ikkingizdan biri shikoyat qilsa ochadi va bu jurnalga yoziladi. Kim shikoyat qilgani suhbatdoshga aytilmaydi. Yozishma oxirgi xabardan 180 kun keyin, hisob o‘chirilsa esa hisob bilan birga o‘chadi. Marketplace’da onlayn to‘lov yo‘q.',
               ]
             : []),
           'Grantlar: grantni saqlasangiz yoki moslik uchun ma’lumot kiritsangiz (bosqich, yo‘nalish, o‘rtacha baho, tillar), ularni faqat siz ko‘rasiz; moslik ma’lumotlari roziligingiz bilan saqlanadi va bitta tugma bilan o‘chiriladi. Sayt arizani hech qayerga yubormaydi.',

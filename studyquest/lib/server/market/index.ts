@@ -1,7 +1,7 @@
 import 'server-only';
 
 /* 🛍 20 (modul «marketplace»): foydalanuvchilar bozori. Tashqaridan faqat shu fayl orqali chaqiriladi. */
-export { marketOn } from './common';
+export { marketOn, sellersOpen } from './common';
 export {
   forgetMarketUser,
   listInput,

@@ -77,9 +77,9 @@ function Head({ sub }: { sub: string }) {
                   'market.list-what-made.text',
                 )
               : L(
-                  'Mahsulotlarni UniStay qo‘yadi. Sotuvchiga sayt ichida yozasiz, telefon raqamingiz ko‘rinmaydi.',
-                  'Products are added by UniStay. You write to the seller inside the site and your phone number stays hidden.',
-                  'Товары размещает UniStay. Продавцу вы пишете на сайте, ваш номер не виден.',
+                  'Mahsulotlarni faqat UniStay sotadi. Sotib olish uchun sayt ichida yozasiz, telefon raqamingiz ko‘rinmaydi.',
+                  'Only UniStay sells products here. To buy, you write inside the site and your phone number stays hidden.',
+                  'Товары продаёт только UniStay. Чтобы купить, напишите на сайте, ваш номер не виден.',
                   'market.unistay-adds.text',
                 )}
           </p>
