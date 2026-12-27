@@ -162,7 +162,7 @@ a:focus-visible {
   align-items: center;
   margin: 0 10px 42px;
 }
-/* Unistay — so'z-logotip: «unistay» (TerDU yashili) va tagida «Biz bilan qoling» (oltin).
+/* UniStay — Powered by TerDU.
    Kunduzgi va tungi rejim uchun ikki rasm; ko'rinadigani html.dark sinfiga qarab tanlanadi. */
 .brand-wordmark {
   display: block;

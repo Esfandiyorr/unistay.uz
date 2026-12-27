@@ -57,6 +57,19 @@ for (const viewport of [
     await page.goto('/#login');
     await expect(page.getByLabel('Ism familiya')).toBeVisible();
     await expect(page.locator('.app-shell, .sidebar, .bottom-nav')).toHaveCount(0);
+    const art = page.locator('.la-art .la-room');
+    await expect(art).toBeVisible();
+    await expect(art).toHaveJSProperty('complete', true);
+    expect(await art.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+    const formBox = (await page.locator('.la-form').boundingBox())!;
+    const artBox = (await art.boundingBox())!;
+    expect(artBox.width).toBeGreaterThanOrEqual(viewport.width - 1);
+    if (viewport.width > viewport.height) {
+      expect(artBox.height).toBeGreaterThanOrEqual(viewport.height);
+      expect(formBox.x + formBox.width).toBeLessThan(viewport.width * 0.45);
+    } else {
+      expect(artBox.y + artBox.height).toBeLessThanOrEqual(formBox.y);
+    }
     const bounds = await page.locator('.la-page').boundingBox();
     expect(bounds!.x).toBe(0);
     expect(bounds!.width).toBe(viewport.width);

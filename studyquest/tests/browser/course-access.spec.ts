@@ -21,7 +21,7 @@ test('the sign-in page: name and password, three languages, sign-up with «Are y
   });
   await page.setViewportSize({ width: 360, height: 760 });
   await page.goto('/#login', { waitUntil: 'domcontentloaded' });
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('www.tadbirkorlik-asoslari.uz');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Xush kelibsiz!');
   await expect(page.getByLabel('Ism familiya')).toHaveAttribute('placeholder', 'Ism familiya');
   await expect(page.getByLabel('Parol')).toHaveAttribute('type', 'password');
   const loginButton = page.getByRole('button', { name: 'Kirish', exact: true });

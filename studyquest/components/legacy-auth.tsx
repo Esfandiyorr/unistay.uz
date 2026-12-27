@@ -20,7 +20,7 @@ import { firebaseAuth, isNetworkError, networkMessage } from '@/lib/firebase-cli
 import { roleLabel } from '@/lib/i18n';
 import { tr } from '@/lib/points';
 import type { Lang } from '@/lib/types';
-import { LoginArt } from './cms/brand';
+import { LoginBody } from './login-body';
 import { useApp } from './provider';
 import { GLINK_OPEN } from './auth-panel';
 import { Button } from './ui/button';
@@ -1223,14 +1223,17 @@ export function LegacyAuthPanel({ onClose }: { onClose?: () => void }) {
           ))}
         </div>
       </header>
-      <div className="la-column">
-        <h1 className="la-brand">
-          <span className="la-www">www.</span>tadbirkorlik-asoslari
-          <span className="la-uz">.uz</span>
-        </h1>
-        <LoginArt />
+      <LoginBody
+        step={step === 'login' ? step : undefined}
+        brand={
+          <>
+            <span className="la-www">www.</span>tadbirkorlik-asoslari
+            <span className="la-uz">.uz</span>
+          </>
+        }
+      >
         {body}
-      </div>
+      </LoginBody>
       {step === 'login' && (
         <footer className="la-foot">
           <button

@@ -1,5 +1,4 @@
-/* 🔑 Kirish sahifasi (components/legacy-auth.tsx): bitta ustun — sarlavha, ikki maydon, «Kirish», ostida
-   «Ro‘yxatdan o‘tish» va «Mehmon». Ranglar — saytning avvalgi binafsha ranglari (tungi rejimda ham shu). */
+/* Kirish oqimining umumiy uslublari. Asl dizaynga xos qoidalar fayl oxirida. */
 .la-page {
   position: relative;
   min-height: 100vh;
@@ -561,4 +560,353 @@
   color: inherit;
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+/* Asl dizayn. Boshqa dizaynlar va bir martalik havola avvalgi ko‘rinishda qoladi. */
+.la-field > svg,
+.la-submit > svg {
+  display: none;
+}
+.la-page:has(> .la-asl) {
+  --login-action: #604aa5;
+  --login-link: #584292;
+  --login-line: #d9d5cd;
+  background: var(--page);
+  color: var(--text);
+  padding: max(20px, env(safe-area-inset-top)) clamp(20px, 5vw, 80px)
+    max(24px, env(safe-area-inset-bottom));
+  font-family: 'UniStay Inter', system-ui, sans-serif;
+  & .la-top,
+  & .la-foot {
+    max-width: 1200px;
+  }
+  & .la-floaters {
+    display: none;
+  }
+  & .la-close,
+  & .la-langs {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+  & .la-help,
+  & .la-langs button,
+  & .la-or-dark {
+    color: var(--muted);
+  }
+  & .la-langs button.on {
+    background: var(--soft-violet);
+    color: var(--login-link);
+  }
+  & :focus-visible {
+    outline: 3px solid #9678df;
+    outline-offset: 2px;
+  }
+}
+.dark .la-page:has(> .la-asl) {
+  --login-link: #d2c2ff;
+  --login-line: #585367;
+}
+.la-asl {
+  width: min(100%, 1130px);
+  display: grid;
+  grid-template-columns: min(45%, 405px) minmax(0, 1fr);
+  gap: clamp(44px, 7vw, 104px);
+  align-items: center;
+  margin-block: auto;
+  padding: 24px 0 clamp(24px, 7vh, 64px);
+  & .la-column {
+    max-width: none;
+    min-width: 0;
+    padding: 0;
+  }
+  & .la-logo {
+    width: 144px;
+    height: auto;
+    margin: 0 0 36px;
+  }
+  & .la-brand {
+    color: var(--text);
+    text-shadow: none;
+    white-space: normal;
+    align-self: start;
+    text-align: left;
+    width: 100%;
+    font-weight: 730;
+    line-height: 1.14;
+    font-size: clamp(32px, 3.2vw, 44px);
+    margin: 0 0 24px;
+  }
+  & .la-intro {
+    margin: -12px 0 28px;
+    color: var(--muted);
+    font-size: 16px;
+    line-height: 1.5;
+  }
+  & .la-fields {
+    gap: 14px;
+  }
+  & .la-field {
+    position: relative;
+    color: var(--muted);
+  }
+  & .la-field > svg {
+    display: block;
+    position: absolute;
+    top: 50%;
+    left: 16px;
+    z-index: 1;
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+  & .la-field input {
+    padding-left: 46px;
+  }
+  & .la-input,
+  & .la-google,
+  & .la-demo button {
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--login-line);
+    border-radius: 13px;
+    box-shadow: none;
+  }
+  & .la-input {
+    height: 54px;
+  }
+  & .la-input::placeholder {
+    color: var(--muted);
+  }
+  & .la-input:focus {
+    outline: 3px solid color-mix(in srgb, var(--login-link) 18%, transparent);
+    border-color: var(--login-link);
+    outline-offset: 0;
+    transform: none;
+  }
+  & .la-submit {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 52px;
+    height: auto;
+    padding: 10px 16px;
+    margin-top: 6px;
+    border: 0;
+    border-radius: 13px;
+    font-size: 16px;
+    font-weight: 650;
+    background: var(--login-action);
+    box-shadow: 0 6px 16px -10px #392e6f90;
+  }
+  & .la-submit > svg {
+    display: block;
+  }
+  & .la-submit::after {
+    content: none;
+  }
+  & .la-submit:hover:not(:disabled) {
+    background: #513a98;
+  }
+  & .la-link {
+    margin-top: 10px;
+    font-size: 14px;
+    min-height: 44px;
+    text-decoration: none;
+    color: var(--login-link);
+  }
+  & .la-link:hover {
+    text-decoration: underline;
+  }
+  & .la-link + .la-link {
+    margin-top: 0;
+  }
+  & .la-or-dark::before,
+  & .la-or-dark::after {
+    background: var(--login-line);
+  }
+}
+.la-page[data-auth='standalone'] .la-asl .la-hint {
+  color: var(--muted);
+  margin: 4px 0 10px;
+}
+.la-art img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 64vh;
+  object-fit: contain;
+  filter: drop-shadow(0 24px 22px #67471612);
+}
+@media (max-width: 699px) {
+  .la-page:has(> .la-asl) {
+    padding-block-start: max(12px, env(safe-area-inset-top));
+  }
+  .la-asl {
+    max-width: 410px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+    padding: 24px 0 0;
+    & .la-logo {
+      width: 108px;
+      margin-bottom: 24px;
+    }
+    & .la-brand {
+      font-size: 31px;
+    }
+    & .la-intro {
+      font-size: 15px;
+      margin-bottom: 22px;
+    }
+    & .la-input {
+      height: 50px;
+    }
+    & .la-art {
+      width: min(55%, 190px);
+      justify-self: center;
+    }
+    & .la-art img {
+      max-height: 24vh;
+    }
+  }
+}
+
+/* Faqat tayyor xona rasmi butun fonni egallaydi. CMS rasmlari o‘z nisbatini saqlaydi. */
+.la-page:has(.la-room) {
+  --wall: #f7eae3;
+  --veil: linear-gradient(90deg, #f7eae3a6 0%, #f7eae373 24%, transparent 36%);
+  background-color: var(--wall);
+  & .la-input,
+  & .la-close,
+  & .la-langs {
+    background-color: color-mix(in srgb, var(--surface) 76%, var(--wall));
+  }
+  & .la-asl {
+    width: 100%;
+    grid-template-columns: clamp(298px, 27vw, 416px);
+    padding-inline-start: 1vw;
+  }
+  & .la-art {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    width: 100%;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  & .la-room {
+    width: 100%;
+    height: 100%;
+    max-height: none;
+    object-fit: cover;
+    object-position: 32% 54%;
+    filter: none;
+  }
+  & .la-art::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--veil);
+  }
+  & .la-top {
+    max-width: none;
+  }
+}
+.dark .la-page:has(.la-room) {
+  --wall: var(--page);
+  --veil: linear-gradient(
+    90deg,
+    var(--wall) 5%,
+    color-mix(in srgb, var(--wall) 94%, transparent) 32%,
+    transparent 62%
+  );
+  & .la-room {
+    opacity: 0.66;
+  }
+}
+@media (min-width: 950px) and (max-aspect-ratio: 7/5) {
+  .la-page:has(.la-room) .la-room {
+    object-position: 24% 55%;
+  }
+}
+@media (min-width: 700px) and (max-width: 949px) and (max-aspect-ratio: 7/5),
+  (max-aspect-ratio: 6/5) {
+  .la-page:has(.la-room) {
+    --veil: linear-gradient(90deg, transparent 0%, var(--wall) 39%, transparent 56%);
+    & .la-room {
+      object-position: 43% 55%;
+    }
+    & .la-asl {
+      padding-inline-start: 0;
+    }
+  }
+}
+@media (max-width: 699px), (max-aspect-ratio: 1/1) {
+  .la-page:has(.la-room) {
+    --scene-height: min(77vw, 36svh, 390px);
+    background-image: linear-gradient(120deg, #f5e4db, #f9eee8 70%, #f5e4db);
+    padding-top: var(--scene-height);
+    & .la-top {
+      position: absolute;
+      top: max(12px, env(safe-area-inset-top));
+      width: calc(100% - 36px);
+      z-index: 1;
+    }
+    & .la-asl {
+      margin: 0 auto;
+      padding: 4px 0 0;
+      max-width: 410px;
+      grid-template-columns: minmax(0, 1fr);
+    }
+    & .la-logo {
+      width: 112px;
+      margin-bottom: 18px;
+    }
+    & .la-art {
+      inset: 0 0 auto;
+      height: var(--scene-height);
+    }
+    & .la-art::after {
+      background: linear-gradient(0deg, var(--wall), transparent 17%);
+    }
+    & .la-room {
+      width: min(150%, 70svh);
+      min-width: 100%;
+      max-width: none;
+      position: absolute;
+      right: 0;
+      object-position: right 47%;
+    }
+  }
+  .dark .la-page:has(.la-room) {
+    background-image: none;
+  }
+  @media (max-height: 720px) {
+    .la-page:has(.la-room) {
+      --scene-height: min(77vw, 33svh);
+      & .la-logo {
+        width: 100px;
+        margin-bottom: 12px;
+      }
+      & .la-intro {
+        margin-bottom: 14px;
+      }
+    }
+  }
+  .la-page:not([data-auth='standalone']):has(.la-room) {
+    --scene-height: min(62vw, 23svh);
+    & .la-logo {
+      width: 92px;
+      margin-bottom: 12px;
+    }
+    & .la-input {
+      height: 46px;
+    }
+    & .la-intro {
+      margin-bottom: 14px;
+    }
+    & .la-or-dark {
+      margin: 8px 0;
+    }
+  }
 }
