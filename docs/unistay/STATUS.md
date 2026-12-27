@@ -1651,6 +1651,10 @@ To‘xtatish mezoni oldindan: xato 1 %, p95 1,5 s, xotira 1,5 GB yoki bitta yo�
 
 ## Jurnal
 
+### 2026-12-27 — «Yo‘l xaritasi» server tarmog‘iga qo‘shildi
+
+Egasi «ber» deb ruxsat berdi. `0d4f040` `claude/bold-hypatia-4zksoh` ga qo‘shildi (oddiy davom, boshqa sessiyaning «Administrator yordamchisi» ishi bilan birga, GitHub tekshiruvlari yashil). Yangilash buyrug‘ini egasi bajaradi: baza 23-ko‘chirmaga o‘tadi, `admin-tasks`, `staff-duties`, `life-ai`, `roadmaps` yoqiladi, `offline` yopiq qoladi. Yordamchi ishlarini administrator va belgilangan istalgan hisob bajaradi.
+
 ### 2026-12-27 — «Yo‘l xaritasi»: xodim tuzib yuboradigan reja (ishchi tarmoqda, jonli saytda yo‘q)
 
 Egasining so‘rovi: administrator yoki yordamchi admin odamning CV’si yoki talabiga qarab yo‘l xaritasi yuborsin.
