@@ -73,6 +73,8 @@ export type ExamView = {
   open?: { id: string; end: number; items: ExamItem[]; ans?: Record<string, number> } | null;
 };
 export type ExamAdminView = {
+  /** administrator yordamchisi: faqat savollar (o'chirishsiz), sertifikat va xaridorlar ko'rinmaydi */
+  helper: boolean;
   topics: (Omit<ExamTopic, 'seen' | 'right' | 'wrong'> & {
     /** faqat yakuniy sinov uchun belgilangan savollar soni (mashqqa chiqmaydi) */
     examOnly: number;
@@ -129,9 +131,9 @@ function parseHemis(text: string) {
   return { items, errors };
 }
 
-const OPTION =
-  /^\s*([*+#])?\s*([A-Fa-fА-Еа-е])\s*[).:]\s*(.*?)\s*(\(\+\)|\*|\+|✓|✅)?\s*$/;
-const ANSWER = /^\s*(?:to['‘’`ʻ]?g['‘’`ʻ]?ri\s+)?(?:javob|answer|ответ)\s*[:\-–]\s*([A-Fa-fА-Еа-е])\b/i;
+const OPTION = /^\s*([*+#])?\s*([A-Fa-fА-Еа-е])\s*[).:]\s*(.*?)\s*(\(\+\)|\*|\+|✓|✅)?\s*$/;
+const ANSWER =
+  /^\s*(?:to['‘’`ʻ]?g['‘’`ʻ]?ri\s+)?(?:javob|answer|ответ)\s*[:\-–]\s*([A-Fa-fА-Еа-е])\b/i;
 const NUMBER = /^\s*\d{1,3}\s*[.)]\s*/;
 
 /** Raqamli uslub: «1. Savol?» keyin «A) …» qatorlari; to'g'ri javob oldida yoki oxirida «*» («+»), yoki alohida

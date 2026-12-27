@@ -3,6 +3,7 @@
    Tekshiruv doim serverda — lib/server/admin/duties.ts; brauzer faqat nima ko'rsatishni shu yerdan biladi. */
 
 export const DUTIES = [
+  'assistant',
   'library',
   'executor',
   'support',
@@ -19,7 +20,38 @@ export const DUTY_MODULE: Partial<Record<Duty, string>> = {
   'grant-publisher': 'grant-ai',
 };
 
+/* 🤝 «Administrator yordamchisi»: kundalik ishlarning ko'pi bitta vakolatda. Ichiga kutubxona, yordam va moderatorlik
+   ham kiradi (IMPLIED). BERILMAYDI: narx, to'lov va kurs ochish, rol va vakolat, hisobni yopish yoki o'chirish, zaxira,
+   sayt sozlamasi, dizaynni nashr qilish, telefonlarga bildirishnoma va e'lon, savol, kitobni butunlay o'chirish. Shuning uchun u hisobni
+   avtomatik yordamchi (masalan, Claude) ishlatsa ham orqaga qaytmaydigan ish bo'lmaydi. */
+const IMPLIED: Partial<Record<Duty, Duty[]>> = {
+  assistant: ['library', 'support', 'moderator'],
+};
+/** Vakolat va unga kiradigan vakolatlar. */
+export const withImplied = (duties: readonly Duty[]): Duty[] => {
+  const own = new Set<Duty>(duties.flatMap((d) => [d, ...(IMPLIED[d] || [])]));
+  return DUTIES.filter((d) => own.has(d));
+};
+/** «Sayt boshqaruvi»ning yordamchiga ochiq bo'limlari (server har amalda o'zi tekshiradi: requireHelper). */
+export const HELPER_CARDS = [
+  'news',
+  'promo',
+  'quiz',
+  'video',
+  'exam',
+  'library',
+  'edu',
+  'content',
+] as const;
+export const isHelper = (
+  u: { role?: string; duties?: readonly string[] } | null | undefined,
+): boolean => !!u && u.role !== 'admin' && !!u.duties?.includes('assistant');
+
 export const DUTY_INFO: Record<Duty, { title: string; text: string }> = {
+  assistant: {
+    title: 'Administrator yordamchisi',
+    text: 'Kundalik ishlarning ko‘pi: xabar va savollarga javob, guruh so‘rovlari, e’lon va eslatmalar, test savollari, videolar, kutubxona, dizayn qoralamalari. Narx, to‘lov, rol va hisoblar, telefonga bildirishnoma, dizaynni nashr qilish hamda e’lon, savol va kitobni butunlay o‘chirish administratorda qoladi.',
+  },
   library: {
     title: 'Kutubxona mas’uli',
     text: 'Faqat kutubxona materiallari: qo‘shish, yangilash, nashr, arxiv va ular bo‘yicha xabarlar.',
@@ -63,6 +95,7 @@ export const SECTIONS = [
   'courses',
   'applications',
   'accounts',
+  'groups',
   'library',
   'files',
   'grants',
@@ -85,6 +118,7 @@ export const SECTION_TITLE: Record<Section, string> = {
   courses: 'O‘qituvchi kurslari',
   applications: 'O‘qituvchilik arizalari',
   accounts: 'Hisoblar',
+  groups: 'Guruh so‘rovlari',
   library: 'Kutubxona',
   files: 'Muammoli fayllar',
   grants: 'Grantlar katalogi',
@@ -97,6 +131,7 @@ export const SECTION_TITLE: Record<Section, string> = {
 
 /** Kim qaysi bo'lim ishlarini ko'radi. Administrator — hammasini. «manual» — har kim faqat o'ziga biriktirilganini. */
 export const DUTY_SECTIONS: Record<Duty, Section[]> = {
+  assistant: ['groups', 'manual'],
   library: ['library', 'files', 'reports', 'manual'],
   executor: ['orders', 'manual'],
   support: ['questions', 'messages', 'reports', 'accounts', 'manual'],
@@ -121,7 +156,7 @@ export function sectionsFor(role: string, duties: Duty[], ownGroups = false): Se
   const own = new Set<Section>(
     role === 'teacher' ? TEACHER_SECTIONS.filter((s) => !ownGroups || !EVERYONE.includes(s)) : [],
   );
-  for (const d of duties) for (const s of DUTY_SECTIONS[d]) own.add(s);
+  for (const d of withImplied(duties)) for (const s of DUTY_SECTIONS[d]) own.add(s);
   return SECTIONS.filter((s) => own.has(s));
 }
 
@@ -144,6 +179,10 @@ export type StaffPerson = {
   role: string;
   duties: Duty[];
   chief: boolean;
+  /** qidiruvda bir xil ismlarni ajratish uchun: login va guruh */
+  note?: string;
+  /** rolini «Xodimlar va vakolatlar»ning o'zidan qaytarib olish mumkin (mustaqil rejimda moderator va ijrochi) */
+  release?: boolean;
   /** yozuv versiyasi — boshqa administrator o'zgartirganini bilish uchun */
   v: number;
 };
@@ -153,8 +192,9 @@ export type StaffView = {
   me: string;
 };
 /** Rol nomi: bosh administrator va administrator ajratiladi. */
-export function roleTitle(p: Pick<StaffPerson, 'role' | 'chief'>) {
+export function roleTitle(p: Pick<StaffPerson, 'role' | 'chief' | 'duties'>) {
   if (p.role === 'admin') return p.chief ? 'Bosh administrator' : 'Administrator';
+  if (isHelper(p)) return DUTY_INFO.assistant.title;
   const names: Record<string, string> = {
     teacher: 'O‘qituvchi',
     mentor: 'Mentor',

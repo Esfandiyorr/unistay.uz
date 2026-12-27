@@ -18,7 +18,8 @@ import {
 import { course, lessons } from '../seed';
 import catalog from '../catalog.generated.json';
 import { journal } from './admin/journal';
-import { ApiError, administrator, check } from './auth';
+import { ApiError, check } from './auth';
+import { adminOnly, requireHelper } from './admin/duties';
 import { courseEntry, PAID_LOCKED } from './course-access';
 import { repository } from './repository';
 import { siteGet, siteTransaction, siteUpdate } from './site-content';
@@ -268,7 +269,9 @@ export async function myCerts(a: Actor) {
 
 /** Administrator: hamma savollar (to'g'ri javobi bilan) va ko'rsatkichlar. */
 export async function examAdmin(a: Actor): Promise<ExamAdminView> {
-  administrator(a);
+  await requireHelper(a);
+  // 🤝 yordamchi faqat savollarni ko'radi: kim sotib olgani va sertifikat egalari — administratorda
+  const boss = a.role === 'admin';
   const [bank, access, certs] = await Promise.all([
     readBank(),
     siteGet<Record<string, { uid?: string; name?: string; at?: number }>>('examAccess'),
@@ -289,12 +292,13 @@ export async function examAdmin(a: Actor): Promise<ExamAdminView> {
   return {
     topics: list,
     total: list.reduce((n, t) => n + t.count, 0),
-    buyers: Object.values(access || {})
+    helper: !boss,
+    buyers: Object.values((boss && access) || {})
       .filter((x) => x?.uid && x.at)
       .map((x) => ({ uid: x.uid!, name: x.name || x.uid!, at: x.at! }))
       .sort((x, y) => y.at - x.at),
     certs: Object.keys(certs || {}).length,
-    certList: Object.entries(certs || {})
+    certList: Object.entries((boss && certs) || {})
       .filter(([id, c]) => CERT.test(id) && c?.name)
       .sort(([, x], [, y]) => y.at - x.at)
       .slice(0, 3000)
@@ -695,8 +699,14 @@ async function certNotice(to: string, id: string, off: boolean, now: number) {
 /** Administrator: savollarni matndan yuklash (qo'shish yoki almashtirish), bitta savolni yoki mavzuni tozalash,
     savolni «faqat imtihon uchun» belgilash (mashqqa chiqmaydi, javobi ko'rsatilmaydi) yoki belgini olish. */
 export async function examAdminAct(a: Actor, raw: unknown, now = Date.now()) {
-  administrator(a);
+  await requireHelper(a);
   const v = adminInput.parse(raw);
+  // 🤝 yordamchi savol qo'shadi va belgilaydi; o'chirish, hammasini almashtirish va sertifikat — administratorda
+  if (
+    ['revoke', 'cert-off', 'cert-on', 'clear', 'remove'].includes(v.op) ||
+    ('replace' in v && v.replace)
+  )
+    adminOnly(a, 'Bu amalni faqat administrator bajaradi.');
   if (v.op === 'revoke') {
     // bo'lim huquqini olib tashlash (masalan, pul qaytarilganda); natijalar va sertifikatlar qoladi
     await siteUpdate({ ['examAccess/' + keyOf(v.uid)]: null });
@@ -750,6 +760,7 @@ export async function examAdminAct(a: Actor, raw: unknown, now = Date.now()) {
   await siteUpdate({
     [path]: { items: merged, at: now, by: (a.name || a.id).slice(0, 60) },
   });
+  await journal(a, 'exam', 'questions:add', v.topic, [String(items.length)], now);
   return { admin: await examAdmin(a), added: items.length - dup, updated: dup, errors };
 }
 

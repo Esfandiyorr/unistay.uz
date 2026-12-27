@@ -251,18 +251,20 @@ export function ExamAdmin() {
                 }}
               />
             </label>
-            <label className="exa-check">
-              <input
-                type="checkbox"
-                checked={replace}
-                onChange={(e) => setReplace(e.target.checked)}
-              />
-              {L(
-                'Mavzudagi eski savollarni almashtirish',
-                'Replace the topic’s existing questions',
-                'Заменить имеющиеся вопросы темы',
-              )}
-            </label>
+            {!view.helper && (
+              <label className="exa-check">
+                <input
+                  type="checkbox"
+                  checked={replace}
+                  onChange={(e) => setReplace(e.target.checked)}
+                />
+                {L(
+                  'Mavzudagi eski savollarni almashtirish',
+                  'Replace the topic’s existing questions',
+                  'Заменить имеющиеся вопросы темы',
+                )}
+              </label>
+            )}
             <label className="exa-check">
               <input
                 type="checkbox"
@@ -314,7 +316,7 @@ export function ExamAdmin() {
                   : L('Savollarni ko‘rish', 'View questions', 'Показать вопросы')}
               </Button>
             )}
-            {!!cur.count && (
+            {!view.helper && !!cur.count && (
               <Button
                 variant="outline"
                 disabled={busy}
@@ -383,15 +385,17 @@ export function ExamAdmin() {
                     />
                     {L('Faqat imtihon uchun', 'Exam-only', 'Только для экзамена')}
                   </label>
-                  <button
-                    type="button"
-                    className="exa-del"
-                    disabled={busy}
-                    onClick={() => void act({ op: 'remove', topic: cur.id, id: q.id })}
-                    aria-label={L('O‘chirish', 'Delete', 'Удалить')}
-                  >
-                    🗑
-                  </button>
+                  {!view.helper && (
+                    <button
+                      type="button"
+                      className="exa-del"
+                      disabled={busy}
+                      onClick={() => void act({ op: 'remove', topic: cur.id, id: q.id })}
+                      aria-label={L('O‘chirish', 'Delete', 'Удалить')}
+                    >
+                      🗑
+                    </button>
+                  )}
                 </li>
               ))}
             </ol>

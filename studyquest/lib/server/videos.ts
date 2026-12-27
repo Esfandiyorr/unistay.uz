@@ -3,7 +3,8 @@ import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import type { Actor } from '../types';
 import { parseYouTube, YT_ID, type TopicVideo } from '../youtube';
-import { administrator, check } from './auth';
+import { requireHelper } from './admin/duties';
+import { check } from './auth';
 import { course, extraCourses, lessons, extraLessons } from '../seed';
 import { siteGet, siteUpdate } from './site-content';
 
@@ -72,7 +73,7 @@ const input = z.discriminatedUnion('op', [
 
 /** Administrator: mavzuga video qo'shish yoki o'chirish. Yangilangan ro'yxatni qaytaradi. */
 export async function manageVideos(a: Actor, raw: unknown, now = Date.now()) {
-  administrator(a);
+  await requireHelper(a);
   const v = input.parse(raw);
   check(
     videoTopics().some((x) => x.id === v.t),

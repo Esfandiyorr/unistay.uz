@@ -13,7 +13,8 @@ import {
   type Reminders,
   type ReminderUser,
 } from '../reminders';
-import { administrator, check } from './auth';
+import { requireHelper } from './admin/duties';
+import { check } from './auth';
 import { demo } from './repository';
 import { siteGet, siteUpdate } from './site-content';
 
@@ -150,7 +151,7 @@ const input = z.discriminatedUnion('op', [
 /** Administrator: eslatma qo'shish (hammaga, guruhlarga yoki talabalarga), o'chirish va avtomatik eslatmalarni
     yoqish/o'chirish. */
 export async function manageReminders(a: Actor, raw: unknown, now = Date.now()) {
-  administrator(a);
+  await requireHelper(a);
   const p = input.parse(raw);
   if (p.op === 'add') {
     const cur = normalize(await stored(true, now), now);

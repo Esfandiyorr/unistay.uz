@@ -68,9 +68,12 @@ const CARD_MODULES: Record<string, string[]> = {
 export function BackOffice({
   openTab,
   initialSection,
+  only,
 }: {
   openTab: (tab: string) => void;
   initialSection?: BoSection;
+  /** faqat shu bo'limlar ko'rinadi (administrator yordamchisi) */
+  only?: readonly string[];
 }) {
   const L = useL();
   const { data } = useApp();
@@ -375,9 +378,10 @@ export function BackOffice({
   ];
   const cards = allCards.filter(
     (c) =>
+      (!only || only.includes(c.id)) &&
       // «Foydalanish statistikasi» faqat mustaqil rejimda (PostgreSQL) bor
-      (!on && c.id !== 'usage') ||
-      (!!on && (!CARD_MODULES[c.id] || CARD_MODULES[c.id].some((m) => on.includes(m)))),
+      ((!on && c.id !== 'usage') ||
+        (!!on && (!CARD_MODULES[c.id] || CARD_MODULES[c.id].some((m) => on.includes(m))))),
   );
   // Kartochkadagi rasm va bir qatorli izoh (to'liq izoh bo'lim ochilganda tepada chiqadi).
   const meta: Record<string, { art: string; short: string }> = {
@@ -590,7 +594,7 @@ export function BackOffice({
     else if (section === 'news')
       body = (
         <>
-          <AnnounceAdmin openLive={() => setSection('live')} />
+          <AnnounceAdmin openLive={only ? undefined : () => setSection('live')} />
           {(!on || on.includes('content')) && <RemindersAdmin />}
         </>
       );

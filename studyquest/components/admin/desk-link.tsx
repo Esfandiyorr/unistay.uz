@@ -1,18 +1,27 @@
 'use client';
 import { useEffect, useRef } from 'react';
-import { ListChecks } from 'lucide-react';
+import { ListChecks, SlidersHorizontal } from 'lucide-react';
+import { isHelper } from '@/lib/admin/duties';
 import { useApp } from '../provider';
 
 /** Menyu bandi: vakolatli xodimga (administrator va o'qituvchining o'z paneli bor). */
-export function DeskNavLink({ active }: { active: boolean }) {
+export function DeskNavLink({ active, id }: { active: boolean; id?: string }) {
   const { data } = useApp();
   const u = data?.user;
   if (!u?.duties?.length || u.role === 'admin' || u.role === 'teacher') return null;
   return (
-    <a className={active ? 'active' : ''} href="#ishlar">
-      <ListChecks size={19} />
-      Bugungi ishlar
-    </a>
+    <>
+      <a className={active && id !== 'boshqaruv' ? 'active' : ''} href="#ishlar">
+        <ListChecks size={19} />
+        Bugungi ishlar
+      </a>
+      {isHelper(u) && (
+        <a className={active && id === 'boshqaruv' ? 'active' : ''} href="#ishlar/boshqaruv">
+          <SlidersHorizontal size={19} />
+          Sayt boshqaruvi
+        </a>
+      )}
+    </>
   );
 }
 

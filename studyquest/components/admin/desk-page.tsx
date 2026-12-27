@@ -1,10 +1,15 @@
 'use client';
-import { type ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { useApp } from '../provider';
+import { navigate, settingsPath } from '../nav';
+import { Button } from '../ui/button';
 import { SupportInbox } from '../support-chat';
 import { AccountHelpAdmin } from '../account-help';
-import { isStaffLike, sectionsFor, type Section } from '@/lib/admin/duties';
+import { HELPER_CARDS, isHelper, isStaffLike, sectionsFor, type Section } from '@/lib/admin/duties';
+import { BackOffice } from '../backoffice';
+import type { BoSection } from '../backoffice/sections';
+import { GroupRequests } from './group-requests';
 import { LibraryAdmin } from '../backoffice/library-admin';
 import { ServicesAdmin } from '../backoffice/services-admin';
 import { DeskHome } from './desk';
@@ -29,13 +34,34 @@ type Place = {
   module?: string;
   title: string;
   body: (id: string, admin: boolean) => ReactNode;
+  /** faqat administrator yordamchisiga (administratorning o'z paneli bor) */
+  helper?: boolean;
 };
+const cardOf = (id: string) =>
+  (HELPER_CARDS as readonly string[]).includes(id) ? (id as BoSection) : undefined;
 const PLACES: Place[] = [
   {
     id: 'xabarlar',
     need: 'messages',
     title: 'Adminga xabarlar',
     body: (id) => <SupportInbox initial={id || undefined} />,
+  },
+  {
+    id: 'guruhlar',
+    need: 'groups',
+    module: 'course-groups',
+    title: 'Guruhga qo‘shilish so‘rovlari',
+    body: () => <GroupRequests />,
+  },
+  {
+    // 🤝 «Sayt boshqaruvi»ning yordamchiga ochiq bo'limlari: e'lon, test, video, kitob, dizayn qoralamalari
+    id: 'boshqaruv',
+    need: 'manual',
+    title: 'Sayt boshqaruvi',
+    helper: true,
+    body: (id) => (
+      <BackOffice key={id} openTab={() => {}} only={HELPER_CARDS} initialSection={cardOf(id)} />
+    ),
   },
   { id: 'yordam', need: 'accounts', title: 'Kirish yordami', body: () => <AccountHelpAdmin /> },
   {
@@ -122,6 +148,27 @@ const PLACES: Place[] = [
     body: () => <UsageStats />,
   },
 ];
+let asked = 0;
+/** 🔐 Kod ilovasi hali ulanmagan xodim. Hozirgina ulagan bo'lsa (sahifadagi ma'lumot eski), holat qayta so'raladi. */
+function NeedCode() {
+  const { data, refresh } = useApp();
+  useEffect(() => {
+    if (Date.now() - asked < 1000) return;
+    asked = Date.now();
+    void refresh();
+  }, [refresh]);
+  return (
+    <section className="panel feature-closed" role="status" data-desk="mfa">
+      <span aria-hidden="true">🔐</span>
+      <h1>Ikki bosqichli kirish kerak</h1>
+      <p>
+        Xodim bo‘limlari telefondagi kod ilovasi ulangach ochiladi: Profil → Sozlamalar → «Ikki
+        bosqichli kirish».
+      </p>
+      <Button onClick={() => navigate(settingsPath(data))}>Sozlamalarga o‘tish</Button>
+    </section>
+  );
+}
 export function DeskPage({ sub }: { sub: string }) {
   const { data } = useApp();
   const user = data?.user;
@@ -132,12 +179,14 @@ export function DeskPage({ sub }: { sub: string }) {
         <h1>Bu bo‘limga ruxsat yo‘q</h1>
       </section>
     );
+  if (user.needMfa) return <NeedCode />;
   const [id, ...rest] = sub.split('/');
   const mine = sectionsFor(user.role, user.duties || [], !!data?.enabledModules);
   const place = PLACES.find(
     (p) =>
       p.id === id &&
       mine.includes(p.need) &&
+      (!p.helper || isHelper(user)) &&
       (!p.module || !!data?.enabledModules?.includes(p.module)),
   );
   if (!place) return <DeskHome />;
@@ -146,7 +195,8 @@ export function DeskPage({ sub }: { sub: string }) {
       <a className="ask-back" href={user.role === 'admin' ? '#admin' : '#ishlar'}>
         <ArrowLeft size={16} /> Bugungi ishlar
       </a>
-      <h1 className="dk-place">{place.title}</h1>
+      {/* «Sayt boshqaruvi»ning o'z sarlavhasi bor — ikki marta ko'rinmasin */}
+      <h1 className={place.helper ? 'sr-only' : 'dk-place'}>{place.title}</h1>
       {place.body(rest.join('/'), user.role === 'admin')}
     </div>
   );
