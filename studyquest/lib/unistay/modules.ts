@@ -747,10 +747,12 @@ export const MODULES: UnistayModule[] = [
     prompt: '23',
   },
   {
+    // 24: faqat egasi ruxsat bergan va bepul kurs darslari. Pullik kurs va rasmiy imtihon onlayn qoladi
     code: 'offline',
     title: 'Internetsiz dars va mashq',
-    roles: ['student', 'independent'],
+    roles: ['independent', 'student', 'teacher', 'admin'],
     standalone: 'off',
+    api: ['/api/offline'],
     source: 'postgres',
     prompt: '24',
   },

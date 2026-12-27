@@ -1,6 +1,9 @@
-const CACHE = 'studyquest-shell-v6';
+const CACHE = 'studyquest-shell-v7';
+/* 📥 24: internetsiz sahifaning o'zi (kod va ko'rinish). Dars matni, mashq va shaxsiy ma'lumot bu umumiy keshga
+   tushmaydi — ular hisobga bog'langan IndexedDB omborida (public/offline-core.js). */
+const SHELL = ['/offline.html', '/offline.css', '/offline-app.js', '/offline-core.js'];
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['/offline.html', '/unistay-logo.svg'])));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll([...SHELL, '/unistay-logo.svg'])));
   self.skipWaiting();
 });
 self.addEventListener('activate', (e) =>
@@ -26,6 +29,19 @@ self.addEventListener('fetch', (e) => {
     u.pathname.startsWith('/legacy/')
   )
     return;
+  // avval tarmoq: yangilangan sahifa darhol ishlaydi, internetsiz — oxirgi nusxa
+  if (SHELL.includes(u.pathname))
+    return e.respondWith(
+      fetch(e.request)
+        .then((r) => {
+          if (r.ok && !r.redirected) {
+            const copy = r.clone();
+            e.waitUntil(caches.open(CACHE).then((c) => c.put(u.pathname, copy)));
+          }
+          return r;
+        })
+        .catch(() => caches.match(u.pathname)),
+    );
   if (e.request.mode === 'navigate')
     e.respondWith(fetch(e.request).catch(() => caches.match('/offline.html')));
 });

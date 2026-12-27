@@ -1,0 +1,303 @@
+/* 📥 24: internetsiz sahifa. Saytning uslublari internetsiz yuklanmaydi, shuning uchun ranglar shu yerda takrorlangan:
+   asl va «Daftar» dizayni, yorug' va tungi rejim (app/globals.css, app/skins.css bilan bir xil). */
+:root {
+  --page: #f7f8fc;
+  --surface: #fff;
+  --soft: #f2edff;
+  --text: #252638;
+  --muted: #5f6178;
+  --line: #dfe2ec;
+  --accent: #7c3aed;
+  --accent-text: #fff;
+  --link: #6d28d9;
+  --good: #15803d;
+  --warn: #b45309;
+  --title: inherit;
+  color-scheme: light;
+}
+.dark {
+  --page: #131320;
+  --surface: #1c1c2e;
+  --soft: #30234c;
+  --text: #f0eff9;
+  --muted: #a4a1be;
+  --line: #3a3956;
+  --link: #c4b5fd;
+  --good: #4ade80;
+  --warn: #fbbf24;
+  color-scheme: dark;
+}
+[data-skin='daftar'] {
+  --page: #fcf7ef;
+  --surface: #fffaf2;
+  --soft: #e8f1ea;
+  --text: #221f19;
+  --muted: #49463e;
+  --line: #d6cfc2;
+  --accent: #1e201c;
+  --accent-text: #fffaf2;
+  --link: #16533e;
+  --good: #16533e;
+  --warn: #b34014;
+  --title: Georgia, 'Times New Roman', serif;
+}
+.dark[data-skin='daftar'] {
+  --page: #1e2424;
+  --surface: #293130;
+  --soft: #2f3a37;
+  --text: #f9f3e7;
+  --muted: #e0dbcf;
+  --line: #45504e;
+  --accent: #fff5de;
+  --accent-text: #20221e;
+  --link: #aae2c9;
+  --good: #aae2c9;
+  --warn: #ffb488;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font:
+    16px/1.6 Inter,
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+}
+#app {
+  max-width: 760px;
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 16px 16px 96px;
+}
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-family: var(--title);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+h1 {
+  font-size: 1.5rem;
+}
+h2 {
+  font-size: 1.15rem;
+}
+h3 {
+  font-size: 1.05rem;
+}
+p {
+  margin: 0;
+}
+a {
+  color: var(--link);
+}
+button,
+.of-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.of-main {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-text);
+}
+:focus-visible {
+  outline: 3px solid var(--link);
+  outline-offset: 2px;
+}
+.of-plain {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  min-height: 80vh;
+  text-align: center;
+}
+.of-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.of-net {
+  padding: 3px 12px;
+  border-radius: 99px;
+  background: var(--soft);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.of-box {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+}
+.of-list {
+  display: grid;
+  gap: 12px;
+  margin: 0 0 24px;
+  padding: 16px;
+  list-style: none;
+}
+.of-list > li {
+  display: grid;
+  gap: 8px;
+}
+.of-list > li + li {
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.of-cover {
+  width: 100%;
+  max-height: 200px;
+  border-radius: 12px;
+  object-fit: cover;
+}
+.of-small {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.of-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.of-state {
+  font-weight: 700;
+}
+.of-state[data-state='accepted'] {
+  color: var(--good);
+}
+.of-state[data-state='review'] {
+  color: var(--warn);
+}
+.of-bar {
+  height: 6px;
+  margin: 12px 0 16px;
+  border-radius: 9px;
+  background: var(--line);
+  overflow: hidden;
+}
+.of-bar i {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+.of-text {
+  display: grid;
+  gap: 14px;
+  font-size: 1.06rem;
+  overflow-wrap: anywhere;
+}
+.of-text ul,
+.of-text ol {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-left: 1.4em;
+}
+.of-text img {
+  max-width: 100%;
+  border-radius: 12px;
+}
+.of-table {
+  overflow-x: auto;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+th,
+td {
+  min-width: 110px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+th {
+  background: var(--soft);
+}
+.of-nav {
+  position: fixed;
+  inset: auto 0 0;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+.of-nav > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+}
+.of-opts {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.of-opts legend {
+  margin-bottom: 12px;
+  padding: 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+.of-opts label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  cursor: pointer;
+}
+.of-opts label:has(input:checked) {
+  border-color: var(--link);
+  background: var(--soft);
+}
+.of-opts input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--link);
+}
+@media (max-width: 420px) {
+  .of-nav button {
+    padding-inline: 12px;
+  }
+}

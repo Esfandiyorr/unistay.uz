@@ -1,11 +1,11 @@
 import { NextRequest } from 'next/server';
 import { z } from 'zod';
 import { check } from '@/lib/server/auth';
-import { legacyAccess, lessonAccessStates } from '@/lib/server/legacy-access';
-import { closedFor } from '@/lib/server/student-limits';
+import { legacyAccess } from '@/lib/server/legacy-access';
 import { lessons } from '@/lib/seed';
 import type { Actor } from '@/lib/types';
-import { lessonState, saveLessonPoints, topicAccessTree } from '@/lib/server/unistay/lesson-points';
+import { scoringFor } from '@/lib/server/unistay/lesson-open';
+import { lessonState, saveLessonPoints } from '@/lib/server/unistay/lesson-points';
 import { jsonBody, ok, route } from '@/lib/server/unistay/route';
 import { sessionActor } from '@/lib/server/unistay/sessions';
 
@@ -50,12 +50,6 @@ export const POST = route(async (req: NextRequest) => {
   const a = await sessionActor(req);
   const p = await jsonBody(req, input, 40_000);
   await opened(a, p.lesson);
-  const [access, closed] = await Promise.all([topicAccessTree(), closedFor(a)]);
-  // 🎚 «Bo'limlar»da test va ball yopilgan bo'lsa — o'qish rejimi
-  const scoring = (now: number) =>
-    !closed.includes('tests') &&
-    lessonAccessStates(access, { id: a.id, group: a.classId || '', independent: false }, now)[
-      p.lesson
-    ]?.state === 'score';
+  const scoring = await scoringFor(a, p.lesson);
   return ok(await saveLessonPoints(a, p.lesson, p.data, scoring));
 });

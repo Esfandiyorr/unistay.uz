@@ -166,6 +166,54 @@ export async function saveLessonPoints(
   });
 }
 
+/** 📥 24: internetsiz ishlangan mashq yoki ko'rilgan slaydlar (lib/server/offline.ts shu tranzaksiyada chaqiradi).
+    Qoida onlayn darsdagi bilan bitta: ball faqat mavzu ball uchun ochiq paytda va dastlabki ikki urinishda.
+    Telefon hisoblagan ball ham, vaqt ham olinmaydi; `right` — server tekshirgan to'g'ri savollar raqami. */
+export async function offlinePoints(
+  c: PoolClient,
+  a: Actor,
+  lesson: string,
+  sent: { slides?: number[]; right?: number[] },
+  scoring: (now: number) => boolean,
+  now: number,
+): Promise<{ why?: 'late' | 'attempts' | 'staff'; added: number; points?: number }> {
+  if (a.role !== 'student') return { why: 'staff', added: 0 };
+  const topic = topicOf(lesson);
+  if (!scoring(now) && !scoring(now - GRACE)) return { why: 'late', added: 0 };
+  await c.query(
+    `insert into lesson_points (user_id, lesson_id) values ($1, $2) on conflict do nothing`,
+    [a.id, lesson],
+  );
+  const { rows } = await c.query<{ data: TopicData; points: string }>(
+    'select data, points from lesson_points where user_id = $1 and lesson_id = $2 for update',
+    [a.id, lesson],
+  );
+  const row = rows[0],
+    before = Number(row.points),
+    used = (Number(row.data.qa) || 0) - (Number(row.data.qx) || 0);
+  if (sent.right && used >= 2) return { why: 'attempts', added: 0, points: before };
+  const on = (prefix: string, list: number[] = [], v: number) =>
+    Object.fromEntries(list.map((i) => [prefix + i, v]));
+  const data = mergeTopic(
+    topic,
+    row.data,
+    {
+      sl: on('slide', sent.slides, 1),
+      ...(sent.right ? { ac: on('test', sent.right, 5), qa: (Number(row.data.qa) || 0) + 1 } : {}),
+    },
+    0,
+  );
+  const { points } = topicScore(topic, data);
+  // vaqt hisobining boshlanishi (seen_at) o'zgarmaydi: internetsiz vaqt ball bermaydi
+  await c.query(
+    `update lesson_points set data = $3, points = $4, updated_at = now()
+      where user_id = $1 and lesson_id = $2`,
+    [a.id, lesson, JSON.stringify(data), points],
+  );
+  await addDay(c, a.id, points - before, now);
+  return { added: round1(points - before), points };
+}
+
 /* ---------- reyting ---------- */
 
 export type BoardRow = {

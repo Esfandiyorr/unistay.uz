@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { Provider } from '@/components/provider';
+import { OfflineMount } from '@/components/offline/mount';
 import './globals.css';
 import './platform.css';
 import './learning-ux.css';
@@ -28,6 +29,7 @@ import './grants.css';
 import './market.css';
 import './passport.css';
 import './life.css';
+import './offline.css';
 export const metadata: Metadata = {
   title: 'Unistay',
   description:
@@ -55,6 +57,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         {standaloneMode && <script dangerouslySetInnerHTML={{ __html: EARLY }} />}
         <Provider demoMode={demoMode} standaloneMode={standaloneMode}>
           {children}
+          {standaloneMode && <OfflineMount />}
         </Provider>
       </body>
     </html>

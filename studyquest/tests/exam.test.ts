@@ -251,7 +251,7 @@ it('the administrator may not accept a receipt: the order closes, nothing opens,
   ).rejects.toThrow('tasdiqlangan');
 });
 
-it('practice records mistakes; the final exam is graded at the end; an incomplete question set gives no certificate', async () => {
+it('practice records mistakes; the final exam is graded at the end; an incomplete question set keeps the final closed', async () => {
   for (let t = 1; t <= 3; t++)
     await examAdminAct(admin, { op: 'import', topic: 'm' + t, text: block(t, 5), replace: false });
   await examAdminAct(admin, { op: 'import', topic: 'm1', text: block(1, 1), replace: false });
@@ -278,62 +278,77 @@ it('practice records mistakes; the final exam is graded at the end; an incomplet
   };
   expect(mistakes.items.map((x) => x.id)).toEqual([topic.items[0].id]);
 
+  // 25: 15 mavzudan 3 tasida savol bor — yakuniy sinov ham, sertifikat ham yopiq
+  expect(v.final).toMatchObject({ ready: false, count: 3 * FINAL.perTopic });
+  await expect(examAct(ali, { op: 'start', mode: 'final' }, NOW)).rejects.toMatchObject({
+    status: 409,
+    code: 'FINAL_NOT_READY',
+  });
+  expect(await siteGet('examRuns')).toBeFalsy();
+  // bitta mavzuda bitta savol yetishmasa ham yopiq: boshqa mavzudagi ortiqchasi o'rnini bosmaydi
+  for (let t = 4; t <= 15; t++)
+    await examAdminAct(admin, {
+      op: 'import',
+      topic: 'm' + t,
+      text: block(t, t === 15 ? 2 : 5),
+      replace: false,
+    });
+  expect((await examView(ali, NOW)).final).toMatchObject({ ready: false, count: 44 });
+  await expect(examAct(ali, { op: 'start', mode: 'final' }, NOW)).rejects.toMatchObject({
+    code: 'FINAL_NOT_READY',
+  });
+  await examAdminAct(admin, { op: 'import', topic: 'm15', text: block(15, 3), replace: false });
+  expect((await examView(ali, NOW)).final).toEqual({
+    ready: true,
+    count: 45,
+    minutes: 60,
+    pass: 60,
+  });
+
   // yakuniy sinov: har mavzudan FINAL.perTopic tadan, vaqt chegarasi bilan
   const run = (await examAct(ali, { op: 'start', mode: 'final' }, NOW)) as {
     run: string;
     end: number;
     items: { id: string }[];
   };
-  expect(run.items).toHaveLength(3 * FINAL.perTopic);
+  expect(run.items).toHaveLength(45);
+  for (let t = 1; t <= 15; t++)
+    expect(run.items.filter((x) => x.id.startsWith('m' + t + '-'))).toHaveLength(FINAL.perTopic);
   expect(run.end).toBe(NOW + FINAL.minutes * 60000);
   // sahifa yangilansa — tugallanmagan sinov qaytadi
   expect((await examView(ali, NOW + 60000)).open?.id).toBe(run.run);
-  // 9 tadan 5 tasi to'g'ri — 55 % (pastga yaxlitlanadi), o'tmadi
+  // 45 tadan 26 tasi to'g'ri — 57 % (pastga yaxlitlanadi), o'tmadi
   const answers = (ok: number) =>
     Object.fromEntries(run.items.map((x, i) => [x.id, i < ok ? 1 : 2]));
   const fail = (await examAct(
     ali,
-    { op: 'finish', run: run.run, answers: answers(5) },
+    { op: 'finish', run: run.run, answers: answers(26) },
     NOW + 60000,
   )) as {
     pct: number;
     passed: boolean;
     cert?: string;
   };
-  expect(fail).toMatchObject({ score: 5, total: 9, pct: 55, passed: false });
+  expect(fail).toMatchObject({ score: 26, total: 45, pct: 57, passed: false });
   expect(fail.cert).toBeUndefined();
   // qayta yuborilsa — o'sha natija (ikkinchi marta hisoblanmaydi)
   expect(
-    await examAct(ali, { op: 'finish', run: run.run, answers: answers(9) }, NOW + 60000),
-  ).toMatchObject({ score: 5, pct: 55, passed: false, again: true });
-  // keyingisida 6/9 — 66 %: o'tdi, lekin 15 mavzudan 3 tasining savoli bor — sertifikat berilmaydi (19)
-  const run2 = (await examAct(ali, { op: 'start', mode: 'final' }, NOW + 120000)) as {
-    run: string;
-    items: { id: string }[];
-  };
-  const pass = (await examAct(
-    ali,
-    {
-      op: 'finish',
-      run: run2.run,
-      answers: Object.fromEntries(run2.items.map((x, i) => [x.id, i < 6 ? 1 : 0])),
-    },
-    NOW + 180000,
-  )) as { pct: number; passed: boolean; cert?: string };
-  expect(pass).toMatchObject({ score: 6, total: 9, pct: 66, passed: true, partial: true });
-  expect(pass.cert).toBeUndefined();
+    await examAct(ali, { op: 'finish', run: run.run, answers: answers(45) }, NOW + 60000),
+  ).toMatchObject({ score: 26, pct: 57, passed: false, again: true });
   expect(await siteGet('examCerts')).toBeFalsy();
   v = await examView(ali, NOW);
-  expect(v.final.ready).toBe(false);
-  expect(v.runs.map((r) => [r.pct, r.passed, !!r.cert])).toEqual([
-    [66, true, false],
-    [55, false, false],
-  ]);
+  expect(v.runs.map((r) => [r.pct, r.passed, !!r.cert])).toEqual([[57, false, false]]);
   // vaqt tugagach yuborilgan javoblar olinmaydi (serverda saqlanmagan bo'lsa — 0 ball)
   const late = (await examAct(ali, { op: 'start', mode: 'final' }, NOW + 200000)) as {
     run: string;
     items: { id: string }[];
   };
+  // sinov ketayotganda savollar kamaysa — boshlangan sinov davom etadi (yangisi ochilmaydi)
+  await examAdminAct(admin, { op: 'clear', topic: 'm9' });
+  expect(await examAct(ali, { op: 'start', mode: 'final' }, NOW + 210000)).toMatchObject({
+    run: late.run,
+    resumed: true,
+  });
   expect(
     await examAct(
       ali,
@@ -344,7 +359,7 @@ it('practice records mistakes; the final exam is graded at the end; an incomplet
       },
       NOW + 200000 + (FINAL.minutes + 5) * 60000,
     ),
-  ).toMatchObject({ score: 0, total: 9, passed: false, late: true });
+  ).toMatchObject({ score: 0, passed: false, late: true });
 });
 
 it('certificate: issued only from a complete question set, public check shows only name, course, date and status; revoked is never valid', async () => {
@@ -545,13 +560,13 @@ it('if the administrator clears the questions of an open final, it is not resume
     await examAdminAct(admin, {
       op: 'import',
       topic: 'm' + t,
-      text: block(t, 2, 10),
+      text: block(t, 3, 10),
       replace: true,
     });
   expect((await examView(ali, NOW + 60000)).open).toBeNull();
   const fresh = (await examAct(ali, { op: 'start', mode: 'final' }, NOW + 60000)) as Run;
   expect(fresh.run).not.toBe(run.run);
-  expect(fresh.items).toHaveLength(30);
+  expect(fresh.items).toHaveLength(45);
 });
 
 it('submitting twice (or from two tabs at once) counts once: one certificate, statistics added once', async () => {

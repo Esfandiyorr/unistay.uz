@@ -18,6 +18,7 @@ import { firebaseAuth, freshIdToken } from '@/lib/firebase-client';
 import { legacySessionToken } from '@/lib/legacy-session';
 import { setRtSession } from '@/lib/rt-auth';
 import type { Data, Lang, Actor } from '@/lib/types';
+import { mayLeave } from './offline/leave';
 import { cmsVersion, subscribeCms } from '@/lib/cms/runtime';
 type Legacy = {
   id: string;
@@ -396,6 +397,8 @@ export function Provider({
     setLogin(v);
   };
   const logout = async () => {
+    // 📥 24: telefonda yuborilmagan ish bo'lsa — avval ko'rsatiladi
+    if (standaloneMode && !(await mayLeave())) return;
     receivedSession.current = '';
     if (standaloneMode) {
       await fetch('/api/auth/session', { method: 'DELETE', cache: 'no-store' }).catch(() => {});

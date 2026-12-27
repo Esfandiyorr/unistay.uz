@@ -3320,7 +3320,7 @@ test('19: yutuqlar pasporti — odam rozilik berib savollarga javob beradi, admi
   const shut = await open(g, next.split('#portfolio/')[1]);
   expect([shut.status, shut.cache]).toEqual([404, 'private, no-store']);
 
-  // ── 7) sertifikat: savollar to'liq bo'lmasa berilmaydi; to'liq bo'lsa bitta va pasportda o'zi chiqadi ──
+  // ── 7) sertifikat: savollar to'liq bo'lmasa sinov ham yopiq; to'liq bo'lsa bitta va pasportda o'zi chiqadi ──
   const load = async (topic: number) => {
     const text = [1, 2, 3].map((n) => `${n}. ${topic}-mavzu ${n}-savol?\nA) yo‘q\n*B) ha`);
     const r = await call(c, '/api/exam', 'POST', {
@@ -3348,7 +3348,11 @@ test('19: yutuqlar pasporti — odam rozilik berib savollarga javob beradi, admi
     return end.json as { pct: number; cert?: string };
   };
   for (let t = 1; t <= 14; t++) await load(t);
-  expect((await final()).cert).toBeFalsy();
+  const short = await call(a, '/api/exam', 'POST', {
+    scope: 'me',
+    input: { op: 'start', mode: 'final' },
+  });
+  expect([short.status, short.json.code]).toEqual([409, 'FINAL_NOT_READY']);
   await load(15);
   const cert = (await final()).cert!;
   expect(cert).toMatch(/^TA-/);
@@ -3944,4 +3948,200 @@ test('23: shaxsiy reja — kursi yo‘q odam reja tuzadi → bajaradi → 120 da
   const r = await call(a, '/api/life');
   expect([r.status, r.json.code]).toEqual([404, 'MODULE_DISABLED']);
   for (const x of [own.ctx, other.ctx]) await x.close();
+});
+
+/* ───────────── 24: internetsiz dars ───────────── */
+
+test('24: internetsiz dars — bo‘lingan yuklash davom etadi, joy yetmasa eski nusxa qoladi → samolyot rejimida o‘qish va mashq → uzilgan tasdiq bitta natija beradi → chiqish, boshqa hisob, modul yopilishi', async ({
+  browser,
+  page,
+}) => {
+  test.setTimeout(150_000);
+  const modules = async (list: string) => {
+    extraEnv = { UNISTAY_MODULES: list };
+    await stopServer();
+    await startServer();
+  };
+  await modules('+offline,+my-cabinet,+lesson-resume');
+  await staffIn(page, 'oflayn.' + hex(), 'Oflayn Administrator', 'admin');
+  const own = await newcomer(browser, 'Yo‘lovchi');
+  const a = own.page;
+  // ruxsat berilmaguncha tugma yo'q; kursga kirgach — administrator ochadi
+  await a.goto('/#lesson/m1');
+  await a.locator('.course-gate').getByRole('button', { name: 'Guruhim yo‘q' }).click();
+  await expect(a.locator('iframe[src*="mavzu-1.html"]')).toBeVisible();
+  await expect(a.locator('.of-open')).toHaveCount(0);
+  await page.goto('/#telefonda');
+  const permit = page.getByTestId('offline-permits').getByRole('checkbox', {
+    name: 'Tadbirkorlik asoslari',
+  });
+  await permit.click();
+  await expect(permit).toBeChecked();
+  // kursga endi kirgan odamda tugma sahifa yangilanmasdan chiqadi
+  const fresh = await newcomer(browser, 'Yangi');
+  await fresh.page.goto('/#lesson/m1');
+  await fresh.page.locator('.course-gate').getByRole('button', { name: 'Guruhim yo‘q' }).click();
+  await expect(fresh.page.locator('.of-open')).toBeVisible();
+  await fresh.ctx.close();
+  await expect(
+    page.getByTestId('offline-permits').getByRole('checkbox', { name: /Restoran/ }),
+  ).toBeDisabled();
+
+  // yuklash yarmida uziladi → qolgan bo'laklar yuklanadi, olingani qayta so'ralmaydi
+  await a.reload();
+  let cut = true;
+  const asked: string[] = [];
+  await a.route(/\/api\/offline\?.*item=/, (r) => {
+    const item = new URL(r.request().url()).searchParams.get('item')!;
+    if (cut && item === 'q') return r.abort('internetdisconnected');
+    asked.push(item);
+    return r.continue();
+  });
+  await a.locator('.of-open').click();
+  const box = a.getByRole('dialog');
+  await expect(box.getByLabel(/Mashq \(15 ta savol\)/)).toBeChecked();
+  await box.getByRole('button', { name: 'Saqlash', exact: true }).click();
+  await expect(box.getByText(/Yuklangan qismi saqlandi/)).toBeVisible();
+  const first = asked.splice(0);
+  expect(first).toContain('t0');
+  cut = false;
+  await box.getByRole('button', { name: 'Davom ettirish' }).click();
+  await expect(box.getByText('Saqlangan nusxani ochish')).toBeVisible();
+  expect(asked).toContain('q');
+  expect(asked.filter((x) => first.includes(x))).toEqual([]);
+
+  // xotira to'ldi: yangi nusxa tushmaydi, eskisi joyida
+  await a.evaluate(() => {
+    const w = window as unknown as { put?: IDBObjectStore['put'] };
+    w.put = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function (...x) {
+      if (this.name === 'items') throw new DOMException('to‘ldi', 'QuotaExceededError');
+      return w.put!.apply(this, x as [unknown]);
+    };
+  });
+  await a.goto('/#telefonda');
+  const free = a.getByTestId('offline-free');
+  await free
+    .getByRole('button', { name: /Telefonga saqlash/ })
+    .first()
+    .click();
+  await box.getByRole('button', { name: 'Saqlash', exact: true }).click();
+  await expect(box.getByText(/Telefonda joy yetmadi/)).toBeVisible();
+  await box.getByRole('button', { name: 'Yopish' }).click();
+  await expect(a.getByTestId('offline-packs').getByRole('link', { name: 'O‘qish' })).toHaveCount(1);
+
+  // samolyot rejimi: sayt o'rniga saqlangan darslar ochiladi
+  await a.evaluate(() => navigator.serviceWorker.ready.then(() => null));
+  await a.goto('/offline.html');
+  await expect(a.locator('[data-lesson="m1"]')).toBeVisible();
+  await own.ctx.setOffline(true);
+  await a.goto('/');
+  await expect(a.locator('.of-net')).toHaveText('Internet yo‘q');
+  await a.getByRole('link', { name: 'O‘qish' }).click();
+  await expect(a.locator('.of-text')).toContainText('Tadbirkorlik');
+  await expect(a.locator('.of-cover')).toHaveJSProperty('complete', true);
+  await a.getByRole('button', { name: 'Keyingi' }).click();
+  await expect(a.getByText('2 / 18-sahifa')).toBeVisible();
+  await a.waitForTimeout(1300);
+  await a.goto('/offline.html#mashq/m1/1');
+  await a.locator('.of-opts input').first().check();
+  await expect(a.locator('.of-opts [data-saved]')).toHaveCount(1);
+  // sahifa yopilib ochilsa ham belgilangan javob turadi
+  await a.reload();
+  await expect(a.locator('.of-opts input').first()).toBeChecked();
+  for (let i = 0; i < 15; i++) {
+    await expect(a.getByText(`${i + 1} / 15-savol`)).toBeVisible();
+    await a.locator('.of-opts input').first().check();
+    await a.getByRole('button', { name: 'Keyingi' }).click();
+  }
+  await a.getByRole('button', { name: 'Mashqni yakunlash' }).click();
+  await expect(a.locator('.of-state')).toHaveText('Telefonda saqlandi');
+
+  // server qabul qildi, lekin tasdiq yo'lda uzildi → qo'lda qayta yuborish, uchinchi marta ham bitta natija
+  let lost = 0;
+  await own.ctx.route('**/api/offline', async (r) => {
+    if (r.request().method() !== 'POST' || lost >= 2) return r.continue();
+    lost++;
+    await r.fetch();
+    return r.abort('connectionreset');
+  });
+  const saved = () =>
+    owner((c) =>
+      c.query(`select state, result from offline_ops where user_id = $1 and kind = 'test'`, [
+        own.id,
+      ]),
+    ).then((r) => r.rows as { state: string }[]);
+  await own.ctx.setOffline(false);
+  await expect.poll(async () => (await saved()).length).toBe(1);
+  await expect(a.locator('.of-state')).toHaveText('Telefonda saqlandi');
+  await a.getByRole('button', { name: 'Hozir yuborish' }).click();
+  await expect.poll(() => lost).toBe(2);
+  await expect(a.getByText('Serverga ulanib bo‘lmadi. Ish telefonda turibdi.')).toBeVisible();
+  await a.getByRole('button', { name: 'Hozir yuborish' }).click();
+  await expect(a.locator('.of-state')).toHaveText('Server qabul qildi');
+  expect(await saved()).toHaveLength(1);
+
+  // yana bitta mashq yuborilmay qoladi → chiqishda ko'rsatiladi; boshqa hisobga na nusxa, na navbat o'tadi
+  await own.ctx.unroute('**/api/offline');
+  await own.ctx.route('**/api/offline', (r) =>
+    r.request().method() === 'POST' ? r.abort('connectionreset') : r.continue(),
+  );
+  await a.goto('/offline.html#mashq/m1/16');
+  await a.getByRole('button', { name: 'Mashqni yakunlash' }).click();
+  await expect(a.getByRole('button', { name: 'Hozir yuborish' })).toBeVisible();
+  await a.goto('/#profile');
+  await a.reload();
+  await a.getByRole('button', { name: 'Chiqish' }).first().click();
+  const leave = a.getByRole('dialog', { name: 'Yuborilmagan ish bor' });
+  await expect(leave).toContainText('Tayyor mashqlar: 1');
+  await leave.getByRole('button', { name: 'Bekor qilish' }).click();
+  await expect(leave).toHaveCount(0);
+  await a.getByRole('button', { name: 'Chiqish' }).first().click();
+  await leave.getByRole('button', { name: 'Baribir chiqish' }).click();
+  await expect
+    .poll(async () => ((await call(a, '/api/platform')).json as { user?: unknown }).user ?? null)
+    .toBeNull();
+  await own.ctx.unroute('**/api/offline');
+  const boxes = () =>
+    a.evaluate(async () => {
+      const db = await new Promise<IDBDatabase>((ok, no) => {
+        const r = indexedDB.open('unistay-offline');
+        r.onsuccess = () => ok(r.result);
+        r.onerror = () => no(r.error);
+      });
+      const n = (s: string) =>
+        new Promise<number>((ok) => {
+          const r = db.transaction(s).objectStore(s).count();
+          r.onsuccess = () => ok(r.result);
+        });
+      const out = { packs: await n('packs'), items: await n('items') };
+      db.close();
+      return out;
+    });
+  await expect.poll(boxes).toEqual({ packs: 0, items: 0 });
+  const other = { login: 'boshqa.' + hex(), password: 'odam-parol-' + hex() };
+  cli(['--login', other.login, '--name', 'Boshqa Sinovov', '--role', 'student'], other.password);
+  await signInAs(a, other);
+  await expect(a.locator('aside.sidebar')).toBeAttached();
+  await a.goto('/#telefonda');
+  await expect(a.getByText('Hali dars saqlanmagan.')).toBeVisible();
+  await expect(a.getByTestId('offline-queue')).toHaveCount(0);
+  expect(await saved()).toHaveLength(1);
+
+  // egasi qaytadi: o'zining ishi yuboriladi
+  await own.ctx.clearCookies();
+  await a.goto('/#login');
+  await a.reload();
+  await signInAs(a, own);
+  await expect.poll(async () => (await saved()).length).toBe(2);
+
+  // modul yopiq: menyu, manzil, API va telefondagi nusxa
+  await modules('+my-cabinet');
+  await a.goto('/#telefonda');
+  await a.reload();
+  await expect(a.locator('.feature-closed')).toBeVisible();
+  await expect(a.locator('a[href^="#telefonda"]')).toHaveCount(0);
+  const r = await call(a, '/api/offline');
+  expect([r.status, r.json.code]).toEqual([404, 'MODULE_DISABLED']);
+  await own.ctx.close();
 });

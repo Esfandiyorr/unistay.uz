@@ -2,8 +2,9 @@ import 'server-only';
 import { z } from 'zod';
 import type { Actor, Course, Lesson } from '../types';
 import type { Place, ResumeFeed } from '../learn';
+import type { OfflinePlace } from '../offline';
 import { check } from './auth';
-import { siteGet, siteUpdate } from './site-content';
+import { siteGet, siteTransaction, siteUpdate } from './site-content';
 import { ModuleDisabled } from './unistay/mode';
 import { learnConfig, partOpenFor } from './learn-config';
 import { requirePaidCourse } from './course-access';
@@ -89,6 +90,43 @@ export async function savePlace(a: Actor, raw: unknown, now = Date.now()) {
   const uk = keyOf(a.id);
   await siteUpdate({ [`lastPlace/${uk}/last`]: rec, [`lastPlace/${uk}/by/${rec.course}`]: rec });
   return { place: await view(rec, a) };
+}
+
+/** 📥 24: hozirgi joylar (internetsiz nusxa shundan davom etadi). */
+export async function placesOf(a: Actor): Promise<Record<string, OfflinePlace>> {
+  const r = await siteGet<Record_>('lastPlace/' + keyOf(a.id));
+  return Object.fromEntries(
+    Object.entries(r?.by || {}).map(([c, s]) => [
+      c,
+      { lesson: s.lesson, slide: Number(s.slide) || 0, at: Number(s.at) || 0 },
+    ]),
+  );
+}
+/** 📥 24: internetsiz o'qilgan joy. `base` — telefon oxirgi marta bilgan joyning vaqti: shundan keyin boshqa
+    qurilmada o'qilgan bo'lsa, eski joy yangisini bosib ketmaydi. Telefon soatiga ishonilmaydi. */
+export async function placeFrom(
+  a: Actor,
+  p: { course: string; lesson: string; slide: number; base: number },
+  now: number,
+): Promise<'saved' | 'newer' | 'off'> {
+  if (!(await opened(a))) return 'off';
+  let out: 'saved' | 'newer' = 'saved';
+  await siteTransaction<Record_>('lastPlace/' + keyOf(a.id), (cur) => {
+    const old = cur?.by?.[p.course];
+    out = 'saved';
+    if (old && old.at > p.base && !(old.lesson === p.lesson && old.slide === p.slide)) {
+      out = 'newer';
+      return cur;
+    }
+    const rec: Stored = { course: p.course, lesson: p.lesson, slide: p.slide, at: now };
+    const last = cur?.last;
+    return {
+      ...cur,
+      last: last && last.course !== p.course && last.at > p.base ? last : rec,
+      by: { ...cur?.by, [p.course]: rec },
+    };
+  });
+  return out;
 }
 
 /** «Bugun» va kurs sahifasi uchun: oxirgi joy va har kurs bo'yicha oxirgi joy. */

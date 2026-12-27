@@ -339,7 +339,7 @@ export function ExamPrep({ courseId }: { courseId: string }) {
             <button
               type="button"
               className="ex-action is-final"
-              disabled={busy}
+              disabled={busy || (!view.final.ready && !view.open)}
               onClick={() => void start('final')}
             >
               <span aria-hidden="true">🏁</span>
@@ -428,9 +428,9 @@ export function ExamPrep({ courseId }: { courseId: string }) {
           {!view.final.ready && view.final.count > 0 && (
             <p className="muted ex-partial">
               {L(
-                'Yakuniy sinov savollari hali to‘liq yuklanmagan. Sinovni ishlab ko‘rish mumkin, sertifikat esa savollar to‘liq bo‘lgach beriladi.',
-                'The final exam questions are not complete yet. You can take the exam, but certificates are issued only once the set is complete.',
-                'Вопросы итогового теста загружены не полностью. Тест можно пройти, но сертификат выдаётся, когда набор будет полным.',
+                'Yakuniy sinov hozircha yopiq: savollar hali to‘liq yuklanmagan. Mavzular bo‘yicha mashq qilishingiz mumkin.',
+                'The final exam is closed for now: its questions are not complete yet. You can practise by topic.',
+                'Итоговый тест пока закрыт: вопросы загружены не полностью. Можно тренироваться по темам.',
                 'exam.final-not-ready.text',
               )}
             </p>
