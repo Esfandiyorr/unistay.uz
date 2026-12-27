@@ -1651,6 +1651,17 @@ To‘xtatish mezoni oldindan: xato 1 %, p95 1,5 s, xotira 1,5 GB yoki bitta yo�
 
 ## Jurnal
 
+### 2026-12-27 — «Yo‘l xaritasi»: xodim tuzib yuboradigan reja (ishchi tarmoqda, jonli saytda yo‘q)
+
+Egasining so‘rovi: administrator yoki yordamchi admin odamning CV’si yoki talabiga qarab yo‘l xaritasi yuborsin.
+
+- Modul `roadmaps` (yopiq, `life-ai` ham ochiq bo‘lishi kerak), 0023-ko‘chirma, API `/api/roadmaps` va `/api/roadmaps/desk`.
+- Odam: «Rejam» → «Yo‘l xaritasi». Talabini yozadi, xohlasa bitta CV’sini biriktiradi (telefon, pochta va manzilsiz nusxa). Kelgan xaritani qabul qiladi yoki rad etadi.
+- Xodim: `#ishlar/xarita`. Administrator yoki «Yo‘l xaritasi tuzuvchi» vakolati, ikki bosqichli kirish bilan. Shablondan, matndan yoki qo‘lda tuzadi, qaytarib olib tuzatadi, so‘rovni sababi bilan rad etadi. So‘rovsiz ham odam tanlab yuboradi.
+- Biriktirilmagan CV’ni xodim ocha olmaydi. So‘rovni har ochish jurnalda. Ish tugagach so‘rov va CV nusxasi o‘chadi. Qabul qilingan rejaning bajarilishi xodimga ko‘rinmaydi.
+- Sun’iy intellekt ulanmagan, tashqariga hech narsa yuborilmaydi. Claude Duet odamning o‘z Claude hisobidagi shaxsiy yordamchi: u yozgan matnni «Matndan qo‘yish» orqali kiritish mumkin. Duet’ni saytga ulash va CV’ni unga berish egasining qarorisiz va foydalanuvchining alohida roziligisiz qilinmaydi.
+- Sinovlar: `tests/roadmap.test.ts`, `tests/roadmaps-postgres.test.ts`, qabul sinovi «23: yo‘l xaritasi». Haqiqiy telefonda sinalmagan.
+
 ### 2026-12-27 — 23, 24 va 25 server tarmog‘iga qo‘shildi
 
 Egasi «Ha, buyruqni ber» deb ruxsat berdi. `b8f151b` `claude/bold-hypatia-4zksoh` ga qo‘shildi (oddiy davom, GitHub tekshiruvlari yashil). Serverdagi yangilash buyrug‘ini egasi bajaradi. Baza 20 dan 22-ko‘chirmaga o‘tadi, `.env` o‘zgarmaydi, `life-ai` va `offline` yopiq qoladi. Yangilangandan keyin Marketplace qoidalari qayta tasdiqlanadi.

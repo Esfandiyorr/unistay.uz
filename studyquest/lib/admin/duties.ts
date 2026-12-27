@@ -10,6 +10,7 @@ export const DUTIES = [
   'grant-editor',
   'grant-checker',
   'grant-publisher',
+  'roadmap',
 ] as const;
 export type Duty = (typeof DUTIES)[number];
 /** Faqat shu modul yoqilganda beriladigan vakolatlar: o'chiq bo'lsa ro'yxatda ko'rinmaydi. */
@@ -17,6 +18,7 @@ export const DUTY_MODULE: Partial<Record<Duty, string>> = {
   'grant-editor': 'grant-ai',
   'grant-checker': 'grant-ai',
   'grant-publisher': 'grant-ai',
+  roadmap: 'roadmaps',
 };
 
 export const DUTY_INFO: Record<Duty, { title: string; text: string }> = {
@@ -48,6 +50,10 @@ export const DUTY_INFO: Record<Duty, { title: string; text: string }> = {
     title: 'Grantlar: nashr qiluvchi',
     text: 'Tekshirilgan imkoniyatni saytga chiqaradi va saytdan oladi.',
   },
+  roadmap: {
+    title: 'Yo‘l xaritasi tuzuvchi',
+    text: 'So‘rov va unga biriktirilgan CV’ni o‘qiydi, yo‘l xaritasini tuzib yuboradi. Odamning shaxsiy rejasi va telefoni ko‘rinmaydi.',
+  },
 };
 
 /** Vazifalar bo'limlari — «Bugungi ishlar»dagi har bir ish aynan bittasiga tegishli. */
@@ -69,6 +75,7 @@ export const SECTIONS = [
   'market',
   'market-reports',
   'about',
+  'roadmaps',
   'system',
   'manual',
 ] as const;
@@ -91,6 +98,7 @@ export const SECTION_TITLE: Record<Section, string> = {
   market: 'Marketplace e’lonlari',
   'market-reports': 'Marketplace: shikoyat va e’tirozlar',
   about: 'Men haqimda: savol va javoblar',
+  roadmaps: 'Yo‘l xaritalari',
   system: 'Tizim',
   manual: 'Qo‘lda qo‘shilgan',
 };
@@ -104,6 +112,7 @@ export const DUTY_SECTIONS: Record<Duty, Section[]> = {
   'grant-editor': ['grants', 'manual'],
   'grant-checker': ['grants', 'manual'],
   'grant-publisher': ['grants', 'manual'],
+  roadmap: ['roadmaps', 'manual'],
 };
 export const TEACHER_SECTIONS: Section[] = [
   'questions',

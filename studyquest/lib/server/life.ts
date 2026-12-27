@@ -103,14 +103,17 @@ export async function lifePlan(a: Actor, id: string): Promise<LifePlan> {
 const id = z.string().regex(/^lp_[A-Za-z0-9_-]{12,40}$/);
 const v = z.number().int().min(0);
 const ref = z.string().regex(/^[A-Za-z0-9_@-]{1,40}$/);
-const day = z.string().refine(goodDay, 'Sana noto‘g‘ri.');
-const minutes = z
+export const day = z.string().refine(goodDay, 'Sana noto‘g‘ri.');
+export const minutes = z
   .number()
   .int()
   .min(LIFE.minutesMin, 'Haftasiga kamida 30 daqiqa kerak.')
   .max(LIFE.minutesMax)
   .multipleOf(5);
-const days = z.array(z.number().int().min(1).max(7)).min(1, 'Kamida bitta kunni tanlang.').max(7);
+export const days = z
+  .array(z.number().int().min(1).max(7))
+  .min(1, 'Kamida bitta kunni tanlang.')
+  .max(7);
 /** Bo'sh nom — tayyor maqsad nomi tanlangan tilda chiqadi; o'z maqsadida nom shart. */
 const title = clean(LIFE.title);
 const named = (goal: string, t: string) =>
@@ -154,7 +157,7 @@ function range(start: string, end: string) {
   check(end >= start, 400, 'Yakun sanasi boshlanish sanasidan keyin bo‘lsin.');
   check(weeksOf({ start, end }) <= LIFE.weeks, 400, 'Reja ko‘pi bilan 4 yilga tuziladi.');
 }
-async function room(c: Db, a: Actor, archive = false) {
+export async function room(c: Db, a: Actor, archive = false) {
   const [{ n }] = await rowsOf<{ n: number }>(
     c,
     `select count(*)::int as n from life_plans where user_id = $1 and (state = 'archived') = $2`,
@@ -334,4 +337,5 @@ export async function sweepLife(force = false, now = Date.now()) {
 }
 export async function forgetLifeUser(c: Db, uid: string) {
   await c.query('delete from life_plans where user_id = $1', [uid]);
+  await c.query('delete from roadmaps where user_id = $1', [uid]);
 }

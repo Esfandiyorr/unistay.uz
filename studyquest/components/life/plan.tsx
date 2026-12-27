@@ -477,7 +477,7 @@ export function Plan({
                               n: r.stage + 1,
                             })}
                           </small>
-                          <b>{W.stage[plan.goal + '-' + (r.stage + 1)]}</b>
+                          <b>{plan.road?.[r.stage] || W.stage[plan.goal + '-' + (r.stage + 1)]}</b>
                         </span>
                         <em>
                           {done} / {steps.length}

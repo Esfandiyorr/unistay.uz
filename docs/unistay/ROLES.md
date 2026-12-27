@@ -76,6 +76,7 @@ Vakolat — asosiy rolga qo‘shimcha beriladigan aniq vazifa. Hech bir vakolat 
 | Grant kirituvchi | Grant yozuvini kiritadi, tahrirlaydi, tekshiruvga yuboradi (17) | Tekshirish, saytga chiqarish, foydalanuvchilarning moslik ma’lumoti va qoralamasi |
 | Grant tekshiruvchi | Rasmiy manbani solishtiradi, tasdiqlaydi, tuzatishga qaytaradi, 30 kunda qayta tekshiradi | O‘zi oxirgi tahrir qilgan yozuvni tekshirish, saytga chiqarish |
 | Grant nashrchi | Tekshirilgan yozuvni saytga chiqaradi va saytdan oladi | Kiritish, tekshirish |
+| Yo‘l xaritasi tuzuvchi | So‘rov va unga odam o‘zi biriktirgan CV nusxasini o‘qiydi, yo‘l xaritasini tuzib yuboradi, odamni ismidan topadi | Biriktirilmagan CV, telefon va pochta, «Men haqimda» javoblari, shaxsiy reja va uning bajarilishi |
 
 - **Bosh administrator** — sayt egasi. Firebase rejimida tasdiqlangan kirish bo‘yicha aniqlanadi. Mustaqil rejimda `STUDYQUEST_ADMIN_UIDS` dagi hisob, u bo‘sh bo‘lsa — birinchi yaratilgan administrator.
 - Administrator rolini berish yoki olish ham faqat bosh administratorda. Oddiy administrator qolgan boshqaruv ishlarini bajaradi.

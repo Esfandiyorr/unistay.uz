@@ -1038,6 +1038,7 @@ const DESKS: { need: Section; href: string; module?: string }[] = [
   { need: 'market', href: '#ishlar/bozor', module: 'marketplace' },
   { need: 'market-reports', href: '#ishlar/bozor-shikoyat', module: 'marketplace' },
   { need: 'about', href: '#ishlar/men-haqimda', module: 'passport' },
+  { need: 'roadmaps', href: '#ishlar/xarita', module: 'roadmaps' },
 ];
 function Desks({ sections }: { sections: Section[] }) {
   const { data } = useApp();

@@ -747,6 +747,25 @@ export const MODULES: UnistayModule[] = [
     prompt: '23',
   },
   {
+    // Xodim talab yoki biriktirilgan CV'ga qarab yo'l xaritasi yuboradi. «life-ai» yopiq bo'lsa bu ham yopiq
+    code: 'roadmaps',
+    title: 'Yo‘l xaritasi: so‘rov va xodim tuzgan reja',
+    roles: [
+      'independent',
+      'student',
+      'teacher',
+      'mentor',
+      'executor',
+      'partner',
+      'moderator',
+      'admin',
+    ],
+    standalone: 'off',
+    api: ['/api/roadmaps', '/api/notices'],
+    source: 'postgres',
+    prompt: '23',
+  },
+  {
     // 24: faqat egasi ruxsat bergan va bepul kurs darslari. Pullik kurs va rasmiy imtihon onlayn qoladi
     code: 'offline',
     title: 'Internetsiz dars va mashq',

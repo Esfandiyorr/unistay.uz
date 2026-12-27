@@ -3960,6 +3960,122 @@ test('23: shaxsiy reja — kursi yo‘q odam reja tuzadi → bajaradi → 120 da
   for (const x of [own.ctx, other.ctx]) await x.close();
 });
 
+/* ───────────── yo'l xaritasi ───────────── */
+
+test('23: yo‘l xaritasi — odam talab va CV yuboradi → yordamchi xodim matndan tuzadi va yuboradi → qabul qilinadi va shaxsiy reja ochiladi; vakolatsiz xodimga yopiq', async ({
+  browser,
+  page,
+}) => {
+  test.setTimeout(150_000);
+  const modules = async (list: string, admin = '') => {
+    extraEnv = { UNISTAY_MODULES: list, STUDYQUEST_ADMIN_UIDS: admin };
+    await stopServer();
+    await startServer();
+  };
+  const on = '+life-ai,+roadmaps,+passport,+my-cabinet,+admin-tasks,+staff-duties';
+  await modules(on);
+  const chief = await browser.newContext();
+  const c = await chief.newPage();
+  const adminId = await staffIn(c, 'xarita.admin.' + hex(), 'Xarita Admini', 'admin');
+  const helper = await staffIn(page, 'xarita.' + hex(), 'Yordamchi Sinovov', 'moderator');
+  await modules(on, adminId);
+  await page.goto('/#ishlar/xarita');
+  await expect(page.locator('.rm')).toHaveCount(0);
+  expect((await call(page, '/api/roadmaps/desk')).status).toBe(403);
+
+  // odam: talab va o'z CV'si
+  const own = await newcomer(browser, 'Maqsadli');
+  const a = own.page;
+  await owner(async (c) => {
+    await c.query(`insert into passports (user_id, data) values ($1, $2)`, [
+      own.id,
+      JSON.stringify({ about: 'Savdoda ikki yil ishladim', phone: '+998900000001' }),
+    ]);
+    await c.query(
+      `insert into passport_cvs (id, user_id, title, data) values ($1, $2, 'Ish uchun CV', $3)`,
+      [
+        'cv_' + hex() + hex(),
+        own.id,
+        JSON.stringify({
+          purpose: 'job',
+          lang: 'uz',
+          contact: { phone: true, email: false, place: false, link: false },
+          headline: true,
+          sections: [{ key: 'about', on: true, ids: [] }],
+        }),
+      ],
+    );
+  });
+  await a.goto('/#reja/xarita');
+  await a
+    .getByLabel('Nimaga erishmoqchisiz va hozir qayerdasiz?')
+    .fill('Yarim yilda savdo bo‘limi rahbari bo‘lmoqchiman');
+  await a.getByLabel('CV biriktirish (ixtiyoriy)').selectOption({ label: 'Ish uchun CV' });
+  await a.getByRole('button', { name: 'So‘rov yuborish' }).click();
+  await expect(a.getByTestId('road-waiting')).toContainText('Yarim yilda savdo');
+  await a.getByText('Yuborilgan CV nusxasi').click();
+  await expect(a.getByTestId('road-waiting')).toContainText('Savdoda ikki yil');
+  await expect(a.getByTestId('road-waiting')).not.toContainText('998900000001');
+
+  // vakolat berilgach bo'lim ochiladi
+  const people = (await call(c, '/api/admin/staff')).json.people as { id: string; v: number }[];
+  const given = await call(c, '/api/admin/staff', 'POST', {
+    op: 'duties',
+    uid: helper,
+    duties: ['roadmap'],
+    v: people.find((x) => x.id === helper)!.v,
+  });
+  expect(given.status, given.text).toBe(200);
+  await page.goto('/#ishlar/xarita');
+  await page.reload();
+  await page.locator('.rm-list a', { hasText: 'Maqsadli' }).click();
+  await expect(page.locator('.rm-ask')).toContainText('Savdoda ikki yil');
+  await expect(page.locator('.rm-ask')).not.toContainText('998900000001');
+  await expect(page.getByRole('link', { name: '«Men haqimda» javoblarini ko‘rish' })).toHaveCount(
+    0,
+  );
+  const go = page.getByRole('button', { name: 'Yuborish', exact: true });
+  await expect(go).toBeDisabled();
+  await page.getByLabel('Nomi', { exact: true }).fill('Savdo rahbari yo‘li');
+  await page.getByRole('button', { name: 'Matndan qo‘yish' }).click();
+  const box = page.getByRole('dialog');
+  await box
+    .getByLabel('Yo‘l xaritasi matni')
+    .fill(
+      '# Tayyorgarlik\nHozirgi natijani hisoblash | 45 | Uch oylik savdo yozildi\nhar hafta: Sotuv mashqi | 60\n# Rahbarlik\nKichik jamoani boshqarish | 120',
+    );
+  await expect(box.getByRole('status')).toContainText('2 bosqich, 3 vazifa');
+  await box.getByRole('button', { name: 'Qo‘yish' }).click();
+  await expect(page.locator('.rm-stage')).toHaveCount(2);
+  await page.getByRole('button', { name: 'Qoralamani saqlash' }).click();
+  await expect(page.getByText('Saqlanmagan o‘zgarish bor')).toHaveCount(0);
+  await expect(page.getByLabel('Nomi', { exact: true })).toHaveValue('Savdo rahbari yo‘li');
+  await go.click();
+  await box.getByRole('button', { name: 'Yuborish' }).click();
+  await expect(page.locator('.rm-list')).toContainText('Yuborildi, javob kutilmoqda');
+
+  // odam qabul qiladi: vaqti va kunlarini o'zi tanlaydi
+  await a.goto('/#reja');
+  await a.reload();
+  await a.getByRole('link', { name: 'Sizga yo‘l xaritasi yuborildi' }).click();
+  const offer = a.getByTestId('road-offer');
+  await expect(offer).toContainText('Kichik jamoani boshqarish');
+  await offer.getByRole('button', { name: 'Rejamga qo‘shish' }).click();
+  await a.getByRole('dialog').getByRole('button', { name: 'Rejani boshlash' }).click();
+  await expect(a.getByTestId('plan-week')).toContainText('Hozirgi natijani hisoblash');
+  await expect(a.locator('.lf-stages')).toContainText('Rahbarlik');
+  await page.reload();
+  await expect(page.locator('.rm-list')).toContainText('Qabul qilindi');
+
+  // «Yo'l xaritasi» yopilsa odamning rejasi qoladi
+  await modules('+life-ai,+my-cabinet');
+  await a.reload();
+  await expect(a.getByTestId('plan-week')).toContainText('Hozirgi natijani hisoblash');
+  await expect(a.getByRole('link', { name: 'Yo‘l xaritasi' })).toHaveCount(0);
+  expect((await call(a, '/api/roadmaps')).json.code).toBe('MODULE_DISABLED');
+  for (const x of [own.ctx, chief]) await x.close();
+});
+
 /* ───────────── 24: internetsiz dars ───────────── */
 
 test('24: internetsiz dars — bo‘lingan yuklash davom etadi, joy yetmasa eski nusxa qoladi → samolyot rejimida o‘qish va mashq → uzilgan tasdiq bitta natija beradi → chiqish, boshqa hisob, modul yopilishi', async ({
@@ -4164,7 +4280,7 @@ const RELEASE =
   TRADE +
   ',+lesson-questions,+lesson-resume,+mistakes,+exam,+staff-duties,+system-status,+usage-stats,+smart-search,' +
   '+backups,+arena,+question-bank,+announcements,+library,+support,+content,+skins,+cms,+grant-ai,+passport,' +
-  '+marketplace,+life-ai,+offline';
+  '+marketplace,+life-ai,+roadmaps,+offline';
 type Api = { cookie: string; id: string; login: string; name: string; password: string };
 type ApiReply = { status: number; json: Record<string, any>; text: string };
 /** Brauzersiz so'rov (o'sha server, o'sha himoya): rollar jadvali tez tekshiriladi. */

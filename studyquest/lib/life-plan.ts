@@ -119,6 +119,8 @@ export type LifeData = {
   days: number[];
   steps: LifeStep[];
   weekly: LifeWeekly[];
+  /** xodim yuborgan yo'l xaritasidan ochilgan reja: bosqich nomlari (lib/roadmap.ts) */
+  road?: string[];
 };
 export type LifeState = 'active' | 'paused' | 'archived';
 export type LifePlan = LifeData & { id: string; v: number; state: LifeState; remind: boolean };
@@ -234,7 +236,8 @@ export function retune(
   const next = { ...d, ...x, days: [...new Set(x.days)].sort() };
   const steps = [...d.steps];
   const weekly = [...d.weekly];
-  for (let k = weekly.length; k < stagesFor(weeksOf(next)); k++) {
+  // yo'l xaritasiga tayyor shablon bosqichlari aralashmaydi
+  for (let k = weekly.length; !d.road && k < stagesFor(weeksOf(next)); k++) {
     steps.push(...stageSteps(d.goal, k));
     weekly.push(stageWeekly(d.goal, k));
   }

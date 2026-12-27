@@ -42,6 +42,7 @@ import { courseWork } from '../unistay/teacher-courses';
 import { applyOn, applyWork } from '../teacher-apply';
 import { grantWork, grantsOn } from '../grants';
 import { marketOn, marketReportWork, marketWork } from '../market';
+import { roadmapsOn, roadmapWork } from '../roadmaps';
 import { systemWork } from './system';
 import { journal } from './journal';
 import { editRecord } from './records';
@@ -409,6 +410,12 @@ export const SOURCES: {
     module: 'marketplace',
     on: marketOn,
     load: ({ a }) => marketReportWork(a),
+  },
+  {
+    sections: ['roadmaps'],
+    module: 'roadmaps',
+    on: roadmapsOn,
+    load: ({ a }) => roadmapWork(a),
   },
   { sections: ['system'], module: 'system-status', load: system },
 ];

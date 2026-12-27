@@ -14,6 +14,7 @@ import { GrantsDesk } from './grants';
 import { MarketDesk, MarketReports } from './market';
 import { CasesDesk } from './cases';
 import { ClaimsDesk } from './finance/claims';
+import { RoadmapsDesk } from './roadmaps';
 import { PayoutsDesk } from './payouts';
 import { SystemStatus } from './system-status';
 import { UsageStats } from './usage-stats';
@@ -112,6 +113,14 @@ const PLACES: Place[] = [
     module: 'passport',
     title: 'Men haqimda: savol va javoblar',
     body: (id) => <AboutDesk sub={id} />,
+  },
+  {
+    // 🗺 so'rov va CV'ga qarab yo'l xaritasi tuzib yuborish
+    id: 'xarita',
+    need: 'roadmaps',
+    module: 'roadmaps',
+    title: 'Yo‘l xaritalari',
+    body: (id) => <RoadmapsDesk key={id} id={id} />,
   },
   { id: 'tizim', need: 'system', title: 'Tizim holati', body: () => <SystemStatus /> },
   {

@@ -8,6 +8,7 @@ import {
   CV_TITLE,
   EMPTY_ITEM,
   EMPTY_PASSPORT,
+  NO_CONTACT,
   fillOf,
   fitPick,
   goodLink,
@@ -573,6 +574,21 @@ async function copyOf(a: Actor, p: Pick): Promise<Portfolio> {
       'Ma’lumotlarning bir qismi olinmadi. Birozdan keyin qayta urinib ko‘ring.',
     );
   return portfolioOf(s, p);
+}
+
+/** 🗺 Yo'l xaritasi so'roviga biriktirish: o'z CV'laridan birining nusxasi, aloqa ma'lumotisiz (roadmaps.ts). */
+export const cvTitles = async (a: Actor) =>
+  query<{ id: string; title: string }>(
+    'select id, title from passport_cvs where user_id = $1 order by created_at',
+    [a.id],
+  );
+export async function cvCopy(a: Actor, id: string): Promise<Portfolio> {
+  const [r] = await query<CvRow>('select * from passport_cvs where id = $1 and user_id = $2', [
+    id,
+    a.id,
+  ]);
+  if (!r) throw gone('CV topilmadi.');
+  return copyOf(a, { ...r.data, contact: { ...NO_CONTACT } });
 }
 
 /* ---------- 🔗 havola ---------- */

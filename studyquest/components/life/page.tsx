@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { ArchiveRestore, ArrowLeft, Lock, Trash2 } from 'lucide-react';
+import { ArchiveRestore, ArrowLeft, Lock, Route, Trash2 } from 'lucide-react';
 import { useApp } from '../provider';
 import { Button } from '../ui/button';
 import { navigate } from '../nav';
@@ -9,18 +9,24 @@ import { responseError } from '@/lib/outcome';
 import { useLife, useWords, type LifeStore } from './common';
 import { Create } from './create';
 import { Plan } from './plan';
+import { Roadmaps, useRoadmaps } from './roadmaps';
 import type { LifePlan, LifeShort } from '@/lib/life-plan';
 
 /* 🎯 23: «Rejam» — #reja (ochiq reja yoki yangi reja formasi), #reja/<belgi>, #reja/yangi, #reja/arxiv,
    #reja/arxiv/<belgi>. Hammasi faqat egasiga. */
 export function LifePage({ sub }: { sub: string }) {
   const life = useLife();
+  const { data } = useApp();
+  const roadsOn = !!data?.enabledModules?.includes('roadmaps');
+  const roads = useRoadmaps(roadsOn);
   const { L, W } = useWords();
   const { view } = life;
   const [at, id] = sub.split('/');
   const plans = view?.plans || [];
   const shown =
-    at === 'arxiv' || at === 'yangi' ? undefined : plans.find((p) => p.id === at) || plans[0];
+    at === 'arxiv' || at === 'yangi' || at === 'xarita'
+      ? undefined
+      : plans.find((p) => p.id === at) || plans[0];
   const { setOops } = life;
   useEffect(() => setOops(''), [sub, setOops]);
   const tab = (href: string, name: string, on: boolean) => (
@@ -47,7 +53,7 @@ export function LifePage({ sub }: { sub: string }) {
             )}
           </p>
         </div>
-        {view && (plans.length > 0 || view.archive.length > 0) && (
+        {view && (roadsOn || plans.length > 0 || view.archive.length > 0) && (
           <nav
             className="pp-tabs"
             aria-label={L('Rejalarim', 'My plans', 'Мои планы', 'plan.plans.aria')}
@@ -56,8 +62,14 @@ export function LifePage({ sub }: { sub: string }) {
             {tab(
               'reja/yangi',
               L('Yangi reja', 'New plan', 'Новый план', 'plan.new-plan.label'),
-              at === 'yangi' || (!shown && at !== 'arxiv'),
+              at === 'yangi' || (!shown && at !== 'arxiv' && at !== 'xarita'),
             )}
+            {roadsOn &&
+              tab(
+                'reja/xarita',
+                L('Yo‘l xaritasi', 'Roadmap', 'Дорожная карта', 'plan.roadmap.label'),
+                at === 'xarita',
+              )}
             {view.archive.length > 0 &&
               tab(
                 'reja/arxiv',
@@ -67,12 +79,30 @@ export function LifePage({ sub }: { sub: string }) {
           </nav>
         )}
       </header>
+      {roadsOn && at !== 'xarita' && !!roads.mine?.inbox.length && (
+        <a className="rm-new" href="#reja/xarita">
+          <Route size={20} aria-hidden="true" />
+          <span>
+            <b>
+              {L(
+                'Sizga yo‘l xaritasi yuborildi',
+                'You have a new roadmap',
+                'Вам отправили дорожную карту',
+                'plan.roadmap-new.title',
+              )}
+            </b>
+            {roads.mine.inbox[0].road.title}
+          </span>
+        </a>
+      )}
       {!view ? (
         life.error ? (
           <Lost retry={() => void life.load()} />
         ) : (
           <Wait />
         )
+      ) : at === 'xarita' && roadsOn ? (
+        <Roadmaps roads={roads} life={life} />
       ) : at === 'arxiv' ? (
         id ? (
           <Old key={id} id={id} life={life} />
@@ -84,15 +114,17 @@ export function LifePage({ sub }: { sub: string }) {
       ) : (
         <Create key={plans.length} life={life} />
       )}
-      <p className="pp-note">
-        <Lock size={16} aria-hidden="true" />
-        {L(
-          'Rejangiz va bajarganlaringizni faqat siz ko‘rasiz. Ular ball yoki bahoga ta’sir qilmaydi.',
-          'Only you can see your plan and what you have done. It does not affect points or grades.',
-          'План и выполненные задачи видите только вы. На баллы и оценки они не влияют.',
-          'plan.private.text',
-        )}
-      </p>
+      {at !== 'xarita' && (
+        <p className="pp-note">
+          <Lock size={16} aria-hidden="true" />
+          {L(
+            'Rejangiz va bajarganlaringizni faqat siz ko‘rasiz. Ular ball yoki bahoga ta’sir qilmaydi.',
+            'Only you can see your plan and what you have done. It does not affect points or grades.',
+            'План и выполненные задачи видите только вы. На баллы и оценки они не влияют.',
+            'plan.private.text',
+          )}
+        </p>
+      )}
     </div>
   );
 }
