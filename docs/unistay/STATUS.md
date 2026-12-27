@@ -1651,6 +1651,10 @@ To‘xtatish mezoni oldindan: xato 1 %, p95 1,5 s, xotira 1,5 GB yoki bitta yo�
 
 ## Jurnal
 
+### 2026-12-27 — Jonli server yangilandi: 0d4f040, baza 23
+
+Faqat o‘qib tekshirildi: holat ok, `admin-tasks`, `staff-duties`, `life-ai`, `roadmaps` ochiq, `offline` yopiq. Birinchi urinishda yig‘ish «Running TypeScript» bosqichida 25 daqiqadan ortiq to‘xtab qoldi, shu payt ikkala sayt javob bermadi (server xotirasi 3,8 GB, swap yo‘q edi; sabab shu deb taxmin qilinadi). Egasi 4 GB swap qo‘shgach yig‘ish tugadi.
+
 ### 2026-12-27 — «Yo‘l xaritasi» server tarmog‘iga qo‘shildi
 
 Egasi «ber» deb ruxsat berdi. `0d4f040` `claude/bold-hypatia-4zksoh` ga qo‘shildi (oddiy davom, boshqa sessiyaning «Administrator yordamchisi» ishi bilan birga, GitHub tekshiruvlari yashil). Yangilash buyrug‘ini egasi bajaradi: baza 23-ko‘chirmaga o‘tadi, `admin-tasks`, `staff-duties`, `life-ai`, `roadmaps` yoqiladi, `offline` yopiq qoladi. Yordamchi ishlarini administrator va belgilangan istalgan hisob bajaradi.
