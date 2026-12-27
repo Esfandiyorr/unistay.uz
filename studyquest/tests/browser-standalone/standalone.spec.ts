@@ -6,6 +6,8 @@ import pg from 'pg';
 import { expect, request, test, type Browser, type Locator, type Page } from '@playwright/test';
 import { STANDALONE_PORT } from '../../playwright.standalone.config';
 import { base32Decode, totp } from '../../lib/server/unistay/totp';
+import { tashDay, tashTime } from '../../lib/commerce/time';
+import { MODULES } from '../../lib/unistay/modules';
 import { dense, pdfPages } from '../fixtures/pdf';
 
 /* 🐘 02-topshiriq qabul sinovi (brauzer): BO'SH bazadan ishga tushirish, Firebase/Vercel kalitlarisiz.
@@ -1645,6 +1647,43 @@ test('UZCLOUD ball: o‘qituvchi mavzuni ochadi → slayd va test bali serverda 
   expect([...outside].filter((h) => FOREIGN.test(h))).toEqual([]);
 });
 
+/** Administrator kutubxonaga bitta ochiq (kirganlar uchun) kitob qo'yadi. */
+async function addBook(page: Page, title: string) {
+  await page.evaluate(
+    async ([b64, title]) => {
+      const send = async (body: FormData) => {
+        const r = await fetch('/api/site/library', { method: 'POST', body }),
+          v = await r.json();
+        if (!r.ok) throw new Error(v.error);
+        return v as { id: string; up?: string };
+      };
+      const act = (input: unknown) => {
+        const f = new FormData();
+        f.set('input', JSON.stringify(input));
+        return send(f);
+      };
+      const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+      const begun = await act({
+        op: 'add',
+        kind: 'textbook',
+        h: title,
+        access: 'signed',
+        rights: 'own',
+        state: 'published',
+        upload: { size: bytes.length, pages: 3 },
+      });
+      const part = new FormData();
+      part.set('book', begun.id);
+      part.set('n', '0');
+      part.set('up', begun.up || '');
+      part.set('chunk', new Blob([bytes]), 'part.bin');
+      await send(part);
+      await act({ op: 'finish', id: begun.id });
+    },
+    [fs.readFileSync('tests/fixtures/book.pdf').toString('base64'), title] as const,
+  );
+}
+
 test('UZCLOUD 11: guruhsiz odam xizmat, kitob va darsni ochadi; sonlar jamlanadi; bitta bo‘lim ishlamasa qolgani ochiladi', async ({
   browser,
   page,
@@ -1682,36 +1721,7 @@ test('UZCLOUD 11: guruhsiz odam xizmat, kitob va darsni ochadi; sonlar jamlanadi
     { op: 'launch', open: true },
   ])
     expect((await call(page, '/api/services', 'POST', { scope: 'admin', input })).status).toBe(200);
-  await page.evaluate(async (b64) => {
-    const send = async (body: FormData) => {
-      const r = await fetch('/api/site/library', { method: 'POST', body }),
-        v = await r.json();
-      if (!r.ok) throw new Error(v.error);
-      return v as { id: string; up?: string };
-    };
-    const act = (input: unknown) => {
-      const f = new FormData();
-      f.set('input', JSON.stringify(input));
-      return send(f);
-    };
-    const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
-    const begun = await act({
-      op: 'add',
-      kind: 'textbook',
-      h: 'Yo‘l kitobi',
-      access: 'signed',
-      rights: 'own',
-      state: 'published',
-      upload: { size: bytes.length, pages: 3 },
-    });
-    const part = new FormData();
-    part.set('book', begun.id);
-    part.set('n', '0');
-    part.set('up', begun.up || '');
-    part.set('chunk', new Blob([bytes]), 'part.bin');
-    await send(part);
-    await act({ op: 'finish', id: begun.id });
-  }, fs.readFileSync('tests/fixtures/book.pdf').toString('base64'));
+  await addBook(page, 'Yo‘l kitobi');
   // xodimning o'zi bo'limlarni ochsa sanalmaydi
   await page.goto('/#library');
   await expect(page.getByText('Yo‘l kitobi').first()).toBeVisible();
@@ -4144,4 +4154,587 @@ test('24: internetsiz dars — bo‘lingan yuklash davom etadi, joy yetmasa eski
   const r = await call(a, '/api/offline');
   expect([r.status, r.json.code]).toEqual([404, 'MODULE_DISABLED']);
   await own.ctx.close();
+});
+
+/* ---------- 25: chiqarishdan oldingi yakuniy sinov ---------- */
+
+/** Hamma tayyor modul birga yoqiladi. Yoqilmaydiganlar: to'lov tizimlari (shartnoma yo'q), AI, mentorlik,
+ *  chegirmalar, foydalanuvchi sotuvi (egasining qarori) va eski tizim modullari. */
+const RELEASE =
+  TRADE +
+  ',+lesson-questions,+lesson-resume,+mistakes,+exam,+staff-duties,+system-status,+usage-stats,+smart-search,' +
+  '+backups,+arena,+question-bank,+announcements,+library,+support,+content,+skins,+cms,+grant-ai,+passport,' +
+  '+marketplace,+life-ai,+offline';
+type Api = { cookie: string; id: string; login: string; name: string; password: string };
+type ApiReply = { status: number; json: Record<string, any>; text: string };
+/** Brauzersiz so'rov (o'sha server, o'sha himoya): rollar jadvali tez tekshiriladi. */
+async function ask(who: Api | null, url: string, body?: unknown): Promise<ApiReply> {
+  const r = await fetch(BASE + url, {
+    method: body === undefined ? 'GET' : 'POST',
+    headers: {
+      ...(who ? { cookie: who.cookie } : {}),
+      ...(body === undefined ? {} : { 'Content-Type': 'application/json', Origin: BASE }),
+    },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  const text = await r.text();
+  let json: Record<string, any> = {};
+  try {
+    json = JSON.parse(text);
+  } catch {}
+  return { status: r.status, json, text };
+}
+async function apiPerson(
+  name: string,
+  role = 'student',
+  o: { group?: string; teaches?: string; mfa?: boolean } = {},
+): Promise<Api> {
+  const login = 'yakun.' + hex(),
+    password = 'yakun-parol-' + hex();
+  cli(
+    ['--login', login, '--name', name, '--role', role, ...(o.group ? ['--group', o.group] : [])],
+    password,
+  );
+  if (o.teaches) cli(['--login', login, '--assign-group', o.teaches]);
+  const r = await fetch(BASE + '/api/auth/session', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Origin: BASE },
+    body: JSON.stringify({ login, password }),
+  });
+  expect(r.status, await r.text()).toBe(200);
+  const cookie = r.headers
+    .getSetCookie()
+    .map((c) => c.split(';')[0])
+    .join('; ');
+  const who = { cookie, id: await userId(login), login, name, password };
+  if (role !== 'student' && o.mfa !== false) {
+    const mfa = (method: string, body?: object) =>
+      fetch(BASE + '/api/auth/mfa', {
+        method,
+        headers: { cookie, Origin: BASE, 'Content-Type': 'application/json' },
+        body: body ? JSON.stringify(body) : undefined,
+      });
+    const { secret } = (await (await mfa('PUT')).json()) as { secret: string };
+    expect((await mfa('PATCH', { code: totp(base32Decode(secret)) })).status).toBe(200);
+  }
+  return who;
+}
+
+test('25: yopiq modul menyu, manzil, API, ko‘rinish va amal orqali ham ochilmaydi (bittama-bitta)', async ({
+  page,
+}) => {
+  test.setTimeout(240_000);
+  extraEnv = {};
+  await stopServer();
+  await startServer();
+  const boss = await apiPerson('Yopiq Admini', 'admin');
+  const plain = await apiPerson('Yopiq Odam');
+  const on = MODULES.filter((m) => m.standalone === 'on');
+  const off = MODULES.filter((m) => m.standalone !== 'on');
+  expect(off.length).toBeGreaterThan(30);
+  const under = (p: string, base: string) => p === base || p.startsWith(base + '/');
+  let checked = 0;
+  for (const m of off) {
+    for (const url of m.api || []) {
+      if (on.some((x) => x.api?.some((a) => under(url, a)))) continue;
+      // administrator ham: yopiq modul rol bilan ochilmaydi
+      for (const who of [null, plain, boss])
+        for (const body of [undefined, { op: 'x' }]) {
+          const r = await ask(who, url, body);
+          expect([m.code, url, r.status, r.json.code]).toEqual([
+            m.code,
+            url,
+            404,
+            'MODULE_DISABLED',
+          ]);
+          checked++;
+        }
+    }
+    for (const view of m.views || []) {
+      if (on.some((x) => x.views?.includes(view))) continue;
+      const r = await ask(boss, '/api/platform?view=' + encodeURIComponent(view));
+      expect([m.code, view, r.status]).toEqual([m.code, view, 404]);
+      checked++;
+    }
+    for (const action of m.actions || []) {
+      if (on.some((x) => x.actions?.includes(action))) continue;
+      const r = await ask(boss, '/api/platform', { action, input: {} });
+      expect([m.code, action, r.status]).toEqual([m.code, action, 404]);
+      checked++;
+    }
+    for (const url of m.pages || []) {
+      expect([m.code, url, (await ask(boss, url)).status]).toEqual([m.code, url, 404]);
+      checked++;
+    }
+  }
+  console.info(`25: ${off.length} yopiq modul, ${checked} ta so‘rov — hammasi yopiq`);
+
+  // menyu va to'g'ridan-to'g'ri manzil: bo'lim ochilmaydi, sahifa buzilmaydi
+  await signInAs(page, plain);
+  await expect(page.locator('aside.sidebar')).toBeVisible();
+  for (const part of [
+    'services',
+    'library',
+    'arena',
+    'grantlar',
+    'pasport',
+    'bozor',
+    'rejam',
+    'telefonda',
+    'taklif',
+    'xaridlar',
+    'daromad',
+    'muharrir',
+    'ishlar',
+    'exam',
+  ]) {
+    await expect(page.locator(`aside.sidebar a[href="#${part}"]`), part).toHaveCount(0);
+    await page.goto('/#' + part);
+    await expect(page.locator('main').first(), part).toBeVisible();
+    await expect(page.locator('main'), part).not.toContainText(/Application error|TypeError/);
+  }
+});
+
+test('25: uchta to‘liq yo‘l — A xizmat va kitob, B bepul kurs, C pullik kurs va qaytarish; hamma modul birga', async ({
+  browser,
+  page,
+}) => {
+  test.setTimeout(300_000);
+  // birinchi administrator moliyani sozlaydi, keyin shu baza bilan hamma modul birga yoqiladi
+  const chief = await openShop(page, 'yakun.admin');
+  extraEnv = { ...extraEnv, UNISTAY_MODULES: RELEASE };
+  await stopServer();
+  await startServer();
+  const boss = async (url: string, body: unknown, status = 200) => {
+    const r = await call(page, url, 'POST', body);
+    expect(r.status, url + ' ' + r.text).toBe(status);
+    return r.json as Record<string, any>;
+  };
+  for (const input of [
+    { op: 'show', shown: true },
+    { op: 'launch', open: true },
+  ])
+    await boss('/api/services', { scope: 'admin', input });
+  for (const group of ['YK-1', 'YK-2'])
+    await boss('/api/accounts', { action: 'courseGroup', group, on: true });
+  for (const part of ['ask', 'resume', 'mistakes', 'arena'])
+    await boss('/api/learn', { part, mode: 'all' });
+  await boss('/api/platform', { action: 'topicMode', input: { topic: 'm1', mode: 'open' } });
+  await addBook(page, 'Yakun kitobi');
+  const teacher = await apiPerson('Yakun Ustozi', 'teacher', { teaches: 'YK-1' });
+  const stranger = await apiPerson('Begona Ustoz', 'teacher', { teaches: 'YK-2' });
+  const mate = await apiPerson('Guruhdosh Sinov', 'student', { group: 'YK-1' });
+  const far = await apiPerson('Uzoqdagi Sinov', 'student', { group: 'YK-2' });
+
+  // ── A: yangi hisob → guruhsiz xizmat → xabar → kitob; kursga yozilish so'ralmaydi ──
+  const a = await newcomer(browser, 'Ayo‘l');
+  const mine = async (p: Page, url: string, body?: unknown) =>
+    call(p, url, body === undefined ? 'GET' : 'POST', body);
+  const ordered = await mine(a.page, '/api/services', {
+    input: {
+      op: 'order',
+      kind: 'taqdimot',
+      title: 'A yo‘li taqdimoti',
+      text: 'Sinov uchun yozilgan namuna matn',
+      contact: '@namuna',
+    },
+  });
+  expect(ordered.status, ordered.text).toBe(200);
+  const cabinet = async (p: Page) => (await mine(p, '/api/cabinet')).json as Record<string, any>;
+  const order = (await cabinet(a.page)).orders.v[0].id as string;
+  await boss('/api/services', {
+    scope: 'admin',
+    input: { op: 'msg', uk: a.id, id: order, text: 'Nechta slayd kerak?' },
+  });
+  await a.page.goto('/#services/mine/' + order);
+  const box = a.page.locator('#buyurtma-' + order);
+  await expect(box).toContainText('Nechta slayd kerak?');
+  const said = await mine(a.page, '/api/services', {
+    input: { op: 'msg', id: order, text: 'O‘n ikkita' },
+  });
+  expect(said.status, said.text).toBe(200);
+  await a.page.goto('/#library');
+  await a.page.getByText('Yakun kitobi').first().click();
+  await expect.poll(() => new URL(a.page.url()).hash).toMatch(/^#library\/[^/]+$/);
+  await a.page.goto('/' + new URL(a.page.url()).hash.replace('#library/', '#library/read/'));
+  await expect(a.page.locator('canvas').first()).toBeVisible();
+  // guruhi ham, kurs a'zoligi ham yaratilmagan; begona odam buyurtmani ko'rmaydi
+  const trace = await owner((c) =>
+    c.query(
+      `select u.group_id, (select count(*)::int from course_members m where m.user_id = u.id) as n
+         from users u where u.id = $1`,
+      [a.id],
+    ),
+  );
+  expect(trace.rows[0]).toEqual({ group_id: null, n: 0 });
+  expect((await ask(mate, '/api/cabinet')).json.orders.v).toEqual([]);
+
+  // ── B: bepul kurs → guruh so'rovi → dars → savol → ball → xato → Arena → reyting ──
+  const b = await newcomer(browser, 'Bepul');
+  await b.page.goto('/#lesson/m1');
+  const gate = b.page.locator('.course-gate');
+  await gate.getByLabel('Guruhingiz').selectOption('YK-1');
+  await gate.getByRole('button', { name: 'Guruh bilan boshlash' }).click();
+  await expect(b.page.locator('.native-document > .inner')).toBeVisible();
+  const points = async (id: string) =>
+    Number(
+      (
+        await owner((c) =>
+          c.query(`select coalesce(sum(points), 0) as p from lesson_points where user_id = $1`, [
+            id,
+          ]),
+        )
+      ).rows[0].p,
+    );
+  await expect.poll(() => points(b.id)).toBeGreaterThan(0);
+  const asked = await mine(b.page, '/api/lesson-questions', {
+    op: 'ask',
+    lesson: 'm1',
+    slide: 1,
+    text: 'Bu slayddagi misolni tushuntirib bering',
+    rid: crypto.randomBytes(8).toString('hex'),
+  });
+  expect(asked.status, asked.text).toBe(200);
+  const ref = (asked.json as Record<string, any>).item.ref as string;
+  const wrong = await mine(b.page, '/api/mistakes', { op: 'answer', t: 'm1', qi: 0, ai: 0 });
+  const wrong2 = await mine(b.page, '/api/mistakes', { op: 'answer', t: 'm1', qi: 1, ai: 0 });
+  expect([wrong.status, wrong2.status]).toEqual([200, 200]);
+  // so'rov kutilayapti: reyting bo'sh; o'z guruhi ustozi tasdiqlaydi, begona ustoz tasdiqlay olmaydi
+  const board = async (p: Page) =>
+    ((await mine(p, '/api/platform?view=academic')).json.leaderboard as { name: string }[]).map(
+      (r) => r.name,
+    );
+  expect(await board(b.page)).toEqual([]);
+  const decide = { action: 'groupRequest', userId: b.id, group: 'YK-1', approve: true };
+  expect((await ask(stranger, '/api/accounts', decide)).status).toBeGreaterThanOrEqual(403);
+  const ok = await ask(teacher, '/api/accounts', decide);
+  expect(ok.status, ok.text).toBe(200);
+  expect(await board(b.page)).toContain(mate.name);
+  expect(await board(b.page)).not.toContain(far.name);
+  // savol o'z ustoziga ko'rinadi, begonasiga — yo'q
+  expect((await ask(stranger, '/api/lesson-questions?ref=' + ref)).status).toBeGreaterThanOrEqual(
+    403,
+  );
+  // Arena: ustoz ochadi, ikki kishi o'ynaydi, bal bir marta yoziladi
+  const made = await ask(teacher, '/api/arena', {
+    op: 'create',
+    mode: 'classic',
+    source: 'topics',
+    topics: ['m1'],
+    count: 3,
+    perQ: 20,
+  });
+  expect(made.status, made.text).toBe(200);
+  const { room, code } = made.json as { room: string; code: string };
+  expect((await mine(b.page, '/api/arena', { op: 'join', code })).status).toBe(200);
+  expect((await ask(mate, '/api/arena', { op: 'join', code })).status).toBe(200);
+  for (const [qi, op] of ['start', 'next', 'next'].entries()) {
+    expect((await ask(teacher, '/api/arena', { op, room })).status).toBe(200);
+    expect((await mine(b.page, '/api/arena', { op: 'answer', room, qi, choice: 0 })).status).toBe(
+      200,
+    );
+    expect((await ask(teacher, '/api/arena', { op: 'close', room })).status).toBe(200);
+  }
+  for (let i = 0; i < 2; i++) await ask(teacher, '/api/arena', { op: 'finish', room });
+  const given = await owner((c) =>
+    c.query('select user_id, count(*)::int as n from arena_points where room_id = $1 group by 1', [
+      room,
+    ]),
+  );
+  expect(given.rows.every((r) => r.n === 1)).toBe(true);
+  expect(given.rows.map((r) => r.user_id)).toContain(b.id);
+  // Arena bali akademik ballga qo'shilmaydi; boshqa guruhga o'tsa ball va xatolar qoladi
+  const kept = await points(b.id);
+  const errors = async () =>
+    ((await mine(b.page, '/api/mistakes')).json as Record<string, any>).feed.total as number;
+  const wasErrors = await errors();
+  expect(wasErrors).toBeGreaterThan(0);
+  await boss('/api/accounts', {
+    action: 'group',
+    userId: b.id,
+    group: 'YK-2',
+    reason: 'Sinov: guruh almashdi',
+  });
+  expect(await points(b.id)).toBeGreaterThanOrEqual(kept);
+  expect(await errors()).toEqual(wasErrors);
+  expect(await board(b.page)).toContain(far.name);
+  expect(await board(b.page)).not.toContain(mate.name);
+  const list = await ask(teacher, '/api/accounts');
+  expect(list.text).not.toContain(b.id); // o'tib ketgan odam eski ustozga ko'rinmaydi
+
+  // ── C: pullik kurs → qo'lda to'lov → takror xabar → bitta tushum → qaytarish; boshqa huquqlar joyida ──
+  await boss('/api/platform', {
+    action: 'courseAccessAdmin',
+    input: { op: 'shop', course: PAID_COURSE, price: '100 000', how: '', paid: true, groups: [] },
+  });
+  const lessonUrl = '/api/platform?view=legacyLesson&lesson=';
+  const opens = async (id: string) => (await mine(b.page, lessonUrl + id)).status;
+  expect([await opens('m1'), await opens('r1')]).toEqual([200, 403]);
+  const bought = await mine(b.page, '/api/pay', {
+    op: 'open',
+    kind: 'course',
+    product: PAID_COURSE,
+  });
+  expect(bought.status, bought.text).toBe(200);
+  const purchase = (bought.json as Record<string, any>).purchase.id as string;
+  const at = (ms = Date.now() - 60_000) => ({ date: tashDay(ms), time: tashTime(ms) });
+  const claim = {
+    op: 'claim',
+    id: purchase,
+    payer: 'Sinov To‘lovchi',
+    amount: 100_000,
+    ...at(),
+    opNo: '',
+  };
+  const twice = await Promise.all([
+    mine(b.page, '/api/pay', claim),
+    mine(b.page, '/api/pay', claim),
+  ]);
+  expect(twice.map((r) => r.status)).toEqual([200, 200]);
+  expect(await opens('r1')).toBe(403);
+  const claims = await owner((c) =>
+    c.query('select id, v from pay_claims where purchase_id = $1', [purchase]),
+  );
+  expect(claims.rows).toHaveLength(1);
+  const approve = {
+    op: 'approve',
+    id: claims.rows[0].id,
+    v: claims.rows[0].v,
+    amount: 100_000,
+    opRef: 'YAKUN-1',
+    ...at(),
+    checked: true,
+  };
+  // foydalanuvchining o'zi yoki o'qituvchi tasdiqlay olmaydi
+  expect((await mine(b.page, '/api/finance', approve)).status).toBe(403);
+  expect((await ask(teacher, '/api/finance', approve)).status).toBe(403);
+  const both = await Promise.all([
+    call(page, '/api/finance', 'POST', approve),
+    call(page, '/api/finance', 'POST', approve),
+  ]);
+  expect(both.map((r) => r.status).sort()).toEqual([200, 409]);
+  const money = async () =>
+    (
+      await owner((c) =>
+        c.query('select kind, amount from ledger where purchase_id = $1 order by id', [purchase]),
+      )
+    ).rows;
+  expect(await money()).toEqual([{ kind: 'income', amount: '10000000' }]);
+  expect([await opens('m1'), await opens('r1')]).toEqual([200, 200]);
+  // pullik kurs guruh ochmaydi va guruh pullik kurs ochmaydi
+  expect((await ask(far, lessonUrl + 'r1')).status).toBe(403);
+  const refund = await call(page, '/api/finance', 'POST', {
+    op: 'refund',
+    purchase,
+    amount: 100_000,
+    reason: 'Sinov: qaytarish',
+    keep: false,
+  });
+  expect(refund.status, refund.text).toBe(200);
+  const back = (
+    (await call(page, '/api/finance')).json as { refunds: { id: string; amount: number }[] }
+  ).refunds[0];
+  const done = {
+    op: 'refundDone',
+    id: back.id,
+    method: 'bank',
+    amount: 100_000,
+    opRef: 'YAKUN-2',
+    ...at(),
+    checked: true,
+  };
+  const ends = await Promise.all([
+    call(page, '/api/finance', 'POST', done),
+    call(page, '/api/finance', 'POST', done),
+  ]);
+  expect(ends.map((r) => r.status).sort()).toEqual([200, 409]);
+  expect((await money()).map((r) => r.kind)).toEqual(['income', 'refund']);
+  // faqat pullik kurs yopildi: hisob, guruh, bepul dars, ball va savol joyida
+  expect([await opens('m1'), await opens('r1')]).toEqual([200, 403]);
+  expect(await points(b.id)).toBeGreaterThanOrEqual(kept);
+  expect((await mine(b.page, '/api/lesson-questions?ref=' + ref)).status).toBe(200);
+  const state = (await mine(b.page, '/api/platform')).json as Record<string, any>;
+  expect(state.user.classId).toBe('YK-2');
+  await b.page.goto('/#profile');
+  await b.page.reload();
+  await expect(b.page.getByTestId('cabinet')).toBeVisible();
+  expect(chief.page).toBe(page);
+  await a.ctx.close();
+  await b.ctx.close();
+});
+
+test('25: rollar — har hisob faqat o‘z amalini bajaradi; xodim ikkinchi bosqichsiz kira olmaydi', async () => {
+  test.setTimeout(240_000);
+  const admin = await apiPerson('Rol Admini', 'admin');
+  extraEnv = { UNISTAY_MODULES: RELEASE, STUDYQUEST_ADMIN_UIDS: admin.id };
+  await stopServer();
+  await startServer();
+  const who: Record<string, Api | null> = {
+    mehmon: null,
+    admin,
+    kodsizAdmin: await apiPerson('Rol Kodsiz', 'admin', { mfa: false }),
+    ustoz: await apiPerson('Rol Ustozi', 'teacher', { teaches: 'RL-1' }),
+    begonaUstoz: await apiPerson('Rol Begona', 'teacher', { teaches: 'RL-2' }),
+    kodsizUstoz: await apiPerson('Rol Kodsiz', 'teacher', { teaches: 'RL-1', mfa: false }),
+    mentor: await apiPerson('Rol Mentori', 'mentor'),
+    ijrochi: await apiPerson('Rol Ijrochisi', 'executor'),
+    hamkor: await apiPerson('Rol Hamkori', 'partner'),
+    moderator: await apiPerson('Rol Moderatori', 'moderator'),
+    yangi: await apiPerson('Rol Yangi'),
+    guruhsiz: await apiPerson('Rol Guruhsiz'),
+    kutayotgan: await apiPerson('Rol Kutayotgan'),
+    tasdiqlangan: await apiPerson('Rol Tasdiqlangan', 'student', { group: 'RL-1' }),
+    otgan: await apiPerson('Rol Otgan', 'student', { group: 'RL-1' }),
+    pullik: await apiPerson('Rol Pullik'),
+  };
+  const boss = async (url: string, body: unknown) => {
+    const r = await ask(admin, url, body);
+    expect(r.status, url + ' ' + r.text).toBe(200);
+  };
+  for (const group of ['RL-1', 'RL-2'])
+    await boss('/api/accounts', { action: 'courseGroup', group, on: true });
+  await boss('/api/platform', {
+    action: 'courseAccessAdmin',
+    input: { op: 'shop', course: PAID_COURSE, price: '100 000', how: '', paid: true, groups: [] },
+  });
+  await boss('/api/platform', {
+    action: 'courseAccessAdmin',
+    input: {
+      op: 'grantUser',
+      course: PAID_COURSE,
+      uid: who.pullik!.id,
+      name: who.pullik!.name,
+    },
+  });
+  const join = (p: Api, group: string) => ask(p, '/api/course-group', { group });
+  expect((await join(who.guruhsiz!, '')).status).toBe(200);
+  expect((await join(who.kutayotgan!, 'RL-1')).status).toBe(200);
+  await boss('/api/accounts', {
+    action: 'group',
+    userId: who.otgan!.id,
+    group: 'RL-2',
+    reason: 'Sinov',
+  });
+
+  // ── o'qish: kimga 200; qolganlarga 403/404, mehmonga 401, ikkinchi bosqichsiz xodimga MFA_REQUIRED ──
+  const staffOnly = ['kodsizAdmin', 'kodsizUstoz'];
+  const teachers = ['ustoz', 'begonaUstoz'];
+  const lesson = '/api/platform?view=legacyLesson&lesson=';
+  const learners = ['guruhsiz', 'kutayotgan', 'tasdiqlangan', 'otgan'];
+  const staffSees = [
+    'admin',
+    'kodsizAdmin',
+    ...teachers,
+    'kodsizUstoz',
+    'mentor',
+    'ijrochi',
+    'hamkor',
+    'moderator',
+  ];
+  const table: [string, string[]][] = [
+    ['/api/accounts', ['admin', ...teachers]],
+    // baholarini odamning o'zi, administrator va faqat o'z guruhi ustozi ko'radi
+    ['/api/accounts?user=' + who.tasdiqlangan!.id, ['admin', 'ustoz', 'tasdiqlangan']],
+    ['/api/accounts?user=' + who.otgan!.id, ['admin', 'begonaUstoz', 'otgan']],
+    ['/api/accounts?user=' + who.kutayotgan!.id, ['admin', 'kutayotgan']],
+    ['/api/accounts?view=groupRequests', ['admin', ...teachers]],
+    ['/api/accounts?view=deletion', ['admin']],
+    ['/api/accounts?view=courseGroups', ['admin']],
+    ['/api/finance', ['admin']],
+    ['/api/promo-codes', ['admin']],
+    ['/api/referral?view=desk', ['admin']],
+    ['/api/teacher-apply?view=desk', ['admin']],
+    ['/api/order-care?view=desk', ['admin']],
+    ['/api/grants?view=desk', ['admin']],
+    ['/api/market?view=desk', ['admin', 'moderator']],
+    ['/api/teacher-courses', ['admin', ...teachers]],
+    ['/api/earnings', [...teachers, 'ijrochi']],
+    ['/api/admin/tasks', ['admin', ...teachers, 'ijrochi', 'moderator']],
+    ['/api/admin/staff', ['admin']],
+    ['/api/admin/system', ['admin']],
+    ['/api/admin/usage', ['admin']],
+    ['/api/staff-activity', ['admin', ...teachers]],
+    ['/api/staff-summary', ['admin', ...teachers]],
+    ['/api/backups', ['admin']],
+    ['/api/cms', ['admin']],
+    ['/api/platform?view=topicAccess', ['admin', ...teachers]],
+    ['/api/platform?view=appAdmin', ['admin']],
+    ['/api/platform?view=rankingScope', ['admin']],
+    ['/api/platform?view=courseAccessAdmin', ['admin']],
+    ['/api/platform?view=reminderTargets', ['admin']],
+    ['/api/platform?view=libraryAdmin', ['admin', 'moderator']],
+    [lesson + 'm1', [...staffSees, ...learners]],
+    [lesson + 'r1', ['admin', 'kodsizAdmin', 'pullik']],
+    ['/api/cabinet', Object.keys(who).filter((k) => k !== 'mehmon')],
+    ['/api/life', Object.keys(who).filter((k) => k !== 'mehmon')],
+    ['/api/passport', Object.keys(who).filter((k) => k !== 'mehmon')],
+  ];
+  const wrong: string[] = [];
+  for (const [url, may] of table)
+    for (const [name, p] of Object.entries(who)) {
+      const r = await ask(p, url);
+      const good = may.includes(name)
+        ? r.status === 200
+        : name === 'mehmon'
+          ? r.status === 401
+          : r.status === 403 || r.status === 404;
+      if (!good) wrong.push(`${url} · ${name}: ${r.status}`);
+      // rad javobida faqat xabar va kod bor
+      if (!may.includes(name) && Object.keys(r.json).some((k) => k !== 'error' && k !== 'code'))
+        wrong.push(`${url} · ${name}: ortiqcha maydon`);
+    }
+  expect(wrong).toEqual([]);
+  for (const name of staffOnly)
+    expect((await ask(who[name], '/api/accounts')).json.code, name).toBe('MFA_REQUIRED');
+
+  // ── yozish: taqiqlangan amallar serverda rad etiladi va hech narsa o'zgarmaydi ──
+  const groupOf = async (id: string) =>
+    (await owner((c) => c.query('select group_id, role from users where id = $1', [id]))).rows[0];
+  const target = who.tasdiqlangan!.id;
+  const acts: [string, unknown][] = [
+    ['/api/accounts', { action: 'role', userId: target, role: 'admin', reason: 'Sinov uchun' }],
+    ['/api/accounts', { action: 'group', userId: target, group: 'RL-2', reason: 'Sinov uchun' }],
+    ['/api/accounts', { action: 'courseGroup', group: 'RL-9', on: true }],
+    [
+      '/api/accounts',
+      { action: 'groupRequest', userId: who.kutayotgan!.id, group: 'RL-1', approve: true },
+    ],
+    ['/api/platform', { action: 'topicMode', input: { topic: 'm2', mode: 'open' } }],
+    ['/api/platform', { action: 'rankingScope', input: { op: 'all' } }],
+    ['/api/learn', { part: 'arena', mode: 'all' }],
+  ];
+  for (const name of [
+    'mehmon',
+    'kodsizAdmin',
+    'kodsizUstoz',
+    'begonaUstoz',
+    'mentor',
+    'ijrochi',
+    'hamkor',
+    'moderator',
+    'yangi',
+    'kutayotgan',
+    'tasdiqlangan',
+    'pullik',
+  ])
+    for (const [url, body] of acts) {
+      // o'qituvchiga mavzuni ochish ruxsat etilgan
+      if (name === 'begonaUstoz' && JSON.stringify(body).includes('topicMode')) continue;
+      const r = await ask(who[name], url, body);
+      expect([401, 403, 404], `${name} ${JSON.stringify(body)}: ${r.text}`).toContain(r.status);
+    }
+  expect(await groupOf(target)).toEqual({ group_id: 'RL-1', role: 'student' });
+  expect((await groupOf(who.kutayotgan!.id)).group_id).toBeNull();
+  // reyting: guruhsiz va kutayotgan odamga guruh ro'yxati berilmaydi; o'tgan odam eski guruhini ko'rmaydi
+  const names = async (p: Api) =>
+    ((await ask(p, '/api/platform?view=academic')).json.leaderboard as { name: string }[]).map(
+      (r) => r.name,
+    );
+  expect(await names(who.guruhsiz!)).toEqual([]);
+  expect(await names(who.kutayotgan!)).toEqual([]);
+  expect(await names(who.otgan!)).not.toContain(who.tasdiqlangan!.name);
+  expect(await names(who.tasdiqlangan!)).not.toContain(who.otgan!.name);
+  // o'z ustozi so'rovni tasdiqlaydi — endi ko'rinadi
+  expect((await ask(who.ustoz, acts[3][0], acts[3][1])).status).toBe(200);
+  expect(await names(who.kutayotgan!)).toContain(who.tasdiqlangan!.name);
 });

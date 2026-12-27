@@ -162,6 +162,11 @@ describe.skipIf(!APP_URL || !OWNER_URL || !RESTORE_URL)(
           `insert into audit_log (actor_id, action, meta) values ($1, 'sinov.amal', $2)`,
           [ids[i % 31], JSON.stringify({ n: i })],
         );
+      // kassa yozuvi: `day` ustunini baza o'zi hisoblaydi — tiklashda uni yozishga urinish butun tiklashni yiqitardi
+      await pool.query(
+        `insert into ledger (kind, method, op_ref, op_at, amount, platform_share)
+         values ('expense', 'bank', 'SINOV-0001', '2026-12-01T20:30:00Z', -5000000, -5000000)`,
+      );
       // jsonb ichida massiv — qiymat turi saqlanishi kerak
       await pool.query(
         `insert into documents (collection, id, data) values ('settings', 'massiv', '[1, "ikki", {"uch": [3]}]'::jsonb)`,
@@ -305,12 +310,15 @@ describe.skipIf(!APP_URL || !OWNER_URL || !RESTORE_URL)(
             await c.query(
               `select (select to_jsonb(u)::text from users u where login = $1) as u,
                     (select data::text from documents where id = 'massiv') as d,
+                    (select to_jsonb(l)::text from ledger l) as l,
                     (select count(*)::int from external_identities) as e`,
               [logins[2]],
             )
           ).rows[0];
         });
-      expect(await pick(RESTORE_URL!)).toEqual(await pick(OWNER_URL!));
+      const back = await pick(RESTORE_URL!);
+      expect(back).toEqual(await pick(OWNER_URL!));
+      expect(JSON.parse(back.l).day).toBe('2026-12-02'); // Toshkent kuni
       await withClient(RESTORE_URL!, async (c) => {
         // seanslar va bir martalik havolalar tiklanmaydi — hamma qayta kiradi
         expect((await c.query('select count(*)::int as n from sessions')).rows[0].n).toBe(0);

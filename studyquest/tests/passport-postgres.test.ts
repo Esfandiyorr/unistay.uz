@@ -681,7 +681,8 @@ run('19: yutuqlar pasporti (PostgreSQL)', () => {
     };
     const text = await cvText();
     expect(text).toContain(good.cert);
-    expect(text).not.toMatch(/SN-777|45/);
+    // sertifikat raqami tasodifiy, ichida «45» uchrashi mumkin — u ball emas
+    expect(text.replaceAll(good.cert, '')).not.toMatch(/SN-777|45/);
     const token = ((await share(malika, onlyOf(v, 'cert'))).json as PassportView).share!.token;
     expect((await visit(token)).text).toContain(good.cert);
     // QR portfolioni ochmaydi, havola kaliti sertifikat o'rniga o'tmaydi

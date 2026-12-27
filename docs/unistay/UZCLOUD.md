@@ -203,7 +203,15 @@ docker compose build
 docker compose up -d
 ```
 
-Agar yangi versiya bazaga yangi migratsiya qo‘llagan bo‘lsa, eski kod uni tanimaydi va migratsiya bosqichi to‘xtaydi. Bunday holatda eski versiyani bo‘sh bazaga zaxiradan tiklang (7-bo‘lim, «Tiklash»). Arxiv faqat o‘z versiyasidagi migratsiyalar bilan tiklanadi.
+Agar yangi versiya bazaga yangi migratsiya qo‘llagan bo‘lsa, eski kod uni tanimaydi va migratsiya bosqichi to‘xtaydi. Migratsiya faqat **yangi jadval** qo‘shgan bo‘lsa (`0021`, `0022` shunday), ma’lumot yo‘qotmasdan qaytish mumkin: eski kodga yangi migratsiya fayllari qo‘shiladi.
+
+```sh
+git checkout <oldingi-commit>
+git checkout <yangi-commit> -- studyquest/db/migrations
+cd deploy/uzcloud && docker compose build migrate && docker compose up -d
+```
+
+`53b27c3` uchun bu yo‘l mahalliy mashqda o‘tdi (`CHIQARISH.md`, 4-bo‘lim). Boshqa hollarda eski versiya bo‘sh bazaga zaxiradan tiklanadi (7-bo‘lim, «Tiklash»), bunda zaxiradan keyingi yozuvlar yo‘qoladi. Arxiv faqat o‘z versiyasidagi migratsiyalar bilan tiklanadi.
 
 ## 7. Zaxira va tiklash
 
@@ -373,7 +381,9 @@ Kerak bo‘ladi:
 
 6. Yopiq kalitni serverdan o‘chiring: `shred -u /root/kalit/zaxira-kaliti.pem`. Hamma foydalanuvchilar qayta kiradi.
 
-Mahalliy sinovda tiklash vaqti: 210 qator va 4 fayl (bittasi 6 MB) — 0,4 soniya. Haqiqiy server va haqiqiy hajmda vaqt birinchi tiklash sinovida o‘lchanadi.
+**`53b27c3` va undan oldingi kodda tiklash nuqsoni bor:** bazada kassa yozuvi (`ledger`) bo‘lsa, `restore` va `drill` «column "day"» xatosi bilan to‘xtaydi. 25-topshiriqda tuzatildi. Eski arxivlar buzilmagan, ularni yangi kod bilan tiklang.
+
+Mahalliy sinovda tiklash vaqti: 210 qator va 4 fayl (bittasi 6 MB) — 0,4 soniya; 37 231 qator va 2 010 hisob — solishtirish bilan 1,2 soniya. Haqiqiy server va haqiqiy hajmda vaqt birinchi tiklash sinovida o‘lchanadi.
 
 Bu bo‘limdagi Docker buyruqlari haqiqiy serverda hali bajarilmagan (bu muhitda Docker yo‘q). Ulardagi skript buyruqlari (`keygen`, `run`, `check`, `drill`, `restore`) mahalliy PostgreSQL bilan sinovdan o‘tgan.
 
@@ -446,7 +456,7 @@ Yoqilgach darhol ko‘rinadi: kutubxona, «Adminga xabar», e’lonlar, «Bugung
 
 - **Dars bo‘limlari** — Arena, savol berish, xatolar daftari va «Davom etish» (yopiq, sinov guruhlari yoki hammaga);
 - **Pullik xizmatlar** — «Ko‘rsatish» va «Ishga tushirish»;
-- **Yakuniy test savollari** — savollar bazasi bo‘sh, savollarni yuklash kerak;
+- **Yakuniy test savollari** — savollar bazasi bo‘sh, savollarni yuklash kerak. 15 mavzuning har birida kamida 3 ta savol (jami 45) bo‘lmaguncha yakuniy imtihon boshlanmaydi;
 - **Dizayn va kontent** — matn, rasm, logotip va dizaynlar. Nashr avval faqat administratorga ko‘rinadi; «Tiklash va zaxira» → «Hammaga ochiq» dan keyin hammaga;
 - **Dizayn va kontent → Dizaynlar** — «Daftar» dizayni kimga ochilishi va standart dizayn. To‘lov moduli yopiq ekan, kimlar foydalanishini «hamma» qilib qo‘yish kerak;
 - **Kurslar va narxlar** — hamma kurslar bitta ro‘yxatda: bepul yoki pullik, narxi, shartlari, qaysi guruh yoki odamga bepul, qatnashish so‘rovlari. Bu qism (`course-access`) to‘lov modulisiz ham standart yoqilgan, pul saytdan tashqarida qabul qilinadi. Yangi kurs ro‘yxatga o‘zi qo‘shiladi. Qoida: `lib/server/course-access.ts` (`courseRule`), dars, video, yakuniy test, dars fayllari va e’lon auditoriyasi shu qoidadan o‘tadi;
@@ -496,7 +506,9 @@ Panelda faqat yoqilgan modullarning kartochkalari ko‘rinadi. Hali yopiq: `paym
 
 10-topshiriqni sinash uchun: `UNISTAY_MODULES=+admin,+admin-tasks,+staff-duties,+announcements,+system-status,+support,+services,+library,+lesson-questions,+payments,+content`. PostgreSQL sinovi aynan shu ro‘yxat bilan o‘tgan (server qismi). Orqaga qaytarish: kerakli modul oldiga `-` qo‘ying (masalan, `-admin-tasks`). Yozilgan ma’lumot o‘chmaydi.
 
-Rollar va ruxsatlar jadvali: `docs/unistay/ROLES.md`.
+Rollar va ruxsatlar jadvali: `docs/unistay/ROLES.md`. Qaysi modul ochishga tayyor, chiqarish va qaytish tartibi: `docs/unistay/CHIQARISH.md`.
+
+**Yuklama o‘lchovi:** `node scripts/unistay-load.mjs --url http://127.0.0.1:3000 --db <sinov-bazasi-url> --stages 30,60,120 --rooms 1,3`. Skript faqat shu kompyuterdagi sinov serveri va nomida `test` yoki `dev` bor bazada ishlaydi, jonli saytni rad etadi. Xato 1 % dan, p95 1,5 soniyadan yoki xotira 1,5 GB dan oshsa yoki bitta ball yo‘qolsa, o‘zi to‘xtaydi.
 
 Qolgan modullar ro‘yxatda kod, rollar va «o‘chiq» holat bilan yozilgan. O‘chiq modul bilan nima bo‘ladi:
 

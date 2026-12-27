@@ -114,8 +114,11 @@ test('final exam prep is free: upload questions, mark one exam-only, practise, r
   // talaba: to'lovsiz ochiq — 1-mavzu bo'yicha mashq (faqat imtihon savolisiz: 2 ta)
   await student.reload({ waitUntil: 'domcontentloaded' });
   await expect(student.locator('.ex-tiles')).toContainText('0/8');
-  // 19: savollar to'liq emas — sertifikat haqida oldindan aytiladi
-  await expect(student.locator('.ex-partial')).toContainText('savollar to‘liq bo‘lgach');
+  // 25: har mavzudan 3 tadan savol yo'q — mashq ochiq, yakuniy sinov yopiq (tugma ham, server ham)
+  await expect(student.locator('.ex-partial')).toContainText('Yakuniy sinov hozircha yopiq');
+  await expect(student.getByRole('button', { name: /Yakuniy sinov/ })).toBeDisabled();
+  const early = await exam(student, 'me', { op: 'start', mode: 'final' });
+  expect([early.status(), (await early.json()).code]).toEqual([409, 'FINAL_NOT_READY']);
   const topics = student.locator('.ex-topics li');
   await expect(topics).toHaveCount(15);
   await expect(topics.first()).toContainText('2 ta savol');
@@ -135,7 +138,7 @@ test('final exam prep is free: upload questions, mark one exam-only, practise, r
     '1 ta savol',
   );
 
-  // hamma mavzuga savol yuklandi: endi sertifikat beriladi
+  // hamma mavzuga savol yuklandi: yakuniy sinov ochildi
   for (let t = 4; t <= 15; t++) await upload(t, 3);
   await student.reload({ waitUntil: 'domcontentloaded' });
   await expect(student.locator('.ex-actions')).toBeVisible();

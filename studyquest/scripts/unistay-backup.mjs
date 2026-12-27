@@ -807,12 +807,13 @@ export async function restoreBackup({
     let table = null,
       batch = [],
       batchBytes = 0,
-      file = null;
+      file = null,
+      columns = '';
     const flush = async () => {
       if (!batch.length) return;
       await client.query(
-        `insert into ${ident(table)} overriding system value
-         select * from jsonb_populate_recordset(null::${ident(table)}, $1::jsonb)`,
+        `insert into ${ident(table)} (${columns}) overriding system value
+         select ${columns} from jsonb_populate_recordset(null::${ident(table)}, $1::jsonb)`,
         ['[' + batch.join(',') + ']'],
       );
       batch = [];
@@ -841,6 +842,18 @@ export async function restoreBackup({
         if (!meta?.tables.includes(table)) throw new Error('Arxivda notanish jadval: ' + table);
         // migratsiya qo'shgan boshlang'ich qatorlar (masalan, rollar) arxivdagisi bilan almashtiriladi
         await client.query(`delete from ${ident(table)}`);
+        // baza o'zi hisoblaydigan ustunlar (masalan, tushum kuni) yozilmaydi — tiklangan qatorda qayta hisoblanadi,
+        // keyingi solishtirish (SHA-256) arxivdagisi bilan bir xilligini tekshiradi
+        columns = (
+          await client.query(
+            `select column_name::text as c from information_schema.columns
+              where table_schema = 'public' and table_name = $1 and is_generated = 'NEVER'
+              order by ordinal_position`,
+            [table],
+          )
+        ).rows
+          .map((r) => ident(r.c))
+          .join(', ');
       } else if (rec.k === 'r') {
         if (rec.t !== table) throw new Error('Arxiv tartibi buzilgan');
         const j = JSON.stringify(rec.j);
