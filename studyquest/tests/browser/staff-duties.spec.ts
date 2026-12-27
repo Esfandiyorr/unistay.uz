@@ -24,7 +24,7 @@ test('the chief gives and takes a duty; the person sees only that section', asyn
   const other = await open(browser, 'demo-admin');
   for (const p of [page, other]) {
     await p.goto('/#admin/site', { waitUntil: 'domcontentloaded' });
-    await p.getByLabel('Hisob nomi').fill('Madina');
+    await p.getByLabel('Ismi yoki logini').fill('Madina');
     await p.getByRole('button', { name: 'Qidirish' }).click();
   }
   const row = (p: typeof page) =>
