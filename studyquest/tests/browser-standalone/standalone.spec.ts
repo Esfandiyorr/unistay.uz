@@ -658,7 +658,7 @@ test('03: A va B — boshqa talabaning bahosi, fayli va ma’lumoti ko‘rinmayd
     .click();
   await expect(page.locator('[data-auth="standalone"]')).toBeVisible();
   await signInAs(page, T);
-  await expect(page.locator('[data-step="mfa"]')).toBeVisible();
+  await expect(page.locator('form[data-step="mfa"]')).toBeVisible();
   expect((await call(page, '/api/account')).status).toBe(401);
   await page.locator('#us-code').fill(recovery[0]);
   await page.getByRole('button', { name: 'Tasdiqlash' }).click();
@@ -5024,6 +5024,17 @@ test('kirish oynasi rasmi — administrator almashtiradi, server qayta ishga tus
   page,
   browser,
 }) => {
+  test.setTimeout(180_000);
+  // modul yopiq: API yo'q, kirish oynasi odatdagi rasm bilan ishlayveradi
+  extraEnv = {};
+  await stopServer();
+  await startServer();
+  expect((await page.request.get('/api/site/login-art')).status()).toBe(404);
+  await page.goto('/#login');
+  await expect(page.locator('.la-room')).toHaveAttribute('data-scene', 'xona');
+  extraEnv = { UNISTAY_MODULES: '+admin,+content' };
+  await stopServer();
+  await startServer();
   const office = await browser.newContext();
   const desk = await office.newPage();
   await staffIn(desk, 'rasm.admin.' + hex(), 'Admin Sinovov', 'admin');
@@ -5050,6 +5061,7 @@ test('kirish oynasi rasmi — administrator almashtiradi, server qayta ishga tus
   await stopServer();
   await startServer();
   expect(await scene()).toMatchObject({ id: mine.id, layout: 'side' });
+  await page.goto('about:blank'); // manzil bir xil: aks holda sahifa qayta yuklanmaydi
   await page.goto('/#login');
   await expect(page.locator('.la-room')).toHaveAttribute('data-scene', mine.id);
   await expect
