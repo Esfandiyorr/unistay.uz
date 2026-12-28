@@ -189,14 +189,160 @@
 .ar-set-new .ar-cover {
   background: color-mix(in srgb, var(--violet) 14%, var(--surface));
 }
-.ar-more {
+
+/* ---------- «Dars vositalari» — katta bo'lim ---------- */
+.ar-tools {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  padding: 20px;
+  border-radius: 24px;
+  border: 1.5px solid var(--ar-line);
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--violet) 13%, var(--surface)) 0%,
+    var(--surface) 62%
+  );
+  box-shadow: var(--shadow);
+}
+.ar-tools-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px 14px;
+  align-items: center;
+}
+.ar-tools-head > .ar-me-cta {
+  grid-column: 1 / -1;
+}
+.ar-tools-ic {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 17px;
+  background: color-mix(in srgb, var(--violet) 82%, #000);
+  color: #fff;
+}
+.ar-tools h2 {
+  margin: 0;
+  font-size: clamp(1.3rem, 3vw, 1.65rem);
+  font-weight: 850;
+  line-height: 1.2;
+}
+.ar-tools-head p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 0.93rem;
+  line-height: 1.45;
+}
+.ar-tool-cats {
+  display: grid;
+  gap: 12px;
+}
+.ar-tool-cat {
+  position: relative;
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+  height: 100%;
+  min-height: 104px;
+  padding: 14px;
+  border-radius: 20px;
+  border: 1.5px solid color-mix(in srgb, var(--tone, var(--violet)) 30%, var(--border));
+  background: color-mix(in srgb, var(--tone, var(--violet)) 8%, var(--surface));
+  color: var(--text);
+  text-decoration: none;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+.ar-tool-cat:hover,
+.ar-tool-cat:focus-visible {
+  border-color: var(--tone, var(--violet));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--tone, var(--violet)) 20%, transparent);
+}
+.ar-tool-art {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  width: 64px;
+  height: 64px;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--tone, var(--violet)) 20%, var(--surface));
+  font-size: 34px;
+  line-height: 1;
+}
+.ar-tool-art img {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+}
+.ar-tool-cat > span:not(.ar-tool-art) {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.ar-tool-cat b {
+  padding-right: 52px;
+  font-size: 1.05rem;
+  font-weight: 800;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.ar-tool-cat small {
+  color: var(--muted);
+  font-size: 0.84rem;
+  line-height: 1.4;
+}
+.ar-tool-cat em {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  padding: 1px 9px;
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 0.76rem;
+  font-style: normal;
+  font-weight: 750;
+}
+.ar-tool-quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ar-tool-quick a {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  min-height: 32px;
-  color: var(--ar-ink);
-  font-size: 0.9rem;
-  font-weight: 750;
+  min-height: 38px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.87rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+.ar-tool-quick a:hover,
+.ar-tool-quick a:focus-visible {
+  border-color: var(--violet);
+}
+@media (min-width: 620px) {
+  .ar-tools-head {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .ar-tools-head > .ar-me-cta {
+    grid-column: auto;
+  }
+  .ar-tool-cats {
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  }
+}
+:root[data-skin='daftar'] .ar-tools h2,
+:root[data-skin='daftar'] .ar-tool-cat b {
+  font-family: var(--d-font-title);
+  font-weight: 700;
 }
 
 /* ---------- profil paneli ---------- */
@@ -349,14 +495,6 @@
 .ar-me-links span {
   flex: 1;
   min-width: 0;
-}
-.ar-me-links em {
-  padding: 1px 8px;
-  border-radius: 999px;
-  background: var(--soft-violet);
-  font-size: 0.78rem;
-  font-style: normal;
-  font-weight: 800;
 }
 .ar-me-links a > svg {
   flex: none;
@@ -700,6 +838,15 @@
   .ar-bank-bar {
     grid-template-columns: 1fr auto;
     align-items: center;
+  }
+}
+@media (min-width: 820px) {
+  /* o'yinlar qatori to'liq to'ladi; muqova pastroq — «Dars vositalari» birinchi ekranda ko'rinsin */
+  .ar-games {
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  }
+  .ar-games .ar-cover {
+    aspect-ratio: 2 / 1;
   }
 }
 @media (min-width: 820px) {

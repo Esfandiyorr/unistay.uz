@@ -1,3 +1,4 @@
+import { WORDMARK, WORDMARK_DARK } from '@/lib/wordmark';
 import {
   AlertCircle,
   Award,
@@ -254,8 +255,8 @@ export function ContactPage({
 export function BrandPage({ lang }: { lang: LegalLang }) {
   const d = BRAND[lang];
   const logos = [
-    ['light', '/unistay-wordmark.svg', d.logoNames.light],
-    ['dark', '/unistay-wordmark-dark.svg', d.logoNames.dark],
+    ['light', WORDMARK, d.logoNames.light],
+    ['dark', WORDMARK_DARK, d.logoNames.dark],
     ['mark', '/unistay-logo.svg', d.logoNames.mark],
   ] as const;
   return (

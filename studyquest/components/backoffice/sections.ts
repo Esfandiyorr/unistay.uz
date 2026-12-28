@@ -7,6 +7,7 @@ export const BO_SECTIONS = [
   'live',
   'quiz',
   'content',
+  'loginArt',
   'avatars',
   'contacts',
   'news',

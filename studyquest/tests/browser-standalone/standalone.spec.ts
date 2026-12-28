@@ -3,6 +3,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import pg from 'pg';
+import sharp from 'sharp';
 import { expect, request, test, type Browser, type Locator, type Page } from '@playwright/test';
 import { STANDALONE_PORT } from '../../playwright.standalone.config';
 import { base32Decode, totp } from '../../lib/server/unistay/totp';
@@ -4878,6 +4879,7 @@ test('kirish oynasi — telefon va kompyuterda sig‘adi; ro‘yxatdan o‘tish 
   /** hamma ekran va til: yon tomonga surilmaydi, tugma va maydonlar ko'rinadi, rasm yozuvni bosmaydi */
   const fits = async (name: string) => {
     for (const [w, h] of [
+      [1910, 911],
       [1440, 900],
       [1024, 768],
       [820, 1180],
@@ -5015,4 +5017,51 @@ test('kirish oynasi — telefon va kompyuterda sig‘adi; ro‘yxatdan o‘tish 
     .fill(totp(base32Decode(secret), Date.now() + 30_000));
   await page.locator('button.la-submit').click();
   await expect(page.locator('.la-page')).toHaveCount(0);
+});
+
+/* ───────────── Kirish oynasi rasmi: tanlov va yuklangan rasm bazada saqlanadi ───────────── */
+test('kirish oynasi rasmi — administrator almashtiradi, server qayta ishga tushsa ham qoladi; boshqa xodim o‘zgartira olmaydi', async ({
+  page,
+  browser,
+}) => {
+  const office = await browser.newContext();
+  const desk = await office.newPage();
+  await staffIn(desk, 'rasm.admin.' + hex(), 'Admin Sinovov', 'admin');
+  const API = '/api/site/login-art';
+  const scene = async () => (await page.request.get(API)).json();
+  expect((await page.request.get(API + '?royxat=1')).status()).toBe(401);
+  const file = await sharp({
+    create: { width: 1200, height: 800, channels: 3, background: '#e9d8c8' },
+  })
+    .png()
+    .toBuffer();
+  const up = await desk.request.put(API, {
+    headers: { Origin: new URL(desk.url()).origin },
+    multipart: {
+      name: 'Sinov',
+      layout: 'side',
+      file: { name: 'a.png', mimeType: 'image/png', buffer: file },
+    },
+  });
+  expect(up.status(), await up.text()).toBe(200);
+  const mine = (await up.json()).pictures.at(-1);
+  expect((await scene()).id).toBe('xona');
+  expect((await call(desk, API, 'POST', { op: 'show', id: mine.id })).status).toBe(200);
+  await stopServer();
+  await startServer();
+  expect(await scene()).toMatchObject({ id: mine.id, layout: 'side' });
+  await page.goto('/#login');
+  await expect(page.locator('.la-room')).toHaveAttribute('data-scene', mine.id);
+  await expect
+    .poll(() => page.locator('.la-room').evaluate((i: HTMLImageElement) => i.naturalWidth))
+    .toBeGreaterThan(0);
+  const other = await browser.newContext();
+  const mod = await other.newPage();
+  await staffIn(mod, 'rasm.mod.' + hex(), 'Moderator Sinovov', 'moderator');
+  expect((await call(mod, API, 'POST', { op: 'show', id: 'xona' })).status).toBe(403);
+  expect((await call(desk, API, 'POST', { op: 'delete', id: mine.id })).status).toBe(200);
+  expect((await scene()).id).toBe('xona');
+  expect((await page.request.get(mine.src)).status()).toBe(404);
+  await office.close();
+  await other.close();
 });

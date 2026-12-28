@@ -1454,6 +1454,226 @@ button.dh-task:hover .dh-task-text b {
   }
 }
 
+/* 🔑 Kirish oynasi rasmlari (components/backoffice/login-art-admin.tsx) */
+.lar-modes {
+  margin: 12px 0;
+}
+.lar-next {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 4px;
+  font-size: 14px;
+}
+.lar-next svg {
+  flex: none;
+}
+.lar-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  gap: 14px;
+  margin: 14px 0;
+  padding: 0;
+  list-style: none;
+}
+.lar-list > li {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+}
+.lar-list > li.is-on {
+  border-color: var(--violet);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--violet) 30%, transparent);
+}
+.lar-list b {
+  overflow-wrap: anywhere;
+}
+.lar-pic {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: var(--surface-soft);
+  cursor: pointer;
+}
+.lar-pic img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 8 / 5;
+  object-fit: cover;
+}
+.lar-pic svg {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  width: 32px;
+  height: 32px;
+  padding: 7px;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text);
+}
+.lar-list > li.lar-new {
+  padding: 0;
+  border: 2px dashed var(--border);
+}
+.lar-new button {
+  display: grid;
+  gap: 6px;
+  place-items: center;
+  place-content: center;
+  width: 100%;
+  height: 100%;
+  min-height: 170px;
+  padding: 16px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+.lar-new button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.lar-new small {
+  color: var(--muted);
+}
+.lar-layouts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.lar-layouts legend {
+  margin-bottom: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.lar-layouts label {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  cursor: pointer;
+}
+.lar-layouts label:has(:checked) {
+  border-color: var(--violet);
+  background: var(--soft-violet);
+}
+.lar-layouts span {
+  display: grid;
+}
+.lar-layouts small {
+  color: var(--muted);
+}
+.lar-frames {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: end;
+}
+.lar-frames figure {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  min-width: 0;
+}
+.lar-frames figure:first-child {
+  flex: 1 1 380px;
+}
+.lar-frames figcaption {
+  color: var(--muted);
+  font-size: 13px;
+}
+.lar-frame {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--wall);
+}
+.lar-frame.is-desktop {
+  aspect-ratio: 19 / 9;
+}
+.lar-frame.is-phone {
+  width: 150px;
+  aspect-ratio: 9 / 18;
+  border: 4px solid var(--border);
+  border-radius: 20px;
+}
+.lar-frame img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 32% 54%;
+}
+.lar-frame.is-desktop[data-layout='side'] img {
+  left: 46%;
+  width: 54%;
+  object-position: 50% 50%;
+}
+.lar-frame.is-phone img {
+  height: 36%;
+  object-position: 82% 50%;
+}
+.lar-frame.is-desktop[data-busy='true'][data-layout='full']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, var(--wall) 26%, transparent 60%);
+}
+.lar-frame span {
+  position: absolute;
+  z-index: 1;
+  display: grid;
+  gap: 6px;
+}
+.lar-frame.is-desktop span {
+  top: 22%;
+  left: 5%;
+  width: 24%;
+}
+.lar-frame.is-desktop[data-layout='side'] span {
+  left: 9%;
+  width: 28%;
+}
+.lar-frame.is-phone span {
+  top: 44%;
+  left: 12%;
+  width: 76%;
+}
+.lar-frame i {
+  display: block;
+  height: 14px;
+  border-radius: 5px;
+  background: #ffffffd9;
+  box-shadow: inset 0 0 0 1px #0002;
+}
+.lar-frame i:first-child {
+  width: 62%;
+  background: #2b2350;
+}
+.lar-frame i:last-child {
+  background: #5b43a8;
+}
+
 /* ✨ 07: Daftar mikro-animatsiyalari — qisqa (150–220 ms), bir martalik; doimiy harakat, konfetti va ovoz yo'q.
    «Harakatni kamaytirish» yoqilgan bo'lsa — hech biri ishlamaydi; yengil rejimda (:root[data-lite], kuchsiz
    qurilma) ham o'chadi. Asl dizayndagi bezak animatsiyalari Daftar'da to'xtatiladi (yuklanish belgilari qoladi). */

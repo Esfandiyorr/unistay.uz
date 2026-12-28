@@ -489,6 +489,7 @@ export const MODULES: UnistayModule[] = [
       '/api/site/avatar',
       '/api/site/edu',
       '/api/site/img',
+      '/api/site/login-art',
       '/api/site/news',
       '/api/site/promo',
       '/api/site/team',

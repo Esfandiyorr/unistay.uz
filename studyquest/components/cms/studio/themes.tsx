@@ -16,6 +16,7 @@ import { useApp } from '../../provider';
 import { Button } from '../../ui/button';
 import { Confirm, Sheet, timeText, useSend } from '../../admin/kit';
 import { SkinAdmin } from '../../backoffice/skin-admin';
+import { LoginArtAdmin } from '../../backoffice/login-art-admin';
 import { DesignSwatch } from '../swatch';
 import { LAYOUT_KEY, itemId, liveImage, type LayoutValue } from '@/lib/cms/types';
 import type { ThemeView } from '@/lib/server/cms/themes';
@@ -37,7 +38,7 @@ export function Themes({
 }) {
   const desk = useDesk();
   const send = useSend();
-  const { toast } = useApp();
+  const { toast, data } = useApp();
   const [look, setLook] = useState('');
   const [order, setOrder] = useState('');
   const [ask, setAsk] = useState<{ t: ThemeView; status: 'off' | 'published' | 'archived' } | null>(
@@ -207,6 +208,7 @@ export function Themes({
       {!archived && (
         <div className="bo-section">
           <SkinAdmin />
+          {data?.user?.role === 'admin' && <LoginArtAdmin />}
         </div>
       )}
       {look && (

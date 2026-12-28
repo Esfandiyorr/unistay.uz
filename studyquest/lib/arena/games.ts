@@ -26,9 +26,9 @@ export const ARENA_SECTIONS: ArenaSection[] = [
         cover: '/arena/jonli-test.webp',
         name: ['Jonli test', 'Live quiz', 'Живой тест', 'arena.game-live.title'],
         text: [
-          'Blanka tanlang: o‘zingiz ishlang yoki do‘stlarni chaqiring',
-          'Pick a question set: play alone or invite friends',
-          'Выберите бланк: играйте сами или позовите друзей',
+          'Savollar blankasini tanlang yoki o‘zingiz tuzing, do‘stlarni chaqiring',
+          'Pick a question set or make your own, then invite friends',
+          'Выберите бланк вопросов или составьте свой и позовите друзей',
           'arena.game-live.text',
         ],
         solo: true,

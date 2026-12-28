@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
+  BookOpen,
   EyeOff,
   Flag,
   Library,
@@ -30,7 +31,7 @@ import {
 } from '@/lib/arena/bank';
 import type { ArenaSetCard } from '@/lib/arena/types';
 
-/* 📚 «Savollar blankasi»: kutubxona (qidiruv, yo'nalish, meniki) va bitta blanka sahifasi — bir o'zi ishlash yoki
+/* 📚 «Jonli test» sahifasi: hamma savollar blankasi bir joyda (qidiruv, yo'nalish, meniki, kurs mavzularidan) va bitta blanka sahifasi — bir o'zi ishlash yoki
    boshqalarni chaqirib o'yin tashkil etish. Bu yerga to'g'ri javob kelmaydi (lib/server/arena/bank.ts). */
 
 export function ArenaBank({ race, mine }: { race?: boolean; mine?: boolean }) {
@@ -74,10 +75,10 @@ export function ArenaBank({ race, mine }: { race?: boolean; mine?: boolean }) {
     return () => clearTimeout(t);
   }, [text]);
   const tabs: [BankWho, string][] = [
-    ['all', L('Kutubxona', 'Library', 'Библиотека', 'arena.library.text')],
+    ['all', L('Hamma blankalar', 'All sets', 'Все бланки', 'arena.all-sets.text')],
     [
       'mine',
-      L('Meniki', 'Mine', 'Мои', 'arena.mine.text') +
+      L('Mening blankalarim', 'My sets', 'Мои бланки', 'arena.my-sets.text') +
         (list && list.mine ? ' (' + list.mine + ')' : ''),
     ],
     ...(list?.mod
@@ -103,12 +104,7 @@ export function ArenaBank({ race, mine }: { race?: boolean; mine?: boolean }) {
                   'Гонка: выберите бланк',
                   'arena.team-race-pick-set.title',
                 )
-              : L(
-                  'Savollar blankasi',
-                  'Question sets',
-                  'Бланки вопросов',
-                  'arena.question-sets-2.title',
-                )}
+              : L('Jonli test', 'Live quiz', 'Живой тест', 'arena.live-quiz-page.title')}
           </h1>
           <small>
             {race
@@ -119,13 +115,24 @@ export function ArenaBank({ race, mine }: { race?: boolean; mine?: boolean }) {
                   'arena.teams-will-compete-on.text',
                 )
               : L(
-                  'Blankani tanlang: o‘zingiz ishlang yoki do‘stlaringizni o‘yinga chaqiring.',
-                  'Pick a set: play it yourself or invite friends to a game.',
-                  'Выберите бланк: пройдите сами или позовите друзей.',
-                  'arena.pick-set-play-it.text',
+                  'Savollar blankasini tanlang yoki o‘zingiz tuzing: yakka ishlang yoki do‘stlarni o‘yinga chaqiring.',
+                  'Pick a question set or create your own: play alone or invite friends to a game.',
+                  'Выберите бланк вопросов или создайте свой: играйте сами или позовите друзей.',
+                  'arena.pick-or-create-set.text',
                 )}
           </small>
         </div>
+        {!race && (
+          <Button variant="outline" onClick={() => navigate('arena/yangi/classic/mavzular')}>
+            <BookOpen size={16} />{' '}
+            {L(
+              'Kurs mavzularidan',
+              'From course topics',
+              'По темам курса',
+              'arena.from-course-topics.button',
+            )}
+          </Button>
+        )}
         <Button onClick={() => navigate('arena/blanka/yangi')}>
           <Plus size={16} /> {L('Yangi blanka', 'New set', 'Новый бланк', 'arena.new-set.button')}
         </Button>
@@ -269,7 +276,8 @@ export function ArenaSet({ id }: { id: string }) {
   };
   const back = (
     <Button variant="ghost" onClick={() => navigate('arena/blanka')}>
-      <ArrowLeft size={18} /> {L('Blankalar', 'Sets', 'Бланки', 'arena.sets.button')}
+      <ArrowLeft size={18} />{' '}
+      {L('Jonli test', 'Live quiz', 'Живой тест', 'arena.live-quiz-back.button')}
     </Button>
   );
   if (err)

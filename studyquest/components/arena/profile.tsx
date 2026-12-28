@@ -1,18 +1,15 @@
 'use client';
 import {
-  BookMarked,
   ChartNoAxesColumn,
   ChevronRight,
   Crown,
   Gamepad2,
   Library,
   Medal,
-  Plus,
   Sparkles,
   Target,
   Trophy,
   Users,
-  Wrench,
   type LucideIcon,
 } from 'lucide-react';
 import { useApp } from '../provider';
@@ -95,23 +92,7 @@ export function ArenaProfile({ home }: { home: ArenaHome }) {
       ),
     ],
   };
-  const links: [string, LucideIcon, string, string?][] = [
-    [
-      'arena/blanka/meniki',
-      BookMarked,
-      L('Mening blankalarim', 'My question sets', 'Мои бланки', 'arena.my-question-sets.text'),
-      home.sets.length ? String(home.sets.length) : '',
-    ],
-    [
-      'arena/blanka',
-      Library,
-      L(
-        'Savollar kutubxonasi',
-        'Question library',
-        'Библиотека вопросов',
-        'arena.question-library.text',
-      ),
-    ],
+  const links: [string, LucideIcon, string][] = [
     [
       'arena/oyinlarim',
       ChartNoAxesColumn,
@@ -121,11 +102,6 @@ export function ArenaProfile({ home }: { home: ArenaHome }) {
         'Мои игры и отчёты',
         'arena.my-games-reports.text',
       ),
-    ],
-    [
-      'arena/vositalar',
-      Wrench,
-      L('Dars vositalari', 'Class tools', 'Инструменты урока', 'arena.class-tools.text'),
     ],
   ];
   return (
@@ -230,21 +206,14 @@ export function ArenaProfile({ home }: { home: ArenaHome }) {
         className="ar-me-links"
         aria-label={L('Arena bo‘limlari', 'Arena pages', 'Разделы Арены', 'arena.arena-pages.aria')}
       >
-        {links.map(([to, Icon, text, n]) => (
+        {links.map(([to, Icon, text]) => (
           <a key={to} href={'#' + to}>
             <Icon size={18} aria-hidden="true" />
             <span>{text}</span>
-            {n && <em>{n}</em>}
             <ChevronRight size={15} aria-hidden="true" />
           </a>
         ))}
       </nav>
-      {home.canHost && (
-        <a className="ar-me-cta" href="#arena/blanka/yangi">
-          <Plus size={18} aria-hidden="true" />
-          {L('Blanka tuzish', 'Create a set', 'Создать бланк', 'arena.create-set.label')}
-        </a>
-      )}
     </aside>
   );
 }

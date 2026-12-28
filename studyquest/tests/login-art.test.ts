@@ -1,0 +1,198 @@
+import { createHash } from 'node:crypto';
+import { existsSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+import sharp from 'sharp';
+import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import type { Actor } from '../lib/types';
+import {
+  BUILTIN_SCENES,
+  DEFAULT_SCENE,
+  isScene,
+  nextTurn,
+  pickScene,
+  turnOf,
+  type LoginPicture,
+} from '../lib/login-art';
+import {
+  addLoginPicture,
+  loginArtAdmin,
+  loginScene,
+  manageLoginArt,
+  MAX_PICTURES,
+} from '../lib/server/login-art';
+import { readMedia } from '../lib/server/illustrations';
+import { resetSiteMemory } from '../lib/server/site-content';
+import { WORDMARK, WORDMARK_DARK } from '../lib/wordmark';
+
+/* 🔑 Kirish oynasi rasmlari: tanlash, navbat (kun, hafta, oy — Toshkent), yuklash, ruxsat. Rasmlar — sinov uchun
+   yasalgan, hisoblar o'ylab topilgan. */
+beforeAll(() => {
+  process.env.STUDYQUEST_DEMO = 'true';
+});
+beforeEach(() => resetSiteMemory());
+const who = (role: string) =>
+  ({ id: 'sinov_' + role, uid: role, role, name: 'Sinov' }) as unknown as Actor;
+const admin = who('admin');
+const pub = (f: string) => path.join(__dirname, '..', 'public', f);
+const flat = (background: string, width = 1600, height = 900) =>
+  sharp({ create: { width, height, channels: 3, background } })
+    .png()
+    .toBuffer();
+/** Rang-barang rasm: katta oq va to'q kataklar. */
+const noisy = async () => {
+  const cell = await flat('#1d2b3a', 200, 180);
+  return sharp({ create: { width: 1600, height: 900, channels: 3, background: '#ffffff' } })
+    .composite([0, 2, 4].map((k) => ({ input: cell, left: (k % 4) * 200, top: k * 180 })))
+    .png()
+    .toBuffer();
+};
+/** Yozuv rangi (#252238) va fon orasidagi kontrast. */
+const contrast = (hex: string) => {
+  const lum = (h: string) => {
+    const [r, g, b] = [1, 3, 5]
+      .map((i) => parseInt(h.slice(i, i + 2), 16) / 255)
+      .map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  return (lum(hex) + 0.05) / (lum('#252238') + 0.05);
+};
+const at = (s: string) => Date.parse(s + '+05:00');
+
+describe('tayyor rasmlar va logotip', () => {
+  it('har bir tayyor rasm fayli bor, o‘lchami yozilganidek va yozuv tomoni o‘qiladi', async () => {
+    expect(BUILTIN_SCENES.length).toBeGreaterThanOrEqual(3);
+    expect(BUILTIN_SCENES[0]).toMatchObject(DEFAULT_SCENE);
+    for (const x of BUILTIN_SCENES) {
+      const m = await sharp(pub(x.src)).metadata();
+      expect([m.width, m.height], x.id).toEqual([x.w, x.h]);
+      expect(isScene(x), x.id).toBe(true);
+      expect(contrast(x.wall), x.id).toBeGreaterThan(7);
+    }
+  });
+  it('logotip manzilidagi belgi fayl mazmuniga mos: fayl o‘zgarsa, brauzer eskisini ko‘rsatmaydi', () => {
+    for (const url of [WORDMARK, WORDMARK_DARK]) {
+      const [file, v] = url.split('?v=');
+      expect(existsSync(pub(file))).toBe(true);
+      expect(v).toBe(
+        createHash('sha1')
+          .update(readFileSync(pub(file)))
+          .digest('hex')
+          .slice(0, 8),
+      );
+    }
+  });
+});
+
+describe('navbat (Toshkent vaqti)', () => {
+  it('kun yarim tunda, hafta dushanbada, oy birinchi kunida almashadi', () => {
+    const night = at('2026-12-31T23:59:59');
+    expect(turnOf('day', night + 1000)).toBe(turnOf('day', night) + 1);
+    expect(turnOf('month', night + 1000)).toBe(turnOf('month', night) + 1);
+    // 2026-12-28 — dushanba
+    const sunday = at('2026-12-27T23:59:59');
+    expect(turnOf('week', sunday + 1000)).toBe(turnOf('week', sunday) + 1);
+    expect(turnOf('week', at('2026-12-28T00:00:00'))).toBe(
+      turnOf('week', at('2027-01-03T23:00:00')),
+    );
+    const t = at('2026-12-30T15:00:00');
+    expect(nextTurn('day', t)).toBe(at('2026-12-31T00:00:00'));
+    expect(nextTurn('week', t)).toBe(at('2027-01-04T00:00:00'));
+    expect(nextTurn('month', t)).toBe(at('2027-01-01T00:00:00'));
+  });
+  it('navbatdagi rasmlar ketma-ket chiqadi, belgilanmagani chiqmaydi', () => {
+    const list = ['a', 'b', 'c'].map(
+      (id) => ({ ...DEFAULT_SCENE, id, rotate: id !== 'b' }) as LoginPicture,
+    );
+    const t = at('2026-12-28T10:00:00');
+    const seen = [0, 1, 2, 3].map((d) => pickScene(list, 'day', 'b', t + d * 86_400_000).id);
+    expect(new Set(seen)).toEqual(new Set(['a', 'c']));
+    expect(seen[0]).toBe(seen[2]);
+    expect(seen[0]).not.toBe(seen[1]);
+    expect(pickScene(list, 'fixed', 'b', t).id).toBe('b');
+    expect(pickScene(list, 'fixed', 'yo‘q', t).id).toBe('a');
+  });
+  it('qurilma xotirasidan kelgan begona manzil qabul qilinmaydi', () => {
+    for (const src of ['https://yomon.uz/a.webp', '//yomon.uz/a', '/api/accounts', 'javascript:1'])
+      expect(isScene({ ...DEFAULT_SCENE, src }), src).toBe(false);
+    expect(isScene({ ...DEFAULT_SCENE, wall: 'url(x)' })).toBe(false);
+    expect(isScene(null)).toBe(false);
+  });
+});
+
+describe('administrator', () => {
+  it('boshqa rol ro‘yxatni ko‘rmaydi va o‘zgartira olmaydi', async () => {
+    for (const role of ['student', 'teacher', 'moderator', 'assistant']) {
+      await expect(loginArtAdmin(who(role))).rejects.toMatchObject({ status: 403 });
+      await expect(manageLoginArt(who(role), { op: 'mode', mode: 'day' })).rejects.toMatchObject({
+        status: 403,
+      });
+      await expect(
+        addLoginPicture(who(role), { name: 'x', layout: 'full' }, await flat('#eee')),
+      ).rejects.toMatchObject({ status: 403 });
+    }
+    expect((await loginScene()).id).toBe('xona');
+  });
+  it('tayyor rasmni qo‘yadi; ommaga nomi va kim qo‘ygani chiqmaydi', async () => {
+    const v = await manageLoginArt(admin, { op: 'show', id: 'bahor' });
+    expect(v).toMatchObject({ mode: 'fixed', shown: 'bahor', next: 0 });
+    const s = await loginScene();
+    expect(s.id).toBe('bahor');
+    expect(Object.keys(s).sort()).toEqual(['calm', 'h', 'id', 'layout', 'src', 'w', 'wall']);
+    await expect(manageLoginArt(admin, { op: 'show', id: 'yoq-rasm' })).rejects.toMatchObject({
+      status: 404,
+    });
+    await expect(manageLoginArt(admin, { op: 'delete', id: 'bahor' })).rejects.toMatchObject({
+      status: 400,
+    });
+  });
+  it('yuklash: tur va o‘lcham tekshiriladi, yozuv tomoni o‘lchanadi, o‘chirilsa fayl ham ketadi', async () => {
+    await expect(
+      addLoginPicture(admin, { name: 'Kichik', layout: 'full' }, await flat('#eee', 600, 400)),
+    ).rejects.toMatchObject({ status: 400 });
+    await expect(
+      addLoginPicture(admin, { name: 'Matn', layout: 'full' }, Buffer.from('<svg onload=1>')),
+    ).rejects.toThrow();
+    await expect(
+      addLoginPicture(admin, { name: '  ', layout: 'full' }, await flat('#eee')),
+    ).rejects.toThrow();
+    // to'q rangli rasm: fon yozuv o'qiladigan darajada oqlanadi; tinch
+    let v = await addLoginPicture(admin, { name: 'To‘q', layout: 'side' }, await flat('#203050'));
+    const dark = v.pictures.at(-1)!;
+    expect(dark).toMatchObject({ builtin: false, layout: 'side', name: 'To‘q', w: 1600, h: 900 });
+    expect(contrast(dark.wall)).toBeGreaterThan(7);
+    expect(v.shown).toBe('xona'); // o'zi chiqib qolmaydi
+    v = await addLoginPicture(admin, { name: 'Och', layout: 'full' }, await flat('#f8efe8'));
+    expect(v.pictures.at(-1)).toMatchObject({ calm: true, wall: '#f8efe8' });
+    v = await addLoginPicture(admin, { name: 'Gavjum', layout: 'full' }, await noisy());
+    expect(v.pictures.at(-1)!.calm).toBe(false);
+    v = await manageLoginArt(admin, { op: 'show', id: dark.id });
+    expect((await loginScene()).src).toBe(dark.src);
+    const key = dark.src.split('/').pop()!;
+    expect(await readMedia(key)).toBeTruthy();
+    v = await manageLoginArt(admin, { op: 'update', id: dark.id, name: 'Yangi', layout: 'full' });
+    expect(v.pictures.find((x) => x.id === dark.id)).toMatchObject({
+      name: 'Yangi',
+      layout: 'full',
+    });
+    v = await manageLoginArt(admin, { op: 'delete', id: dark.id });
+    expect(v.shown).toBe('xona');
+    expect(await readMedia(key)).toBeFalsy();
+    expect(v.max).toBe(MAX_PICTURES);
+  });
+  it('navbat: oxirgi rasmni chiqarib bo‘lmaydi; qo‘lda tanlashga qaytganda ko‘rinib turgani qoladi', async () => {
+    const t = at('2026-12-28T10:00:00');
+    let v = await manageLoginArt(admin, { op: 'mode', mode: 'day' }, t);
+    expect(v.next).toBe(at('2026-12-29T00:00:00'));
+    const shown = v.shown;
+    expect((await loginScene(t + 86_400_000)).id).not.toBe(shown);
+    v = await manageLoginArt(admin, { op: 'mode', mode: 'fixed' }, t);
+    expect(v.shown).toBe(shown);
+    for (const x of BUILTIN_SCENES.slice(1))
+      v = await manageLoginArt(admin, { op: 'rotate', id: x.id, on: false }, t);
+    v = await manageLoginArt(admin, { op: 'mode', mode: 'week' }, t);
+    expect(v).toMatchObject({ shown: 'xona', next: 0 });
+    await expect(
+      manageLoginArt(admin, { op: 'rotate', id: 'xona', on: false }, t),
+    ).rejects.toMatchObject({ status: 400 });
+  });
+});

@@ -10,6 +10,7 @@ import { useL } from './common';
 import { LiveAdmin } from './live-admin';
 import { TopicQuizAdmin } from './topic-quiz-admin';
 import { ContentAdmin } from './content-admin';
+import { LoginArtAdmin } from './login-art-admin';
 import { AvatarLibraryAdmin } from './avatar-library-admin';
 import { VideoAdmin } from './video-admin';
 import { PushAdmin } from './push-admin';
@@ -53,6 +54,7 @@ const CARD_MODULES: Record<string, string[]> = {
   ranking: ['ranking'],
   library: ['library'],
   content: ['cms', 'content'],
+  loginArt: ['content'],
   news: ['announcements'],
   push: ['content'],
   promo: ['content'],
@@ -146,6 +148,16 @@ export function BackOffice({
       actionLabel: studio
         ? L('Saytni tahrirlash', 'Edit the site', 'Править сайт')
         : L('✏️ Tahrirlashni boshlash', '✏️ Start editing', '✏️ Начать правку'),
+    },
+    {
+      id: 'loginArt',
+      icon: '🔑',
+      title: L('Kirish oynasi rasmi', 'Sign-in page picture', 'Картинка окна входа'),
+      text: L(
+        'Kirish oynasidagi rasmni almashtiring yoki rasmlar har kuni, har hafta yoki har oy o‘zi almashsin.',
+        'Change the sign-in picture or let pictures change every day, week or month.',
+        'Меняйте картинку окна входа или пусть она сменяется каждый день, неделю или месяц.',
+      ),
     },
     {
       id: 'quiz',
@@ -495,6 +507,14 @@ export function BackOffice({
         'Тексты, логотип и картинки',
       ),
     },
+    loginArt: {
+      art: 'sparkles',
+      short: L(
+        'Rasmni tanlash va almashtirib turish',
+        'Choose and rotate the picture',
+        'Выбор и смена картинки',
+      ),
+    },
     news: {
       art: 'megaphone',
       short: L(
@@ -590,6 +610,7 @@ export function BackOffice({
     if (section === 'live') body = <LiveAdmin />;
     else if (section === 'quiz') body = <TopicQuizAdmin />;
     else if (section === 'content') body = <ContentAdmin openSection={setSection} />;
+    else if (section === 'loginArt') body = <LoginArtAdmin />;
     else if (section === 'avatars') body = <AvatarsSection />;
     else if (section === 'news')
       body = (
@@ -679,7 +700,7 @@ export function BackOffice({
         'Text, pictures, news and notifications',
         'Тексты, картинки, объявления и уведомления',
       ),
-      ids: ['content', 'contacts', 'news', 'push', 'avatars'],
+      ids: ['content', 'loginArt', 'contacts', 'news', 'push', 'avatars'],
     },
     {
       id: 'tech',

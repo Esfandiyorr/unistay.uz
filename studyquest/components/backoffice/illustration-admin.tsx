@@ -73,7 +73,7 @@ const when = (t: number) =>
   }).format(t);
 
 /** 4 MB dan katta rasm brauzerda kichraytiriladi (qirqish shu kichraytirilgan rasm piksellarida). */
-async function fit(file: File): Promise<Blob> {
+export async function fit(file: File): Promise<Blob> {
   if (file.size <= MAX_SEND) return file;
   if (!/^image\/(png|jpeg|webp|avif)$/.test(file.type))
     throw new Error('PNG, JPEG, WebP yoki AVIF rasm tanlang.');
@@ -632,7 +632,7 @@ function NameField({
   );
 }
 
-function Modal({
+export function Modal({
   title,
   onClose,
   children,

@@ -1,28 +1,21 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
-import {
-  ArrowLeft,
-  ArrowRight,
-  BarChart3,
-  BookOpen,
-  History,
-  KeyRound,
-  Megaphone,
-  Wrench,
-} from 'lucide-react';
+import { ArrowLeft, ArrowRight, BarChart3, BookOpen, History, KeyRound } from 'lucide-react';
 import { useApp } from '../provider';
 import { navigate } from '../nav';
 import { Button } from '../ui/button';
 import { ReportProblem } from '../report-problem';
 import { ArenaHeroArt } from './art';
 import { tri, useArenaApi } from './api';
-import { GameCard, NewSetTile, SetTile } from './cards';
+import { GameCard } from './cards';
+import { ArenaTools } from './tools';
 import { ArenaProfile } from './profile';
 import { CODE_RE, type ArenaMode } from '@/lib/arena/core';
 import { ARENA_SECTIONS } from '@/lib/arena/games';
 import type { ArenaHome as Home, ArenaRoomCard } from '@/lib/arena/types';
 
-/* 🏟 Arena bosh sahifasi: chapda — kod bilan qatnashish, bo'limlar bo'yicha o'yin kartalari va savollar blankasi;
+/* 🏟 Arena bosh sahifasi: chapda — kod bilan qatnashish, bo'limlar bo'yicha o'yin kartalari va katta
+   «Dars vositalari» bo'limi (tools.tsx); savollar blankalari — «Jonli test» ichida (bank.tsx);
    o'ngda — profil (daraja, nishonlar, yo'llar). O'yinlar ro'yxati — lib/arena/games.ts: yangi o'yin o'sha yerga
    bitta yozuv bo'lib qo'shiladi. Foydalanuvchi ham o'yin tashkil etadi — uning xonasida ball reytingga
    qo'shilmaydi. */
@@ -243,34 +236,33 @@ export function ArenaHomePage() {
   if (!home) return <div className="skeleton h-40" />;
   if (!home.open)
     return (
-      <section className="panel feature-closed ar-panel" role="status">
-        <ArenaHeroArt />
-        <h1>
-          {L(
-            'Arena hozircha yopiq',
-            'Arena is closed for now',
-            'Арена пока закрыта',
-            'arena.arena-closed-for-now.title',
-          )}
-        </h1>
-        <p>
-          {L(
-            'Jonli test bo‘limini administrator ochadi. Kurs darslari va testlari odatdagidek ishlaydi.',
-            'An administrator opens the live quiz section. Course lessons and tests work as usual.',
-            'Раздел живого теста открывает администратор. Уроки и тесты курса работают как обычно.',
-            'arena.administrator-opens-live-quiz.text',
-          )}
-        </p>
-        <div className="ar-actions">
-          <Button variant="outline" onClick={() => navigate('arena/vositalar')}>
-            <Wrench size={16} />{' '}
-            {L('Dars vositalari', 'Class tools', 'Инструменты урока', 'arena.class-tools.button')}
-          </Button>
-          <Button variant="ghost" onClick={() => navigate('home')}>
-            {L('Bosh sahifa', 'Home', 'Главная', 'arena.home.button')}
-          </Button>
-        </div>
-      </section>
+      <div className="ar-hub-main ar-hub-closed">
+        <section className="panel feature-closed ar-panel" role="status">
+          <ArenaHeroArt />
+          <h1>
+            {L(
+              'Arena hozircha yopiq',
+              'Arena is closed for now',
+              'Арена пока закрыта',
+              'arena.arena-closed-for-now.title',
+            )}
+          </h1>
+          <p>
+            {L(
+              'Jonli test bo‘limini administrator ochadi. Kurs darslari va testlari odatdagidek ishlaydi.',
+              'An administrator opens the live quiz section. Course lessons and tests work as usual.',
+              'Раздел живого теста открывает администратор. Уроки и тесты курса работают как обычно.',
+              'arena.administrator-opens-live-quiz.text',
+            )}
+          </p>
+          <div className="ar-actions">
+            <Button variant="ghost" onClick={() => navigate('home')}>
+              {L('Bosh sahifa', 'Home', 'Главная', 'arena.home.button')}
+            </Button>
+          </div>
+        </section>
+        <ArenaTools />
+      </div>
     );
   return (
     <div className="ar-hub">
@@ -326,32 +318,7 @@ export function ArenaHomePage() {
           </section>
         ))}
 
-        <section className="ar-sec" aria-labelledby="ar-bank-h">
-          <div className="ar-sec-head">
-            <h2 id="ar-bank-h">
-              {L(
-                'Savollar blankasi',
-                'Question sets',
-                'Бланки вопросов',
-                'arena.question-sets.title',
-              )}
-            </h2>
-            <a className="ar-more" href="#arena/blanka">
-              {L('Hammasi', 'See all', 'Все', 'arena.see-all.label')}{' '}
-              <ArrowRight size={15} aria-hidden="true" />
-            </a>
-          </div>
-          <ul className="ar-sets">
-            <li>
-              <NewSetTile />
-            </li>
-            {home.bank.slice(0, 5).map((x) => (
-              <li key={x.id}>
-                <SetTile set={x} to={'arena/blanka/' + x.id} />
-              </li>
-            ))}
-          </ul>
-        </section>
+        <ArenaTools />
       </div>
 
       <ArenaProfile home={home} />
@@ -363,17 +330,6 @@ export function ArenaHomePage() {
         </div>
       )}
       <div className="ar-hub-foot ar-hub-wide">
-        {home.topics.length > 0 && (
-          <a href="#arena/yangi/classic/mavzular">
-            <Megaphone size={15} aria-hidden="true" />{' '}
-            {L(
-              'Kurs mavzularidan jonli test o‘tkazish',
-              'Run a live quiz from course topics',
-              'Живой тест по темам курса',
-              'arena.run-live-quiz-from.label',
-            )}
-          </a>
-        )}
         <ReportProblem kind="arena" subject={L('Arena', 'Arena', 'Арена', 'arena.arena.text')} />
       </div>
     </div>

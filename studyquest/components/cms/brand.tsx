@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { useApp } from '../provider';
 import { cmsText } from '@/lib/cms/runtime';
 import { MEDIA_KEY } from '@/lib/illustrations';
+import { WORDMARK, WORDMARK_DARK } from '@/lib/wordmark';
 import type { LiveImage } from '@/lib/cms/types';
 import { useCmsImage, useCmsPublic } from './live';
 import { CmsImg } from './picture';
@@ -24,14 +25,14 @@ export function Wordmark({
       <Logo
         img={light}
         slot="brand.logo.light"
-        src="/unistay-wordmark.svg"
+        src={WORDMARK}
         className={className + ' wordmark-light'}
         {...{ width, height, alt }}
       />
       <Logo
         img={dark}
         slot="brand.logo.dark"
-        src="/unistay-wordmark-dark.svg"
+        src={WORDMARK_DARK}
         className={className + ' wordmark-dark'}
         {...{ width, height, alt }}
       />

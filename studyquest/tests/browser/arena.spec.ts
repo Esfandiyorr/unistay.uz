@@ -62,7 +62,7 @@ test('a teacher runs a live quiz: QR-code join, server-confirmed answers, review
   await closeOpenRooms(t);
   await t.goto('/#arena', { waitUntil: 'domcontentloaded' });
   await expect(t.locator('.ar-hero h1')).toBeVisible();
-  // «Jonli test» — Savollar blankasi (kurs mavzulari emas); mavzu bo'yicha o'yin pastdagi havolada qoldi
+  // «Jonli test» — Savollar blankasi (kurs mavzulari emas); mavzu bo'yicha o'yin shu sahifadagi tugmada
   await t.locator('.ar-game.g-live').click();
   await expect(t.locator('.ar-sets .ar-set').first()).toBeVisible();
   await expect(t.locator('.ar-topic-pick')).toHaveCount(0);
@@ -353,7 +353,8 @@ test('while the Arena part is closed students see a calm notice and the API refu
   expect(j.status()).toBe(404);
   expect(await j.json()).toMatchObject({ code: 'MODULE_DISABLED' });
   // vositalar Arena qismiga bog'liq emas
-  await s.getByRole('button', { name: /Dars vositalari/ }).click();
+  await expect(s.locator('.ar-tools')).toContainText('Dars vositalari');
+  await s.getByRole('link', { name: 'Hammasini ochish' }).click();
   await expect(s.locator('.edu-hero h1')).toContainText('Darsda ishlatiladigan vositalar');
   await s.context().close();
 });

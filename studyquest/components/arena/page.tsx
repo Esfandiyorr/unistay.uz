@@ -19,7 +19,7 @@ import { SET_ID } from '@/lib/arena/bank';
      xona/<id>         → xona (o'qituvchi yoki ishtirokchi)
      hisobot/<id>      → o'qituvchi hisoboti
      yangi[/tur[/blanka id]] → o'yin tashkil etish (mavzular — kurs mavzularidan)
-     blanka            → «Savollar blankasi» kutubxonasi (poyga — poyga uchun tanlash, meniki — o'zimniki)
+     blanka            → «Jonli test»: hamma blankalar (poyga — poyga uchun tanlash, meniki — o'zimniki)
      blanka/yangi      → yangi blanka; blanka/<id> — bitta blanka; blanka/<id>/tahrir — tahrirlash
      oyinlarim         → o'yinlarim va hisobotlar
      toplam[/id|yangi] → eski havola: savollar blankasi

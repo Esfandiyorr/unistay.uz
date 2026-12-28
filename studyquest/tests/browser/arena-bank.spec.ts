@@ -68,7 +68,17 @@ test('Arena bosh sahifasi: uch o‘yin muqovasi, profil paneli va blankalar — 
       await expect(s.locator('.ar-games')).toContainText(name);
     await loaded(s, '.ar-games img');
     await expect(s.locator('.ar-me')).toContainText('-daraja');
-    await expect(s.locator('.ar-sets .ar-set-new')).toBeVisible();
+    // blankalar bosh sahifada emas — hammasi «Jonli test» ichida; «Dars vositalari» — katta bo'lim
+    await expect(s.locator('.ar-hub .ar-sets')).toHaveCount(0);
+    await expect(
+      s.locator('.ar-hub').getByRole('link', { name: /kutubxonasi|blankalarim|blanka tuzish/i }),
+    ).toHaveCount(0);
+    const tools = s.locator('.ar-tools');
+    await expect(tools.getByRole('heading', { name: 'Dars vositalari' })).toBeVisible();
+    await expect(tools.locator('.ar-tool-cat')).not.toHaveCount(0);
+    for (const c of await tools.locator('.ar-tool-cat').all())
+      expect((await c.boundingBox())!.height).toBeGreaterThanOrEqual(100);
+    await expect(tools).not.toContainText(/O‘yinlar|Millioner/);
     await fits(s, 'arena');
     if (size === wide) {
       // panel o'yinlar yonida, telefonda — ostida
@@ -79,7 +89,7 @@ test('Arena bosh sahifasi: uch o‘yin muqovasi, profil paneli va blankalar — 
       expect(m.x).toBeGreaterThan(g.x + g.width - 1);
     }
     for (const [css, to, title] of [
-      ['.g-live', '#arena/blanka', 'Savollar blankasi'],
+      ['.g-live', '#arena/blanka', 'Jonli test'],
       ['.g-race', '#arena/blanka/poyga', 'blanka'],
       ['.g-logo', '#arena/yangi/brand', 'O‘yin tashkil etish'],
     ]) {
@@ -88,6 +98,24 @@ test('Arena bosh sahifasi: uch o‘yin muqovasi, profil paneli va blankalar — 
       await expect.poll(() => new URL(s.url()).hash).toBe(to);
       await expect(s.locator('.ar-room-title')).toContainText(title);
     }
+    // «Jonli test» ichida: hamma blankalar, o'zimniki, yangi tuzish va kurs mavzularidan
+    await s.goto('/#arena/blanka', { waitUntil: 'domcontentloaded' });
+    await expect(s.locator('.ar-sets .ar-set-new')).toBeVisible();
+    await expect(s.locator('.ar-tabs')).toContainText('Hamma blankalar');
+    await s.getByRole('button', { name: /^Mening blankalarim/ }).click();
+    await expect(s.locator('.ar-tabs [aria-pressed=true]')).toContainText('Mening blankalarim');
+    await s.getByRole('button', { name: 'Kurs mavzularidan' }).click();
+    await expect(s.locator('.ar-topic-pick')).toBeVisible();
+    // «Dars vositalari»: bo'lim kartasi, tez ochish va hammasi
+    await s.goto('/#arena', { waitUntil: 'domcontentloaded' });
+    await s.locator('.ar-tool-cat').filter({ hasText: 'Pedagogik metodlar' }).click();
+    await expect(s.locator('#edu-all-h')).toHaveText('Pedagogik metodlar');
+    await s.goto('/#arena', { waitUntil: 'domcontentloaded' });
+    await s.locator('.ar-tool-quick a').first().click();
+    await expect(s.locator('.edu-tool-head')).toBeVisible();
+    await s.goto('/#arena', { waitUntil: 'domcontentloaded' });
+    await s.getByRole('link', { name: 'Hammasini ochish' }).click();
+    await expect(s.locator('.edu-hero h1')).toContainText('Darsda ishlatiladigan vositalar');
     expect(errors).toEqual([]);
     await s.context().close();
   }

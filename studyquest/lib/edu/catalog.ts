@@ -103,9 +103,9 @@ export const BUILTIN_CATS: EduCat[] = [
     order: 5,
     title: ['Qo‘shimcha vositalar', 'More tools', 'Доп. инструменты'],
     desc: [
-      'Millioner, bingo, sirli qutilar, imtihon biletlari, test generatori',
-      'Millionaire, bingo, mystery boxes, exam tickets, test maker',
-      'Миллионер, бинго, коробки, билеты, генератор тестов',
+      'Imtihon biletlari, test generatori, tasodifiy tanlash, video va saralash',
+      'Exam tickets, a test maker, a random picker, video and sorting',
+      'Экзаменационные билеты, генератор тестов, случайный выбор, видео и сортировка',
     ],
   },
   {
