@@ -1,3 +1,4 @@
+import { WORDMARK } from '../../lib/wordmark';
 import { test, expect, type Page } from '@playwright/test';
 import { cms, cmsReset, cmsState, openStudio, overflow, person } from './studio-helper';
 
@@ -52,10 +53,7 @@ test('a button label and the logo change on the page itself; students see them o
   await expect(image.getByText('Telefon', { exact: true })).toBeVisible();
   await expect(image.getByText('Kompyuter', { exact: true })).toBeVisible();
   await image.getByRole('button', { name: 'Sahifada qo‘llash' }).click();
-  await expect(page.locator('.sidebar .sq-brand img').first()).not.toHaveAttribute(
-    'src',
-    '/unistay-wordmark.svg',
-  );
+  await expect(page.locator('.sidebar .sq-brand img').first()).not.toHaveAttribute('src', WORDMARK);
   await expect(panel(page)).toContainText('1 ta matn o‘zgartirildi. 1 ta rasm almashtirildi.');
 
   // qoralama: talabaga chiqmaydi
@@ -65,10 +63,7 @@ test('a button label and the logo change on the page itself; students see them o
   await expect(page.locator('.toast')).toContainText('Qoralama saqlandi: 2 ta');
   await student.goto('/#home', { waitUntil: 'domcontentloaded' });
   await expect(student.locator('.sidebar a[href="#library"]')).toHaveText('Kutubxona');
-  await expect(student.locator('.sidebar .sq-brand img').first()).toHaveAttribute(
-    'src',
-    '/unistay-wordmark.svg',
-  );
+  await expect(student.locator('.sidebar .sq-brand img').first()).toHaveAttribute('src', WORDMARK);
 
   // nashrdan oldin: xulosa, eski/yangi taqqoslash, qaysilarini chiqarishni tanlash
   await panel(page).getByRole('button', { name: 'Nashr qilish' }).click();
@@ -87,10 +82,7 @@ test('a button label and the logo change on the page itself; students see them o
   await expect(publish).toBeHidden();
   await student.reload({ waitUntil: 'domcontentloaded' });
   await expect(student.locator('.sidebar a[href="#library"]')).toHaveText('Kitoblar javoni');
-  await expect(student.locator('.sidebar .sq-brand img').first()).toHaveAttribute(
-    'src',
-    '/unistay-wordmark.svg',
-  );
+  await expect(student.locator('.sidebar .sq-brand img').first()).toHaveAttribute('src', WORDMARK);
   // endi logotip ham
   await panel(page).getByRole('button', { name: 'Nashr qilish' }).click();
   await publish.getByRole('button', { name: 'Nashr qilish (1)' }).click();

@@ -1660,7 +1660,7 @@ Egasining ikki so‘rovi bo‘yicha. Migratsiya yo‘q, serverga chiqarilmagan.
 - **Logotip:** «Powered by TerDU» yozuvli yangi logotip manziliga fayl belgisi qo‘shildi, shunda brauzer eski nusxani ko‘rsatmaydi.
 - **Arena:** «Savollar blankasi» va «Savollar kutubxonasi» bosh sahifadan olindi, hammasi «Jonli test» ichida: hamma blankalar, mening blankalarim, yangi blanka, kurs mavzularidan. Eski havolalar ishlayveradi.
 - **Dars vositalari:** Arena ichida katta bo‘lim, turkumlari va tez ochiladigan vositalari bilan. Arena yopiq bo‘lganda ham ko‘rinadi.
-- **Sinov:** yangi unit va brauzer sinovlari alohida o‘tdi; to‘liq sinov hali tugamagan, natijasi keyin yoziladi.
+- **Sinov:** qabul 27, brauzer 221 o‘tdi (28 tasi o‘tkazib yuborilgan), unit va PostgreSQL o‘tdi. Birinchi yurishda yiqilganlari (qabul 2, brauzer 2, baza 1) sinovning o‘zidagi eskirgan tekshiruv yoki band kompyuterdagi vaqt chegarasi edi, tuzatilib yoki alohida qayta yurgizilib o‘tdi. Eski Firebase kirishining 8 ta sinovi avvalgidek yiqiladi.
 - **Tekshirilmagan:** haqiqiy telefon va Safari.
 
 ### 2026-12-28 — Sayt GitHub’da yig‘iladi

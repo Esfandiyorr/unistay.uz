@@ -73,7 +73,10 @@ test('the footer leads to every information page in three languages, without sig
     }
     for (const width of [360, 820, 1440]) {
       await page.setViewportSize({ width, height: 800 });
-      expect(await fits(page), path + ' ' + width).toBe(true);
+      // o'lcham o'zgargach sahifa joylashib olsin; oxirgi holat baribir sig'ishi shart
+      await expect
+        .poll(() => fits(page), { message: path + ' ' + width, timeout: 5000 })
+        .toBe(true);
     }
     await page.locator('.legal-langs').getByRole('link', { name: 'O‘zbekcha' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(uz);
