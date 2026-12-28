@@ -634,6 +634,7 @@
     width: 100%;
     font-weight: 730;
     line-height: 1.14;
+    overflow-wrap: anywhere;
     font-size: clamp(32px, 3.2vw, 44px);
     margin: 0 0 24px;
   }

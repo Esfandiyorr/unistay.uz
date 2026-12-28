@@ -5,7 +5,7 @@
 #   migrate— bir martalik: baza migratsiyalari (ilova va ishchi undan keyin ishga tushadi)
 #   db     — PostgreSQL 16 (faqat ichki tarmoqda, tashqariga port ochilmaydi)
 # Redis yo'q: navbat PostgreSQL'da; o'lchangan ehtiyoj paydo bo'lsa keyin qo'shiladi.
-# Ishga tushirish va qayta ishga tushirish: docs/unistay/UZCLOUD.md
+# Ishga tushirish va qayta ishga tushirish: docs/unistay/UZCLOUD.md. Yangilash: yangilash.sh (tayyor obraz bilan)
 name: unistay
 
 x-app-env: &app-env
@@ -70,11 +70,13 @@ services:
     networks: [internal]
 
   migrate:
-    image: unistay-app:${UNISTAY_VERSION:-local}
+    image: ${UNISTAY_IMAGE:-unistay-app}:${UNISTAY_VERSION:-local}
     build:
       context: ../..
       dockerfile: deploy/uzcloud/Dockerfile
-    pull_policy: build
+    # yangilash.sh tayyor obrazni yuklab olib, bu yerga `never` qo'yadi: serverda hech narsa yig'ilmaydi.
+    # Sozlama yo'q bo'lsa — eski yo'l: obraz shu yerda yig'iladi.
+    pull_policy: ${UNISTAY_MIGRATE_PULL:-build}
     command: ['node', 'scripts/unistay-migrate.mjs']
     healthcheck:
       disable: true
@@ -86,7 +88,7 @@ services:
     networks: [internal]
 
   app:
-    image: unistay-app:${UNISTAY_VERSION:-local}
+    image: ${UNISTAY_IMAGE:-unistay-app}:${UNISTAY_VERSION:-local}
     pull_policy: never
     restart: unless-stopped
     environment: *app-env
@@ -100,7 +102,7 @@ services:
     networks: [internal]
 
   worker:
-    image: unistay-app:${UNISTAY_VERSION:-local}
+    image: ${UNISTAY_IMAGE:-unistay-app}:${UNISTAY_VERSION:-local}
     pull_policy: never
     restart: unless-stopped
     command: ['node', 'scripts/unistay-worker.mjs']

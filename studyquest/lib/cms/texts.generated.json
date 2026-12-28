@@ -2417,7 +2417,7 @@
 {"key":"login.type-name-in-any.text","p":"login","s":"Kirish oynasi","k":"text","d":["Ism va familiyani istalgan tartibda yozing: «Ali Valiyev» yoki «Valiyev Ali».","Type your name in any order: “Ali Valiyev” or “Valiyev Ali”.","Имя и фамилию можно писать в любом порядке: «Али Валиев» или «Валиев Али»."]},
 {"key":"login.use-another-account.button","p":"login","s":"Login va parol bilan kirish","k":"button","d":["Boshqa hisob bilan kirish","Use another account","Войти в другой аккаунт"]},
 {"key":"login.verify-2.button","p":"login","s":"Bir martalik havola","k":"button","d":["Tasdiqlash","Verify","Подтвердить"]},
-{"key":"login.verify-sign-in.title","p":"login","s":"Kirish oynasi","k":"text","d":["Kirishni tasdiqlash","Verify sign-in","Подтверждение входа"]},
+{"key":"login.verify-sign-in.title","p":"login","s":"Kirish oynasi","k":"text","d":["Kirishni tasdiqlash","Verify sign-in","Подтвердите вход"]},
 {"key":"login.verify.button","p":"login","s":"Login va parol bilan kirish","k":"button","d":["Tasdiqlash","Verify","Подтвердить"]},
 {"key":"login.welcome-choose-password-for.text","p":"login","s":"Bir martalik havola","k":"text","d":["Xush kelibsiz! Hisobingiz uchun parol o‘ylab toping (kamida 10 belgi).","Welcome! Choose a password for your account (at least 10 characters).","Добро пожаловать! Придумайте пароль (не менее 10 символов)."]},
 {"key":"login.welcome.title","p":"login","s":"Kirish oynasi","k":"text","d":["Xush kelibsiz!","Welcome!","Добро пожаловать!"]},

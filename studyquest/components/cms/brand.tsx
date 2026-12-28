@@ -14,7 +14,7 @@ export function Wordmark({
   className = '',
   width,
   height,
-  alt = 'UniStay — Biz bilan qoling',
+  alt = 'UniStay — Powered by TerDU',
 }: Size) {
   const main = useCmsImage('brand.logo.main'),
     light = useCmsImage('brand.logo.light') || main,

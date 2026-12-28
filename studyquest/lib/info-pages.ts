@@ -527,7 +527,7 @@ export const BRAND: By<{
     colorNames: {
       ink: 'To‘q yashil — logotip yozuvi',
       orange: 'To‘q sariq — logotipdagi chiziq',
-      slogan: 'Kulrang yashil — shior',
+      slogan: 'Kulrang yashil — logotip ostidagi yozuv',
       green: 'Yashil — belgi',
       amber: 'Sariq — belgidagi tom',
     },
@@ -574,7 +574,7 @@ export const BRAND: By<{
     colorNames: {
       ink: 'Тёмно-зелёный — надпись логотипа',
       orange: 'Оранжевый — линия логотипа',
-      slogan: 'Серо-зелёный — девиз',
+      slogan: 'Серо-зелёный — подпись под логотипом',
       green: 'Зелёный — знак',
       amber: 'Жёлтый — крыша на знаке',
     },
@@ -621,7 +621,7 @@ export const BRAND: By<{
     colorNames: {
       ink: 'Dark green — the logo lettering',
       orange: 'Orange — the line in the logo',
-      slogan: 'Grey green — the tagline',
+      slogan: 'Grey green — the line under the logo',
       green: 'Green — the mark',
       amber: 'Amber — the roof on the mark',
     },

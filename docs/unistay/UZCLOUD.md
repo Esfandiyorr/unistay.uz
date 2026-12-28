@@ -183,32 +183,55 @@ Qaytarish uchun `false` qiling va shu buyruqni qayta bering. Mustaqil rejimda bu
 
 ### Yangi versiyaga o‘tish
 
+Sayt serverda yig‘ilmaydi. GitHub har yangi kodni tekshiradi, tayyor obrazni yig‘adi, bo‘sh bazada sinaydi va `ghcr.io/esfandiyorr/unistay` omboriga commit raqami bilan qo‘yadi. Server uni yuklab oladi. Bitta buyruq:
+
 ```sh
-cd unistay && git pull
-cd deploy/uzcloud
-docker compose build
-docker compose up -d     # migrate avval ishlaydi, keyin app va worker yangilanadi
-curl https://DOMEN/api/health
+cd /root/unistay && git fetch -q origin claude/bold-hypatia-4zksoh && git show FETCH_HEAD:deploy/uzcloud/yangilash.sh > /root/yangilash.sh && bash /root/yangilash.sh
 ```
 
-Migratsiya xato bersa, `app` ishga tushmaydi va eski konteyner ishlashda davom etadi. Sababini `docker compose logs migrate` ko‘rsatadi.
+| Qadam | Xato bo‘lsa |
+|---|---|
+| 1. Yangi kodning tayyor obrazini topish va yuklab olish | Sayt o‘zgarmaydi |
+| 2. Zaxira olish | Sayt o‘zgarmaydi |
+| 3. Hozirgi obrazni qaytish uchun saqlash | Sayt o‘zgarmaydi |
+| 4. Baza ko‘chirmalari (eski ilova ishlab turadi) | Sayt oldingi versiyada ishlayveradi |
+| 5. Almashtirish va tekshirish | Baza oldingi kodga mos bo‘lsa, oldingi obraz o‘zi qaytadi |
+
+Oxirida `YANGILANDI` yoki `XATO` va sababi chiqadi. Almashtirish paytida sayt bir necha soniya javob bermaydi (mahalliy mashqda 3 soniyaga yaqin).
+
+- **Hozirgi holat:** `bash /root/yangilash.sh --holat` (hech narsa o‘zgarmaydi).
+- **«Obraz yuklab olinmadi»:** GitHub hali yig‘ayotgan bo‘lishi mumkin (30–40 daqiqa). Holat: GitHub → Actions. Obraz birinchi marta qo‘yilganda u yopiq bo‘lsa, egasi uni bir marta ochadi: GitHub → profil → Packages → `unistay` → Package settings → Change visibility → Public.
+- **Obrazda maxfiy qiymat yo‘q:** parol va kalitlar faqat serverdagi `.env` da, ilova ularni ishga tushganda o‘qiydi. Repozitoriy ham ochiq, obrazda undan ortiq narsa yo‘q.
+- **Narxi:** ochiq repozitoriyda yig‘ish va ochiq obrazni saqlash 2026-12-28 da bepul ([Actions](https://docs.github.com/en/billing/concepts/product-billing/github-actions), [Packages](https://docs.github.com/en/billing/concepts/product-billing/github-packages)).
+
+`.env` dagi `UNISTAY_IMAGE`, `UNISTAY_VERSION` va `UNISTAY_MIGRATE_PULL` qatorlarini skript o‘zi yozadi.
+
+**GitHub ishlamay qolsa — eski usul (serverda yig‘ish).** Ko‘p xotira oladi, 4 GB li serverda swap kerak:
+
+```sh
+cd /root/unistay/deploy/uzcloud
+sed -i -E '/^UNISTAY_(IMAGE|VERSION|MIGRATE_PULL)=/d' .env
+docker compose build migrate && docker compose up -d
+curl https://DOMEN/api/health
+```
 
 Migratsiyalar faqat oldinga yuradi. Qo‘llangan migratsiya fayli o‘zgartirilsa, runner to‘xtaydi.
 
 ### Orqaga qaytish
 
 ```sh
-git checkout <oldingi-commit>
-docker compose build
-docker compose up -d
+bash /root/yangilash.sh --orqaga
 ```
+
+Skript oldingi obrazni qaytaradi. Baza yangi ko‘chirma olgan bo‘lsa, u to‘xtaydi va hech narsani o‘zgartirmaydi.
 
 Agar yangi versiya bazaga yangi migratsiya qo‘llagan bo‘lsa, eski kod uni tanimaydi va migratsiya bosqichi to‘xtaydi. Migratsiya faqat **yangi jadval** qo‘shgan bo‘lsa (`0021`, `0022` shunday), ma’lumot yo‘qotmasdan qaytish mumkin: eski kodga yangi migratsiya fayllari qo‘shiladi.
 
 ```sh
 git checkout <oldingi-commit>
 git checkout <yangi-commit> -- studyquest/db/migrations
-cd deploy/uzcloud && docker compose build migrate && docker compose up -d
+cd deploy/uzcloud && sed -i -E '/^UNISTAY_(IMAGE|VERSION|MIGRATE_PULL)=/d' .env
+docker compose build migrate && docker compose up -d
 ```
 
 `53b27c3` uchun bu yo‘l mahalliy mashqda o‘tdi (`CHIQARISH.md`, 4-bo‘lim). Boshqa hollarda eski versiya bo‘sh bazaga zaxiradan tiklanadi (7-bo‘lim, «Tiklash»), bunda zaxiradan keyingi yozuvlar yo‘qoladi. Arxiv faqat o‘z versiyasidagi migratsiyalar bilan tiklanadi.

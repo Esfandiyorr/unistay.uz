@@ -55,7 +55,7 @@ export function LoginBody({
               lang,
               'Kirishni tasdiqlash',
               'Verify sign-in',
-              'Подтверждение входа',
+              'Подтвердите вход',
               'login.verify-sign-in.title',
             );
   return (

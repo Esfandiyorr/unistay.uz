@@ -162,7 +162,7 @@ a:focus-visible {
   align-items: center;
   margin: 0 10px 42px;
 }
-/* UniStay — qo'lyozma logotip va tagida «Biz bilan qoling».
+/* UniStay — qo'lyozma logotip va tagida «Powered by TerDU».
    Kunduzgi va tungi rejim uchun ikki rasm; ko'rinadigani html.dark sinfiga qarab tanlanadi. */
 .brand-wordmark {
   display: block;

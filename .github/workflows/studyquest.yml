@@ -6,7 +6,10 @@ on:
       - 'studyquest/**'
       - '_reyting-manba/**'
       - '*.html'
-      - 'rt-engine.js'
+      - '*.js'
+      - '*.css'
+      - '*.png'
+      - '*.webmanifest'
       - 'fayllar/**'
       - 'deploy/**'
       - '.github/workflows/studyquest.yml'
@@ -15,7 +18,10 @@ on:
       - 'studyquest/**'
       - '_reyting-manba/**'
       - '*.html'
-      - 'rt-engine.js'
+      - '*.js'
+      - '*.css'
+      - '*.png'
+      - '*.webmanifest'
       - 'fayllar/**'
       - 'deploy/**'
       - '.github/workflows/studyquest.yml'
@@ -145,9 +151,48 @@ jobs:
               .env.example > "$RUNNER_TEMP/unistay.env"
           docker compose --env-file "$RUNNER_TEMP/unistay.env" -f compose.yaml config --quiet
           docker compose --env-file "$RUNNER_TEMP/unistay.env" -f compose.yaml -f compose.s3.yaml config --quiet
+      - name: Update script has no syntax errors
+        run: bash -n ../deploy/uzcloud/yangilash.sh && bash -n ../deploy/uzcloud/obraz-sinovi.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: unistay-standalone-artifacts
           path: studyquest/tests/artifacts/
           retention-days: 7
+
+  # 📦 Server uchun tayyor obraz: ikkala tekshiruv o'tgach yig'iladi, bo'sh bazada sinaladi va GitHub omboriga (ghcr.io)
+  # commit raqami bilan qo'yiladi. Serverdagi deploy/uzcloud/yangilash.sh aynan shuni yuklab oladi. Obraz ochiq:
+  # ichida maxfiy qiymat yo'q, hammasi serverdagi .env dan ishga tushganda o'qiladi.
+  image:
+    needs: [verify, standalone]
+    if: >-
+      github.event_name != 'pull_request' &&
+      (github.ref == 'refs/heads/claude/bold-hypatia-4zksoh' || github.ref == 'refs/heads/ccr-a3ebe7bf-3dsoqf')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/esfandiyorr/unistay:${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sign in to the GitHub registry
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+      - name: Is this commit already published (the same commit on the other branch)?
+        id: have
+        run: docker manifest inspect "$IMAGE" > /dev/null 2>&1 && echo "yes=1" >> "$GITHUB_OUTPUT" || echo "not yet"
+      - name: Build
+        if: steps.have.outputs.yes != '1'
+        run: >-
+          docker build -f deploy/uzcloud/Dockerfile -t "$IMAGE"
+          --label "org.opencontainers.image.revision=$GITHUB_SHA"
+          --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" .
+      - name: Empty database → migrations → app and worker are healthy
+        if: steps.have.outputs.yes != '1'
+        run: bash deploy/uzcloud/obraz-sinovi.sh "$IMAGE"
+      - name: Publish
+        if: steps.have.outputs.yes != '1'
+        run: docker push "$IMAGE"

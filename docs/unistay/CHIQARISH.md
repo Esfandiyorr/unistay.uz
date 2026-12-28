@@ -70,13 +70,16 @@ Yopiq modul asosiy saytga xalaqit bermaydi: 47 yopiq modul bittadan tekshirildi 
 
 **Modulni yopish:** `.env` dagi `UNISTAY_MODULES` dan `+modul` ni oling, keyin `docker compose up -d app worker`. Ma’lumot o‘chmaydi.
 
-**Kodni qaytarish, ma’lumot yo‘qotmasdan.** Eski kod o‘zi bilmagan ko‘chirmani ko‘rsa ishga tushmaydi, shuning uchun unga yangi ko‘chirma **fayllari** qo‘shib beriladi (`<yangi>` — hozir turgan commit):
+**Kodni qaytarish, yangi ko‘chirma bo‘lmagan bo‘lsa:** `bash /root/yangilash.sh --orqaga` (2026-12-28 dan, tafsiloti `UZCLOUD.md`, 6-bo‘limda).
+
+**Kodni qaytarish, yangi ko‘chirma bo‘lgan bo‘lsa, ma’lumot yo‘qotmasdan.** Eski kod o‘zi bilmagan ko‘chirmani ko‘rsa ishga tushmaydi, shuning uchun unga yangi ko‘chirma **fayllari** qo‘shib beriladi (`<yangi>` — hozir turgan commit):
 
 ```sh
 cd /root/unistay
 git checkout 53b27c3
 git checkout <yangi> -- studyquest/db/migrations
-cd deploy/uzcloud && docker compose build migrate && docker compose up -d
+cd deploy/uzcloud && sed -i -E '/^UNISTAY_(IMAGE|VERSION|MIGRATE_PULL)=/d' .env
+docker compose build migrate && docker compose up -d
 ```
 
 Mahalliy mashqda o‘tdi: yangi kod → eski kod → yangi kod, uchalasida hisob, ball, reyting va nashr qilingan matn bir xil; eski kodda yozilgan ball yangi kodda ham turdi. Docker qismi haqiqiy serverda bajarilmagan. Bu usul faqat ko‘chirmalar yangi jadval qo‘shgan bo‘lsa to‘g‘ri; 0021 va 0022 shunday.

@@ -4926,7 +4926,7 @@ test('kirish oynasi — telefon va kompyuterda sig‘adi; ro‘yxatdan o‘tish 
     .toBeGreaterThan(0);
   await expect(page.locator('.la-logo:visible')).toHaveAttribute(
     'alt',
-    'UniStay — Biz bilan qoling',
+    'UniStay — Powered by TerDU',
   );
   await fits('kirish');
 
