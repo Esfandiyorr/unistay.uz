@@ -1659,9 +1659,9 @@ Sabab: 4 GB xotirali serverda yig‘ish qotib qolgan edi.
 - **Server:** `deploy/uzcloud/yangilash.sh` — bitta buyruq: yuklab olish, zaxira, ko‘chirma, almashtirish, tekshirish. Serverda yig‘ish zaxira usul bo‘lib qoldi.
 - **Mashq (mahalliy Docker, haqiqiy konteynerlar, `0d4f040` dan yangi kodga):** obraz hali yo‘q; oddiy yangilash; takroriy ishga tushirish; faqat hujjat o‘zgargan commit; orqaga va yana oldinga; zaxira olinmadi; ilova ko‘tarilmaydi (oldingisi o‘zi qaytdi); ko‘chirma xato (eski ilova to‘xtamadi, baza o‘zgarmadi); yangi ko‘chirma; baza oldinda bo‘lganda orqaga qaytish rad etildi. Belgi yozuvi saqlandi.
 - **Kirish oynasi:** ruscha «Подтверждение входа» sarlavhasi GitHub shriftida ustunga sig‘magan edi, «Подтвердите вход» qilindi.
-- **Chiqarish:** egasining «ikkalasini birga chiqar» javobi bilan `c327a1d` server tarmog‘iga qo‘shildi (yangi kirish oynasi ham shu bilan). GitHub’dagi hamma tekshiruv yashil, obraz ochiq va parolsiz yuklanadi. Birinchi nashrda ombor yangi ochilayotgani uchun GitHub bir marta rad etdi, qayta yurgizilganda o‘tdi. Serverdagi buyruqni egasi bajaradi.
+- **Chiqarish:** egasining «ikkalasini birga chiqar» javobi bilan `c327a1d` server tarmog‘iga qo‘shildi (yangi kirish oynasi ham shu bilan). GitHub’dagi hamma tekshiruv yashil, obraz ochiq va parolsiz yuklanadi. Birinchi nashrda ombor yangi ochilayotgani uchun GitHub bir marta rad etdi, qayta yurgizilganda o‘tdi. 2026-12-28 da egasi yangi buyruqni serverda bajardi: `YANGILANDI: c327a1d`, zaxira olindi, `/api/health` ok, baza 23.
 - **To‘liq sinov (mahalliy):** qabul 26, brauzer 220 o‘tdi (28 tasi o‘tkazib yuborilgan), unit o‘tdi.
-- **Tekshirilmagan:** haqiqiy server, obrazni haqiqiy ombordan yuklash (bu muhit tarmog‘i ruxsat bermaydi).
+- **Tekshirilmagan:** haqiqiy serverda orqaga qaytish (faqat mahalliy mashqda), haqiqiy telefon va Safari.
 
 ### 2026-12-27 — Yangi kirish oynasi va qo‘lyozma logotip (ishchi tarmoqda)
 
