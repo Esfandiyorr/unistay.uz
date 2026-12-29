@@ -2,7 +2,16 @@ import 'server-only';
 import crypto from 'node:crypto';
 import sharp from 'sharp';
 import { z } from 'zod';
-import { isLoginDesign, type LoginDesign } from '../login-design';
+import {
+  isLoginDesign,
+  LOGIN_LOOKS,
+  LOGIN_TEXT_MAX,
+  LOGIN_TITLE_MAX,
+  type LoginDesign,
+  type LoginLogo,
+  type LoginLook,
+  type LoginWords,
+} from '../login-design';
 import type { Actor } from '../types';
 import {
   BUILTIN_SCENES,
@@ -23,7 +32,8 @@ import { siteGet, siteTransaction } from './site-content';
 /* 🔑 Kirish oynasi rasmlari (server). site/loginArt = {mode, current, skip: {<id>: true}, items: {<id>: yozuv}}:
    mode — administrator tanlagani (fixed) yoki navbat bilan (day, week, month); skip — navbatga qo'shilmaydigan
    rasmlar. Rasm fayllari — umumiy omborda (media-files.ts): turi baytlaridan tekshiriladi, WebP'ga qayta yoziladi,
-   EXIF va joylashuv ma'lumoti qolmaydi. O'zgartirish — faqat administrator; ko'rish — hamma (kirishdan oldin). */
+   EXIF va joylashuv ma'lumoti qolmaydi. words — har ko'rinishning o'z sarlavhasi va izohi (uch til), logo — kirish
+   oynasining o'z logotipi (light va dark fayllari; bo'lmasa saytniki). O'zgartirish — faqat administrator; ko'rish — hamma (kirishdan oldin). */
 const PATH = 'loginArt';
 export const MAX_PICTURES = 20;
 
@@ -48,7 +58,19 @@ type Stored = {
   current?: string;
   skip?: Record<string, true | null>;
   items?: Record<string, Item | null>;
+  words?: Partial<Record<LoginLook, LoginWords | null>>;
+  logo?: Partial<Record<LogoKind, string | null>>;
 };
+export type LogoKind = 'light' | 'dark';
+function logoOf(s: Stored | null): LoginLogo | undefined {
+  const file = (k: LogoKind) => {
+    const key = s?.logo?.[k];
+    return key && MEDIA_KEY.test(key) ? mediaUrl(key) : '';
+  };
+  const src = file('light'),
+    dark = file('dark');
+  return src ? { src, ...(dark ? { dark } : {}) } : undefined;
+}
 
 function read(s: Stored | null) {
   const pictures: LoginPicture[] = BUILTIN_SCENES.map((b) => ({
@@ -93,8 +115,13 @@ export async function loginScene(now = Date.now()): Promise<LoginScene> {
     current,
     now,
   );
+  const design = isLoginDesign(saved?.design) ? saved.design : undefined;
+  const words = saved?.words?.[design || 'asl'];
+  const logo = logoOf(saved);
   return {
-    ...(isLoginDesign(saved?.design) ? { design: saved.design } : {}),
+    ...(design ? { design } : {}),
+    ...(words ? { words } : {}),
+    ...(logo ? { logo } : {}),
     id,
     src,
     ...(small ? { small, smallW } : {}),
@@ -115,6 +142,8 @@ export type LoginArtView = {
   next: number;
   max: number;
   pictures: LoginPicture[];
+  words: Partial<Record<LoginLook, LoginWords>>;
+  logo: LoginLogo | null;
 };
 const view = (s: Stored | null, now: number): LoginArtView => {
   const { pictures, mode, current } = read(s);
@@ -125,6 +154,8 @@ const view = (s: Stored | null, now: number): LoginArtView => {
     next: mode === 'fixed' || pictures.filter((x) => x.rotate).length < 2 ? 0 : nextTurn(mode, now),
     max: MAX_PICTURES,
     pictures,
+    words: Object.fromEntries(Object.entries(s?.words || {}).filter(([, w]) => w)),
+    logo: logoOf(s) || null,
   };
 };
 export async function loginArtAdmin(a: Actor, now = Date.now()) {
@@ -217,6 +248,50 @@ export async function addLoginPicture(a: Actor, raw: unknown, bytes: Buffer, now
   }
 }
 
+/** Kirish oynasining o'z logotipi. dark — to'q fonli ko'rinishlar uchun, asosiysidan keyin qo'yiladi. */
+export async function setLoginLogo(a: Actor, raw: unknown, bytes: Buffer, now = Date.now()) {
+  administrator(a);
+  const kind = z.enum(['light', 'dark']).parse(raw);
+  const room = (s: Stored | null) =>
+    check(kind === 'light' || s?.logo?.light, 400, 'Avval asosiy logotipni yuklang.');
+  room(await siteGet<Stored>(PATH));
+  let img = await openImage(bytes, { min: 200 });
+  // shaffof chetlari qirqiladi: aks holda logotip kichik bo'lib ko'rinadi
+  if ((await sharp(img.bytes).metadata()).hasAlpha) {
+    const { channels } = await sharp(img.bytes).stats();
+    check(channels.at(-1)!.max > 20, 400, 'Rasm bo‘sh: unda logotip ko‘rinmayapti.');
+    const cut = await sharp(img.bytes)
+      .trim({ background: '#00000000', threshold: 1 })
+      .toBuffer({ resolveWithObject: true });
+    img = { bytes: cut.data, w: cut.info.width, h: cut.info.height };
+  }
+  const file = await sharp(img.bytes)
+    .resize({ width: 900, height: 900, fit: 'inside', withoutEnlargement: true })
+    .webp({ quality: 90, alphaQuality: 100, effort: 5 })
+    .toBuffer();
+  const key = await putMedia(file);
+  let old = '';
+  try {
+    const s = await siteTransaction<Stored>(PATH, (cur) => {
+      room(cur);
+      old = cur?.logo?.[kind] || '';
+      return { ...(cur || {}), logo: { ...(cur?.logo || {}), [kind]: key } };
+    });
+    await dropMedia([old]);
+    return view(s, now);
+  } catch (e) {
+    await dropMedia([key]);
+    throw e;
+  }
+}
+
+const line = (max: number) =>
+  z
+    .string()
+    .max(max * 2)
+    .transform((s) => s.replace(/[\s\p{Cc}]+/gu, ' ').trim())
+    .refine((s) => s.length <= max, `Matn ${max} belgidan oshmasin.`);
+const tri = (max: number) => z.object({ uz: line(max), en: line(max), ru: line(max) }).strict();
 const id = z.string().regex(/^[a-z0-9_-]{2,60}$/i);
 const opInput = z.discriminatedUnion('op', [
   z
@@ -234,6 +309,15 @@ const opInput = z.discriminatedUnion('op', [
     })
     .strict(),
   z.object({ op: z.literal('delete'), id }).strict(),
+  z
+    .object({
+      op: z.literal('words'),
+      look: z.custom<LoginLook>((v) => LOGIN_LOOKS.includes(v as LoginLook)),
+      title: tri(LOGIN_TITLE_MAX),
+      text: tri(LOGIN_TEXT_MAX),
+    })
+    .strict(),
+  z.object({ op: z.literal('logo-off'), kind: z.enum(['light', 'dark']) }).strict(),
 ]);
 /** Administrator: qaysi rasm ko'rinishi, navbat, nomi va joylashuvi, o'chirish (tayyor rasm o'chirilmaydi). */
 export async function manageLoginArt(a: Actor, raw: unknown, now = Date.now()) {
@@ -248,6 +332,27 @@ export async function manageLoginArt(a: Actor, raw: unknown, now = Date.now()) {
     if (p.op === 'design') {
       if (p.design === null) delete next.design;
       else next.design = p.design;
+      return next;
+    }
+    if (p.op === 'words') {
+      const some = (t: Record<string, string>) => Object.values(t).some(Boolean);
+      const all = { ...(cur?.words || {}) };
+      delete all[p.look];
+      if (some(p.title) || some(p.text))
+        all[p.look] = {
+          ...(some(p.title) ? { title: p.title } : {}),
+          ...(some(p.text) ? { text: p.text } : {}),
+        };
+      if (Object.keys(all).length) next.words = all;
+      else delete next.words;
+      return next;
+    }
+    if (p.op === 'logo-off') {
+      // asosiysi olinsa, to'q fon uchun yuklangani ham yolg'iz qolmaydi
+      const { light, dark } = cur?.logo || {};
+      gone = [dark, p.kind === 'light' ? light : ''].filter((k): k is string => !!k);
+      if (p.kind === 'dark' && light) next.logo = { light };
+      else delete next.logo;
       return next;
     }
     if (p.op === 'mode') {

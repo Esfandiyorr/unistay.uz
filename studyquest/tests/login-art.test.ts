@@ -19,6 +19,7 @@ import {
   loginScene,
   manageLoginArt,
   MAX_PICTURES,
+  setLoginLogo,
 } from '../lib/server/login-art';
 import { readMedia } from '../lib/server/illustrations';
 import { resetSiteMemory } from '../lib/server/site-content';
@@ -26,6 +27,9 @@ import {
   loginArt,
   loginStickers,
   loginDesigns,
+  loginWords,
+  LOGIN_LOOKS,
+  LOGIN_TITLE_MAX,
   stickerPath,
   type LoginDesign,
 } from '../lib/login-design';
@@ -232,5 +236,98 @@ describe('kirish dizaynlari', () => {
     }
     expect((await loginScene(now)).design).toBe('campus');
     expect(await manageLoginArt(admin, design(null), now)).toEqual(before);
+  });
+});
+
+describe('kirish oynasining yozuvlari va logotipi', () => {
+  const none = { uz: '', en: '', ru: '' };
+  const clear = (width = 800, height = 400) =>
+    sharp({ create: { width, height, channels: 4, background: '#00000000' } })
+      .composite([
+        {
+          input: { create: { width: 300, height: 100, channels: 4, background: '#0b5' } },
+          left: 200,
+          top: 150,
+        },
+      ])
+      .png()
+      .toBuffer();
+  const key = (src: string) => src.replace('/api/site/img/', '');
+
+  it('yozuv faqat o‘z ko‘rinishida chiqadi, bo‘sh saqlansa tayyoriga qaytadi', async () => {
+    for (const look of LOGIN_LOOKS)
+      for (const t of [...loginWords[look].title, ...loginWords[look].text])
+        expect(t.length).toBeGreaterThan(3);
+    const before = await loginScene();
+    const op = {
+      op: 'words',
+      look: 'comic',
+      title: { ...none, uz: '  Yangi\n yozuv ' },
+      text: none,
+    };
+    for (const role of ['teacher', 'student', 'moderator', 'assistant'])
+      await expect(manageLoginArt(who(role), op)).rejects.toMatchObject({ status: 403 });
+    expect((await manageLoginArt(admin, op)).words).toEqual({
+      comic: { title: { ...none, uz: 'Yangi yozuv' } },
+    });
+    expect(await loginScene()).toEqual(before);
+    await manageLoginArt(admin, { op: 'design', design: 'comic' });
+    const scene = await loginScene();
+    expect(scene.words?.title?.uz).toBe('Yangi yozuv');
+    expect(isScene(scene)).toBe(true);
+    await manageLoginArt(admin, { op: 'design', design: 'voxel' });
+    expect((await loginScene()).words).toBeUndefined();
+    for (const bad of [
+      { ...op, look: 'boshqa' },
+      { ...op, look: '__proto__' },
+      { ...op, title: { uz: 'x' } },
+      { ...op, title: { ...none, uz: 'x'.repeat(LOGIN_TITLE_MAX + 1) } },
+    ])
+      await expect(manageLoginArt(admin, bad)).rejects.toThrow();
+    expect((await manageLoginArt(admin, { ...op, title: none })).words).toEqual({});
+    await manageLoginArt(admin, { op: 'design', design: null });
+    expect(await loginScene()).toEqual(before);
+  });
+
+  it('logotip: shaffof cheti qirqiladi, almashganda eski fayl o‘chadi, qaytarsa bo‘ladi', async () => {
+    const before = await loginScene();
+    await expect(setLoginLogo(who('moderator'), 'light', await clear())).rejects.toMatchObject({
+      status: 403,
+    });
+    await expect(setLoginLogo(admin, 'dark', await clear())).rejects.toMatchObject({ status: 400 });
+    await expect(setLoginLogo(admin, 'boshqa', await clear())).rejects.toThrow();
+    await expect(setLoginLogo(admin, 'light', await flat('#fff', 120, 60))).rejects.toMatchObject({
+      status: 400,
+    });
+    await expect(
+      setLoginLogo(admin, 'light', Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"/>')),
+    ).rejects.toMatchObject({ status: 400 });
+    const first = (await setLoginLogo(admin, 'light', await clear())).logo!.src;
+    const meta = await sharp((await readMedia(key(first)))!.bytes).metadata();
+    expect([meta.format, meta.width, meta.height]).toEqual(['webp', 300, 100]);
+    const scene = await loginScene();
+    expect(scene.logo).toEqual({ src: first });
+    expect(isScene(scene)).toBe(true);
+    expect(isScene({ ...scene, logo: { src: 'https://boshqa.uz/a.png' } })).toBe(false);
+    const second = (await setLoginLogo(admin, 'light', await flat('#fff', 600, 300))).logo!.src;
+    expect(await readMedia(key(first))).toBeNull();
+    const both = (await setLoginLogo(admin, 'dark', await clear())).logo!;
+    expect(both.src).toBe(second);
+    expect((await manageLoginArt(admin, { op: 'logo-off', kind: 'dark' })).logo).toEqual({
+      src: second,
+    });
+    expect(await readMedia(key(both.dark!))).toBeNull();
+    expect((await manageLoginArt(admin, { op: 'logo-off', kind: 'light' })).logo).toBeNull();
+    expect(await readMedia(key(second))).toBeNull();
+    expect(await loginScene()).toEqual(before);
+  });
+
+  it('butunlay shaffof rasm logotip bo‘lmaydi', async () => {
+    const empty = await sharp({
+      create: { width: 400, height: 200, channels: 4, background: '#00000000' },
+    })
+      .png()
+      .toBuffer();
+    await expect(setLoginLogo(admin, 'light', empty)).rejects.toMatchObject({ status: 400 });
   });
 });

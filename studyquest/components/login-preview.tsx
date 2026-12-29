@@ -1,11 +1,14 @@
 'use client';
 
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ContextType, type ReactNode } from 'react';
 import { Monitor, Smartphone, X } from 'lucide-react';
 import { isLoginDesign, loginDesigns, type LoginDesign } from '@/lib/login-design';
 import { tr } from '@/lib/points';
 import { useApp } from './provider';
 import { AuthPanel } from './auth-panel';
+import { LoginOwn } from './login-scene';
+
+const NONE = {};
 
 // The classic panel runs inside a hidden NativeSurface. Preview the real React form
 // in the visible page, leaving Apply and all other actions with the teacher panel.
@@ -29,7 +32,15 @@ export function LoginPreviews({ children }: { children: ReactNode }) {
   );
 }
 
-export function LoginPreview({ design, close }: { design: LoginDesign; close: () => void }) {
+export function LoginPreview({
+  design,
+  own = NONE,
+  close,
+}: {
+  design: LoginDesign;
+  own?: ContextType<typeof LoginOwn>;
+  close: () => void;
+}) {
   const [phone, setPhone] = useState(() => window.innerWidth < 700);
   const dialog = useRef<HTMLDialogElement>(null);
   const { lang } = useApp();
@@ -72,7 +83,9 @@ export function LoginPreview({ design, close }: { design: LoginDesign; close: ()
         </button>
       </div>
       <div className="la-sample" data-phone={phone}>
-        <AuthPanel preview={design} />
+        <LoginOwn.Provider value={own}>
+          <AuthPanel preview={design} />
+        </LoginOwn.Provider>
       </div>
     </dialog>
   );

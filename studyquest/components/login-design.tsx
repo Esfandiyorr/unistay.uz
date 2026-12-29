@@ -6,6 +6,7 @@ import { Pause, Play, X } from 'lucide-react';
 import {
   loginArt,
   loginStickers,
+  loginWords,
   stickerLabels,
   stickerPath,
   type LoginDesign,
@@ -15,6 +16,7 @@ import { tr } from '@/lib/points';
 import type { Lang } from '@/lib/types';
 import { SitePicture, useSiteContent } from './site-content';
 import { Wordmark } from './cms/brand';
+import { useLoginOwn } from './login-scene';
 
 export function LoginSticker({
   design,
@@ -31,65 +33,48 @@ export function LoginSticker({
 }
 
 export function LoginIntro({ design, lang }: { design: LoginDesign; lang: Lang }) {
-  const L = (uz: string, en: string, ru: string) => tr(lang, uz, en, ru);
-  const [title, description] = {
-    workspace: [
-      L('Bilimdan biznes sari.', 'From learning to building.', 'От знаний к бизнесу.'),
-      L(
-        'Kurslar, jonli testlar va o‘yinlar bir joyda.',
-        'Courses, live quizzes and games in one place.',
-        'Курсы, живые тесты и игры в одном месте.',
-      ),
-    ],
-    rocket: [
-      L('Biznes start', 'Business startup', 'Старт бизнеса'),
-      L('Bilimdan biznes sari.', 'From learning to building.', 'От знаний к бизнесу.'),
-    ],
-    voxel: [
-      L(
-        'Bilimingni qadamma-qadam qur',
-        'Build your knowledge step by step',
-        'Строй свои знания шаг за шагом',
-      ),
-      L(
-        'Kursni tanla, mashq qil va natijangni kuzat.',
-        'Choose a course, practise and track your progress.',
-        'Выбери курс, практикуйся и следи за результатами.',
-      ),
-    ],
-    notebook: [
-      <>
-        {L('G‘oyani yoz.', 'Write it down.', 'Запиши идею.')}{' '}
-        <em>{L('Sinab ko‘r.', 'Try it out.', 'Попробуй.')}</em>
-      </>,
-      L(
-        'Darslardan ilhom ol, testlarda bilimingni tekshir.',
-        'Get inspired by lessons and test your knowledge.',
-        'Вдохновляйся уроками и проверяй знания в тестах.',
-      ),
-    ],
-    comic: [
-      L('G‘oyadan ilk mahsulotgacha', 'From idea to first product', 'От идеи до первого продукта'),
-      L(
-        'O‘rganganlaringni o‘z loyihangda sinab ko‘r.',
-        'Try what you learn in your own project.',
-        'Примени новые знания в своём проекте.',
-      ),
-    ],
-    campus: [
-      L('Bugun nimani o‘rganamiz?', 'What will we learn today?', 'Что изучим сегодня?'),
-      L(
-        'Unistay.uz bilan darslaringni davom ettir.',
-        'Continue learning with Unistay.uz.',
-        'Продолжай учиться с Unistay.uz.',
-      ),
-    ],
-  }[design];
+  const { words } = useLoginOwn();
+  const title = words?.title?.[lang] || tr(lang, ...loginWords[design].title);
+  // daftarda oxirgi gap ajratib yoziladi
+  const last = design === 'notebook' && /^(.+?[.!?…])\s+(.+)$/.exec(title);
   return (
     <div className="la-intro">
-      <h2>{title}</h2>
-      <p>{description}</p>
+      <h2>
+        {last ? (
+          <>
+            {last[1]} <em>{last[2]}</em>
+          </>
+        ) : (
+          title
+        )}
+      </h2>
+      <p>{words?.text?.[lang] || tr(lang, ...loginWords[design].text)}</p>
     </div>
+  );
+}
+
+/** Kirish oynasining logotipi: administrator qo'ygani yoki saytniki. Qaysi biri ko'rinishini fon rangi belgilaydi. */
+export function LoginMark(size: { className: string; width: number; height: number }) {
+  const { logo } = useLoginOwn();
+  const [broken, setBroken] = useState('');
+  if (!logo || broken === logo.src) return <Wordmark {...size} />;
+  const { className, ...box } = size;
+  return (
+    <>
+      {[
+        ['light', logo.src, ''],
+        ['dark', logo.dark || logo.src, logo.dark ? '' : ' la-plate'],
+      ].map(([kind, src, plate]) => (
+        <img
+          key={kind}
+          className={className + ' la-own wordmark-' + kind + plate}
+          src={src}
+          alt="UniStay"
+          {...box}
+          onError={() => setBroken(logo.src)}
+        />
+      ))}
+    </>
   );
 }
 
@@ -203,7 +188,7 @@ export function DesignPage({
             </button>
           ) : null}
           <h1 className="la-brand">
-            <Wordmark className="la-wordmark" width={124} height={61} />
+            <LoginMark className="la-wordmark" width={200} height={98} />
             {design === 'comic' && <LoginSticker design={design} icon="think" />}
           </h1>
           <div className="la-langs" role="group" aria-label={L('Til', 'Language', 'Язык')}>

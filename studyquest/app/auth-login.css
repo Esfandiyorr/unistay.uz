@@ -620,17 +620,18 @@
     min-width: 0;
     padding: 0;
   }
+  /* Logotip — sayt nomi: shakl ustida o'rtada, sarlavha ham shu o'qda. */
   & .la-logo {
-    width: 144px;
+    width: 210px;
     height: auto;
-    margin: 0 0 36px;
+    margin: 0 auto 30px;
   }
   & .la-brand {
     color: var(--text);
     text-shadow: none;
     white-space: normal;
     align-self: start;
-    text-align: left;
+    text-align: center;
     width: 100%;
     font-weight: 730;
     line-height: 1.14;
@@ -639,6 +640,7 @@
     margin: 0 0 24px;
   }
   & .la-intro {
+    text-align: center;
     margin: -12px 0 28px;
     color: var(--muted);
     font-size: 16px;
@@ -750,8 +752,8 @@
     gap: 22px;
     padding: 24px 0 0;
     & .la-logo {
-      width: 108px;
-      margin-bottom: 24px;
+      width: 170px;
+      margin-bottom: 20px;
     }
     & .la-brand {
       font-size: 31px;
@@ -872,8 +874,8 @@
       grid-template-columns: minmax(0, 1fr);
     }
     & .la-logo {
-      width: 112px;
-      margin-bottom: 18px;
+      width: 170px;
+      margin-bottom: 14px;
     }
     & .la-art {
       inset: 0 0 auto;
@@ -898,8 +900,8 @@
     .la-page:has(.la-room) {
       --scene-height: min(77vw, 33svh);
       & .la-logo {
-        width: 100px;
-        margin-bottom: 12px;
+        width: 150px;
+        margin-bottom: 8px;
       }
       & .la-intro {
         margin-bottom: 14px;
@@ -909,8 +911,8 @@
   .la-page:not([data-auth='standalone']):has(.la-room) {
     --scene-height: min(62vw, 23svh);
     & .la-logo {
-      width: 92px;
-      margin-bottom: 12px;
+      width: 140px;
+      margin-bottom: 8px;
     }
     & .la-input {
       height: 46px;
@@ -962,8 +964,8 @@
       --mid: 23vw;
     }
     & .la-logo {
-      width: calc(150 * var(--u));
-      margin-bottom: calc(30 * var(--u));
+      width: calc(208 * var(--u));
+      margin-bottom: calc(14 * var(--u));
     }
     & .la-brand {
       font-size: clamp(32px, min(2.95vw, 40 * var(--u)), 88px);

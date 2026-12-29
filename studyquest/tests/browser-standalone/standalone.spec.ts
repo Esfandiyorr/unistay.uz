@@ -4910,6 +4910,11 @@ test('kirish oynasi — telefon va kompyuterda sig‘adi; ro‘yxatdan o‘tish 
               .find((r) => r.width)!;
             if (logo.top + scrollY < top.bottom + scrollY - 1)
               out.push('logotip tepadagi qatorga tegdi');
+            // logotip — sayt nomi: shakl o'rtasida va yirik
+            const box = document.querySelector('.la-asl .la-column')!.getBoundingClientRect();
+            if (Math.abs(logo.left + logo.right - box.left - box.right) > 4)
+              out.push('logotip o‘rtada emas');
+            if (logo.width < 145) out.push('logotip kichik: ' + logo.width);
             return out;
           });
           expect(bad, at).toEqual([]);
@@ -5083,7 +5088,7 @@ test('kirish dizaynlari — namuna, tanlov, rasm va emoji PostgreSQL rejimida', 
   page,
   browser,
 }, info) => {
-  test.setTimeout(240000);
+  test.setTimeout(420_000);
   extraEnv = { UNISTAY_MODULES: '+admin,+content,+signup' };
   await stopServer();
   await startServer();
@@ -5164,6 +5169,15 @@ test('kirish dizaynlari — namuna, tanlov, rasm va emoji PostgreSQL rejimida', 
         for (const language of ['English', 'Русский', 'O‘zbekcha']) {
           await active.getByRole('button', { name: language, exact: true }).click();
           await expect(active.locator('.la-submit')).toBeInViewport();
+          // logotip — sayt nomi: tepada aniq o'rtada, yirik, til tugmalariga tegmaydi
+          const name = (await mark.boundingBox())!;
+          const langs = (await active.locator('.la-langs').boundingBox())!;
+          expect(Math.abs(name.x + name.width / 2 - width / 2), id + ' ' + width).toBeLessThan(3);
+          expect(name.width).toBeGreaterThan(160);
+          expect(
+            name.x + name.width <= langs.x || name.y >= langs.y + langs.height - 1,
+            id + ' ' + width + ' til tugmalari',
+          ).toBe(true);
           expect(
             await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
             id + ' ' + width + ' ' + language,
@@ -5193,7 +5207,7 @@ test('kirish dizaynlari — namuna, tanlov, rasm va emoji PostgreSQL rejimida', 
       await page.reload();
       await expect(active.locator('#us-login')).toBeVisible();
     }
-    await card('campus').locator('.ld-edit').click();
+    await card('campus').locator('.ld-edit[aria-expanded]').click();
     const controls = card('campus').locator('.ld-images button');
     const dialog = desk.locator('.se-dialog');
     for (const n of [0, 1]) {
@@ -5228,6 +5242,132 @@ test('kirish dizaynlari — namuna, tanlov, rasm va emoji PostgreSQL rejimida', 
     expect(foreign).toEqual([]);
   } finally {
     await call(desk, api, 'POST', { op: 'design', design: null });
+    await office.close();
+  }
+});
+
+test('kirish yozuvi va logotipi — administrator almashtiradi, qayta ishga tushsa ham qoladi, tayyoriga qaytadi', async ({
+  page,
+  browser,
+}, info) => {
+  test.setTimeout(180_000);
+  extraEnv = { UNISTAY_MODULES: '+admin,+content,+signup' };
+  await stopServer();
+  await startServer();
+  const api = '/api/site/login-art';
+  const office = await browser.newContext({ viewport: { width: 1440, height: 1024 } });
+  const desk = await office.newPage();
+  await staffIn(desk, 'yozuv.admin.' + hex(), 'Yozuv Sinovov', 'admin');
+  const before = await (await page.request.get(api)).json();
+  const visit = async () => {
+    await page.goto('about:blank');
+    await page.goto('/#login');
+    await expect(page.locator('#us-login')).toBeEnabled();
+  };
+  try {
+    await desk.goto('/#admin/site');
+    await desk.locator('.bo-card-btn').filter({ hasText: 'Kirish oynasi rasmi' }).click();
+    const box = desk.locator('.lb-brand');
+    // asl ko'rinish: sarlavha va izoh
+    await box.getByRole('button', { name: 'Yozuvlarni o‘zgartirish' }).click();
+    const dialog = desk.locator('dialog.ill-dialog');
+    const field = (l: string, name: string) =>
+      dialog.locator(`fieldset[lang=${l}]`).getByLabel(name);
+    await expect(dialog.getByLabel('Ko‘rinish')).toHaveValue('asl');
+    await field('uz', 'Sarlavha').fill('Sinov sarlavhasi');
+    await field('ru', 'Izoh').fill('Пробная подпись');
+    await dialog.getByRole('button', { name: 'Saqlash' }).click();
+    await expect(dialog).toHaveCount(0);
+    await expect(box.locator('.lb-words')).toContainText('Sinov sarlavhasi');
+    await visit();
+    await expect(page.locator('h1.la-brand')).toHaveText('Sinov sarlavhasi');
+    await page.getByRole('button', { name: 'Русский', exact: true }).click();
+    await expect(page.locator('h1.la-brand')).toHaveText('Добро пожаловать!');
+    await expect(page.locator('.la-intro')).toHaveText('Пробная подпись');
+    await page.getByRole('button', { name: 'O‘zbekcha', exact: true }).click();
+    // dizayn yozuvi: kartadan, qo'llashdan oldin namunada ko'rinadi
+    const card = desk.locator('[data-login-design="notebook"]');
+    await card.locator('[data-words]').click();
+    await expect(dialog.getByLabel('Ko‘rinish')).toHaveValue('notebook');
+    await field('uz', 'Sarlavha').fill('Birinchi gap. Ikkinchisi.');
+    await desk.screenshot({ path: info.outputPath('yozuv-oynasi.png') });
+    await dialog.getByRole('button', { name: 'Saqlash' }).click();
+    await expect(dialog).toHaveCount(0);
+    // logotip: to'q fon uchun fayl bo'lmasa — oq lavhada
+    const logo = await sharp({
+      create: { width: 500, height: 200, channels: 4, background: '#d1331f' },
+    })
+      .png()
+      .toBuffer();
+    const file = { name: 'logo.png', mimeType: 'image/png', buffer: logo };
+    await expect(box.locator('input[type=file]')).toHaveCount(1);
+    await box.locator('[data-logo=light] input[type=file]').setInputFiles(file);
+    await expect(box.locator('[data-logo=light] img')).toHaveAttribute(
+      'src',
+      /^\/api\/site\/img\//,
+    );
+    await expect(box.locator('[data-logo=dark] img')).toHaveClass(/la-plate/);
+    await box.screenshot({ path: info.outputPath('logotip-bolimi.png') });
+    await card.getByRole('button', { name: 'Ko‘rib chiqish' }).click();
+    const preview = desk.locator('dialog.la-preview');
+    await expect(preview.locator('.la-intro h2')).toHaveText('Birinchi gap. Ikkinchisi.');
+    await expect(preview.locator('.la-own:visible')).toHaveCount(1);
+    await preview.getByRole('button', { name: 'Yopish' }).click();
+    await stopServer();
+    await startServer();
+    for (const [id, dark] of [
+      ['notebook', false],
+      ['rocket', true],
+    ] as const) {
+      expect((await call(desk, api, 'POST', { op: 'design', design: id })).status).toBe(200);
+      await visit();
+      const mark = page.locator('.la-page[data-design="' + id + '"] .la-own:visible');
+      await expect(mark).toHaveCount(1);
+      expect(
+        await mark.evaluate((i: HTMLImageElement) => i.decode().then(() => i.naturalWidth)),
+      ).toBe(500);
+      expect((await mark.getAttribute('class'))!.includes('la-plate')).toBe(dark);
+      for (const [width, height] of [
+        [1440, 900],
+        [390, 844],
+      ]) {
+        await page.setViewportSize({ width, height });
+        const b = (await mark.boundingBox())!;
+        expect(Math.abs(b.x + b.width / 2 - width / 2)).toBeLessThan(3);
+        await expect(page.locator('.la-submit')).toBeInViewport();
+        await page.screenshot({ path: info.outputPath(`logo-${id}-${width}.png`) });
+      }
+      if (id === 'notebook')
+        await expect(page.locator('.la-intro h2 em')).toHaveText('Ikkinchisi.');
+    }
+    // boshqa xodim o'zgartira olmaydi
+    const other = await browser.newContext();
+    const mod = await other.newPage();
+    await staffIn(mod, 'yozuv.mod.' + hex(), 'Moderator Sinovov', 'moderator');
+    expect((await call(mod, api, 'POST', { op: 'logo-off', kind: 'light' })).status).toBe(403);
+    expect(
+      (
+        await mod.request.put(api, {
+          headers: { Origin: new URL(mod.url()).origin },
+          multipart: { logo: 'light', file },
+        })
+      ).status(),
+    ).toBe(403);
+    await other.close();
+    // tayyoriga qaytarish
+    await box.getByRole('button', { name: 'Sayt logotipiga qaytish' }).click();
+    await expect(box.locator('[data-logo=light] img')).toHaveAttribute('src', WORDMARK);
+    await card.locator('[data-words]').click();
+    await dialog.getByRole('button', { name: 'Tayyor yozuvga qaytarish' }).click();
+    await expect(dialog).toHaveCount(0);
+    await card.locator('[data-words]').click();
+    await dialog.getByLabel('Ko‘rinish').selectOption('asl');
+    await expect(field('uz', 'Sarlavha')).toHaveValue('Sinov sarlavhasi');
+    await dialog.getByRole('button', { name: 'Tayyor yozuvga qaytarish' }).click();
+    await expect(dialog).toHaveCount(0);
+    expect((await call(desk, api, 'POST', { op: 'design', design: null })).status).toBe(200);
+    expect(await (await page.request.get(api)).json()).toEqual(before);
+  } finally {
     await office.close();
   }
 });

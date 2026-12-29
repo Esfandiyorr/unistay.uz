@@ -1,6 +1,16 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
-import { CalendarClock, Check, Eye, ImagePlus, Pencil, Repeat, Trash2, Upload } from 'lucide-react';
+import {
+  CalendarClock,
+  Check,
+  Eye,
+  ImagePlus,
+  Pencil,
+  Repeat,
+  Trash2,
+  Type,
+  Upload,
+} from 'lucide-react';
 import { useApp } from '../provider';
 import { Button } from '../ui/button';
 import { resetLoginScene } from '../login-scene';
@@ -13,9 +23,12 @@ import {
   stickerLabels,
   loginArt,
   type LoginDesign,
+  type LoginLogo,
+  type LoginLook,
 } from '@/lib/login-design';
 import { useL } from './common';
 import { fit, Modal } from './illustration-admin';
+import { LoginBrand, WordsDialog, type SavedWords } from './login-brand';
 import type { LoginLayout, LoginMode, LoginPicture } from '@/lib/login-art';
 
 /* 🔑 «Kirish oynasi rasmi»: administrator bir nechta rasm qo'yadi, bittasini tanlaydi yoki rasmlar o'zi navbat bilan
@@ -27,6 +40,8 @@ type View = {
   next: number;
   max: number;
   pictures: LoginPicture[];
+  words: SavedWords;
+  logo: LoginLogo | null;
 };
 type Edit = { item?: LoginPicture };
 
@@ -45,6 +60,7 @@ export function LoginArtAdmin() {
   const [failed, setFailed] = useState('');
   const [busy, setBusy] = useState(false);
   const [edit, setEdit] = useState<Edit | null>(null);
+  const [wording, setWording] = useState<LoginLook | null>(null);
   const [look, setLook] = useState<LoginPicture | null>(null);
   const [removing, setRemoving] = useState<LoginPicture | null>(null);
   const send = useCallback(
@@ -122,7 +138,39 @@ export function LoginArtAdmin() {
   return (
     <section className="bo-card lar-admin" aria-labelledby="lar-h">
       {standalone && (
+        <LoginBrand
+          look={view.design || 'asl'}
+          words={view.words}
+          logo={view.logo}
+          busy={busy}
+          post={post}
+          edit={setWording}
+          upload={(kind, file) => {
+            const form = new FormData();
+            form.set('logo', kind);
+            form.set('file', file, 'logotip');
+            return change(
+              '',
+              { method: 'PUT', body: form },
+              L('Logotip almashdi', 'Logo changed', 'Логотип заменён'),
+            );
+          }}
+        />
+      )}
+      {wording && (
+        <WordsDialog
+          start={wording}
+          words={view.words}
+          busy={busy}
+          post={post}
+          onClose={() => setWording(null)}
+        />
+      )}
+      {standalone && (
         <LoginLibrary
+          words={view.words}
+          logo={view.logo}
+          editWords={setWording}
           current={view.design}
           busy={busy}
           apply={(design) =>
@@ -546,9 +594,15 @@ function Frames({
 
 function LoginLibrary({
   current,
+  words,
+  logo,
+  editWords,
   busy,
   apply,
 }: {
+  words: SavedWords;
+  logo: LoginLogo | null;
+  editWords: (look: LoginLook) => void;
   current: LoginDesign | null;
   busy: boolean;
   apply: (design: LoginDesign | null) => Promise<boolean>;
@@ -620,6 +674,16 @@ function LoginLibrary({
               <button
                 className="ld-edit"
                 type="button"
+                data-words
+                disabled={busy}
+                onClick={() => editWords(id)}
+              >
+                <Type size={15} />
+                {L('Yozuvlarni o‘zgartirish', 'Edit the wording', 'Изменить надписи')}
+              </button>
+              <button
+                className="ld-edit"
+                type="button"
                 aria-expanded={editing === id}
                 onClick={() => setEditing(editing === id ? null : id)}
               >
@@ -648,7 +712,13 @@ function LoginLibrary({
           );
         })}
       </div>
-      {preview && <LoginPreview design={preview} close={() => setPreview(null)} />}
+      {preview && (
+        <LoginPreview
+          design={preview}
+          own={{ words: words[preview], logo: logo || undefined }}
+          close={() => setPreview(null)}
+        />
+      )}
     </section>
   );
 }

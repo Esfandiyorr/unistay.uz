@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useSyncExternalStore } from 'react';
+import { createContext, useContext, useEffect, useSyncExternalStore } from 'react';
 import { DEFAULT_SCENE, isScene, type LoginScene } from '@/lib/login-art';
 import { safeMode } from './cms/live';
 
@@ -55,6 +55,18 @@ export function resetLoginScene() {
   forget();
   scene = null;
   asked = false;
+}
+type Own = Pick<LoginScene, 'words' | 'logo'>;
+/** Boshqaruvdagi namuna: saqlangan yozuv va logotip shu yerdan beriladi (sahifaning o'zida — serverdan). */
+export const LoginOwn = createContext<Own | null>(null);
+export function useLoginOwn(): Own {
+  const given = useContext(LoginOwn);
+  const live = useSyncExternalStore(
+    subscribe,
+    () => scene,
+    () => null,
+  );
+  return given || live || {};
 }
 export function useLoginScene(preview = false) {
   useEffect(() => {

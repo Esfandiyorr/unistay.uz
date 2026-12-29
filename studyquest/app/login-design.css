@@ -62,28 +62,34 @@
 .la-page[data-design] .la-spread {
   width: min(100%, 1260px);
 }
+/* Logotip — sahifaning nomi: tepada aniq o'rtada turadi, yonidagi tugmalar uni surmaydi. */
 .la-page[data-design] .la-top {
   max-width: none;
-  justify-content: start;
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
   gap: 12px;
-  margin-bottom: 26px;
+  margin-bottom: 20px;
+}
+.la-page[data-design] .la-close {
+  grid-area: 1 / 1;
+  justify-self: start;
 }
 .la-page[data-design] .la-brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+  grid-area: 1 / 2;
+  position: relative;
   margin: 0;
-  font-size: 26px;
-  font-weight: 800;
-  letter-spacing: -0.055em;
   color: inherit;
 }
 /* Logotip rangini sayt rejimi emas, dizayn foni belgilaydi: to'q fonda — oq yozuvlisi. */
 .la-page[data-design] .la-brand .la-wordmark {
-  width: 124px;
+  width: 200px;
   height: auto;
+}
+/* O'z logotipi istalgan nisbatda bo'lishi mumkin — saytniki turgan joyga sig'adi. */
+.la-page .la-own {
+  aspect-ratio: 200 / 98;
+  object-fit: contain;
 }
 .la-page[data-design] .la-brand .wordmark-light {
   display: block;
@@ -98,7 +104,9 @@
   display: block;
 }
 .la-page[data-design] .la-langs {
-  margin-left: auto;
+  grid-area: 1 / 3;
+  justify-self: end;
+  margin: 0;
   background: var(--paper);
   border: 1px solid var(--edge);
   display: flex;
@@ -643,8 +651,20 @@
 .la-page[data-design='comic'] .la-top {
   max-width: 1140px;
 }
+/* Rangli fonda logotip ajralib tursin — komiks lavhasi. */
+.la-page[data-design='comic'] .la-brand {
+  padding: 8px 20px 10px;
+  background: #fffdf6;
+  border: 3px solid;
+  box-shadow: 5px 5px;
+}
+/* Chapda: o'ng tomonda til tugmalari bor. */
 .la-page[data-design='comic'] .la-brand .la-sticker {
-  transform: rotate(10deg);
+  position: absolute;
+  top: calc(50% - 27px);
+  right: calc(100% + 14px);
+  pointer-events: none;
+  transform: rotate(-10deg);
   width: 54px;
   height: 54px;
 }
@@ -702,6 +722,15 @@
 }
 .la-page[data-design='campus'] .la-stage {
   background: #0b1223;
+}
+/* Keng ekranda logotip surat ustiga tushadi — tagida to'q lavha. */
+@container login (min-width:921px) {
+  .la-page[data-design='campus'] .la-brand {
+    padding: 10px 24px 12px;
+    background: #10192ed9;
+    border: 1px solid #ffffff35;
+    border-radius: 22px;
+  }
 }
 .la-page[data-design='campus'] .la-art {
   grid-area: auto;
@@ -787,14 +816,10 @@
   .la-page[data-design] .la-top {
     max-width: 560px;
     gap: 6px;
-    margin-bottom: 24px;
-  }
-  .la-page[data-design] .la-brand {
-    font-size: 21px;
-    gap: 7px;
+    margin-bottom: 18px;
   }
   .la-page[data-design] .la-brand .la-wordmark {
-    width: 104px;
+    width: 176px;
   }
   .la-page[data-design] .la-langs button {
     padding: 0 4px;
@@ -944,7 +969,7 @@
   .la-page[data-design='campus'] .la-top {
     background: #0b1223bd;
     border-radius: 30px;
-    padding-left: 8px;
+    padding: 6px 8px;
   }
   .la-page[data-design='campus'] .la-art img {
     object-position: 69% bottom;
@@ -971,26 +996,25 @@
     padding: 12px;
   }
 }
+/* Tor ekran: til tugmalari yuqorida, logotip ularning tagida o'rtada. */
+@container login (max-width:560px) {
+  .la-page[data-design] .la-brand {
+    grid-area: 2 / 1 / auto / -1;
+    justify-self: center;
+  }
+}
 @container login (max-width:420px) {
+  .la-page[data-design='comic'] .la-brand .la-sticker {
+    top: calc(50% - 22px);
+    right: calc(100% + 8px);
+    width: 44px;
+    height: 44px;
+  }
   .la-page[data-design] .la-stage {
     padding-inline: 4cqw;
   }
   .la-page[data-design='notebook'] .la-intro h2 {
     font-size: 9.35cqw;
-  }
-  .la-page[data-design] .la-brand {
-    font-size: 18px;
-    gap: 4px;
-  }
-  .la-page[data-design] .la-brand .la-wordmark {
-    width: 92px;
-  }
-  .la-page[data-design] .la-top:has(.la-close) {
-    flex-wrap: wrap;
-  }
-  .la-page[data-design] .la-top:has(.la-close) .la-brand {
-    order: 3;
-    width: 100%;
   }
   .la-page[data-design] .la-google {
     font-size: 14px;

@@ -1,4 +1,4 @@
-import { isLoginDesign, type LoginDesign } from './login-design';
+import { isLoginDesign, type LoginDesign, type LoginLogo, type LoginWords } from './login-design';
 
 /* 🔑 Kirish oynasining rasmi (asl dizayn). Administrator bir nechta rasm qo'yadi va qaysi biri ko'rinishini tanlaydi
    yoki rasmlar o'zi navbat bilan almashadi (har kuni, hafta yoki oy — Toshkent vaqti bilan). Tayyor rasmlar kodda,
@@ -10,6 +10,9 @@ export const LOGIN_LAYOUTS = ['full', 'side'] as const;
 export type LoginLayout = (typeof LOGIN_LAYOUTS)[number];
 export type LoginScene = {
   design?: LoginDesign;
+  /** administrator yozgan sarlavha va izoh (shu ko'rinish uchun), o'z logotipi */
+  words?: LoginWords;
+  logo?: LoginLogo;
   id: string;
   src: string;
   small?: string;
@@ -95,6 +98,13 @@ export function pickScene(
   return pool.length ? pool[turnOf(mode, now) % pool.length] : all[0];
 }
 const HEX = /^#[0-9a-f]{6}$/;
+const words = (v: unknown) =>
+  v === undefined ||
+  (!!v &&
+    typeof v === 'object' &&
+    Object.values(v).every(
+      (t) => !!t && ['uz', 'en', 'ru'].every((l) => typeof (t as never)[l] === 'string'),
+    ));
 /** Serverdan yoki qurilma xotirasidan kelgan yozuv to'g'rimi (manzil faqat shu saytniki). */
 export function isScene(v: unknown): v is LoginScene {
   const x = v as LoginScene | null;
@@ -105,6 +115,9 @@ export function isScene(v: unknown): v is LoginScene {
     typeof x === 'object' &&
     typeof x.id === 'string' &&
     (x.design === undefined || isLoginDesign(x.design)) &&
+    words(x.words) &&
+    (x.logo === undefined ||
+      (!!x.logo && local(x.logo.src) && (x.logo.dark === undefined || local(x.logo.dark)))) &&
     local(x.src) &&
     (x.small === undefined || local(x.small)) &&
     x.w > 0 &&

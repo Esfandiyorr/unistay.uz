@@ -1547,6 +1547,120 @@ button.dh-task:hover .dh-task-text b {
 .lar-new small {
   color: var(--muted);
 }
+/* Kirish oynasining logotipi va yozuvlari (components/backoffice/login-brand.tsx) */
+.lb-brand {
+  margin-bottom: 26px;
+}
+.lb-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: 14px;
+  margin: 14px 0;
+}
+.lb-tile {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 10px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+}
+.lb-logo,
+.lb-words {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  min-height: 132px;
+  padding: 16px;
+  border-radius: 12px;
+  background: #f6f3ee;
+}
+.lb-logo.is-dark {
+  background: #1a1830;
+}
+.lb-logo img {
+  width: 180px;
+  max-width: 100%;
+  aspect-ratio: 200 / 98;
+  object-fit: contain;
+}
+.la-plate {
+  box-sizing: border-box;
+  padding: 8px 14px;
+  background: #fff;
+  border-radius: 14px;
+}
+.lb-words {
+  gap: 6px;
+  color: #25223a;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.lb-words strong {
+  font-size: 19px;
+  line-height: 1.2;
+}
+.lb-words span {
+  font-size: 14px;
+}
+.lb-tile .lb-pick {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 6px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.lb-pick svg {
+  flex: none;
+}
+.lb-pick:hover {
+  background: var(--surface-soft);
+}
+.lb-pick[data-busy] {
+  opacity: 0.55;
+}
+.lb-pick:focus-within {
+  outline: 2px solid var(--violet);
+}
+.lb-pick input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  cursor: pointer;
+}
+.lb-langs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: 14px;
+}
+.lb-langs fieldset {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.lb-langs legend {
+  margin-bottom: 6px;
+  font-weight: 700;
+}
+.lb-langs label {
+  display: grid;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 600;
+}
 .lar-layouts {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));

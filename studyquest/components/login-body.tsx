@@ -3,7 +3,8 @@ import Image from 'next/image';
 import type { ReactNode } from 'react';
 import { tr } from '@/lib/points';
 import { DEFAULT_SKIN } from '@/lib/skins';
-import { LoginArt, Wordmark } from './cms/brand';
+import { LoginArt } from './cms/brand';
+import { LoginMark } from './login-design';
 import { useCmsDesign } from './cms/live';
 import { CmsSlot } from './cms/picture';
 import { useApp } from './provider';
@@ -35,9 +36,11 @@ export function LoginBody({
         {children}
       </div>
     );
+  const own = scene?.design ? undefined : scene?.words;
   const title =
     step === 'login' || step === 'welcome'
-      ? tr(lang, 'Xush kelibsiz!', 'Welcome!', 'Добро пожаловать!', 'login.welcome.title')
+      ? (step === 'login' && own?.title?.[lang]) ||
+        tr(lang, 'Xush kelibsiz!', 'Welcome!', 'Добро пожаловать!', 'login.welcome.title')
       : step === 'signup'
         ? tr(
             lang,
@@ -75,17 +78,18 @@ export function LoginBody({
       }
     >
       <div className="la-column">
-        <Wordmark className="la-logo" width={144} height={71} />
+        <LoginMark className="la-logo" width={220} height={108} />
         <h1 className="la-brand">{title}</h1>
         {step === 'login' && (
           <p className="la-intro">
-            {tr(
-              lang,
-              'Davom etish uchun hisobingizga kiring.',
-              'Sign in to continue.',
-              'Войдите в аккаунт, чтобы продолжить.',
-              'login.sign-in-to-continue.text',
-            )}
+            {own?.text?.[lang] ||
+              tr(
+                lang,
+                'Davom etish uchun hisobingizga kiring.',
+                'Sign in to continue.',
+                'Войдите в аккаунт, чтобы продолжить.',
+                'login.sign-in-to-continue.text',
+              )}
           </p>
         )}
         {children}
