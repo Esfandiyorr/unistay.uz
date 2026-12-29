@@ -44,6 +44,9 @@ function Frame({
         {children}
       </DesignPage>
     );
+  // Birinchi tashrif: qaysi dizayn turgani ma'lum bo'lguncha (ko'pi bilan WAIT_MS) sahifa bo'sh — asl ko'rinish
+  // ko'rinib, so'ng boshqasiga almashib ketmasin.
+  if (!scene) return <main className="la-page" data-auth="standalone" aria-busy="true" />;
   const close = () => (onClose ? onClose() : (location.hash = 'courses'));
   return (
     <main className="la-page la-step-login" data-auth="standalone">

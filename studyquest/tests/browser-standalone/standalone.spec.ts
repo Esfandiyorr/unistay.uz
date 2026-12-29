@@ -9,6 +9,7 @@ import { STANDALONE_PORT } from '../../playwright.standalone.config';
 import { base32Decode, totp } from '../../lib/server/unistay/totp';
 import { tashDay, tashTime } from '../../lib/commerce/time';
 import { MODULES } from '../../lib/unistay/modules';
+import { WORDMARK, WORDMARK_DARK } from '../../lib/wordmark';
 import { dense, pdfPages } from '../fixtures/pdf';
 
 /* 🐘 02-topshiriq qabul sinovi (brauzer): BO'SH bazadan ishga tushirish, Firebase/Vercel kalitlarisiz.
@@ -5146,7 +5147,14 @@ test('kirish dizaynlari — namuna, tanlov, rasm va emoji PostgreSQL rejimida', 
       await page.goto('about:blank');
       await page.goto('/#login');
       const active = page.locator('.la-page[data-design="' + id + '"]');
-      await expect(active.locator('h1')).toHaveText('Unistay.uz');
+      // yangi logotip: ikkisidan bittasi ko'rinadi, to'q fonda — oq yozuvlisi
+      const mark = active.locator('h1 .la-wordmark:visible');
+      await expect(mark).toHaveCount(1);
+      await expect(mark).toHaveAttribute('alt', 'UniStay — Powered by TerDU');
+      await expect(mark).toHaveAttribute(
+        'src',
+        ['rocket', 'campus'].includes(id) ? WORDMARK_DARK : WORDMARK,
+      );
       await expect(active.locator('#us-login')).toBeEnabled();
       for (const width of [1440, 768, 390, 360]) {
         await page.setViewportSize({

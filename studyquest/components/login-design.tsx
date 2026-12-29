@@ -14,6 +14,7 @@ import {
 import { tr } from '@/lib/points';
 import type { Lang } from '@/lib/types';
 import { SitePicture, useSiteContent } from './site-content';
+import { Wordmark } from './cms/brand';
 
 export function LoginSticker({
   design,
@@ -202,8 +203,7 @@ export function DesignPage({
             </button>
           ) : null}
           <h1 className="la-brand">
-            <img src="/unistay-logo.svg" width="40" height="40" alt="" />
-            Unistay.uz
+            <Wordmark className="la-wordmark" width={124} height={61} />
             {design === 'comic' && <LoginSticker design={design} icon="think" />}
           </h1>
           <div className="la-langs" role="group" aria-label={L('Til', 'Language', 'Язык')}>

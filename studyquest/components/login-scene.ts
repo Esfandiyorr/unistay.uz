@@ -25,6 +25,8 @@ const forget = () => {
     localStorage.removeItem(CACHE);
   } catch {}
 };
+const typing = () =>
+  [...document.querySelectorAll<HTMLInputElement>('.la-page input')].some((x) => x.value);
 async function load() {
   if (safeMode()) return show(DEFAULT_SCENE);
   try {
@@ -37,7 +39,8 @@ async function load() {
     .catch(() => null);
   clearTimeout(late);
   if (!isScene(v)) return void (scene || show(DEFAULT_SCENE));
-  show(v);
+  // Odam yoza boshlagan bo'lsa, butun sahifa almashmaydi: yangi dizayn keyingi ochilishda chiqadi.
+  if (!scene || scene.design === v.design || !typing()) show(v);
   try {
     localStorage.setItem(CACHE, JSON.stringify(v));
   } catch {}

@@ -80,10 +80,22 @@
   letter-spacing: -0.055em;
   color: inherit;
 }
-.la-page[data-design] .la-brand img {
-  width: 40px;
-  height: 40px;
-  object-fit: contain;
+/* Logotip rangini sayt rejimi emas, dizayn foni belgilaydi: to'q fonda — oq yozuvlisi. */
+.la-page[data-design] .la-brand .la-wordmark {
+  width: 124px;
+  height: auto;
+}
+.la-page[data-design] .la-brand .wordmark-light {
+  display: block;
+}
+.la-page[data-design] .la-brand .wordmark-dark {
+  display: none;
+}
+.la-page:is([data-design='rocket'], [data-design='campus']) .la-brand .wordmark-light {
+  display: none;
+}
+.la-page:is([data-design='rocket'], [data-design='campus']) .la-brand .wordmark-dark {
+  display: block;
 }
 .la-page[data-design] .la-langs {
   margin-left: auto;
@@ -488,6 +500,12 @@
     text-wrap: balance;
   }
 }
+/* Izoh bulut chetiga tushadi — matn oq fonda tursin. */
+.la-page[data-design='rocket']:not(.la-step-login) .la-hint {
+  background: white;
+  border-radius: 10px;
+  padding: 6px 8px;
+}
 .la-page[data-design='voxel'] .la-column {
   max-width: 445px;
 }
@@ -775,9 +793,8 @@
     font-size: 21px;
     gap: 7px;
   }
-  .la-page[data-design] .la-brand img {
-    width: 32px;
-    height: 32px;
+  .la-page[data-design] .la-brand .la-wordmark {
+    width: 104px;
   }
   .la-page[data-design] .la-langs button {
     padding: 0 4px;
@@ -876,7 +893,8 @@
     display: inline-block;
   }
   .la-page[data-design='notebook'] .la-column {
-    padding: 24px 16px 8px 27px;
+    flex: 0 0 auto;
+    padding: 24px 16px 18px 27px;
   }
   .la-page[data-design='notebook'] .la-column:before {
     left: 5px;
@@ -964,9 +982,8 @@
     font-size: 18px;
     gap: 4px;
   }
-  .la-page[data-design] .la-brand img {
-    width: 27px;
-    height: 27px;
+  .la-page[data-design] .la-brand .la-wordmark {
+    width: 92px;
   }
   .la-page[data-design] .la-top:has(.la-close) {
     flex-wrap: wrap;

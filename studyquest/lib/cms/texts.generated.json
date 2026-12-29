@@ -2321,7 +2321,7 @@
 {"key":"login.guest.button","p":"login","s":"Kirish oynasi","k":"button","d":["Mehmon","Guest","Гость"]},
 {"key":"login.have-account-log-in.button","p":"login","s":"Login va parol bilan kirish","k":"button","d":["Hisobingiz bormi? Kirish","Have an account? Log in","Есть аккаунт? Войти"]},
 {"key":"login.have-set-own-password.text","p":"login","s":"Kirish oynasi","k":"text","d":["Siz o‘zingizga yangi parol qo‘ygansiz — 1111 endi ishlamaydi. O‘z parolingiz bilan kiring. Parolni unutgan bo‘lsangiz, «Kirishda yordam» orqali yozing.","You have set your own password — 1111 no longer works. Log in with your password. Forgot it? Write via “Sign-in help”.","Вы задали свой пароль — 1111 больше не работает. Войдите со своим паролем. Забыли — напишите через «Помощь со входом»."]},
-{"key":"login.help-with-signing-in.aria","p":"login","s":"Kirish oynasi","k":"aria","d":["Kirishda yordam","Help with signing in","Помощь со входом"]},
+{"key":"login.help-with-signing-in.aria","p":"login","s":"Kirish oynasi","k":"button","d":["Kirishda yordam","Help with signing in","Помощь со входом"]},
 {"key":"login.help-with-signing-in.title","p":"login","s":"Kirish oynasi","k":"title","d":["Kirishda yordam","Help with signing in","Помощь со входом"]},
 {"key":"login.home.text","p":"login","s":"Mehmon sifatida ko‘rish","k":"text","d":["Bosh sahifa","Home","Главная"]},
 {"key":"login.how-site-organised.title","p":"login","s":"Mehmon sifatida ko‘rish","k":"title","d":["Sayt tuzilishi","How the site is organised","Структура сайта"]},
