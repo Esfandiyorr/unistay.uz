@@ -60,7 +60,11 @@ Yangi talaba ism, familiya va 8–128 belgili parol bilan hisob yaratadi. Guruh 
 
 ## Kirish dizaynlari
 
-O‘qituvchi paneli → **Dizaynlar / Design library** bo‘limida ikkita variant bor: **Raqamli ta’lim** (chapda takroriy animatsion video, o‘ngda kirish formasi) va **Biznes start** (raketa). **Ko‘rib chiqish** hisob yaratmaydigan namuna oynasini ochadi; **Qo‘llash** tanlovni Firebase `meta/design` bo‘limiga saqlaydi. Tanlov talabalar va mehmonlarda sahifa qayta ochilganda yuklanadi. Mavjud himoyalangan Firebase qoidalarida `meta` yozuvlari o‘qituvchiga tegishli. Dizaynlar ro‘yxati `engine_js.txt` ichidagi `AUTH_DESIGNS`, uslublar `design.css`, rasmlar `fayllar/auth-*.svg` va `fayllar/auth-*.webp` fayllarida. Animatsiya 1600×1200, 60 kadr/soniyali asl videodan olingan; chap qismi 748×748 o‘lchamda WebM va MP4 formatlarida saqlanadi. Video ovozsiz ijro etiladi; pauza tugmasi bor. Telefonda, sahifa yashirilganda va harakatni kamaytirish sozlamasi yoqilganda avtomatik to‘xtaydi. Video ochilmasa, uning muqova rasmi saqlanadi. Biznes start dizayni tasdiqlangan binafsha raketa ko‘rinishi va «Kirish» ustidagi kichik TerDU logotipidan foydalanadi.
+**PostgreSQL rejimida** administrator **Sayt boshqaruvi → Kirish oynasi rasmi** bo‘limida oltita dizayndan birini tanlaydi. «Raqamli ta’lim», «Biznes start», «Biznes kubiklari», «G‘oyalar daftari», «Startap komiksi» va «Tungi kampus» uchun kompyuter va telefon namunalari bor. «Ko‘rib chiqish» tanlovni saqlamaydi. «Qo‘llash» tanlovni mavjud `loginArt` sozlamasiga yozadi. «Asl ko‘rinishga qaytish» avvalgi fon rasmlari va almashish tartibini qaytaradi. `content` moduli o‘chiq bo‘lsa, asl ko‘rinish ishlaydi.
+
+«Rasm va emojilar» orqali kerakli rasmni yuklash, yangi to‘rtta dizaynning har biri uchun 64 ta tayyor emojidan birini tanlash yoki alohida rasmni tiklash mumkin. Kichik muqovalar dastlabki rasmlarni ko‘rsatadi. «Ko‘rib chiqish» orqali joriy rasmlarni tekshiring.
+
+Eski Firebase rejimida o‘qituvchining **Kursni boshqarish → Dizaynlar** bo‘limi va `meta/design/login` sozlamasi ishlaydi. PostgreSQL rejimi o‘zining login, parol va ikki bosqichli kirish tartibini saqlaydi.
 
 ## Ishga tushirish
 

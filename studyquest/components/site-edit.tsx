@@ -208,6 +208,68 @@ export function EditMode({ off }: { off: boolean }) {
   );
 }
 
+// Fetch only the selected login theme's sticker gallery when the administrator opens it.
+function LoginStickerPicker({ path, pick }: { path: string; pick: (file: Blob) => void }) {
+  const { lang, toast } = useApp();
+  const [icons, setIcons] = useState<{ id: string; label: string; emoji: string }[]>([]);
+  const [busy, setBusy] = useState(false);
+  const folder = path.slice(0, path.lastIndexOf('/') + 1);
+  const failure = tr(
+    lang,
+    'Belgi yuklanmadi.',
+    'Could not load the sticker.',
+    'Не удалось загрузить стикер.',
+  );
+  async function load(src?: string) {
+    setBusy(true);
+    try {
+      const response = await fetch(src ?? '/legacy/fayllar/emoji/catalog.json');
+      if (!response.ok) throw Error();
+      if (src) pick(await response.blob());
+      else setIcons((await response.json()).icons);
+    } catch {
+      toast(failure);
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <details
+      className="la-picker"
+      onToggle={(event) => {
+        if (event.currentTarget.open && !busy && !icons.length) void load();
+      }}
+    >
+      <summary>{tr(lang, 'Tayyor emojilar', 'Choose a sticker', 'Выбрать стикер')}</summary>
+      <div aria-busy={busy}>
+        {icons.map(({ id, label, emoji }) => {
+          const src = folder + id + '.webp';
+          return (
+            <button
+              type="button"
+              key={id}
+              disabled={busy}
+              title={lang === 'uz' ? label : emoji}
+              onClick={(event) => {
+                event.currentTarget.closest('details')!.open = false;
+                void load(src);
+              }}
+            >
+              <img
+                loading="lazy"
+                width="38"
+                height="38"
+                src={src}
+                alt={lang === 'uz' ? label : emoji}
+              />
+            </button>
+          );
+        })}
+      </div>
+    </details>
+  );
+}
+
 function Editor({
   target,
   close,
@@ -326,6 +388,12 @@ function Editor({
                 </figcaption>
               </figure>
             </div>
+            {target.o.startsWith('/legacy/fayllar/emoji/') && (
+              <LoginStickerPicker
+                path={target.o}
+                pick={(blob) => setFile({ blob, url: URL.createObjectURL(blob) })}
+              />
+            )}
             <label className="se-file">
               <ImageUp size={16} />
               {L('Yangi rasm tanlash', 'Choose a new picture', 'Выбрать новую картинку')}

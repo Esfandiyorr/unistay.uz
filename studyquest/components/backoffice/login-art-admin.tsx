@@ -4,6 +4,16 @@ import { CalendarClock, Check, Eye, ImagePlus, Pencil, Repeat, Trash2, Upload } 
 import { useApp } from '../provider';
 import { Button } from '../ui/button';
 import { resetLoginScene } from '../login-scene';
+import { LoginPreview } from '../login-preview';
+import { openSiteImageEditor, SitePicture } from '../site-content';
+import {
+  loginDesigns,
+  loginStickers,
+  stickerPath,
+  stickerLabels,
+  loginArt,
+  type LoginDesign,
+} from '@/lib/login-design';
 import { useL } from './common';
 import { fit, Modal } from './illustration-admin';
 import type { LoginLayout, LoginMode, LoginPicture } from '@/lib/login-art';
@@ -11,6 +21,7 @@ import type { LoginLayout, LoginMode, LoginPicture } from '@/lib/login-art';
 /* 🔑 «Kirish oynasi rasmi»: administrator bir nechta rasm qo'yadi, bittasini tanlaydi yoki rasmlar o'zi navbat bilan
    almashadi (har kuni, hafta, oy). Hamma tekshiruv serverda (lib/server/login-art.ts). */
 type View = {
+  design: LoginDesign | null;
   mode: LoginMode;
   shown: string;
   next: number;
@@ -28,7 +39,7 @@ const day = (t: number) =>
   }).format(t);
 
 export function LoginArtAdmin() {
-  const { request, toast } = useApp();
+  const { request, toast, standalone } = useApp();
   const L = useL();
   const [view, setView] = useState<View | null>(null);
   const [failed, setFailed] = useState('');
@@ -110,6 +121,18 @@ export function LoginArtAdmin() {
   const inTurn = view.pictures.filter((x) => x.rotate).length;
   return (
     <section className="bo-card lar-admin" aria-labelledby="lar-h">
+      {standalone && (
+        <LoginLibrary
+          current={view.design}
+          busy={busy}
+          apply={(design) =>
+            post(
+              { op: 'design', design },
+              L('Dizayn saqlandi.', 'Design saved.', 'Дизайн сохранён.'),
+            )
+          }
+        />
+      )}
       <h3 id="lar-h">{L('Kirish oynasi rasmi', 'Sign-in page picture', 'Картинка окна входа')}</h3>
       <p className="bo-hint">
         {L(
@@ -179,7 +202,9 @@ export function LoginArtAdmin() {
                 {view.shown === x.id && (
                   <span className="ill-badge is-active">
                     <Check size={12} aria-hidden="true" />{' '}
-                    {L('Hozir ko‘rinmoqda', 'Showing now', 'Сейчас на сайте')}
+                    {view.design
+                      ? L('Asl ko‘rinishda', 'Original layout', 'Исходный вид')
+                      : L('Hozir ko‘rinmoqda', 'Showing now', 'Сейчас на сайте')}
                   </span>
                 )}
                 <span className="ill-badge">
@@ -516,5 +541,114 @@ function Frames({
         </figure>
       ))}
     </div>
+  );
+}
+
+function LoginLibrary({
+  current,
+  busy,
+  apply,
+}: {
+  current: LoginDesign | null;
+  busy: boolean;
+  apply: (design: LoginDesign | null) => Promise<boolean>;
+}) {
+  const L = useL();
+  const [preview, setPreview] = useState<LoginDesign | null>(null);
+  const [editing, setEditing] = useState<LoginDesign | null>(null);
+  return (
+    <section className="ld-library" data-se-ui aria-labelledby="ld-title">
+      <h3 id="ld-title">{L('Kirish dizaynlari', 'Sign-in designs', 'Дизайны входа')}</h3>
+      <div className="ld-current">
+        <span>
+          {L('Faol dizayn', 'Active design', 'Текущий дизайн')} ·{' '}
+          <b>
+            {current ? L(...loginDesigns[current]) : L('Asl ko‘rinish', 'Original', 'Исходный')}
+          </b>
+        </span>
+        {current && (
+          <Button variant="outline" disabled={busy} onClick={() => void apply(null)}>
+            {L('Asl ko‘rinishga qaytish', 'Restore original', 'Вернуть исходный вид')}
+          </Button>
+        )}
+      </div>
+      <p className="bo-hint">
+        {L(
+          'Quyidagi fon rasmlari va ularning navbati asl ko‘rinish uchun saqlanadi.',
+          'The original layout keeps its background pictures and rotation settings.',
+          'В исходном виде сохраняются фоновые изображения и порядок их смены.',
+        )}
+      </p>
+      <div className="ld-grid">
+        {(Object.keys(loginDesigns) as LoginDesign[]).map((id) => {
+          const name = L(...loginDesigns[id]);
+          const active = current === id;
+          const files = [
+            { src: loginArt(id), label: L('Asosiy rasm', 'Main picture', 'Иллюстрация') },
+            ...loginStickers[id].map((icon) => ({
+              src: stickerPath(id, icon),
+              label: L(...stickerLabels[icon]),
+            })),
+          ];
+          return (
+            <article key={id} data-login-design={id} className={active ? 'is-on' : ''}>
+              <img
+                className="ld-cover"
+                width="480"
+                height="300"
+                alt=""
+                loading="lazy"
+                src={'/legacy/fayllar/auth-covers/' + id + '.webp'}
+              />
+              <h4>
+                {name}{' '}
+                {active && (
+                  <span className="ill-badge is-active">
+                    <Check size={14} />
+                    {L('Tanlangan', 'Selected', 'Выбран')}
+                  </span>
+                )}
+              </h4>
+              <div className="ld-actions">
+                <Button variant="outline" onClick={() => setPreview(id)}>
+                  {L('Ko‘rib chiqish', 'Preview', 'Просмотр')}
+                </Button>
+                <Button disabled={busy || active} onClick={() => void apply(id)}>
+                  {L('Qo‘llash', 'Apply', 'Применить')}
+                </Button>
+              </div>
+              <button
+                className="ld-edit"
+                type="button"
+                aria-expanded={editing === id}
+                onClick={() => setEditing(editing === id ? null : id)}
+              >
+                <Pencil size={15} />
+                {files.length > 1
+                  ? L('Rasm va emojilar', 'Picture and stickers', 'Картинка и стикеры')
+                  : L('Rasmni almashtirish', 'Change picture', 'Заменить картинку')}
+              </button>
+              {editing === id && (
+                <div className="ld-images">
+                  {files.map(({ src, label }) => (
+                    <button
+                      key={src}
+                      type="button"
+                      onClick={() =>
+                        openSiteImageEditor(src, { label: name + ' · ' + label, shown: src })
+                      }
+                    >
+                      <SitePicture imageKey={src} original={src} />
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </article>
+          );
+        })}
+      </div>
+      {preview && <LoginPreview design={preview} close={() => setPreview(null)} />}
+    </section>
   );
 }

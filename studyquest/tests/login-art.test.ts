@@ -22,6 +22,13 @@ import {
 } from '../lib/server/login-art';
 import { readMedia } from '../lib/server/illustrations';
 import { resetSiteMemory } from '../lib/server/site-content';
+import {
+  loginArt,
+  loginStickers,
+  loginDesigns,
+  stickerPath,
+  type LoginDesign,
+} from '../lib/login-design';
 import { WORDMARK, WORDMARK_DARK } from '../lib/wordmark';
 
 /* 🔑 Kirish oynasi rasmlari: tanlash, navbat (kun, hafta, oy — Toshkent), yuklash, ruxsat. Rasmlar — sinov uchun
@@ -194,5 +201,36 @@ describe('administrator', () => {
     await expect(
       manageLoginArt(admin, { op: 'rotate', id: 'xona', on: false }, t),
     ).rejects.toMatchObject({ status: 400 });
+  });
+});
+
+describe('kirish dizaynlari', () => {
+  it('faqat administrator tanlaydi, asl fon va almashish tartibi saqlanadi', async () => {
+    const now = at('2026-12-28T08:00:00');
+    const before = await manageLoginArt(admin, { op: 'mode', mode: 'week' }, now);
+    const design = (value: unknown) => ({ op: 'design', design: value });
+    for (const role of ['teacher', 'student', 'moderator', 'assistant'])
+      await expect(manageLoginArt(who(role), design('voxel'))).rejects.toMatchObject({
+        status: 403,
+      });
+    expect((await loginScene(now)).design).toBeUndefined();
+    for (const id of Object.keys(loginDesigns) as LoginDesign[]) {
+      const view = await manageLoginArt(admin, design(id), now);
+      expect(view).toMatchObject({ design: id, shown: before.shown, mode: 'week' });
+      const scene = await loginScene(now);
+      expect(isScene(scene)).toBe(true);
+      expect(scene.design).toBe(id);
+      expect(existsSync(pub(loginArt(id)))).toBe(true);
+      for (const icon of loginStickers[id])
+        expect(existsSync(pub(stickerPath(id, icon)))).toBe(true);
+      const cover = await sharp(pub('/legacy/fayllar/auth-covers/' + id + '.webp')).metadata();
+      expect([cover.width, cover.height]).toEqual([480, 300]);
+    }
+    for (const bad of ['unknown', '__proto__', '/not-a-design', 42]) {
+      expect(isScene({ ...DEFAULT_SCENE, design: bad })).toBe(false);
+      await expect(manageLoginArt(admin, design(bad))).rejects.toThrow();
+    }
+    expect((await loginScene(now)).design).toBe('campus');
+    expect(await manageLoginArt(admin, design(null), now)).toEqual(before);
   });
 });

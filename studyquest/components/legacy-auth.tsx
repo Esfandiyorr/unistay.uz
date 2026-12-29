@@ -20,6 +20,8 @@ import { firebaseAuth, isNetworkError, networkMessage } from '@/lib/firebase-cli
 import { roleLabel } from '@/lib/i18n';
 import { tr } from '@/lib/points';
 import type { Lang } from '@/lib/types';
+import { isLoginDesign, type LoginDesign } from '@/lib/login-design';
+import { DesignPage, LoginSticker } from './login-design';
 import { LoginBody } from './login-body';
 import { useApp } from './provider';
 import { GLINK_OPEN } from './auth-panel';
@@ -59,7 +61,13 @@ const GROUPS: string[] = (catalog as { groups?: string[] }).groups || [];
 const groupOk = (g: string) => /^[\p{L}\p{N}][\p{L}\p{N} ._/-]{1,39}$/u.test(g.trim());
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-export function LegacyAuthPanel({ onClose }: { onClose?: () => void }) {
+export function LegacyAuthPanel({
+  onClose,
+  preview,
+}: {
+  onClose?: () => void;
+  preview?: LoginDesign;
+}) {
   const {
     data,
     lang,
@@ -75,7 +83,19 @@ export function LegacyAuthPanel({ onClose }: { onClose?: () => void }) {
   } = useApp();
   const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
     tr(lang, uz, en, ru, key, vars);
-  const demo = data?.mode === 'demo';
+  const demo = !preview && data?.mode === 'demo';
+  const [design, setDesign] = useState<LoginDesign | undefined>(preview);
+  useEffect(() => {
+    if (preview || data?.adminOnly) return;
+    const controller = new AbortController();
+    fetch('/api/platform?view=loginDesign', { cache: 'no-store', signal: controller.signal })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((v) => {
+        if (!controller.signal.aborted && isLoginDesign(v?.login)) setDesign(v.login);
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, [preview, data?.adminOnly]);
   const legacy = useLegacyAuth();
   const [step, go] = useState<Step>('login'),
     /** «Yo'q, talaba emasman» — adashib bosilmasin: avval tasdiqlash so'raladi */
@@ -98,19 +118,20 @@ export function LegacyAuthPanel({ onClose }: { onClose?: () => void }) {
   /** kirish boshlangandagi xato hisoblagichi: undan keyin server rad etsa — sababi darhol ko'rsatiladi */
   const enterSeq = useRef<number | null>(null);
   useEffect(() => {
-    window.scrollTo(0, 0);
+    if (!preview) window.scrollTo(0, 0);
     setError('');
-  }, [step]);
+  }, [step, preview]);
   useEffect(
     () => () => {
       if (entering.current) clearTimeout(entering.current);
-      holdLogin(false);
+      if (!preview) holdLogin(false);
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [],
   );
   // 🔗 Profil sahifasidan kelindi: Google bilan kirgan talaba eski profilini ulaydi
   useEffect(() => {
+    if (preview) return;
     let open = false;
     try {
       open = sessionStorage.getItem(GLINK_OPEN) === '1';
@@ -519,7 +540,7 @@ export function LegacyAuthPanel({ onClose }: { onClose?: () => void }) {
     }
   }
 
-  if (data?.adminOnly)
+  if (!preview && data?.adminOnly)
     return (
       <main className="maintenance-page">
         <section className="panel maintenance-card">
@@ -576,7 +597,7 @@ export function LegacyAuthPanel({ onClose }: { onClose?: () => void }) {
   if (step === 'login')
     body = (
       <>
-        <form className="la-form" onSubmit={login} noValidate>
+        <form className="la-form" onSubmit={preview ? (e) => e.preventDefault() : login} noValidate>
           <div className="la-fields">
             <label className="la-sr" htmlFor="la-full">
               {L('Ism familiya', 'Full name', 'Имя фамилия', 'login.full-name.label')}
@@ -835,7 +856,9 @@ export function LegacyAuthPanel({ onClose }: { onClose?: () => void }) {
         ) : (
           <div className="la-answers">
             <button type="button" className="la-answer" onClick={() => go('group')}>
-              <span aria-hidden="true">🎓</span>
+              <span aria-hidden="true">
+                <LoginSticker design={design ?? 'workspace'} icon="graduate" fallback="🎓" />
+              </span>
               <b>
                 {L(
                   'Ha, guruhim bor',
@@ -859,7 +882,9 @@ export function LegacyAuthPanel({ onClose }: { onClose?: () => void }) {
               disabled={!!busy}
               onClick={() => setIndepAsk(true)}
             >
-              <span aria-hidden="true">🌍</span>
+              <span aria-hidden="true">
+                <LoginSticker design={design ?? 'workspace'} icon="globe" fallback="🌍" />
+              </span>
               <b>
                 {L(
                   'Yo‘q, guruhim yo‘q',
@@ -1075,7 +1100,7 @@ export function LegacyAuthPanel({ onClose }: { onClose?: () => void }) {
     body = (
       <section className="la-card la-pending" aria-labelledby="la-h" role="status">
         <span className="la-big" aria-hidden="true">
-          ⏳
+          <LoginSticker design={design ?? 'workspace'} icon="time" fallback="⏳" />
         </span>
         <h2 id="la-h">
           {pending.fresh
@@ -1174,6 +1199,25 @@ export function LegacyAuthPanel({ onClose }: { onClose?: () => void }) {
       </section>
     );
 
+  if (design)
+    return (
+      <>
+        <DesignPage design={design} step={step} preview={!!preview} onClose={onClose}>
+          {body}
+          {step === 'login' && (
+            <button type="button" className="la-link" onClick={() => go('help')}>
+              {L(
+                'Kirishda yordam',
+                'Help with signing in',
+                'Помощь со входом',
+                'login.help-with-signing-in.aria',
+              )}
+            </button>
+          )}
+        </DesignPage>
+        {!demo && !preview && legacy.frame}
+      </>
+    );
   return (
     <main className={'la-page la-step-' + step}>
       {/* ✨ orqa fondagi yumshoq nurlar va suzib yuruvchi belgilar (faqat bezak) */}

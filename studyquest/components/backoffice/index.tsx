@@ -510,9 +510,9 @@ export function BackOffice({
     loginArt: {
       art: 'sparkles',
       short: L(
-        'Rasmni tanlash va almashtirib turish',
-        'Choose and rotate the picture',
-        'Выбор и смена картинки',
+        'Dizayn, fon rasmlari va emojilar',
+        'Designs, backgrounds and stickers',
+        'Дизайн, фоны и стикеры',
       ),
     },
     news: {

@@ -27,6 +27,7 @@ import { adminChatPath } from './nav';
 import { readsInbox } from '@/lib/admin/duties';
 import { StudentsHub } from './students-hub';
 import { PlatformSettings } from './platform-settings';
+import { LoginPreviews } from './login-preview';
 import { NativeSurface } from './native-surface';
 import { TopicAccessPanel } from './topic-access';
 import { BackOffice } from './backoffice';
@@ -531,7 +532,7 @@ export function Staff({
         <BackOffice initialSection={boStart} key={boRevision} openTab={setTab} />
       )}
       {tab === 'legacy' && (
-        <section className="panel">
+        <LoginPreviews>
           <NativeSurface
             className="native-workspace"
             title={L(
@@ -541,7 +542,7 @@ export function Staff({
             )}
             src="/legacy/index.html?sqEmbed=teacher"
           />
-        </section>
+        </LoginPreviews>
       )}
       {tab === 'overview' && reportReady && (
         <>

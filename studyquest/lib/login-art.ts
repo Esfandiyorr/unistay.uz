@@ -1,3 +1,5 @@
+import { isLoginDesign, type LoginDesign } from './login-design';
+
 /* 🔑 Kirish oynasining rasmi (asl dizayn). Administrator bir nechta rasm qo'yadi va qaysi biri ko'rinishini tanlaydi
    yoki rasmlar o'zi navbat bilan almashadi (har kuni, hafta yoki oy — Toshkent vaqti bilan). Tayyor rasmlar kodda,
    yuklanganlari serverda (lib/server/login-art.ts). Bu fayl brauzerda ham ishlaydi. */
@@ -7,6 +9,7 @@ export type LoginMode = (typeof LOGIN_MODES)[number];
 export const LOGIN_LAYOUTS = ['full', 'side'] as const;
 export type LoginLayout = (typeof LOGIN_LAYOUTS)[number];
 export type LoginScene = {
+  design?: LoginDesign;
   id: string;
   src: string;
   small?: string;
@@ -101,6 +104,7 @@ export function isScene(v: unknown): v is LoginScene {
     !!x &&
     typeof x === 'object' &&
     typeof x.id === 'string' &&
+    (x.design === undefined || isLoginDesign(x.design)) &&
     local(x.src) &&
     (x.small === undefined || local(x.small)) &&
     x.w > 0 &&

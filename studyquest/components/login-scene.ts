@@ -32,7 +32,7 @@ async function load() {
     if (isScene(kept)) show(kept);
   } catch {}
   const late = setTimeout(() => scene || show(DEFAULT_SCENE), WAIT_MS);
-  const v = await fetch('/api/site/login-art', { cache: 'no-cache' })
+  const v = await fetch('/api/site/login-art', { cache: 'no-store' })
     .then((r) => (r.ok ? r.json() : null))
     .catch(() => null);
   clearTimeout(late);
@@ -53,12 +53,12 @@ export function resetLoginScene() {
   scene = null;
   asked = false;
 }
-export function useLoginScene() {
+export function useLoginScene(preview = false) {
   useEffect(() => {
-    if (asked) return;
+    if (preview || asked) return;
     asked = true;
     void load();
-  }, []);
+  }, [preview]);
   return useSyncExternalStore(
     subscribe,
     () => scene,

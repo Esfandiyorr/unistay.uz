@@ -10,7 +10,7 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 /* 🔑 Kirish oynasi rasmi (lib/server/login-art.ts). GET — hozir ko'rinadigan rasm (hammaga, kirishdan oldin);
-   GET ?royxat=1, POST {op: mode | show | rotate | update | delete} va PUT (multipart: file, name, layout) —
+   GET ?royxat=1, POST {op: design | mode | show | rotate | update | delete} va PUT (multipart: file, name, layout) —
    faqat administrator. */
 const noStore = { 'Cache-Control': 'private, no-store', Vary: 'Cookie, Authorization' };
 
@@ -19,7 +19,7 @@ export async function GET(req: NextRequest) {
     if (req.nextUrl.searchParams.has('royxat'))
       return NextResponse.json(await loginArtAdmin(await staffActor(req)), { headers: noStore });
     return NextResponse.json(await loginScene(), {
-      headers: { 'Cache-Control': 'public, max-age=0, s-maxage=30, stale-while-revalidate=600' },
+      headers: noStore,
     });
   } catch (e) {
     return failure(e, req);

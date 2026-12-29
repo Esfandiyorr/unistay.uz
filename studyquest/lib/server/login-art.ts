@@ -2,6 +2,7 @@ import 'server-only';
 import crypto from 'node:crypto';
 import sharp from 'sharp';
 import { z } from 'zod';
+import { isLoginDesign, type LoginDesign } from '../login-design';
 import type { Actor } from '../types';
 import {
   BUILTIN_SCENES,
@@ -42,6 +43,7 @@ type Item = {
   by: string;
 };
 type Stored = {
+  design?: LoginDesign;
   mode?: LoginMode;
   current?: string;
   skip?: Record<string, true | null>;
@@ -83,17 +85,29 @@ function read(s: Stored | null) {
 
 /** Hamma uchun: hozir ko'rinadigan rasm (nomi va kim qo'ygani berilmaydi). */
 export async function loginScene(now = Date.now()): Promise<LoginScene> {
-  const { pictures, mode, current } = read(await siteGet<Stored>(PATH));
+  const saved = await siteGet<Stored>(PATH);
+  const { pictures, mode, current } = read(saved);
   const { id, src, small, smallW, w, h, layout, wall, calm } = pickScene(
     pictures,
     mode,
     current,
     now,
   );
-  return { id, src, ...(small ? { small, smallW } : {}), w, h, layout, wall, calm };
+  return {
+    ...(isLoginDesign(saved?.design) ? { design: saved.design } : {}),
+    id,
+    src,
+    ...(small ? { small, smallW } : {}),
+    w,
+    h,
+    layout,
+    wall,
+    calm,
+  };
 }
 
 export type LoginArtView = {
+  design: LoginDesign | null;
   mode: LoginMode;
   /** hozir ko'rinayotgan rasm */
   shown: string;
@@ -105,6 +119,7 @@ export type LoginArtView = {
 const view = (s: Stored | null, now: number): LoginArtView => {
   const { pictures, mode, current } = read(s);
   return {
+    design: isLoginDesign(s?.design) ? s.design : null,
     mode,
     shown: pickScene(pictures, mode, current, now).id,
     next: mode === 'fixed' || pictures.filter((x) => x.rotate).length < 2 ? 0 : nextTurn(mode, now),
@@ -204,6 +219,9 @@ export async function addLoginPicture(a: Actor, raw: unknown, bytes: Buffer, now
 
 const id = z.string().regex(/^[a-z0-9_-]{2,60}$/i);
 const opInput = z.discriminatedUnion('op', [
+  z
+    .object({ op: z.literal('design'), design: z.custom<LoginDesign>(isLoginDesign).nullable() })
+    .strict(),
   z.object({ op: z.literal('mode'), mode: z.enum(LOGIN_MODES) }).strict(),
   z.object({ op: z.literal('show'), id }).strict(),
   z.object({ op: z.literal('rotate'), id, on: z.boolean() }).strict(),
@@ -226,6 +244,12 @@ export async function manageLoginArt(a: Actor, raw: unknown, now = Date.now()) {
     gone = [];
     const now_ = read(cur);
     const next: Stored = { ...(cur || {}) };
+    // Keep the administrator's existing background and rotation when switching layouts.
+    if (p.op === 'design') {
+      if (p.design === null) delete next.design;
+      else next.design = p.design;
+      return next;
+    }
     if (p.op === 'mode') {
       // navbatdan qo'lda tanlashga qaytganda hozir ko'rinib turgan rasm qoladi
       if (p.mode === 'fixed' && now_.mode !== 'fixed')

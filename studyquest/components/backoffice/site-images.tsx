@@ -1,6 +1,15 @@
 'use client';
 
 import { useState } from 'react';
+import {
+  loginArt,
+  loginDesigns,
+  loginStickers,
+  stepStickers,
+  stickerLabels,
+  stickerPath,
+  type LoginDesign,
+} from '@/lib/login-design';
 import { visualPath } from '@/lib/site-visuals';
 import { PRODUCTS, SERVICE_KINDS, type Tri } from '@/lib/services';
 import { LIBRARY_KIND } from '@/lib/library';
@@ -36,7 +45,7 @@ const home: [string, string, Tri][] = [
 
 /** Saytdagi almashtiriladigan rasmlar guruhlari — bu yerda ham, «Dizayn va kontent» studiyasida ham shu ro'yxat. */
 export function useImageGroups() {
-  const { data, lang } = useApp();
+  const { data, lang, standalone } = useApp();
   const L = useL();
   const groups: { name: string; items: Visual[] }[] = [
     {
@@ -54,6 +63,23 @@ export function useImageGroups() {
         },
       ],
     },
+    ...(Object.keys(loginDesigns) as LoginDesign[]).map((design) => {
+      const name = tr(lang, ...loginDesigns[design]);
+      const icons = loginStickers[design];
+      return {
+        name: L('Kirish', 'Sign in', 'Вход') + ' · ' + name,
+        items: [
+          {
+            key: loginArt(design),
+            label: name + ' · ' + L('Asosiy rasm', 'Main picture', 'Иллюстрация'),
+          },
+          ...(icons.length ? [...icons, ...(standalone ? [] : stepStickers)] : []).map((icon) => ({
+            key: stickerPath(design, icon),
+            label: name + ' · ' + tr(lang, ...stickerLabels[icon]),
+          })),
+        ],
+      };
+    }),
     {
       name: L('Sayt logotiplari', 'Site logos', 'Логотипы сайта'),
       items: [
