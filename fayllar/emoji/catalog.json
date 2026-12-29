@@ -1,0 +1,466 @@
+{
+  "themes": {
+    "voxel": "Biznes kubiklari",
+    "notebook": "G‘oyalar daftari",
+    "comic": "Startap komiksi",
+    "campus": "Tungi kampus"
+  },
+  "groups": {
+    "reactions": "Hislar va reaksiyalar",
+    "home": "Sayt bo‘limlari",
+    "business": "Tadbirkorlik",
+    "extra": "Moliya va ta’lim"
+  },
+  "icons": [
+    {
+      "id": "smile",
+      "emoji": "😄",
+      "label": "Quvonch",
+      "group": "reactions"
+    },
+    {
+      "id": "laugh",
+      "emoji": "😂",
+      "label": "Kulgi",
+      "group": "reactions"
+    },
+    {
+      "id": "love",
+      "emoji": "😍",
+      "label": "Yoqdi",
+      "group": "reactions"
+    },
+    {
+      "id": "cool",
+      "emoji": "😎",
+      "label": "Zo‘r",
+      "group": "reactions"
+    },
+    {
+      "id": "think",
+      "emoji": "🤔",
+      "label": "O‘ylanayapman",
+      "group": "reactions"
+    },
+    {
+      "id": "surprise",
+      "emoji": "😮",
+      "label": "Hayrat",
+      "group": "reactions"
+    },
+    {
+      "id": "sad",
+      "emoji": "😢",
+      "label": "Xafalik",
+      "group": "reactions"
+    },
+    {
+      "id": "angry",
+      "emoji": "😡",
+      "label": "G‘azab",
+      "group": "reactions"
+    },
+    {
+      "id": "like",
+      "emoji": "👍",
+      "label": "Ma’qul",
+      "group": "reactions"
+    },
+    {
+      "id": "clap",
+      "emoji": "👏",
+      "label": "Olqish",
+      "group": "reactions"
+    },
+    {
+      "id": "heart",
+      "emoji": "❤️",
+      "label": "Yurak",
+      "group": "reactions"
+    },
+    {
+      "id": "fire",
+      "emoji": "🔥",
+      "label": "Olov",
+      "group": "reactions"
+    },
+    {
+      "id": "party",
+      "emoji": "🎉",
+      "label": "Tabrik",
+      "group": "reactions"
+    },
+    {
+      "id": "star",
+      "emoji": "⭐",
+      "label": "Yulduz",
+      "group": "reactions"
+    },
+    {
+      "id": "check",
+      "emoji": "✅",
+      "label": "To‘g‘ri",
+      "group": "reactions"
+    },
+    {
+      "id": "cross",
+      "emoji": "❌",
+      "label": "Noto‘g‘ri",
+      "group": "reactions"
+    },
+    {
+      "id": "courses",
+      "emoji": "📚",
+      "label": "Kurslar",
+      "group": "home"
+    },
+    {
+      "id": "services",
+      "emoji": "💼",
+      "label": "Xizmatlar",
+      "group": "home"
+    },
+    {
+      "id": "library",
+      "emoji": "📖",
+      "label": "Kutubxona",
+      "group": "home"
+    },
+    {
+      "id": "arena",
+      "emoji": "🎮",
+      "label": "O‘yin maydoni",
+      "group": "home"
+    },
+    {
+      "id": "points",
+      "emoji": "🏅",
+      "label": "Umumiy ball",
+      "group": "home"
+    },
+    {
+      "id": "reading",
+      "emoji": "📘",
+      "label": "O‘qilgan mavzular",
+      "group": "home"
+    },
+    {
+      "id": "time",
+      "emoji": "⏱️",
+      "label": "O‘qish vaqti",
+      "group": "home"
+    },
+    {
+      "id": "scoring",
+      "emoji": "🎯",
+      "label": "Maqsad",
+      "group": "home"
+    },
+    {
+      "id": "topics",
+      "emoji": "📑",
+      "label": "Mavzular",
+      "group": "home"
+    },
+    {
+      "id": "test",
+      "emoji": "🧪",
+      "label": "Testlar",
+      "group": "home"
+    },
+    {
+      "id": "trophy",
+      "emoji": "🏆",
+      "label": "Reyting",
+      "group": "home"
+    },
+    {
+      "id": "chat",
+      "emoji": "💬",
+      "label": "Chat",
+      "group": "home"
+    },
+    {
+      "id": "home",
+      "emoji": "🏠",
+      "label": "Bosh sahifa",
+      "group": "home"
+    },
+    {
+      "id": "profile",
+      "emoji": "👤",
+      "label": "Profil",
+      "group": "home"
+    },
+    {
+      "id": "lock",
+      "emoji": "🔒",
+      "label": "Parol",
+      "group": "home"
+    },
+    {
+      "id": "bell",
+      "emoji": "🔔",
+      "label": "Bildirishnoma",
+      "group": "home"
+    },
+    {
+      "id": "idea",
+      "emoji": "💡",
+      "label": "G‘oya",
+      "group": "business"
+    },
+    {
+      "id": "rocket",
+      "emoji": "🚀",
+      "label": "Startap",
+      "group": "business"
+    },
+    {
+      "id": "money",
+      "emoji": "💰",
+      "label": "Sarmoya",
+      "group": "business"
+    },
+    {
+      "id": "document",
+      "emoji": "📜",
+      "label": "Hujjat",
+      "group": "business"
+    },
+    {
+      "id": "receipt",
+      "emoji": "🧾",
+      "label": "Chek",
+      "group": "business"
+    },
+    {
+      "id": "calculator",
+      "emoji": "🧮",
+      "label": "Hisob-kitob",
+      "group": "business"
+    },
+    {
+      "id": "puzzle",
+      "emoji": "🧩",
+      "label": "Biznes modeli",
+      "group": "business"
+    },
+    {
+      "id": "chart",
+      "emoji": "📊",
+      "label": "Tahlil",
+      "group": "business"
+    },
+    {
+      "id": "handshake",
+      "emoji": "🤝",
+      "label": "Hamkorlik",
+      "group": "business"
+    },
+    {
+      "id": "megaphone",
+      "emoji": "📣",
+      "label": "Reklama",
+      "group": "business"
+    },
+    {
+      "id": "truck",
+      "emoji": "🚚",
+      "label": "Yetkazish",
+      "group": "business"
+    },
+    {
+      "id": "mic",
+      "emoji": "🎤",
+      "label": "Taqdimot",
+      "group": "business"
+    },
+    {
+      "id": "cart",
+      "emoji": "🛒",
+      "label": "Savdo",
+      "group": "business"
+    },
+    {
+      "id": "tag",
+      "emoji": "🏷️",
+      "label": "Narx",
+      "group": "business"
+    },
+    {
+      "id": "cash",
+      "emoji": "💵",
+      "label": "Naqd pul",
+      "group": "business"
+    },
+    {
+      "id": "shop",
+      "emoji": "🏪",
+      "label": "Do‘kon",
+      "group": "business"
+    },
+    {
+      "id": "spend",
+      "emoji": "💸",
+      "label": "Xarajat",
+      "group": "extra"
+    },
+    {
+      "id": "bank",
+      "emoji": "🏦",
+      "label": "Bank",
+      "group": "extra"
+    },
+    {
+      "id": "growth",
+      "emoji": "📈",
+      "label": "O‘sish",
+      "group": "extra"
+    },
+    {
+      "id": "loss",
+      "emoji": "📉",
+      "label": "Pasayish",
+      "group": "extra"
+    },
+    {
+      "id": "map",
+      "emoji": "🗺️",
+      "label": "Xarita",
+      "group": "extra"
+    },
+    {
+      "id": "ship",
+      "emoji": "🚢",
+      "label": "Eksport",
+      "group": "extra"
+    },
+    {
+      "id": "team",
+      "emoji": "👥",
+      "label": "Jamoa",
+      "group": "extra"
+    },
+    {
+      "id": "shield",
+      "emoji": "🛡️",
+      "label": "Himoya",
+      "group": "extra"
+    },
+    {
+      "id": "help",
+      "emoji": "❓",
+      "label": "Yordam",
+      "group": "extra"
+    },
+    {
+      "id": "key",
+      "emoji": "🔑",
+      "label": "Kirish",
+      "group": "extra"
+    },
+    {
+      "id": "mail",
+      "emoji": "✉️",
+      "label": "Pochta",
+      "group": "extra"
+    },
+    {
+      "id": "globe",
+      "emoji": "🌍",
+      "label": "Til tanlash",
+      "group": "extra"
+    },
+    {
+      "id": "bag",
+      "emoji": "🎒",
+      "label": "Ryukzak",
+      "group": "extra"
+    },
+    {
+      "id": "graduate",
+      "emoji": "🎓",
+      "label": "Bitiruv",
+      "group": "extra"
+    },
+    {
+      "id": "headphones",
+      "emoji": "🎧",
+      "label": "Tinglash",
+      "group": "extra"
+    },
+    {
+      "id": "lamp",
+      "emoji": "💡",
+      "label": "Stol chirog‘i",
+      "group": "extra"
+    }
+  ],
+  "siteVisuals": {
+    "/visuals/home/courses": "courses",
+    "/visuals/home/services": "services",
+    "/visuals/home/library": "library",
+    "/visuals/home/arena": "arena",
+    "/visuals/home/points": "points",
+    "/visuals/home/reading": "reading",
+    "/visuals/home/time": "time",
+    "/visuals/home/scoring": "scoring",
+    "/visuals/home/chat": "chat",
+    "/visuals/home/guest-1": "topics",
+    "/visuals/home/guest-2": "test",
+    "/visuals/home/guest-3": "trophy",
+    "/visuals/home/guest-4": "arena",
+    "/visuals/courses/business-1": "rocket",
+    "/visuals/courses/business-2": "idea",
+    "/visuals/courses/business-3": "growth",
+    "/visuals/courses/business-4": "services",
+    "/visuals/topics/m1-1": "idea",
+    "/visuals/topics/m1-icon": "idea",
+    "/visuals/topics/m1-2": "rocket",
+    "/visuals/topics/m2-1": "team",
+    "/visuals/topics/m2-icon": "team",
+    "/visuals/topics/m2-2": "help",
+    "/visuals/topics/m3-1": "test",
+    "/visuals/topics/m3-icon": "test",
+    "/visuals/topics/m3-2": "money",
+    "/visuals/topics/m4-1": "document",
+    "/visuals/topics/m4-icon": "document",
+    "/visuals/topics/m4-2": "check",
+    "/visuals/topics/m5-1": "receipt",
+    "/visuals/topics/m5-icon": "receipt",
+    "/visuals/topics/m5-2": "calculator",
+    "/visuals/topics/m6-1": "puzzle",
+    "/visuals/topics/m6-icon": "puzzle",
+    "/visuals/topics/m6-2": "chart",
+    "/visuals/topics/m7-1": "handshake",
+    "/visuals/topics/m7-icon": "handshake",
+    "/visuals/topics/m7-2": "chat",
+    "/visuals/topics/m8-1": "megaphone",
+    "/visuals/topics/m8-icon": "megaphone",
+    "/visuals/topics/m8-2": "truck",
+    "/visuals/topics/m9-1": "mic",
+    "/visuals/topics/m9-icon": "mic",
+    "/visuals/topics/m9-2": "star",
+    "/visuals/topics/m10-1": "cart",
+    "/visuals/topics/m10-icon": "cart",
+    "/visuals/topics/m10-2": "handshake",
+    "/visuals/topics/m11-1": "tag",
+    "/visuals/topics/m11-icon": "tag",
+    "/visuals/topics/m11-2": "cash",
+    "/visuals/topics/m12-1": "spend",
+    "/visuals/topics/m12-icon": "spend",
+    "/visuals/topics/m12-2": "bank",
+    "/visuals/topics/m13-1": "growth",
+    "/visuals/topics/m13-icon": "growth",
+    "/visuals/topics/m13-2": "loss",
+    "/visuals/topics/m14-1": "map",
+    "/visuals/topics/m14-icon": "map",
+    "/visuals/topics/m14-2": "ship",
+    "/visuals/topics/m15-1": "team",
+    "/visuals/topics/m15-icon": "team",
+    "/visuals/topics/m15-2": "shield"
+  },
+  "format": "webp",
+  "size": 160
+}

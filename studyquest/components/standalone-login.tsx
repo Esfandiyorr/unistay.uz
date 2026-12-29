@@ -4,6 +4,9 @@ import { X, UserRound, LockKeyhole, ArrowRight } from 'lucide-react';
 import { invited } from './invite-link';
 import { tr } from '@/lib/points';
 import type { Lang } from '@/lib/types';
+import { DesignPage } from './login-design';
+import { useLoginScene } from './login-scene';
+import type { LoginDesign } from '@/lib/login-design';
 import { LoginBody, type LoginStep } from './login-body';
 import { useApp } from './provider';
 import type { Vars } from '@/lib/cms/runtime';
@@ -23,7 +26,9 @@ function Frame({
   onClose,
   children,
   step,
+  preview,
 }: {
+  preview?: LoginDesign;
   onClose?: () => void;
   children: ReactNode;
   step: LoginStep;
@@ -31,6 +36,14 @@ function Frame({
   const { lang, setLang } = useApp();
   const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
     tr(lang, uz, en, ru, key, vars);
+  const scene = useLoginScene(!!preview);
+  const design = preview ?? scene?.design;
+  if (design)
+    return (
+      <DesignPage design={design} step={step} preview={!!preview} onClose={onClose}>
+        {children}
+      </DesignPage>
+    );
   const close = () => (onClose ? onClose() : (location.hash = 'courses'));
   return (
     <main className="la-page la-step-login" data-auth="standalone">
@@ -90,7 +103,13 @@ function Frame({
 const message = (err: unknown, fallback: string) =>
   err instanceof Error && err.message ? err.message : fallback;
 
-export function StandaloneLogin({ onClose }: { onClose?: () => void }) {
+export function StandaloneLogin({
+  onClose,
+  preview,
+}: {
+  onClose?: () => void;
+  preview?: LoginDesign;
+}) {
   const { lang, data, passwordLogin, completeMfa, refresh } = useApp();
   const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
     tr(lang, uz, en, ru, key, vars);
@@ -555,8 +574,13 @@ export function StandaloneLogin({ onClose }: { onClose?: () => void }) {
       </Frame>
     );
   return (
-    <Frame onClose={onClose} step={step}>
-      <form className="la-form" onSubmit={submit} noValidate data-step="login">
+    <Frame onClose={onClose} step={step} preview={preview}>
+      <form
+        className="la-form"
+        onSubmit={preview ? (e) => e.preventDefault() : submit}
+        noValidate
+        data-step="login"
+      >
         <div className="la-fields">
           <label className="la-sr" htmlFor="us-login">
             {L('Login', 'Login', 'Логин', 'login.login.label')}

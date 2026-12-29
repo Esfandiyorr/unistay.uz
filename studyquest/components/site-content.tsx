@@ -456,7 +456,8 @@ export function SiteContentLayer() {
     let stop = false;
     const load = () => {
       const before = current;
-      return fetch('/api/site/content')
+      // Sahifa qayta ochilganda administrator almashtirgan rasm va belgilarni darhol tekshiramiz.
+      return fetch('/api/site/content', { cache: 'no-cache' })
         .then((r) => (r.ok ? r.json() : null))
         .then((c: SiteContent | null) => {
           if (

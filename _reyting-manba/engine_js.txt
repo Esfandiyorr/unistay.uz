@@ -1035,16 +1035,39 @@ function courseGate(next){
   });
 }
 /* Login design library: public selection, teacher-authenticated writes to meta/design. */
-var AUTH_DESIGNS=[{id:"workspace",uz:"Raqamli ta’lim",en:"Digital learning",image:"fayllar/auth-workspace-poster.webp?v=0f9dbb5fda"},
-  {id:"rocket",uz:"Biznes start",en:"Business startup",image:"fayllar/auth-rocket-preview.webp"}];
+var AUTH_DESIGNS=[
+  {id:"workspace",uz:"Raqamli ta’lim",en:"Digital learning"},
+  {id:"rocket",uz:"Biznes start",en:"Business startup"},
+  {id:"voxel",uz:"Biznes kubiklari",en:"Business blocks",title:["Bilimingni qadamma-qadam qur","Build your knowledge step by step"],sub:["Kursni tanla, mashq qil va natijangni kuzat.","Choose a course, practise and track your progress."],icons:["courses","idea","star"]},
+  {id:"notebook",uz:"G‘oyalar daftari",en:"Idea notebook",title:["G‘oyani yoz. Sinab ko‘r.","Write it down. Try it out."],sub:["Darslardan ilhom ol, testlarda bilimingni tekshir.","Get inspired by lessons and test your knowledge."],icons:["courses","library","test","arena","chat"]},
+  {id:"comic",uz:"Startap komiksi",en:"Startup comic",title:["G‘oyadan ilk mahsulotgacha","From idea to first product"],sub:["O‘rganganlaringni o‘z loyihangda sinab ko‘r.","Try what you learn in your own project."],icons:["think"]},
+  {id:"campus",uz:"Tungi kampus",en:"Campus at night",title:["Bugun nimani o‘rganamiz?","What will we learn today?"],sub:["Unistay.uz bilan darslaringni davom ettir.","Continue learning with Unistay.uz."],icons:["courses","library","arena"]}
+];
 function authDesignKnown(id){ return AUTH_DESIGNS.some(function(d){ return d.id===id; }); }
 var AUTH_DESIGN=lget("terdu_login_design","workspace");
 if(!authDesignKnown(AUTH_DESIGN)) AUTH_DESIGN="workspace";
 function authDesignDecorate(g,id){
-  g.dataset.design=authDesignKnown(id)?id:"workspace";
-  var caption=g.querySelector(".rt-auth-visual>p");
-  if(caption) caption.textContent=id==="rocket"?T("Tadbirkorlik asoslari","Entrepreneurship fundamentals"):T("Bilimdan biznes sari.","From learning to building.");
-  var sub=g.querySelector(".rt-auth-subtitle"); if(sub) sub.textContent=T("TerDU o‘quv platformasi","TerDU learning platform");
+  var d=AUTH_DESIGNS.find(function(item){return item.id===id;})||AUTH_DESIGNS[0];
+  if(document.documentElement.classList.contains("sq-login")) return; // hidden credential bridge
+  g.dataset.design=d.id;
+  var caption=g.querySelector(".rt-auth-visual>p"),sub=g.querySelector(".rt-auth-subtitle");
+  caption.textContent=d.id==="rocket"?T(d.uz,d.en):T("Bilimdan biznes sari.","From learning to building.");
+  sub.textContent=T("Talabalar platformasi","Student platform");
+  var art=g.querySelector(".rt-auth-art"),lead=g.querySelector(".rt-auth-lead");
+  art.replaceChildren(); lead.replaceChildren();
+  g.classList.toggle("rt-illustrated",!!d.title);
+  if(d.title){
+    var heading=document.createElement("strong"),note=document.createElement("p"),image=new Image();
+    heading.textContent=T(d.title[0],d.title[1]);
+    note.textContent=T(d.sub[0],d.sub[1]);
+    lead.append(heading,note);
+    image.alt="";image.src="fayllar/auth-"+d.id+".webp";art.append(image);
+    var row=document.createElement("div");row.className="rt-auth-icons";
+    d.icons.forEach(function(key){
+      var img=new Image(38,38);img.alt="";img.src="fayllar/emoji/"+d.id+"/"+key+".webp";row.append(img);
+    });
+    (d.id==="comic"||d.id==="campus"?lead:art).append(row);
+  }
   if(g._motionSync) g._motionSync();
 }
 /* Decorative video loads only while the desktop workspace design is visible. */
@@ -1058,7 +1081,8 @@ function authMotionSetup(g){
     button.setAttribute("aria-label",playing?T("Animatsiyani to‘xtatish","Pause animation"):T("Animatsiyani davom ettirish","Play animation"));
   }
   function sync(){
-    var visible=g.dataset.design==="workspace"&&desktop.matches;
+    var visible=g.dataset.design==="workspace"&&desktop.matches&&!g.classList.contains("rt-phone");
+    if(visible&&!video.poster) video.poster=video.dataset.poster;
     button.hidden=!visible;
     if(!visible||document.hidden||paused||(reduced.matches&&!manual)) { video.pause(); label(); return; }
     if(!video.dataset.loaded){
@@ -1088,14 +1112,15 @@ function authDesignApply(id){
 }
 function authDesignLoad(cb){
   if(!cloudOn||!BASE){ if(cb) cb(); return; }
-  tmo(fetch(BASE+"/meta/design.json").then(function(r){ if(!r.ok) throw 0; return r.json(); }),3000)
-    .then(function(v){ authDesignApply(v&&v.login); }).catch(function(){}).then(function(){ if(cb) cb(); });
+  if(document.documentElement.classList.contains("sq-login")){ if(cb) cb(); return; }
+  tmo(fetch(BASE+"/meta/design.json",{cache:"no-store"}).then(function(r){ if(!r.ok) throw 0; return r.json(); }),3000)
+    .then(function(v){ authDesignApply(v&&v.login); designLibraryRender(); }).catch(function(){}).then(function(){ if(cb) cb(); });
 }
 function designLibraryRender(){
   var box=document.getElementById("rtDesignLibrary"); if(!box||!isTc) return;
   box.innerHTML='<h3>'+T("Dizayn kutubxonasi","Design library")+'</h3><p class="rt-note">'+T("Kirish oynasi uchun dizayn tanlang. Qo‘llangan dizayn talaba va mehmonlarga ko‘rinadi.","Choose the login design shown to students and visitors.")+'</p><div class="rt-design-grid">'+
     AUTH_DESIGNS.map(function(d){ var active=d.id===AUTH_DESIGN;
-      return '<article class="rt-design-card'+(active?' on':'')+'"><div class="rt-design-thumb rt-design-thumb-'+d.id+'" aria-hidden="true"><div class="rt-design-thumb-art"><img src="'+d.image+'" alt=""></div><div class="rt-design-thumb-form"><span class="terdu-logo"></span><i></i><i></i><i></i><b></b></div></div><div class="rt-design-card-body"><h4>'+esc(T(d.uz,d.en))+(active?' <span class="rt-design-active">'+T("Faol","Active")+'</span>':'')+'</h4><div class="rt-design-actions">'+
+      return '<article class="rt-design-card'+(active?' on':'')+'"><img class="rt-design-thumb" loading="lazy" width="480" height="300" src="fayllar/auth-covers/'+d.id+'.webp" alt=""><div class="rt-design-card-body"><h4>'+esc(T(d.uz,d.en))+(active?' <span class="rt-design-active">'+T("Tanlangan","Selected")+'</span>':'')+'</h4><div class="rt-design-actions">'+
       '<button type="button" class="btn rt-design-preview" data-design="'+d.id+'">'+T("Ko‘rib chiqish","Preview")+'</button><button type="button" class="btn accent rt-design-apply" data-design="'+d.id+'"'+(active?' disabled':'')+'>'+T("Qo‘llash","Apply")+'</button></div></div></article>';
     }).join("")+'</div><p class="rt-note" id="rtDesignStatus" role="status" aria-live="polite"></p>';
   box.querySelectorAll(".rt-design-preview").forEach(function(b){ b.onclick=function(){ gate({guest:true,mode:"log",preview:b.dataset.design}); }; });
@@ -1125,18 +1150,26 @@ function gate(opts){
   var oldG=document.getElementById("rtGate"); if(oldG) oldG.remove();
   var g=el('<div class="rt-gate rt-auth-page'+(guest?' rt-authg':'')+'" id="rtGate" role="dialog" aria-modal="true" aria-labelledby="rtAuthTitle"><div class="rt-box rt-auth-layout">'+
     (guest?'<button type="button" class="rt-gx" id="rtGateX" aria-label="'+T("Yopish","Close")+'">✕</button>':'')+
-    '<aside class="rt-auth-visual" aria-hidden="true"><video class="rt-auth-video" muted loop playsinline preload="none" poster="fayllar/auth-workspace-poster.webp?v=0f9dbb5fda" tabindex="-1"><source data-src="fayllar/auth-workspace.webm?v=9c741dba2d" type="video/webm"><source data-src="fayllar/auth-workspace.mp4?v=d2173ba67c" type="video/mp4"></video><div class="rt-auth-scenes">'+
-    '<img class="rt-auth-scene rt-auth-scene-login" src="fayllar/auth-laptop.svg" alt="" width="680" height="460">'+
-    '<img class="rt-auth-scene rt-auth-scene-register" src="fayllar/auth-desktop.svg" alt="" width="680" height="460">'+
-    '</div><p>'+T("Bilimdan biznes sari.","From learning to building.")+'</p><span class="rt-auth-subtitle"></span></aside><button type="button" class="rt-auth-motion" hidden>Ⅱ Pauza</button>'+
-    '<div class="rt-auth-main"><div class="rt-auth-brand"><span class="terdu-logo" role="img" aria-label="TerDU"></span><span>TerDU</span></div>'+
+    '<aside class="rt-auth-visual" aria-hidden="true"><video class="rt-auth-video" muted loop playsinline preload="none" data-poster="fayllar/auth-workspace-poster.webp?v=0f9dbb5fda" tabindex="-1"><source data-src="fayllar/auth-workspace.webm?v=9c741dba2d" type="video/webm"><source data-src="fayllar/auth-workspace.mp4?v=d2173ba67c" type="video/mp4"></video><div class="rt-auth-art"></div><p>'+T("Bilimdan biznes sari.","From learning to building.")+'</p><span class="rt-auth-subtitle"></span></aside><button type="button" class="rt-auth-motion" hidden>Ⅱ Pauza</button>'+
+    '<div class="rt-auth-main"><div class="rt-auth-brand"><img width="40" height="40" src="'+(location.pathname.indexOf("/legacy/")===0?"/unistay-logo.svg":"studyquest/public/unistay-logo.svg")+'" alt=""><span>Unistay.uz</span></div><div class="rt-auth-lead"></div>'+
     '<div class="rt-auth-content"><div id="rtGateBody"></div><div class="rt-gtabs" role="group" aria-label="'+T("Hisobga kirish usuli","Account access")+'">'+
     '<button type="button" class="rt-gt" data-m="log">'+T("Kirish","Log in")+'</button>'+
     '<button type="button" class="rt-gt" data-m="reg">'+T("Ro\'yxatdan o\'tish","Register")+'</button></div>'+
     (guest?'<div class="rt-gate-why rt-sr-only">'+esc((opts&&opts.why)||T("Hisobingizga kiring.","Log in to your account."))+'</div>':'')+
     '<button class="rt-tclink" id="rtGateTc">'+T("O\'qituvchi","Teacher")+'</button>'+
     '</div></div></div></div>');
-  if(preview) g.dataset.preview="true";
+  if(preview){
+    g.dataset.preview="true";
+    var sizes=el('<div class="rt-preview-sizes"><button type="button" aria-pressed="true">'+T("Kompyuter","Desktop")+'</button><button type="button" aria-pressed="false">'+T("Telefon","Phone")+'</button></div>');
+    g.prepend(sizes);
+    sizes.querySelectorAll("button").forEach(function(button,index){
+      button.onclick=function(){
+        g.classList.toggle("rt-phone",index===1);
+        sizes.querySelectorAll("button").forEach(function(x){ x.setAttribute("aria-pressed",String(x===button)); });
+        if(g._motionSync) g._motionSync();
+      };
+    });
+  }
   authDesignDecorate(g,preview?opts.preview:AUTH_DESIGN);
   document.body.appendChild(g);
   authMotionSetup(g);
@@ -3882,7 +3915,7 @@ function pushTcHtml(){
 }
 function pushTcRender(fresh){
   var box=document.getElementById("pushTc"); if(!box) return;
-  if(!PUSH.cfg||fresh){ pushCfg(function(){ pushTcRender(); },true); }
+  if(!PUSH.cfg||fresh){ pushCfg(function(cfg){ if(cfg) pushTcRender(); },true); }
   box.innerHTML=pushTcHtml(); pushTcBind(box);
 }
 function pushMsg(t,bad){ PUSH.msg=t; var m=document.getElementById("pushMsg"); if(m){ m.textContent=t; m.style.color=bad?"var(--red)":"var(--green)"; } if(t) toast(t); }

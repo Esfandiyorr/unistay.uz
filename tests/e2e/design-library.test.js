@@ -5,16 +5,26 @@ async function ready(p){await p.waitForFunction(()=>window.RT_ready);await sleep
  try{
   const a=await H.mk(b,null,{tc:true});await a.setViewportSize({width:1440,height:950});await a.goto(H.SITE+'/index.html');await ready(a);
   await a.evaluate(()=>RT.open('tc'));await a.locator('.rt-stab[data-p="design"]').click();await sleep(200);
-  ck('teacher has two design choices',await a.locator('.rt-design-card').count()===2);
+  const designs=['workspace','rocket','voxel','notebook','comic','campus'];
+  ck('teacher has six design choices',await a.locator('.rt-design-card').count()===designs.length);
+  await a.locator('.rt-design-thumb').evaluateAll(imgs=>Promise.all(imgs.map(img=>img.decode())));
+  ck('six small screenshots',await a.locator('.rt-design-thumb').evaluateAll(imgs=>imgs.length===6&&imgs.every(i=>i.naturalWidth===480)));
+  ck('one shared selection is marked',await a.locator('.rt-design-active').textContent()==='Tanlangan');
   await a.screenshot({path:'login-design-library.png'});
-  for(const id of ['workspace','rocket']){
+  for(const id of designs){
    await a.locator('.rt-design-preview[data-design="'+id+'"]').click();await sleep(650);
    ck(id+': preview has selected design',await a.locator('#rtGate').getAttribute('data-design')===id);
    ck(id+': preview cannot create or sign into accounts',await a.locator('#lgGo').isDisabled()&&await a.locator('#lgB').isDisabled());
-   const logo=await a.locator('.rt-auth-brand .terdu-logo').boundingBox(),title=await a.locator('#rtAuthTitle').boundingBox();
-   ck(id+': TerDU logo is above visible login title',logo&&title&&logo.y+logo.height<title.y&&await a.locator('#rtAuthTitle').isVisible());
-   if(id==='rocket') ck('rocket uses the approved artwork and a small seal',logo.width<=48&&await a.locator('.rt-auth-layout').evaluate(e=>getComputedStyle(e).backgroundImage.includes('auth-rocket-background.webp')));
+   const logo=await a.locator('.rt-auth-brand img').boundingBox(),title=await a.locator('#rtAuthTitle').boundingBox();
+   ck(id+': Unistay.uz is above visible login title',await a.locator('.rt-auth-brand').textContent()==='Unistay.uz'&&logo&&title&&logo.y+logo.height<title.y&&await a.locator('#rtAuthTitle').isVisible());
+   if(id==='rocket') ck('rocket uses the approved artwork and a small logo',logo.width<=48&&await a.locator('.rt-auth-layout').evaluate(e=>getComputedStyle(e).backgroundImage.includes('auth-rocket-background.webp')));
+   if(!['workspace','rocket'].includes(id)){
+    ck(id+': dedicated art and stickers',await a.locator('.rt-auth-art>img').getAttribute('src')==='fayllar/auth-'+id+'.webp'&&await a.locator('.rt-auth-icons img').first().getAttribute('src').then(s=>s.includes('/'+id+'/')));
+   }
    await a.screenshot({path:'login-'+id+'-desktop.png'});
+   await a.locator('.rt-preview-sizes button').last().click();
+   ck(id+': phone preview fits', (await a.locator('.rt-auth-layout').boundingBox()).width<=391);
+   await a.locator('.rt-preview-sizes button').first().click();
    await a.locator('[data-m="reg"]').click();await sleep(650);
    ck(id+': registration still has only three inputs',await a.locator('#rtGateBody input').count()===3&&await a.locator('#rtG,#rtE').count()===0);
    if(id==='workspace'){
@@ -32,13 +42,17 @@ async function ready(p){await p.waitForFunction(()=>window.RT_ready);await sleep
    }
    await a.setViewportSize({width:390,height:844});await sleep(150);
    ck(id+': mobile form fits viewport',await a.locator('#rtGate').evaluate(e=>e.scrollWidth<=e.clientWidth+1));
-   ck(id+': mobile hides decorative scene',!await a.locator('.rt-auth-visual').isVisible());
+   if(['workspace','rocket'].includes(id)) ck(id+': mobile hides decorative scene',!await a.locator('.rt-auth-visual').isVisible());
    ck(id+': hidden video is paused on mobile',await a.locator('.rt-auth-video').evaluate(v=>v.paused));
    await a.screenshot({path:'login-'+id+'-mobile.png'});
    await a.locator('#rtGateX').click();await a.setViewportSize({width:1440,height:950});
   }
   ck('previews do not change shared settings',!H.dbGet('meta/design'));
-  await a.locator('.rt-design-apply[data-design="rocket"]').click();await a.waitForFunction(()=>document.getElementById('rtDesignStatus').textContent.includes('saqlandi'));
+  for(const id of ['voxel','notebook','comic','campus','workspace','rocket']){
+   await a.locator('.rt-design-apply[data-design="'+id+'"]').click();
+   await a.waitForFunction(id=>document.querySelector('.rt-design-card.on .rt-design-apply')?.dataset.design===id,id);
+   ck(id+': saved to shared settings',H.dbGet('meta/design').login===id);
+  }
   ck('teacher choice is persisted',H.dbGet('meta/design').login==='rocket');
   const p=await H.mk(b,null,{});await p.goto(H.SITE+'/index.html');await ready(p);await p.locator('#rtChip').click();
   ck('new visitor receives the shared design',await p.locator('#rtGate').getAttribute('data-design')==='rocket');

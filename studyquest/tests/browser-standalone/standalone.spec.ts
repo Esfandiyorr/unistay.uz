@@ -5077,3 +5077,149 @@ test('kirish oynasi rasmi — administrator almashtiradi, server qayta ishga tus
   await office.close();
   await other.close();
 });
+
+test('kirish dizaynlari — namuna, tanlov, rasm va emoji PostgreSQL rejimida', async ({
+  page,
+  browser,
+}, info) => {
+  test.setTimeout(240000);
+  extraEnv = { UNISTAY_MODULES: '+admin,+content,+signup' };
+  await stopServer();
+  await startServer();
+  const api = '/api/site/login-art';
+  const office = await browser.newContext({ viewport: { width: 1440, height: 1024 } });
+  const desk = await office.newPage();
+  await staffIn(desk, 'dizayn.admin.' + hex(), 'Dizayn Sinovov', 'admin');
+  const before = await (await page.request.get(api)).json();
+  const foreign: string[] = [];
+  page.on('request', (r) => {
+    if (FOREIGN.test(new URL(r.url()).hostname)) foreign.push(r.url());
+  });
+  const card = (id: string) => desk.locator('[data-login-design="' + id + '"]');
+  const apply = (id: string) => card(id).getByRole('button', { name: 'Qo‘llash' });
+  const current = async () => (await (await page.request.get(api)).json()).design || null;
+  try {
+    await desk.goto('/#admin/site');
+    await desk.locator('.bo-card-btn').filter({ hasText: 'Kirish oynasi rasmi' }).click();
+    const gallery = desk.locator('.ld-library');
+    await expect(gallery.locator('article')).toHaveCount(6);
+    await gallery
+      .locator('.ld-cover')
+      .evaluateAll((imgs) => Promise.all(imgs.map((i) => (i as HTMLImageElement).decode())));
+    await gallery.screenshot({ path: info.outputPath('kutubxona.png') });
+    expect((await call(desk, api, 'POST', { op: 'design', design: 'bad' })).status).toBe(400);
+    expect(
+      (
+        await page.request.post(api, {
+          headers: { Origin: BASE },
+          data: { op: 'design', design: 'campus' },
+        })
+      ).status(),
+    ).toBe(401);
+    await desk.route('**/api/site/login-art', (r) =>
+      r.request().method() === 'POST'
+        ? r.fulfill({ status: 503, json: { error: 'Sinov' } })
+        : r.continue(),
+    );
+    await apply('voxel').click();
+    await expect(apply('voxel')).toBeEnabled();
+    expect(await current()).toBeNull();
+    await desk.unroute('**/api/site/login-art');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    for (const id of ['workspace', 'rocket', 'voxel', 'notebook', 'comic', 'campus']) {
+      const prev = await current();
+      await card(id).getByRole('button', { name: 'Ko‘rib chiqish' }).click();
+      const preview = desk.locator('dialog.la-preview');
+      await expect(preview.locator('.la-page')).toHaveAttribute('data-design', id);
+      await expect(preview.locator('.la-submit')).toBeDisabled();
+      await expect(preview.locator('#us-login')).toBeDisabled();
+      await expect(preview.locator('iframe')).toHaveCount(0);
+      await preview.getByRole('button', { name: 'Telefon' }).click();
+      await expect(preview.locator('.la-page')).toHaveCSS('width', '390px');
+      await preview.getByRole('button', { name: 'Kompyuter' }).click();
+      await expect(preview.locator('.la-page')).toHaveCSS('width', '1440px');
+      await preview.getByRole('button', { name: 'Yopish' }).click();
+      expect(await current()).toEqual(prev);
+      await apply(id).click();
+      await expect(card(id)).toHaveClass(/is-on/);
+      expect(await current()).toBe(id);
+      await page.goto('about:blank');
+      await page.goto('/#login');
+      const active = page.locator('.la-page[data-design="' + id + '"]');
+      await expect(active.locator('h1')).toHaveText('Unistay.uz');
+      await expect(active.locator('#us-login')).toBeEnabled();
+      for (const width of [1440, 768, 390, 360]) {
+        await page.setViewportSize({
+          width,
+          height: width === 1440 ? 900 : width === 768 ? 1024 : width === 390 ? 844 : 740,
+        });
+        for (const language of ['English', 'Русский', 'O‘zbekcha']) {
+          await active.getByRole('button', { name: language, exact: true }).click();
+          await expect(active.locator('.la-submit')).toBeInViewport();
+          expect(
+            await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
+            id + ' ' + width + ' ' + language,
+          ).toBe(true);
+        }
+        await active.locator('img').evaluateAll(async (imgs) => {
+          await document.fonts.ready;
+          await Promise.all(
+            imgs.map((i) => {
+              const img = i as HTMLImageElement;
+              img.loading = 'eager';
+              return img.decode();
+            }),
+          );
+        });
+        if (id === 'campus' && width === 1440)
+          await expect(active.locator('.la-art img')).toHaveCSS('height', '900px');
+        await page.screenshot({ path: info.outputPath(id + '-' + width + '.png'), fullPage: true });
+      }
+      await active.locator('.la-submit').click();
+      await expect(active.getByRole('alert')).toBeVisible();
+      await active.getByRole('button', { name: 'Parolni unutdingizmi?' }).click();
+      await expect(active.locator('form[data-step="forgot"]')).toBeVisible();
+      await active.getByRole('button', { name: 'Kirishga qaytish' }).click();
+      await active.getByRole('button', { name: /Hisobingiz yo‘qmi/ }).click();
+      await expect(active.locator('#us-first')).toBeVisible();
+      await page.reload();
+      await expect(active.locator('#us-login')).toBeVisible();
+    }
+    await card('campus').locator('.ld-edit').click();
+    const controls = card('campus').locator('.ld-images button');
+    const dialog = desk.locator('.se-dialog');
+    for (const n of [0, 1]) {
+      await controls.nth(n).click();
+      if (n === 0)
+        await dialog.locator('input[type=file]').setInputFiles('../fayllar/auth-notebook.webp');
+      else {
+        await dialog.locator('.la-picker summary').click();
+        await expect(dialog.locator('.la-picker button')).toHaveCount(64);
+        await dialog.locator('.la-picker img[src$="/lamp.webp"]').click();
+      }
+      await dialog.getByRole('button', { name: 'Saqlash' }).click();
+      await expect(controls.nth(n).locator('img')).toHaveAttribute('src', /^\/api\/site\/img\//);
+    }
+    await stopServer();
+    await startServer();
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.reload();
+    await expect(page.locator('.la-page')).toHaveAttribute('data-design', 'campus');
+    for (const selector of ['.la-art img', '.la-features img'])
+      await expect(page.locator(selector).first()).toHaveAttribute('src', /^\/api\/site\/img\//);
+    for (const n of [0, 1]) {
+      await controls.nth(n).click();
+      await dialog.getByRole('button', { name: 'Asl holiga qaytarish' }).click();
+      await expect(controls.nth(n).locator('img')).toHaveAttribute('src', /^\/legacy\/fayllar\//);
+    }
+    await gallery.getByRole('button', { name: 'Asl ko‘rinishga qaytish' }).click();
+    await expect(gallery.locator('.is-on')).toHaveCount(0);
+    expect(await (await page.request.get(api)).json()).toEqual(before);
+    await page.reload();
+    await expect(page.locator('.la-room')).toHaveAttribute('data-scene', before.id);
+    expect(foreign).toEqual([]);
+  } finally {
+    await call(desk, api, 'POST', { op: 'design', design: null });
+    await office.close();
+  }
+});

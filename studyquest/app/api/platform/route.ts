@@ -17,6 +17,7 @@ import {
   staffActor as staffActorOf,
   administrator,
 } from '@/lib/server/auth';
+import { isLoginDesign } from '@/lib/login-design';
 import { repository, demo, configured, legacyDb } from '@/lib/server/repository';
 import { AVATAR_SHOP_DEFAULT } from '@/lib/avatars';
 import { standalone, ModuleDisabled } from '@/lib/server/unistay/mode';
@@ -266,18 +267,19 @@ export async function GET(req: NextRequest) {
       );
     }
     if (req.nextUrl.searchParams.get('view') === 'loginDesign') {
-      // O'qituvchi «Dizayn kutubxonasi»da tanlagan kirish oynasi (meta/design). Tanlanmagan bo'lsa — raketa.
-      const saved = demo()
-        ? null
-        : ((
-            await legacyDb()
-              .ref('meta/design/login')
-              .get()
-              .catch(() => null)
-          )?.val() as unknown);
+      // O'qituvchi «Dizayn kutubxonasi»da tanlagan kirish oynasi (meta/design).
+      const saved =
+        demo() || !configured()
+          ? null
+          : ((
+              await legacyDb()
+                .ref('meta/design/login')
+                .get()
+                .catch(() => null)
+            )?.val() as unknown);
       return NextResponse.json(
-        { login: saved === 'workspace' ? 'workspace' : 'rocket' },
-        { headers: { 'Cache-Control': 'public, max-age=60, s-maxage=300' } },
+        { login: isLoginDesign(saved) ? saved : null },
+        { headers: { 'Cache-Control': 'no-store' } },
       );
     }
     if (req.nextUrl.searchParams.get('view') === 'news') {

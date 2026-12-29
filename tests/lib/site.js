@@ -16,6 +16,8 @@ function build(){
   for(const n of fs.readdirSync(ROOT)){
     if(/\.(html|js|css|webmanifest|png)$/i.test(n)) fs.copyFileSync(path.join(ROOT,n),path.join(OUT,n));
   }
+  fs.mkdirSync(path.join(OUT,"studyquest/public"),{recursive:true});
+  fs.copyFileSync(path.join(ROOT,"studyquest/public/unistay-logo.svg"),path.join(OUT,"studyquest/public/unistay-logo.svg"));
   copyDir(path.join(ROOT,"fayllar"),path.join(OUT,"fayllar"));
   /* fayllar/puzzle/rasmlar.json ni GitHub Pages (Jekyll) tuzadi — sinov nusxasida o'zimiz shu ko'rinishda yozamiz */
   const pzd=path.join(OUT,"fayllar","puzzle");

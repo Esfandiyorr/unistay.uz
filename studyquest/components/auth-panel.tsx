@@ -1,13 +1,15 @@
 'use client';
+import type { LoginDesign } from '@/lib/login-design';
 import { useApp } from './provider';
 import { part } from './part';
 
 /* 🔑 Kirish oynasi ikki xil: mustaqil (UZCLOUD) rejimda — login va parol (standalone-login.tsx), aks holda —
    avvalgi talaba/Google kirishi (legacy-auth.tsx). Faqat keraklisi yuklanadi. */
-export const StandaloneLogin = part<{ onClose?: () => void }>(() =>
+type LoginProps = { onClose?: () => void; preview?: LoginDesign };
+export const StandaloneLogin = part<LoginProps>(() =>
   import('./standalone-login').then((m) => m.StandaloneLogin),
 );
-const LegacyAuthPanel = part<{ onClose?: () => void }>(() =>
+const LegacyAuthPanel = part<LoginProps>(() =>
   import('./legacy-auth').then((m) => m.LegacyAuthPanel),
 );
 
@@ -15,7 +17,7 @@ const LegacyAuthPanel = part<{ onClose?: () => void }>(() =>
 export const GLINK_OPEN = 'sq-glink-open';
 
 /** Kirish oynasi: mustaqil (UZCLOUD) rejimda — login va parol, aks holda — mavjud talaba/Google kirishi. */
-export function AuthPanel({ onClose }: { onClose?: () => void }) {
+export function AuthPanel(props: LoginProps) {
   const { standalone } = useApp();
-  return standalone ? <StandaloneLogin onClose={onClose} /> : <LegacyAuthPanel onClose={onClose} />;
+  return standalone ? <StandaloneLogin {...props} /> : <LegacyAuthPanel {...props} />;
 }
