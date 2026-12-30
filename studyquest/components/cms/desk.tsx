@@ -54,7 +54,7 @@ export type Desk = {
   /** Qoralama saqlash. To'qnashuv bo'lsa — o'zgarmagan holda ro'yxati qaytadi. */
   saveDrafts: (
     key: string,
-    list: (Change & { expect?: number })[],
+    list: (Change & { expect?: number; published?: number })[],
     done?: string,
   ) => Promise<{ saved: string[]; conflicts: Conflict[] } | null>;
   publish: (key: string, ids: string[], note?: string) => Promise<boolean>;
@@ -152,7 +152,8 @@ export function DeskProvider({ children }: { children: ReactNode }) {
         key,
         {
           op: 'draft',
-          items: list.map(({ kind, key, lang, design, value, expect }) => ({
+          items: list.map(({ kind, key, lang, design, value, expect, published }) => ({
+            published,
             kind,
             key,
             lang,

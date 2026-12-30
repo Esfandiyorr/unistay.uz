@@ -267,6 +267,7 @@ const input = z.discriminatedUnion('op', [
           value: z.unknown(),
           /** oxirgi ko'rilgan qoralama versiyasi (0 — yo'q edi) */
           expect: z.number().int().min(0),
+          published: z.number().int().min(0).optional(),
         }),
       )
       .min(1)
@@ -313,7 +314,7 @@ export async function manageContent(a: Actor, raw: unknown, now = Date.now()) {
   if (p.op === 'draft') {
     for (const x of p.items) need(permOf(x.kind));
     const legacy = new Set((await legacyTexts()).map((x) => x.o));
-    const ready: (ItemRef & { value: ItemValue; expect: number })[] = [];
+    const ready: (ItemRef & { value: ItemValue; expect: number; published?: number })[] = [];
     for (const x of p.items) {
       checkRef(x);
       ready.push({ ...x, value: await readValue(a, x, x.value) });
@@ -328,6 +329,7 @@ export async function manageContent(a: Actor, raw: unknown, now = Date.now()) {
           const id = itemId(x),
             cur = w.t.drafts[id],
             pub = publishedOf(w.t, x);
+          if (x.published !== undefined && pub.v !== x.published) throw stale();
           if ((cur?.v || 0) !== x.expect) {
             // bir xil qiymat yozilgan bo'lsa — to'qnashuv emas
             if (!cur || !same(cur.value, x.value)) conflicts.push({ id, draft: cur || null });

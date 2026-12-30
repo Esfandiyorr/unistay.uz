@@ -17,6 +17,7 @@ import {
   Sun,
 } from 'lucide-react';
 import catalog from '@/lib/catalog.generated.json';
+import { SkinIcon } from './skin-icon';
 import { useApp } from './provider';
 import { broke, reached, technical } from './usage';
 import { Button } from './ui/button';
@@ -1128,7 +1129,9 @@ export function QuizView({ id }: { id: string }) {
       ) : !attempt ? (
         <div className="quiz-start panel">
           {lost && <LostAnswers lang={lang} />}
-          <BookOpen size={46} />
+          <SkinIcon id="test" slot="visual.quiz.test">
+            <BookOpen size={46} />
+          </SkinIcon>
           <h2>{t(lang, 'quiz', 'lesson.check-knowledge.title')}</h2>
           <p>
             {q.timeLimit / 60} min ·{' '}

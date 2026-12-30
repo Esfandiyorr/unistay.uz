@@ -62,8 +62,8 @@ const PARTS = [
   },
   {
     id: 'dizaynlar',
-    name: 'Dizaynlar kutubxonasi',
-    note: 'Standart, Daftar va yangilari',
+    name: 'Sayt dizaynlari',
+    note: 'Ko‘rinishlar, rasmlar va emojilar',
     icon: Palette,
   },
   { id: 'yangi', name: 'Yangi dizayn yaratish', note: 'Nusxadan yoki fayldan', icon: Plus },
@@ -148,7 +148,7 @@ function Inside({ openSection }: { openSection?: (s: ImageSection | 'backup') =>
           <SitePictures openSection={openSection} />
         </details>
         <details className="bo-card st-fold">
-          <summary>Daftar dizayni illustratsiyalari (foydalanuvchi tanlaydigan rasmlar)</summary>
+          <summary>Dizayn rasmlari (Daftar va boshqa uslublar)</summary>
           <div className="bo-section">
             <IllustrationAdmin />
           </div>
@@ -243,8 +243,8 @@ function Overview({ open, drafts }: { open: (w: Where) => void; drafts: number }
       go: () => startEditor({ hash: '#home' }),
     },
     {
-      name: 'Dizaynlarim',
-      note: 'Rang, shrift, bo‘limlar tartibi',
+      name: 'Sayt dizaynlari',
+      note: 'Dizayn tanlash, rasm va emoji almashtirish',
       icon: Palette,
       go: () => open({ part: 'dizaynlar' }),
     },

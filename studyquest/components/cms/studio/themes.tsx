@@ -15,6 +15,8 @@ import {
 import { useApp } from '../../provider';
 import { Button } from '../../ui/button';
 import { Confirm, Sheet, timeText, useSend } from '../../admin/kit';
+import { useSkin } from '../../skin';
+import { DesignPictures } from './design-pictures';
 import { SkinAdmin } from '../../backoffice/skin-admin';
 import { LoginArtAdmin } from '../../backoffice/login-art-admin';
 import { DesignSwatch } from '../swatch';
@@ -39,6 +41,45 @@ export function Themes({
   const desk = useDesk();
   const send = useSend();
   const { toast, data } = useApp();
+  const { view, reload } = useSkin();
+  const cfg = view?.config;
+  const [pictures, setPictures] = useState('');
+  const [changing, setChanging] = useState(false);
+  const audience = cfg?.mode === 'pilot' ? cfg.groups.join(', ') : 'Barcha guruhlar';
+  const allowed =
+    cfg?.mode === 'off'
+      ? 'Tanlov yopiq'
+      : audience + (cfg?.access === 'premium' ? ' · Premium' : ' · Hamma uchun');
+  const makeDefault = async (id: string) => {
+    if (
+      !cfg ||
+      changing ||
+      !window.confirm(
+        '«' +
+          desk.designName(id) +
+          '» standart bo‘ladi. ' +
+          allowed +
+          '. Avvalgi tanlovlar o‘rniga ko‘rsatiladi. O‘qituvchi va administratorga ta’sir qilmaydi. Davom etasizmi?',
+      )
+    )
+      return;
+    setChanging(true);
+    try {
+      await send('/api/skin', {
+        mode: cfg.mode,
+        groups: cfg.groups,
+        access: cfg.access,
+        default: id,
+        expect: cfg.at,
+      });
+      toast('Standart dizayn saqlandi');
+    } catch (e) {
+      toast((e as Error).message);
+    } finally {
+      reload();
+      setChanging(false);
+    }
+  };
   const [look, setLook] = useState('');
   const [order, setOrder] = useState('');
   const [ask, setAsk] = useState<{ t: ThemeView; status: 'off' | 'published' | 'archived' } | null>(
@@ -84,6 +125,12 @@ export function Themes({
           </Button>
         )}
       </div>
+      {!archived && (
+        <p className="st-note">
+          Ichki dizaynlar · {allowed}. Standart dizaynni o‘zgartirish alohida tasdiqlanadi. Rang va
+          shriftlarni tahrirlash uchun shaxsiy nusxa ochiladi.
+        </p>
+      )}
       <ul className="st-designs">
         {!archived &&
           desk.themes.builtins.map((b) => (
@@ -92,10 +139,11 @@ export function Themes({
                 design={{ cover: b.cover ? { src: b.cover } : null, colors: b.spec.colors }}
               />
               <div>
-                <h3>{b.name}</h3>
+                <h3>{b.id === 'asl' ? 'Asl dizayn' : b.name}</h3>
                 <p className="st-tags">
-                  <Badge tone="live">Tayyor dizayn</Badge>
-                  <span>{ACCESS_TITLE[b.access]}</span>
+                  <Badge tone="live">{b.id === cfg?.default ? 'Standart' : 'Tayyor dizayn'}</Badge>
+                  {view?.choice === b.id && <Badge tone="draft">Shaxsiy tanlovim</Badge>}
+                  <span>{b.id === 'asl' ? 'Hamma uchun' : allowed}</span>
                 </p>
                 <p className="ad-text">{b.desc}</p>
                 <small className="bo-hint">
@@ -105,16 +153,7 @@ export function Themes({
                 <span className="ad-actions">
                   <Button size="sm" variant="secondary" onClick={() => setLook(b.id)}>
                     <Eye size={15} />
-                    Ko‘rish
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    disabled={!desk.can('edit')}
-                    onClick={() => setOrder(b.id)}
-                  >
-                    <Pencil size={15} />
-                    Bo‘limlar tartibi
+                    Ko‘rib chiqish
                   </Button>
                   <Button
                     size="sm"
@@ -122,14 +161,41 @@ export function Themes({
                     disabled={!desk.can('design')}
                     onClick={() => onNew(b.id)}
                   >
-                    <Copy size={15} />
-                    Nusxa olish
+                    <Copy size={15} /> Tahrirlash
                   </Button>
-                  <Button size="sm" variant="ghost" onClick={() => void save(b.id, b.name)}>
-                    <Download size={15} />
-                    Eksport
+                  <Button size="sm" variant="outline" onClick={() => setPictures(b.id)}>
+                    Rasm va emojilar
                   </Button>
+                  {cfg && cfg.default !== b.id && (
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      disabled={changing || cfg.mode === 'off'}
+                      onClick={() => void makeDefault(b.id)}
+                    >
+                      Standart qilish
+                    </Button>
+                  )}
                 </span>
+                <details className="st-more-design">
+                  <summary>Qo‘shimcha sozlamalar</summary>
+                  <span className="ad-actions">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      disabled={!desk.can('edit')}
+                      onClick={() => setOrder(b.id)}
+                    >
+                      <Pencil size={15} />
+                      Bo‘limlar tartibi
+                    </Button>
+
+                    <Button size="sm" variant="ghost" onClick={() => void save(b.id, b.name)}>
+                      <Download size={15} />
+                      Eksport
+                    </Button>
+                  </span>
+                </details>
               </div>
             </li>
           ))}
@@ -155,6 +221,9 @@ export function Themes({
                     Tahrirlash
                   </Button>
                 )}
+                <Button size="sm" variant="outline" onClick={() => setPictures(t.id)}>
+                  Rasm va emojilar
+                </Button>
                 <Button size="sm" variant="secondary" onClick={() => setLook(t.id)}>
                   <Eye size={15} />
                   Ko‘rish
@@ -207,9 +276,14 @@ export function Themes({
       </ul>
       {!archived && (
         <div className="bo-section">
-          <SkinAdmin />
+          <SkinAdmin compact />
           {data?.user?.role === 'admin' && <LoginArtAdmin />}
         </div>
+      )}
+      {pictures && (
+        <Sheet title="Rasm va emojilar" wide onClose={() => setPictures('')}>
+          <DesignPictures initial={pictures} />
+        </Sheet>
       )}
       {look && (
         <Sheet title={'Ko‘rish: ' + desk.designName(look)} wide onClose={() => setLook('')}>

@@ -1,0 +1,1120 @@
+html[data-skin] .hero-missing {
+  display: grid;
+  place-items: center;
+  min-height: 150px;
+  font-size: 56px;
+}
+html[data-skin='campus'] .hero-missing {
+  background: #0b1223;
+  color: white;
+  justify-content: end;
+  padding-right: 12%;
+}
+/* CMS va uning nusxalari bir xil tokenlarni oladi. Slayd hujjatining ichiga uslub kirmaydi. */
+html[data-skin]:where([data-themed]:not([data-skin='daftar'])) {
+  --edge: var(--t-card-border) solid var(--t-border);
+  --mark: var(--t-link);
+  --unit: var(--t-card-gap);
+  --chip: color-mix(in srgb, var(--mark) 12%, var(--surface));
+  & .skin-symbol {
+    display: inline-grid;
+    vertical-align: middle;
+    width: 1.48em;
+    height: 1.48em;
+    flex: none;
+    place-items: center;
+  }
+  & .skin-symbol img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  & :is(.sidebar nav, .daftar-nav, .bottom-nav) .skin-symbol {
+    width: 25px;
+    height: 25px;
+  }
+  & :is(.sidebar nav, .daftar-nav) a {
+    min-height: 44px;
+  }
+  & :is(.sidebar, .bottom-nav, .daftar-nav) a.active {
+    color: var(--text);
+    font-weight: 750;
+    background: var(--chip);
+  }
+  & :is(.sidebar, .bottom-nav, .daftar-nav) a.active:before {
+    background: var(--mark);
+  }
+  &
+    :is(
+      .study-home,
+      .dh-hero,
+      .dh-grid,
+      .dh-links,
+      .dh-card,
+      .dh-link-card,
+      .dh-stat,
+      .dh-link-text,
+      .quiz-layout,
+      .question-card,
+      .course-module,
+      .course-learning-list
+    ) {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  & .study-home {
+    gap: clamp(18px, 2vw, 30px);
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'hero' 'facts' 'links' 'tasks';
+  }
+  & .study-home > .dh-hero {
+    grid-area: hero;
+    display: grid;
+    grid-template-areas: 'text pic';
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: 16px;
+    align-items: center;
+    padding: clamp(18px, 2.5vw, 40px);
+    border: var(--edge);
+    border-radius: var(--t-card-radius);
+    background: var(--surface);
+    box-shadow: var(--shadow);
+    isolation: isolate;
+    position: relative;
+  }
+  & .study-home .dh-hero-text {
+    position: relative;
+    z-index: 1;
+    pointer-events: none;
+  }
+  & .study-home .dh-hero-text :is(button, a) {
+    pointer-events: auto;
+  }
+  & .study-home .dh-hello {
+    font-size: clamp(32px, 3.4vw, calc(var(--t-h1-size) * 1.65));
+    margin: 0 0 18px;
+    overflow-wrap: anywhere;
+  }
+  & .study-home .dh-date {
+    color: var(--muted);
+    font: 700 var(--t-deco-size)/1.4 var(--t-deco-font);
+    margin: 0 0 12px;
+    letter-spacing: 0.015em;
+  }
+  & .study-next {
+    display: grid;
+    gap: 5px;
+    max-width: 480px;
+  }
+  & .study-next a {
+    font-size: 14px;
+    color: var(--mark);
+    width: fit-content;
+    text-underline-offset: 4px;
+    font-weight: 700;
+  }
+  & .study-next strong {
+    font-size: clamp(17px, 1.4vw, 22px);
+    line-height: 1.35;
+  }
+  & .study-progress {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 13px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    margin: 10px 0 20px;
+  }
+  & .study-progress progress {
+    display: block;
+    appearance: none;
+    border: none;
+    border-radius: 12px;
+    overflow: clip;
+    height: 9px;
+    min-width: 0;
+    flex: 1;
+    background: var(--chip);
+    color: var(--t-progress);
+  }
+  & progress::-webkit-progress-bar {
+    background: transparent;
+  }
+  & progress::-webkit-progress-value {
+    background: var(--t-progress);
+  }
+  & progress::-moz-progress-bar {
+    background: var(--t-progress);
+  }
+  & .study-home .dh-actions {
+    gap: 10px 18px;
+  }
+  & .study-home .dh-primary {
+    padding: 10px 18px;
+    justify-content: center;
+  }
+  & .study-home .dh-primary:after {
+    display: none;
+  }
+  & .study-tasks {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    font-size: 14px;
+    gap: 6px;
+    color: inherit;
+    text-underline-offset: 4px;
+    font-weight: 650;
+  }
+  & .study-home > .dh-stats {
+    grid-area: facts;
+    padding: 0;
+    border: none;
+    gap: var(--unit);
+  }
+  & .study-home .dh-stat {
+    padding: 16px 20px;
+    border: var(--edge);
+    border-radius: var(--t-card-radius);
+    background: var(--surface);
+  }
+  & .study-home > .dh-grid {
+    grid-area: tasks;
+  }
+  & .study-home > .dh-links {
+    grid-area: links;
+  }
+  & .dh-links nav {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+    gap: 12px;
+  }
+  & .dh-link-card {
+    grid-template-columns: 46px minmax(0, 1fr);
+    padding: 14px;
+    gap: 10px;
+    position: relative;
+  }
+  & .dh-link-card > svg {
+    display: none;
+  }
+  & .dh-link-card:hover {
+    border-color: var(--mark);
+    translate: 0 -2px;
+  }
+  & .dh-link-pic {
+    width: 46px;
+    height: 46px;
+    border-radius: 0;
+    background: transparent;
+    overflow: visible;
+  }
+  & .dh-link-img,
+  & .dh-link-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  & .dh-link-text small {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  & .dh-link-text b {
+    font-size: 16px;
+  }
+  & .dh-pic {
+    width: auto;
+    max-width: none;
+    margin: 0;
+  }
+  & .dh-pic-stage {
+    border-radius: var(--t-card-radius);
+  }
+  & .dh-pic-stage img {
+    width: 100%;
+    height: clamp(240px, 22vw, 330px);
+    aspect-ratio: auto;
+    object-fit: contain;
+  }
+  & :is(.course-tabs, .filter-row, .lesson-status-filter) button {
+    min-height: 44px;
+    border-radius: var(--t-button-radius);
+  }
+  &
+    :is(.course-tabs, .filter-row, .lesson-status-filter)
+    button:is(.on, .active, [aria-pressed='true']) {
+    color: var(--t-button-text);
+    background: var(--t-button);
+  }
+  & .course-banner {
+    border-radius: var(--t-card-radius);
+    box-shadow: var(--shadow);
+    border: var(--edge);
+  }
+  & .lesson-grid {
+    gap: var(--unit);
+  }
+  & .focus-reader {
+    background: var(--page);
+    color: var(--text);
+  }
+  & :is(.reader-toolbar, .reader-controls) {
+    background: var(--surface);
+    color: var(--text);
+    border-color: var(--border);
+  }
+  & .reader-toolbar h1 {
+    color: var(--text);
+  }
+  & :is(.reader-controls, .reader-toolbar) :is(button, a, select) {
+    border-radius: var(--t-button-radius);
+  }
+  & :is(.quiz-start, .question-card, .answer-option) {
+    line-height: 1.6;
+  }
+  & .answer-option {
+    min-height: 48px;
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--muted);
+    border-radius: var(--t-button-radius);
+  }
+  & .answer-option.selected,
+  & .answer-option:has(input:checked) {
+    background: var(--chip);
+    color: var(--text);
+    border-color: var(--mark);
+    box-shadow: inset 4px 0 var(--mark);
+  }
+  & input[type='radio'],
+  & input[type='checkbox'] {
+    accent-color: var(--t-link);
+  }
+  &
+    :is(input, textarea, select):not(
+      [type='checkbox'],
+      [type='radio'],
+      [type='range'],
+      [type='color']
+    ) {
+    font-size: max(16px, var(--t-body-size));
+  }
+  &
+    :is(
+      dialog,
+      .modal,
+      .popover,
+      .dropdown,
+      .search-results,
+      .bo-card,
+      .ad-card,
+      .empty-state,
+      .feature-closed
+    ) {
+    border-radius: var(--t-card-radius);
+    border-color: var(--border);
+  }
+  & :is(.bo-card, .ad-card) {
+    background-color: var(--surface);
+    color: var(--text);
+  }
+  & :is(.table-wrap, .bo-table-wrap, .ad-table-wrap) {
+    max-width: 100%;
+    overflow: auto;
+  }
+  & :is(.page-heading h1, .card-title, .quiz-layout h2, .course-banner-body h1) {
+    overflow-wrap: anywhere;
+  }
+}
+/* Qurilish bloklari */
+html[data-skin='voxel'] {
+  & .study-home > .dh-hero {
+    background: linear-gradient(105deg, var(--surface) 57%, var(--chip));
+    border-bottom-width: 3px;
+  }
+  & .study-home .dh-hello {
+    letter-spacing: -0.055em;
+    font-weight: 800;
+  }
+  & .study-home .dh-date {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  & .study-home .dh-date:before,
+  & .sidebar nav a.active:after {
+    content: '';
+    width: 16px;
+    height: 18px;
+    display: inline-block;
+    clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+    background: conic-gradient(from 60deg, #ee6136 120deg, #2768df 120deg 240deg, #ffcb32 240deg);
+  }
+  & .sidebar nav a.active:after {
+    margin-left: auto;
+    flex: none;
+  }
+  & .study-progress progress,
+  & .progress-track {
+    border-radius: 2px;
+    height: 12px;
+    mask: repeating-linear-gradient(
+      90deg,
+      #000 0 calc(100% / 15 - 3px),
+      transparent 0 calc(100% / 15)
+    );
+  }
+  & .study-home .dh-stat {
+    box-shadow: var(--shadow);
+    border-left: 6px solid var(--block, #2563eb);
+  }
+  & .dh-stat:nth-child(2) {
+    --block: #f6b30c;
+  }
+  & .dh-stat:nth-child(3) {
+    --block: #20ac81;
+  }
+  & .course-level,
+  & .access-chip,
+  & .dh-count {
+    border-radius: 5px;
+  }
+  & .lesson-card.is-live,
+  & .question-card {
+    border-top: 5px solid var(--mark);
+  }
+  & .reader-toolbar {
+    border-bottom: 4px solid var(--t-progress);
+  }
+  & .course-banner {
+    background: var(--surface);
+    border-top: 4px solid var(--mark);
+  }
+  & .quiz-layout .questions {
+    display: grid;
+    gap: 18px;
+  }
+}
+/* Ishchi varaq va rangli yorliqlar */
+html[data-skin='notebook'] {
+  --paper-tab: #ffcf49;
+  & .study-home {
+    grid-template-areas: 'hero' 'links' 'facts' 'tasks';
+    gap: 22px;
+  }
+  & .study-home > .dh-hero {
+    background:
+      linear-gradient(90deg, transparent 30px, #ea686866 30px 31px, transparent 31px),
+      repeating-linear-gradient(0deg, transparent 0 34px, #719dcc24 34px 35px), var(--surface);
+    padding-inline-start: 50px;
+    box-shadow:
+      0 5px var(--surface),
+      0 6px var(--border);
+  }
+  & .study-home .dh-hello span {
+    background: linear-gradient(transparent 68%, #fbc72873 68% 94%, transparent 94%);
+  }
+  & .study-home .dh-date {
+    color: var(--mark);
+  }
+  & .study-home .dh-links h2 {
+    font: 700 26px var(--t-deco-font);
+  }
+  & .dh-link-card:nth-child(4n + 1) {
+    --paper-tab: #fa98b3;
+  }
+  & .dh-link-card:nth-child(4n + 3) {
+    --paper-tab: #76d7cc;
+  }
+  & .dh-link-card:nth-child(4n + 4) {
+    --paper-tab: #92c5ff;
+  }
+  & .dh-links .dh-link-card {
+    background: color-mix(in srgb, var(--paper-tab) 27%, var(--surface));
+    border-top: 6px solid var(--paper-tab);
+    border-radius: 4px 12px 4px 4px;
+  }
+  & .sidebar nav a.active,
+  & .bottom-nav a.active,
+  & .daftar-nav a.active {
+    color: #231d10;
+    background: var(--paper-tab);
+    border-radius: 3px 18px 18px 3px;
+  }
+  & .study-home > .dh-stats {
+    border-block: 1px dashed var(--border);
+    padding-block: 12px;
+  }
+  & .study-home .dh-stat {
+    padding: 0 14px;
+    border: 0;
+    border-inline-start: 1px solid var(--border);
+    border-radius: 0;
+    background: none;
+  }
+  & .course-card,
+  & .course-banner {
+    box-shadow:
+      3px 4px var(--surface),
+      4px 5px var(--border),
+      7px 8px var(--surface),
+      8px 9px var(--border);
+    margin-bottom: 8px;
+  }
+  & .course-banner {
+    background: var(--surface);
+    border-top: 6px solid var(--paper-tab);
+  }
+  & .course-tabs button {
+    border-radius: 8px 8px 0 0;
+  }
+  & .question-card {
+    border-inline-start: 6px solid var(--paper-tab);
+  }
+  & .answer-option {
+    border-width: 0 0 1px;
+    border-style: dashed;
+    border-radius: 0;
+  }
+  & .reader-toolbar {
+    border-bottom: 2px dashed var(--border);
+  }
+}
+/* Sarlavhalar va kadrlar. Savol va javoblarda oddiy shrift. */
+html[data-skin='comic'] {
+  --aqua: #49d2cb;
+  --peach: #ffac78;
+  &
+    :is(
+      .study-home h1,
+      .study-home h2,
+      .course-banner h1,
+      .page-heading h1,
+      .course-module h2,
+      .reader-toolbar h1
+    ) {
+    text-transform: uppercase;
+  }
+  & .study-home {
+    gap: 16px;
+  }
+  & .study-home > .dh-hero {
+    grid-template-areas: 'pic text';
+    grid-template-columns: minmax(0, 0.84fr) minmax(0, 1.16fr);
+    padding: 0;
+    gap: 0;
+  }
+  & .study-home .dh-hero-text {
+    padding: clamp(20px, 2.2vw, 36px);
+  }
+  & .study-home .dh-pic {
+    align-self: stretch;
+    display: grid;
+    place-content: center;
+    grid-template-columns: 1fr;
+    background:
+      radial-gradient(#151a2530 1px, transparent 1.4px) 0 0/6px 6px,
+      var(--peach);
+    border-right: var(--edge);
+  }
+  & .dh-date {
+    width: fit-content;
+    background: var(--aqua);
+    padding: 4px 10px;
+    transform: rotate(-1deg);
+    border: 2px solid #151a25;
+  }
+  & .study-home .dh-date {
+    color: #151a25;
+  }
+  & .study-home .dh-stat {
+    box-shadow: var(--shadow);
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 2px 14px;
+  }
+  & .study-home .dh-stat dd {
+    grid-row: span 2;
+  }
+  & .study-home .dh-stat:nth-child(2) {
+    background: var(--aqua);
+    color: #151a25;
+  }
+  & .study-home .dh-stat:nth-child(2) * {
+    color: #151a25;
+  }
+  & .study-home .dh-link-card {
+    grid-template-columns: 54px 1fr;
+    padding: 10px;
+  }
+  & .course-banner {
+    background: var(--surface);
+    border-bottom: 7px solid var(--aqua);
+  }
+  & .sidebar nav a.active,
+  & .daftar-nav a.active,
+  & .bottom-nav a.active {
+    border: 2px solid #151a25;
+    border-radius: 2px;
+    background: var(--aqua);
+    color: #151a25;
+    box-shadow: 3px 3px 0 #151a25;
+  }
+  & .lesson-card .mini-cover {
+    border-radius: 1px;
+    border-bottom: 2px solid var(--text);
+  }
+  & .reader-toolbar {
+    border-bottom: 5px solid var(--aqua);
+  }
+  & .question-card .eyebrow {
+    background: var(--peach);
+    color: #151a25;
+    padding: 4px 10px;
+    font-weight: 700;
+    border: 2px solid #151a25;
+  }
+  & .answer-option {
+    border-width: 2px;
+  }
+}
+/* Panoramaning chap qismi matn uchun. O‘ng tomondagi surat bosiladi. */
+html[data-skin='campus'] {
+  & .study-home > .dh-hero {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    background: #0b1223;
+    min-height: 320px;
+  }
+  & .study-home .dh-hero-text {
+    color: #f5f7ff;
+  }
+  & .study-home :is(.dh-date, .dh-hello, .study-next a) {
+    color: #f5f7ff;
+  }
+  & .study-home .study-next a {
+    color: #cfc6ff;
+  }
+  & .study-home .dh-pic {
+    position: absolute;
+    inset: 0;
+    grid-area: auto;
+    align-self: stretch;
+    z-index: -1;
+    border-radius: inherit;
+  }
+  & .dh-pic-stage {
+    height: 100%;
+  }
+  & .dh-pic-stage img {
+    height: 100%;
+    position: absolute;
+    inset: 0;
+    object-fit: cover;
+    object-position: 70% 52%;
+  }
+  & .study-home .dh-pic-stage:after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(90deg, #081126 0%, #081126f5 30%, #081126be 53%, transparent 76%);
+  }
+  & .study-progress progress {
+    background: #ffffff45;
+  }
+  & .study-progress progress::-webkit-progress-value {
+    background: #aa9cff;
+  }
+  & .study-home .dh-link-card {
+    background: linear-gradient(135deg, var(--surface), var(--chip));
+    min-height: 100px;
+  }
+  & .study-home .dh-stat {
+    background: var(--surface-soft);
+    border: none;
+  }
+  & .sidebar nav a.active {
+    box-shadow: inset 3px 0 var(--mark);
+  }
+  & .course-banner {
+    background: linear-gradient(110deg, var(--chip), var(--surface));
+  }
+  & .reader-toolbar {
+    box-shadow: 0 4px 18px #111b3b21;
+  }
+  & .quiz-layout .question-card {
+    border-inline-start: 4px solid var(--mark);
+  }
+}
+@media (min-width: 920px) {
+  html[data-skin='notebook'] .course-learning-list .lesson-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  html[data-skin='notebook'] .lesson-grid .lesson-card {
+    display: grid;
+    grid-template-columns: minmax(0, 40%) 1fr;
+    column-gap: 14px;
+    align-content: center;
+  }
+  html[data-skin='notebook'] .lesson-card .mini-cover {
+    grid-row: span 8;
+    width: 100%;
+    height: 100%;
+    min-height: 162px;
+    margin: 0;
+  }
+  html[data-skin='notebook'] .lesson-card .mini-cover-caption {
+    padding: 10px;
+  }
+  html[data-skin='campus'] .course-learning-list .lesson-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  html[data-skin='comic'] .quiz-layout .question-card:has(.answer-option) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  html[data-skin='comic'] .question-card > :not(.answer-option) {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 900px) {
+  html[data-skin]:where([data-themed]:not([data-skin='daftar'])) {
+    & .study-home > .dh-hero {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 0.72fr);
+      gap: 8px;
+    }
+    & .study-home .dh-stat {
+      display: flex;
+      padding: 10px;
+    }
+    & .study-home .dh-stats {
+      gap: 8px;
+    }
+    & .study-home .dh-pic-stage img {
+      max-width: 100%;
+    }
+    & .dh-links nav {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    & .study-home .dh-link-card {
+      grid-template-columns: 40px minmax(0, 1fr);
+      gap: 6px;
+      padding: 10px;
+    }
+    & .dh-link-pic {
+      height: 40px;
+      width: 40px;
+    }
+  }
+}
+@media (max-width: 680px) {
+  html[data-skin]:where([data-themed]:not([data-skin='daftar'])) {
+    & .study-home {
+      gap: 16px;
+    }
+    & .study-home > .dh-hero {
+      grid-template-areas: 'text' 'pic';
+      grid-template-columns: minmax(0, 1fr);
+      padding: 16px;
+    }
+    & .study-home .dh-hello {
+      font-size: clamp(28px, 8vw, 38px);
+      max-width: 70%;
+      margin-bottom: 14px;
+    }
+    & .study-home .dh-date {
+      max-width: 67%;
+      font-size: 13px;
+      margin-bottom: 6px;
+    }
+    & .study-home .dh-pic {
+      grid-area: auto;
+      position: absolute;
+      inset: 3px 4px auto auto;
+      width: 29%;
+      max-width: 120px;
+      border: 0;
+      background: none;
+    }
+    & .study-home .dh-pic-stage img {
+      height: auto;
+      aspect-ratio: 1;
+      object-fit: contain;
+    }
+    & .dh-hero .dh-hint {
+      display: none;
+    }
+    & .study-home .dh-actions {
+      gap: 4px;
+    }
+    & .study-home :is(.study-tasks, .dh-primary) {
+      width: 100%;
+      justify-content: center;
+    }
+    & .study-home .dh-primary {
+      padding: 10px 8px;
+    }
+    & .study-progress {
+      margin: 5px 0 12px;
+    }
+    & .study-home .dh-stat {
+      padding: 8px;
+      gap: 4px;
+      overflow-wrap: anywhere;
+    }
+    & .dh-stat dd {
+      font-size: 20px;
+    }
+    & .dh-stat dt {
+      font-size: 13px;
+      line-height: 1.3;
+    }
+    & .dh-stat small,
+    & .dh-link-text small {
+      font-size: 12px;
+      line-height: 1.3;
+    }
+    & .dh-links nav {
+      gap: 8px;
+    }
+    & .study-home .dh-link-card {
+      display: flex;
+      align-items: start;
+      flex-direction: column;
+      justify-content: start;
+      gap: 6px;
+      min-height: 108px;
+    }
+    & .dh-link-text b {
+      font-size: 14px;
+    }
+    & .study-home .dh-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+    }
+    & .course-tabs {
+      max-width: 100%;
+      overflow: auto;
+    }
+    & .course-tabs button {
+      flex: none;
+    }
+    & .question-card {
+      padding: 14px;
+    }
+  }
+  html[data-skin='notebook'] .study-home > .dh-hero {
+    padding-left: 24px;
+    background-position: -15px 0;
+  }
+  html[data-skin='notebook'] .study-home .dh-hero .dh-date {
+    font-size: 19px;
+  }
+  html[data-skin='campus'][data-themed] .study-home > .dh-hero .dh-pic {
+    inset: 0;
+    max-width: none;
+    width: 100%;
+  }
+  html[data-skin='campus'][data-themed] .study-home .dh-pic .dh-pic-stage img {
+    height: 100%;
+    aspect-ratio: auto;
+    object-fit: cover;
+    object-position: 77% center;
+  }
+  html[data-skin='campus'] .study-home .dh-pic-stage:after {
+    background:
+      linear-gradient(90deg, #081126f5, #081126a8 65%, #08112655),
+      linear-gradient(0deg, #081126bd 34%, transparent);
+  }
+  html[data-skin='campus'] .study-home .dh-hero {
+    min-height: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-skin] :is(.study-home, .skin-symbol, .dh-link-card, .dh-pic-stage img) {
+    animation: none;
+    transition: none;
+    translate: none;
+  }
+}
+html[data-skin]:not([data-skin='daftar']) .dh-hint {
+  font: 600 13px/1.35 var(--t-body-font);
+  left: auto;
+  right: 0;
+  bottom: 0;
+  max-width: min(240px, 100%);
+  border-style: solid;
+  box-shadow: var(--t-card-shadow);
+}
+html[data-skin='campus'] .dh-hero .dh-pic {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  right: 0;
+  left: 0;
+}
+html[data-skin='campus'] .dh-hint {
+  right: 12px;
+  bottom: 12px;
+}
+/* Bu bloklar CMS ichida, istalgan asosda ishlaydi. */
+.st-more-design summary {
+  cursor: pointer;
+  padding: 10px 0;
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 14px;
+}
+.st-symbols {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  max-width: 100%;
+  margin-block: 14px;
+}
+.st-symbol-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(90px, 100%), 1fr));
+  gap: 6px;
+  max-height: 320px;
+  overflow: auto;
+  width: 100%;
+  padding: 5px;
+}
+.st-symbol-list button {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+  padding: 8px 5px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.st-symbol-list button:is(:hover, :focus-visible) {
+  border-color: var(--violet);
+  background: var(--soft-violet);
+}
+.st-scope {
+  display: grid;
+  gap: 10px;
+  margin: 16px 0;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px;
+  min-width: 0;
+}
+.st-scope ul {
+  max-height: 180px;
+  overflow: auto;
+  padding-inline-start: 18px;
+}
+.st-scope label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 40px;
+  font-size: 14px;
+}
+.st-scope input[type='radio'] {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.st-preview-current {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-block: 10px;
+  overflow-wrap: anywhere;
+}
+.st-preview-current img {
+  width: 88px;
+  height: 66px;
+  object-fit: contain;
+  background: var(--surface-soft);
+  border-radius: 10px;
+}
+.st-designs > li,
+.st-designs > li > div,
+.st-symbols > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.st-designs .ad-actions {
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.st-designs .ad-actions button {
+  min-height: 44px;
+  white-space: normal;
+  max-width: 100%;
+}
+.st-designs .cms-swatch-img {
+  object-fit: contain;
+  object-position: top;
+}
+
+html[data-skin]:where([data-themed]:not([data-skin='daftar'])) {
+  & .study-progress.course-steps {
+    margin: 0;
+    flex: 1;
+    max-width: 260px;
+    min-width: 105px;
+  }
+  & .course-banner-total:has(.course-steps) {
+    flex-wrap: wrap;
+  }
+  & .course-steps + * {
+    display: none;
+  }
+  & .course-banner-body h1 {
+    color: var(--text);
+  }
+  & .quiz-start .skin-symbol {
+    display: grid;
+    width: 96px;
+    height: 96px;
+    margin: 0 auto 16px;
+  }
+  & .quiz-start h2 {
+    margin: 0 0 12px;
+  }
+  & .quiz-start p {
+    font-size: 15px;
+  }
+  & .quiz-start .ui-btn {
+    margin-top: 12px;
+  }
+  & .matching-row {
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+  & .matching-row select {
+    max-width: 100%;
+  }
+  & .cb-head.panel {
+    border: var(--edge);
+    border-radius: var(--t-card-radius);
+    box-shadow: var(--shadow);
+    background: linear-gradient(110deg, var(--surface), var(--chip));
+  }
+  & .cb-head :is(h1, .cb-eyebrow, .cb-facts) {
+    color: var(--text);
+  }
+  & .cb-box-head {
+    gap: 8px;
+  }
+  & .cb-box-head h2 {
+    overflow-wrap: anywhere;
+  }
+  & .cb-tiles {
+    gap: var(--unit);
+  }
+  & .cb-box {
+    background: var(--surface);
+  }
+  & .admin-page .bo-card {
+    box-shadow: var(--t-card-shadow);
+  }
+  & .app-main :is(.lesson-card, .cb-box, .bo-card, .answer-option) {
+    overflow-wrap: anywhere;
+    min-width: 0;
+  }
+}
+html[data-skin='notebook'] {
+  & .cb-box-head {
+    border-bottom: 1px dashed var(--muted);
+    padding-bottom: 10px;
+  }
+  & .cb-box {
+    border-top: 5px solid var(--paper-tab);
+  }
+  & .cb-box:nth-child(even) {
+    border-top-color: #75c8b6;
+  }
+  & .quiz-start {
+    border-top: solid 8px var(--paper-tab);
+  }
+  & .reader-controls {
+    border-top: 2px dashed var(--border);
+  }
+}
+html[data-skin='comic'] {
+  & .cb-head.panel {
+    border-left: 12px solid var(--peach);
+  }
+  & .quiz-result h2 {
+    font-size: 42px;
+    line-height: 1.3;
+  }
+  & .quiz-start .skin-symbol {
+    background: var(--aqua);
+    transform: rotate(-4deg);
+    border: 2px solid #151a25;
+    border-radius: 6px;
+    box-shadow: 4px 4px 0 #151a25;
+    padding: 8px;
+  }
+  & .reader-controls {
+    border-top: 4px solid var(--peach);
+  }
+}
+html[data-skin='campus'] .quiz-start {
+  background: radial-gradient(ellipse at top, var(--chip), transparent 70%), var(--surface);
+}
+@media (min-width: 920px) {
+  html[data-skin='voxel'] .quiz-start,
+  html[data-skin='notebook'] .quiz-start {
+    display: grid;
+    grid-template-columns: 160px 1fr;
+    column-gap: 28px;
+    text-align: start;
+    justify-items: start;
+    align-items: center;
+  }
+  html[data-skin='voxel'] .quiz-start .skin-symbol,
+  html[data-skin='notebook'] .quiz-start .skin-symbol {
+    grid-row: span 6;
+    width: 145px;
+    height: 145px;
+    margin: auto;
+  }
+  html[data-skin='notebook'] .quiz-start .skin-symbol {
+    transform: rotate(-7deg);
+  }
+  html[data-skin='notebook'] .course-banner {
+    grid-template-columns: minmax(0, 1fr) minmax(210px, 31%);
+  }
+  html[data-skin='notebook'] .course-banner .course-hero-art {
+    order: 2;
+  }
+  html[data-skin='comic'] .course-banner .course-hero-art {
+    border-right: var(--edge);
+  }
+  html[data-skin='campus'] .course-banner {
+    grid-template-columns: minmax(0, 38%) minmax(0, 1fr);
+  }
+}
+@media (max-width: 540px) {
+  html[data-skin] .quiz-start {
+    padding: 22px 14px;
+  }
+  html[data-skin] .study-home .dh-hero-text .dh-hello {
+    min-height: 1.3em;
+  }
+  html[data-skin] .study-home .study-next a {
+    max-width: 85%;
+  }
+  html[data-skin] .quiz-layout :is(.input, select) {
+    min-width: 0;
+    width: 100%;
+  }
+}

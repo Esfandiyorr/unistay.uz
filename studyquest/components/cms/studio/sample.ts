@@ -162,6 +162,14 @@ export function sampleView(url: URL, who: Viewer): unknown | undefined {
       default:
         return undefined;
     }
+  if (url.pathname === '/api/cabinet')
+    return {
+      pays: { ok: true, v: [] },
+      me: { ok: true, v: { login: 'namuna', since: now - 60 * DAY } },
+      books: { ok: true, v: [] },
+      certs: { ok: true, v: [] },
+      chat: { ok: true, v: null },
+    };
   if (url.pathname === '/api/learn')
     return { ask: null, resume: null, mistakes: null, reports: false };
   if (url.pathname === '/api/announcements') return { news: [] };

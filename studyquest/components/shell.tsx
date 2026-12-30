@@ -1,4 +1,5 @@
 'use client';
+import { NavSymbol } from './skin-icon';
 import { useEffect, useRef, useState } from 'react';
 import {
   Banknote,
@@ -579,14 +580,74 @@ export function StudyQuest() {
   let content;
   if (view === 'login') content = <AuthPanel />;
   else if (shut && closed.includes(shut)) content = <FeatureClosed f={shut} lang={lang} />;
-  // 👁 oldindan ko'rish oynasida dars va test ochilmaydi: natija, vaqt va ball yozilmasin
-  else if (previewing && ['lesson', 'quiz', 'topshiriq'].includes(mainView))
-    content = (
-      <p className="empty-state">
-        Oldindan ko‘rishda dars va test ochilmaydi — vaqt, natija va ball yozilmasligi uchun.
-      </p>
+  // Namuna oynasida faqat hammaga ochiq sarlavhalar va darsning tashqi qobig'i.
+  else if (previewing && ['lesson', 'quiz', 'topshiriq'].includes(mainView)) {
+    const l = data.lessons.find((x) => x.id === id) || data.lessons[0];
+    const q = data.quizzes.find((x) => x.id === id) || data.quizzes[0];
+    const message = tr(
+      lang,
+      'Oldindan ko‘rish rejimida vaqt, ball va javoblar saqlanmaydi.',
+      'Preview does not record time, scores or answers.',
+      'В режиме просмотра время, баллы и ответы не сохраняются.',
+      'menu.preview-does-not-record.text',
     );
-  else if (mainView === 'lesson')
+    content =
+      mainView === 'quiz' ? (
+        <div className="quiz-layout">
+          <div className="page-heading">
+            <h1>{q?.title || tr(lang, 'Test', 'Quiz', 'Тест', 'menu.quiz.title')}</h1>
+          </div>
+          <section className="question-card panel">
+            <p className="eyebrow">
+              {tr(
+                lang,
+                'Savol namunasi',
+                'Sample question',
+                'Пример вопроса',
+                'menu.sample-question.text',
+              )}
+            </p>
+            <h2>
+              {tr(
+                lang,
+                'Birinchi mavzu qaysi?',
+                'Which topic comes first?',
+                'Какая тема первая?',
+                'menu.which-topic-comes-first.title',
+              )}
+            </h2>
+            {data.lessons.slice(0, 3).map((x, i) => (
+              <label key={x.id} className={'answer-option' + (i === 0 ? ' selected' : '')}>
+                <input type="radio" disabled checked={i === 0} readOnly />
+                {x.title}
+              </label>
+            ))}
+            <p role="status">{message}</p>
+          </section>
+        </div>
+      ) : (
+        <section className="focus-reader">
+          <header className="reader-toolbar">
+            <a href="#courses">{t(lang, 'courses', 'menu.courses-3.label')}</a>
+            <h1>{l?.title}</h1>
+          </header>
+          <div className="lesson-plan-body panel">
+            <p className="eyebrow">
+              {tr(
+                lang,
+                'Dars namunasi',
+                'Lesson preview',
+                'Пример урока',
+                'menu.lesson-preview.text',
+              )}
+            </p>
+            <h2>{l?.slides[0]?.title || l?.title}</h2>
+            <p>{l?.slides[0]?.body}</p>
+            <p role="status">{message}</p>
+          </div>
+        </section>
+      );
+  } else if (mainView === 'lesson')
     content = user ? (
       // 🔗 #lesson/<id>/<slayd> — «Darsga qaytish» savol berilgan sahifani ochadi
       <LessonView
@@ -847,7 +908,7 @@ export function StudyQuest() {
       </main>
     );
   return (
-    <div className="app-shell">
+    <div className="app-shell" data-page={mainView}>
       <ConnectionNotice />
       {popups}
       {menu && (
@@ -900,7 +961,9 @@ export function StudyQuest() {
                   className={mainView === n.id ? 'active' : ''}
                   aria-current={mainView === n.id ? 'page' : undefined}
                 >
-                  <n.icon size={19} />
+                  <NavSymbol id={n.id}>
+                    <n.icon size={19} />
+                  </NavSymbol>
                   {n.label}
                   {n.id === 'badges' && !!data.earned?.length && (
                     <span className="nav-badge">{data.earned.length}</span>
@@ -1122,7 +1185,9 @@ export function StudyQuest() {
                 className={on ? 'active' : ''}
                 aria-current={on ? 'page' : undefined}
               >
-                <n.icon size={22} />
+                <NavSymbol id={n.id}>
+                  <n.icon size={22} />
+                </NavSymbol>
                 <span>{n.label}</span>
               </a>
             );

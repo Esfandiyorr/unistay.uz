@@ -4,7 +4,7 @@ import { Laptop, Monitor, Moon, RefreshCw, Smartphone, Sun, Tablet, X } from 'lu
 import { Button } from '../../ui/button';
 import { useSkin, type SkinView } from '../../skin';
 import { PAGES } from '@/lib/cms/registry';
-import { BASE_SPEC, type ThemeBase, type ThemeSpec } from '@/lib/cms/theme';
+import { BASES, type ThemeBase, type ThemeSpec } from '@/lib/cms/theme';
 import {
   ANY,
   itemId,
@@ -133,8 +133,7 @@ async function answer(n: Now, url: URL): Promise<Response> {
       rev: Date.now(),
       layers: {
         [ANY]: layerOf(n.desk, ANY, n.changes),
-        asl: layerOf(n.desk, 'asl', n.changes),
-        daftar: layerOf(n.desk, 'daftar', n.changes),
+        ...Object.fromEntries(BASES.map((k) => [k, layerOf(n.desk, k, n.changes)])),
       },
       season:
         n.who === 'guest' && custom
@@ -166,9 +165,9 @@ async function answer(n: Now, url: URL): Promise<Response> {
       free: false,
       premium: { active: n.who === 'premium', until: 0 },
       staff: false,
-      skins: ['asl', 'daftar'],
+      skins: [...BASES],
       choice: n.design,
-      skin: custom ? custom.spec.base : n.design === 'daftar' ? 'daftar' : 'asl',
+      skin: custom ? custom.spec.base : BASES.find((k) => k === n.design) || 'asl',
       hero: n.hero,
       hint: false,
       art: n.art,
@@ -391,6 +390,9 @@ function install(now: { current: Now }) {
 
 /** Ochiladigan sahifalar: bir manzilda bir nechta guruh bo'lsa — birinchisi. */
 const PLACES = [
+  ['#course/tad-asoslari', 'Kurs tafsilotlari'] as const,
+  ['#lesson/m1', 'Dars'] as const,
+  ['#quiz/entrepreneurship-check', 'Test'] as const,
   ...new Map(
     Object.entries(PAGES)
       .filter(([id]) => !['common', 'brand', 'menu', 'guest', 'register'].includes(id))
@@ -404,8 +406,14 @@ export function PreviewPanel({
   bar,
   onClose,
   fixedDesign,
+  initialHero,
   ...p
-}: PreviewProps & { bar?: ReactNode; onClose?: () => void; fixedDesign?: boolean }) {
+}: PreviewProps & {
+  bar?: ReactNode;
+  onClose?: () => void;
+  fixedDesign?: boolean;
+  initialHero?: string;
+}) {
   const desk = useDesk();
   const [device, setDevice] = useState<Device>(() =>
     typeof innerWidth === 'number' && innerWidth < 760 ? 'phone' : 'laptop',
@@ -415,12 +423,13 @@ export function PreviewPanel({
   const [lang, setLang] = useState<Lang>('uz');
   const [design, setDesign] = useState(p.design || 'asl');
   const [hash, setHash] = useState(p.hash || '#home');
-  const [hero, setHero] = useState('neutral');
+  const [hero, setHero] = useState(initialHero || 'neutral');
   const [again, setAgain] = useState(0);
   const base: ThemeBase =
     p.spec?.base ||
     desk.themes?.themes.find((x) => x.id === design)?.spec.base ||
-    (design === 'daftar' ? 'daftar' : BASE_SPEC.asl.base);
+    BASES.find((k) => k === design) ||
+    'asl';
   const close = useCallback(() => onClose?.(), [onClose]);
   return (
     <div className="st-preview">
@@ -501,7 +510,7 @@ export function PreviewPanel({
             ))}
           </select>
         </label>
-        {base === 'daftar' && who !== 'guest' && (
+        {base !== 'asl' && who !== 'guest' && (
           <label>
             <span>Bosh sahifa illustratsiyasi</span>
             <select value={hero} onChange={(e) => setHero(e.target.value)}>

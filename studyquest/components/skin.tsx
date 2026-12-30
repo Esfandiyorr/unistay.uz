@@ -6,7 +6,8 @@ import { useApp } from './provider';
 import { PREMIUM_CHANGED } from './premium-event';
 import { DEFAULT_SKIN, skinOf } from '@/lib/skins';
 import type { Illustration } from '@/lib/illustrations';
-import { themeVars } from '@/lib/cms/theme';
+import { isIllustrated } from '@/lib/skins';
+import { BASE_SPEC, themeVars } from '@/lib/cms/theme';
 import {
   THEME_ID,
   type DesignCard,
@@ -128,10 +129,11 @@ async function takeEarly(uid: string): Promise<Response | null> {
   return null;
 }
 /* Internetsiz tanlangan rasm: faqat shu hisob uchun, server tasdiqlagach o'chiriladi. */
-const pendingKey = (uid: string) => 'sq-home-art:' + uid;
-function readPending(uid: string): string | null {
+const pendingKey = (uid: string, skin: string) =>
+  'sq-home-art:' + uid + (isIllustrated(skin) ? ':' + skin : '');
+function readPending(uid: string, skin: string): string | null {
   try {
-    const raw = JSON.parse(localStorage.getItem(pendingKey(uid)) || 'null') as {
+    const raw = JSON.parse(localStorage.getItem(pendingKey(uid, skin)) || 'null') as {
       hero?: unknown;
     } | null;
     return typeof raw?.hero === 'string' ? raw.hero : null;
@@ -139,10 +141,10 @@ function readPending(uid: string): string | null {
     return null;
   }
 }
-function writePending(uid: string, hero: string | null) {
+function writePending(uid: string, skin: string, hero: string | null) {
   try {
-    if (hero) localStorage.setItem(pendingKey(uid), JSON.stringify({ hero, at: Date.now() }));
-    else localStorage.removeItem(pendingKey(uid));
+    if (hero) localStorage.setItem(pendingKey(uid, skin), JSON.stringify({ hero, at: Date.now() }));
+    else localStorage.removeItem(pendingKey(uid, skin));
   } catch {
     /* xususiy oyna — faqat shu sahifada qoladi */
   }
@@ -168,10 +170,12 @@ export const shownSkin = (s: Store) =>
    app/cms-theme.css da; bazadan CSS yoki kod kelmaydi. */
 const STYLE = 'cms-theme-vars';
 let styled = '';
-function paint(d: ShownDesign | null) {
+function paint(d: ShownDesign | null, skin: string) {
+  const spec = d?.spec || (isIllustrated(skin) ? BASE_SPEC[skin] : null);
   const root = document.documentElement;
   let el = document.getElementById(STYLE);
-  if (!d) {
+  if (!spec) {
+    delete root.dataset.themed;
     delete root.dataset.design;
     delete root.dataset.motion;
     delete root.dataset.motionUse;
@@ -180,10 +184,10 @@ function paint(d: ShownDesign | null) {
     return;
   }
   const css = (dark: boolean) =>
-    Object.entries(themeVars(d.spec, dark))
+    Object.entries(themeVars(spec, dark))
       .map(([k, v]) => k + ':' + v)
       .join(';');
-  const text = `:root[data-design]{${css(false)}}:root.dark[data-design]{${css(true)}}`;
+  const text = `:root[data-themed]{${css(false)}}:root.dark[data-themed]{${css(true)}}`;
   if (text !== styled || !el) {
     if (!el) {
       el = document.createElement('style');
@@ -193,9 +197,11 @@ function paint(d: ShownDesign | null) {
     el.textContent = text;
     styled = text;
   }
-  root.dataset.design = d.id;
-  root.dataset.motion = d.spec.motion.level;
-  root.dataset.motionUse = d.spec.motion.use.join(' ');
+  root.dataset.themed = '';
+  if (d) root.dataset.design = d.id;
+  else delete root.dataset.design;
+  root.dataset.motion = spec.motion.level;
+  root.dataset.motionUse = spec.motion.use.join(' ');
 }
 type GuestSeason = PublicCms['season'];
 const guestDesign = (x: GuestSeason): ShownDesign | null =>
@@ -214,7 +220,7 @@ const apply = (s: Store | null, guest?: GuestSeason) => {
   const skin = s ? shownSkin(s) : design?.spec.base || DEFAULT_SKIN;
   if (skin === DEFAULT_SKIN || !skinOf(skin)) delete root.dataset.skin;
   else root.dataset.skin = skin;
-  paint(design);
+  paint(design, skin);
   setCmsDesign({ design: design?.id || skin, custom: design, season: s?.view?.season || null });
 };
 
@@ -300,7 +306,7 @@ export function useSkin() {
           view: v,
           preview: null,
           previewDesign: null,
-          hero: readPending(uid) || v.hero,
+          hero: readPending(uid, v.skin) || v.hero,
           failed: false,
         });
       return v;
@@ -312,6 +318,7 @@ export function useSkin() {
   const saveHero = useCallback(
     async (hero: string) => {
       if (store.uid !== uid || !uid) return;
+      const target = store.view?.skin || DEFAULT_SKIN;
       const before = store.hero;
       // birinchi almashtirish «suring» ko'rsatmasini ham yopadi — bitta so'rovda (javoblar bir-birini bosib ketmaydi)
       const hint = !!store.view?.hint;
@@ -324,11 +331,11 @@ export function useSkin() {
           body: JSON.stringify(hint ? { hero, hint: true } : { hero }),
         });
       } catch {
-        writePending(uid, hero);
+        writePending(uid, target, hero);
         throw new OfflineSaved();
       }
       if (r.status >= 500) {
-        writePending(uid, hero);
+        writePending(uid, target, hero);
         throw new OfflineSaved();
       }
       const v = (await r.json().catch(() => null)) as (SkinView & { error?: string }) | null;
@@ -336,7 +343,7 @@ export function useSkin() {
         if (store.uid === uid) set({ hero: before });
         throw new Error(v?.error || 'Rasm saqlanmadi. Qayta urinib ko‘ring.');
       }
-      writePending(uid, null);
+      writePending(uid, v.skin, null);
       if (store.uid === uid) set({ view: v, hero: v.hero });
     },
     [request, uid],
@@ -397,7 +404,7 @@ export function SkinLayer() {
       // modul yopiq (404), kirilmagan (401) yoki kutilmagan javob — asl dizayn, xabarsiz
       if (!v || typeof v.skin !== 'string') return set({ view: null, failed: false, ready: true });
       // internetsiz tanlangan rasm — endi shu hisob uchun serverga yoziladi
-      const pending = readPending(uid);
+      const pending = readPending(uid, v.skin);
       let synced = v;
       if (pending && pending !== v.hero) {
         const p = await request('/api/skin', {
@@ -408,10 +415,10 @@ export function SkinLayer() {
         const nv = p?.ok ? ((await p.json().catch(() => null)) as SkinView | null) : null;
         if (nv && typeof nv.skin === 'string') synced = nv;
         // server rad etdi (rasm yashirilgan yoki dizayn yopilgan) — qurilmadagi tanlov tashlanadi
-        if (nv || (p && p.status < 500)) writePending(uid, null);
+        if (nv || (p && p.status < 500)) writePending(uid, v.skin, null);
         if (id !== seq || store.uid !== uid) return;
-      } else if (pending) writePending(uid, null);
-      const left = readPending(uid);
+      } else if (pending) writePending(uid, v.skin, null);
+      const left = readPending(uid, v.skin);
       set({
         view: synced,
         hero: left || synced.hero,

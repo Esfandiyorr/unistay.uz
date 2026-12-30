@@ -35,7 +35,7 @@ import {
 } from '@/lib/cms/types';
 import type { Lang } from '@/lib/types';
 import { DeskProvider, shownImage, shownText, useDesk, type Conflict, type Desk } from '../desk';
-import { setCmsDraft, useCmsDesign, type DraftLayer } from '../live';
+import { setCmsDraft, useCmsBase, useCmsDesign, type DraftLayer } from '../live';
 import { clearStart, editorStart, stopEditor } from '../editor-switch';
 import { Badge, LANG_TITLE, NoPublish, Seg, ValueView, refTitle } from '../studio/bits';
 import { PublishSheet, summaryOf } from '../studio/drafts';
@@ -505,10 +505,11 @@ function Editor() {
       {target?.kind === 'image' && (
         <ImageSheet
           slot={target.slot}
+          design={design}
           fallback={target.src}
           local={
-            edits.get(itemId({ kind: 'image', key: target.slot, lang: '*', design: ANY }))
-              ?.value as ImageValue | null | undefined
+            edits.get(itemId({ kind: 'image', key: target.slot, lang: '*', design }))?.value as
+              ImageValue | null | undefined
           }
           onApply={(c) =>
             change('', (m) => m.set(itemId(c.ref), { ...c.ref, value: c.value, shown: c.shown }))
@@ -825,6 +826,8 @@ function HeroPane({
   onClose: () => void;
 }) {
   const desk = useDesk();
+  const design = useCmsDesign(),
+    base = useCmsBase();
   return (
     <>
       <PaneHead title="Bosh sahifa illustratsiyasi" onClose={onClose} />
@@ -834,12 +837,12 @@ function HeroPane({
       </p>
       <ul className="cv-heroes">
         {HERO_KINDS.map((h) => {
-          const x = shownImage(desk, heroSlot(h), ANY);
+          const x = shownImage(desk, heroSlot(h), design);
           return (
             <li key={h}>
               <button
                 type="button"
-                onClick={() => onPick(heroSlot(h), `/skins/daftar/hero-${h}.webp`)}
+                onClick={() => onPick(heroSlot(h), `/skins/${base}/hero-${h}.webp`)}
               >
                 <span>
                   <b>{HERO_TITLE[h]}</b>

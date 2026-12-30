@@ -222,6 +222,12 @@ export function useCmsPageMove() {
   // harakatning o'zi — app/globals.css dagi .page-move (kutubxonasiz: telefonda ~40 KB kam yuklanadi)
   return { '--move-y': m.y + 'px', '--move-s': m.s + 's' } as CSSProperties;
 }
+export const useCmsBase = () =>
+  useSyncExternalStore(
+    subscribe,
+    () => state.custom?.spec.base || state.design,
+    () => 'asl',
+  );
 export const useCmsDesign = () =>
   useSyncExternalStore(
     subscribe,

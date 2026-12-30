@@ -1,6 +1,7 @@
 'use client';
 import { useEffect } from 'react';
 import { ArrowLeft, BookOpen, Trophy, ChevronRight, Lock, Target, Inbox, Send } from 'lucide-react';
+import { useShownSkin } from './skin';
 import { useApp } from './provider';
 import { reached } from './usage';
 import { ADMIN_TAB, ProgressBar, navigate } from './nav';
@@ -257,6 +258,7 @@ export function CourseList({
           )}
           {hasAcademic && university && !course.extra && (
             <div className="course-banner-total">
+              <CourseSteps points={totals.points} max={totals.max} />
               <PointsRing
                 value={(totals.points / Math.max(1, totals.max)) * 100}
                 size={64}
@@ -425,5 +427,16 @@ export function CourseList({
         </>
       )}
     </>
+  );
+}
+
+function CourseSteps({ points, max }: { points: number; max: number }) {
+  const skin = useShownSkin();
+  if (skin !== 'voxel' || !max) return null;
+  return (
+    <div className="study-progress course-steps" aria-hidden="true">
+      <progress value={points} max={max} />
+      <span>{Math.round((points / max) * 100)}%</span>
+    </div>
   );
 }

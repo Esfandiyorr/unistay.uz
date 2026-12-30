@@ -16,7 +16,8 @@ const headers = { 'Cache-Control': 'private, no-store' };
 export async function GET(req: NextRequest) {
   try {
     const q = req.nextUrl.searchParams;
-    if (q.get('cert')) {
+    if (q.has('cert')) {
+      check(q.get('cert')?.trim(), 404, 'Sertifikat topilmadi.');
       // tekshiruv hammaga ochiq: kim so'raganini bilib bo'lmasa ham ommaviy javob beriladi
       const me = await actor(req, true).catch(() => null);
       return NextResponse.json(await examCert(q.get('cert')!, me), { headers });

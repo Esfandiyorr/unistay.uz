@@ -71,6 +71,14 @@ const HAND = "'Segoe Print', 'Comic Sans MS', cursive";
 /** Hammasi o'z serverimizdan (public/fonts), SIL Open Font License 1.1, lotin (O‘, G‘) va kirill harflari bilan. */
 export const FONTS: FontDef[] = [
   { id: 'system', name: 'Qurilma shrifti', family: '', fallback: SANS, weights: [400, 800] },
+  {
+    id: 'manrope',
+    name: 'Manrope',
+    family: 'UniStay Manrope',
+    fallback: SANS,
+    weights: [200, 800],
+  },
+  { id: 'oswald', name: 'Oswald', family: 'UniStay Oswald', fallback: SANS, weights: [200, 700] },
   { id: 'inter', name: 'Inter', family: 'UniStay Inter', fallback: SANS, weights: [100, 900] },
   { id: 'nunito', name: 'Nunito', family: 'UniStay Nunito', fallback: SANS, weights: [200, 1000] },
   {
@@ -258,8 +266,8 @@ export type MotionSpec = { level: MotionLevel; use: MotionId[] };
 
 /* ---------- 📦 dizayn ---------- */
 export const SPEC_VERSION = 1;
-/** Qaysi tayyor dizaynning sahifa tuzilishi asos: asl (kartochkali) yoki daftar (kundalik). */
-export const BASES = ['asl', 'daftar'] as const;
+/** Qaysi tayyor dizaynning sahifa tuzilishi asos: ichki dizayn kaliti. */
+export const BASES = ['asl', 'daftar', 'voxel', 'notebook', 'comic', 'campus'] as const;
 export type ThemeBase = (typeof BASES)[number];
 export type ThemeSpec = {
   sv: number;
@@ -280,7 +288,55 @@ const f = (font: string, size: number, weight: number, line: number, track = 0):
   align: 'left',
 });
 /** Tayyor dizaynlardan olinadigan boshlang'ich qiymatlar («nusxa olish» shulardan boshlanadi). */
-export const BASE_SPEC: Record<ThemeBase, ThemeSpec> = {
+// Asoslar ham CMS nusxasi bilan aynan bir xil qiymatlardan foydalanadi.
+function illustrated(
+  base: Exclude<ThemeBase, 'asl' | 'daftar'>,
+  body: string,
+  title: string,
+  radius: number,
+  light: Partial<Palette>,
+  dark: Partial<Palette>,
+): ThemeSpec {
+  const comic = base === 'comic',
+    paper = base === 'notebook';
+  const palette = (night: boolean, values: Partial<Palette>): Palette => {
+    const defaults = BASE_DEFAULTS.asl.colors[night ? 'dark' : 'light'];
+    return {
+      ...defaults,
+      ...values,
+      menu: values.menu || values.card || defaults.card,
+      title: values.title || values.text || defaults.title,
+      accent: values.accent || values.link || defaults.accent,
+      progress: values.progress || values.link || defaults.progress,
+    };
+  };
+  return {
+    ...BASE_DEFAULTS.asl,
+    base,
+    colors: { light: palette(false, light), dark: palette(true, dark) },
+    fonts: {
+      h1: f(title, comic ? 38 : 32, 700, 1.16, comic ? 0 : -0.03),
+      h2: f(title, comic ? 23 : 20, 700, 1.25, -0.01),
+      body: f(body, 16, 400, 1.55),
+      menu: f(body, 15, 600, 1.4),
+      button: f(body, 15, 700, 1.4),
+      number: f(title, 27, 700, 1.3, -0.02),
+      deco: paper ? f('caveat', 24, 700, 1.2) : f(body, 13, 700, 1.4, 0.04),
+    },
+    shape: {
+      ...BASE_DEFAULTS.asl.shape,
+      coverRatio: '3:2',
+      buttonRadius: Math.min(12, radius),
+      buttonHeight: 46,
+      buttonBorder: comic ? 2 : 1,
+      cardRadius: radius,
+      cardBorder: comic ? 2 : 1,
+      cardGap: comic ? 12 : 18,
+      buttonShadow: comic ? 'soft' : 'none',
+    },
+  };
+}
+const BASE_DEFAULTS: Record<'asl' | 'daftar', ThemeSpec> = {
   asl: {
     sv: SPEC_VERSION,
     base: 'asl',
@@ -417,6 +473,117 @@ export const BASE_SPEC: Record<ThemeBase, ThemeSpec> = {
     layout: null,
     motion: { level: 'min', use: ['press', 'progress'] },
   },
+};
+
+export const BASE_SPEC: Record<ThemeBase, ThemeSpec> = {
+  ...BASE_DEFAULTS,
+  voxel: illustrated(
+    'voxel',
+    'manrope',
+    'manrope',
+    14,
+    {
+      page: '#f8f7f3',
+      soft: '#eeefee',
+      text: '#18181b',
+      muted: '#535765',
+      button: '#16171b',
+      link: '#174db4',
+      border: '#d6d6d2',
+    },
+    {
+      page: '#14161b',
+      soft: '#252933',
+      card: '#1e2129',
+      text: '#f8f7f3',
+      muted: '#bac1ce',
+      button: '#fff8e7',
+      buttonText: '#17181b',
+      link: '#92bfff',
+      border: '#414755',
+    },
+  ),
+  notebook: illustrated(
+    'notebook',
+    'inter',
+    'rubik',
+    5,
+    {
+      page: '#f5efe6',
+      soft: '#fbf6ea',
+      text: '#28251f',
+      muted: '#615949',
+      button: '#302920',
+      link: '#73401a',
+      border: '#ae9e88',
+    },
+    {
+      page: '#211e1b',
+      soft: '#39312a',
+      card: '#2c2824',
+      text: '#fff6e4',
+      muted: '#d7ccbf',
+      button: '#ffd563',
+      buttonText: '#221e18',
+      link: '#ffd775',
+      border: '#726755',
+    },
+  ),
+  comic: illustrated(
+    'comic',
+    'rubik',
+    'oswald',
+    3,
+    {
+      page: '#f4f0e5',
+      card: '#fffdf7',
+      soft: '#d7f3ec',
+      text: '#151a25',
+      muted: '#484955',
+      button: '#151a25',
+      link: '#005c5d',
+      border: '#151a25',
+    },
+    {
+      page: '#10141c',
+      card: '#1c2430',
+      soft: '#25323e',
+      text: '#fff8e5',
+      muted: '#ccd2da',
+      button: '#49d2cb',
+      buttonText: '#151a25',
+      link: '#72e9e2',
+      border: '#a2b2b9',
+    },
+  ),
+  campus: illustrated(
+    'campus',
+    'inter',
+    'manrope',
+    22,
+    {
+      page: '#eef2fb',
+      soft: '#f2f4ff',
+      text: '#111e3c',
+      muted: '#505c75',
+      button: '#4933b5',
+      link: '#4934ad',
+      border: '#cdd7ea',
+    },
+    {
+      page: '#0b1223',
+      card: '#141e34',
+      soft: '#1d2943',
+      menu: '#10192d',
+      text: '#f4f7ff',
+      muted: '#b0bcd6',
+      button: '#ac9eff',
+      buttonText: '#0b1223',
+      link: '#beafff',
+      progress: '#9684ff',
+      border: '#324263',
+    },
+  ),
 };
 
 /* ---------- 👁 kontrast (WCAG 2.2) ---------- */
@@ -584,6 +751,10 @@ export function specProblems(raw: unknown): string[] {
 /* ---------- 🎛 CSS o'zgaruvchilari ---------- */
 /** Yengil soya — tayyor dizaynning o'ziniki: o'zgartirilmagan nusxa aslidan farq qilmasin. */
 const SOFT_SHADOW: Record<ThemeBase, [light: string, dark: string]> = {
+  voxel: ['0 4px 0 #20263718', '0 4px 0 #0005'],
+  notebook: ['2px 3px 0 #5338111a', '2px 3px 0 #0005'],
+  comic: ['4px 4px 0 #151a25', '4px 4px 0 #000'],
+  campus: ['0 10px 26px -14px #23346f38', '0 12px 28px -14px #0007'],
   asl: [
     '0 1px 2px #2e10650a, 0 12px 30px -22px #2e106552',
     '0 1px 2px #0000004d, 0 12px 30px -22px #000000b3',

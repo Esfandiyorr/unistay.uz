@@ -23,8 +23,7 @@ export function Dashboard() {
   const { data, legacy } = useApp();
   // 🎨 Premium «Daftar» dizayni — server tasdiqlagan bo'lsa (yoki shu oynada ko'rib chiqilsa)
   const skin = useShownSkin();
-  const view =
-    !data?.user && !legacy ? 'mehmon' : skin === 'daftar' && data?.user ? 'daftar' : 'asl';
+  const view = !data?.user && !legacy ? 'mehmon' : skin !== 'asl' && data?.user ? 'daftar' : 'asl';
   useEffect(() => {
     try {
       localStorage.setItem(LAST, view);

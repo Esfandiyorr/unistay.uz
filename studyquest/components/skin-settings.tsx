@@ -8,7 +8,7 @@ import { Button } from './ui/button';
 import { useSkin, type SkinView } from './skin';
 import { HomeArtSettings } from './home-art-picker';
 import { tr } from '@/lib/points';
-import { DEFAULT_SKIN, skinName, skinNote, skinOf } from '@/lib/skins';
+import { isIllustrated, DEFAULT_SKIN, skinName, skinNote, skinOf } from '@/lib/skins';
 import { DesignSwatch } from './cms/swatch';
 import type { Vars } from '@/lib/cms/runtime';
 
@@ -151,6 +151,9 @@ export function SkinSettings({ page = false }: { page?: boolean }) {
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
+                onError={(e) => {
+                  e.currentTarget.style.visibility = 'hidden';
+                }}
                 src={def.preview}
                 alt=""
                 loading="lazy"
@@ -163,7 +166,9 @@ export function SkinSettings({ page = false }: { page?: boolean }) {
                   {skinName(def, lang)}
                   {key === current && (
                     <em className="skin-current">
-                      {L('Hozirgi', 'Current', 'Текущий', 'designs.current.button')}
+                      {isIllustrated(key)
+                        ? L('Tanlangan', 'Selected', 'Выбрано', 'designs.selected.button')
+                        : L('Hozirgi', 'Current', 'Текущий', 'designs.current.button')}
                     </em>
                   )}
                   {def.access === 'premium' && !view.free && <em className="skin-tag">Premium</em>}

@@ -17,6 +17,7 @@ import './skins.css';
 import './daftar-icons.css';
 import './cms-fonts.css';
 import './cms-theme.css';
+import './illustrated.css';
 import './admin-desk.css';
 import './services-deal.css';
 import './menu.css';

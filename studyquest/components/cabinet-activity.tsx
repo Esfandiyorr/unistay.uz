@@ -166,7 +166,7 @@ export function Activity({ mine, L }: { mine: Mine; L: T }) {
       <span className="cb-desk" aria-hidden="true">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src={skin === 'daftar' ? '/skins/daftar/hero-neutral-560.webp' : '/cabinet/desk.svg'}
+          src={skin !== 'asl' ? '/skins/' + skin + '/hero-neutral-560.webp' : '/cabinet/desk.svg'}
           alt=""
           width={360}
           height={230}

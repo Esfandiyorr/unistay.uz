@@ -107,6 +107,13 @@ export function ArtPicture({
   className?: string;
   onError?: () => void;
 }) {
+  const [broken, setBroken] = useState('');
+  if (!onError && broken === item.src)
+    return (
+      <span className="hero-missing" aria-hidden="true">
+        📚
+      </span>
+    );
   const webp = item.small
     ? `${item.small} ${item.smallW || 560}w, ${item.src} ${item.w}w`
     : undefined;
@@ -130,7 +137,7 @@ export function ArtPicture({
         draggable={false}
         fetchPriority={priority ? 'high' : 'auto'}
         loading={priority ? 'eager' : 'lazy'}
-        onError={onError}
+        onError={onError || (() => setBroken(item.src))}
         data-cms-slot={slotOf(item) || undefined}
         {...(item.origin ? { 'data-se-visual': item.origin, 'data-se-original': item.src } : {})}
       />
