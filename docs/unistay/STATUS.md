@@ -1651,6 +1651,16 @@ To‘xtatish mezoni oldindan: xato 1 %, p95 1,5 s, xotira 1,5 GB yoki bitta yo�
 
 ## Jurnal
 
+### 2026-12-30 — «Yordamchilar» dizayn fayli va dizayn ranglaridagi ikki xato
+
+Egasi namunadan ilhomlangan, yordamchi personajli dizaynni `.json` fayl qilib so‘radi. Migratsiya yo‘q.
+
+- **Dizayn fayli:** egasiga alohida yuborildi, repoda yo‘q. Asosi «Daftar»: pastel fon, qora tugmalar, olti 3D personaj (o‘zimiz chizganmiz). Fayl demo va server rejimida haqiqatan import qilindi, nashr bo‘ldi, kompyuter va telefon kengligida ko‘rildi.
+- **Chegarasi:** dizayn paketi harakatli rasm va kod qabul qilmaydi, shuning uchun personajlar faqat yaxlit rasm bo‘lib suzadi. Ko‘z qisish, qo‘l silkitish yoki bosilganda javob berish kodda qilinadi. Hali so‘ralmagan.
+- **Topilgan xatolar (tuzatildi):** «Daftar» asosida tuzilgan dizaynda tungi rejimning havola, sana, tugma va chiziq ranglari o‘rniga Daftar’niki chiqardi. Yaratilgan har qanday dizaynda «Sozlamalar»dagi ism to‘q bannerda to‘q rangda turardi.
+- **Sinovlar:** dizayn, bezak va kontent brauzer sinovlari o‘tdi (5 va 12 ta), server rejimidagi kontent qabul sinovi ham o‘tdi. To‘liq to‘plam ishlatilmadi.
+- **Tekshirilmagan:** haqiqiy telefon va Safari. Tuzatishlar serverga chiqarilmagan, egasining ruxsati kerak.
+
 ### 2026-12-29 — Kirish oynasi: logotip o‘rtada, logotip va yozuvlar admin paneldan
 
 Egasining ikki so‘rovi: UniStay platformaning nomi, shuning uchun kirishda o‘rtada va aniq ko‘rinsin; logotip bilan yozuvlar admin paneldan almashsin. Migratsiya yo‘q.

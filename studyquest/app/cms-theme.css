@@ -4,8 +4,10 @@
    shrift — ro'yxatdan. Administrator CSS yoki kod yozmaydi.
    Bo'limlar tartibi (.cms-arranged), banner va mavsumiy xabar uslublari ham shu yerda. */
 
-/* ---------- ranglar: saytning umumiy o'zgaruvchilari ---------- */
-:root[data-design] {
+/* ---------- ranglar: saytning umumiy o'zgaruvchilari ----------
+   .dark varianti shart: Daftar'ning tungi ranglari (skins.css :root.dark[data-skin]) aks holda ustun kelardi */
+:root[data-design],
+:root.dark[data-design] {
   --page: var(--t-page);
   --surface: var(--t-card);
   --surface-soft: var(--t-soft);
@@ -51,6 +53,10 @@
    :where() — faqat boshqa joyda belgilanmagan elementlarga: rangli banner ichidagi oq sarlavhalar buzilmaydi */
 :where(:root[data-design]) :is(h1, h2, h3) {
   color: var(--t-title);
+}
+/* Sozlamalardagi ism to'q rangli bannerda turadi — yozuvi bannerniki (oq) */
+:root[data-design] .profile-hero-id h2 {
+  color: inherit;
 }
 :root[data-design] :is(h1, .dh-hello, .hb-name) {
   font-family: var(--t-h1-font);

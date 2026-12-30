@@ -252,6 +252,19 @@ test('Premium design: closed without a subscription, returns to standard when it
     await settings.getByRole('radio', { name: /Oltin/ }).click();
     await settings.getByRole('button', { name: 'Qo‘llash' }).click();
     await expect.poll(async () => (await look(student)).design).toBe(id);
+    // to'q bannerdagi ism oq; tungi rejimda ham dizaynning o'z ranglari (Daftar'niki ustun kelmaydi)
+    await expect(student.locator('.profile-hero-id h2')).toHaveCSS('color', 'rgb(255, 255, 255)');
+    const pen = await student.evaluate(() => {
+      const root = document.documentElement,
+        dark = root.classList.contains('dark');
+      root.classList.add('dark');
+      const s = getComputedStyle(root),
+        v = ['--d-pen', '--t-progress'].map((k) => s.getPropertyValue(k).trim().toLowerCase());
+      root.classList.toggle('dark', dark);
+      return v;
+    });
+    expect(pen[1]).toMatch(/^#/);
+    expect(pen[0]).toBe(pen[1]);
     // obuna tugadi: standart, xatosiz; tanlov esda
     await premium('revoke');
     await student.goto('/#home', { waitUntil: 'domcontentloaded' });
