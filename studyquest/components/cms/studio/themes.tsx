@@ -28,7 +28,7 @@ import { ACCESS_TITLE, StatusBadge, ThemeEditor } from './theme-editor';
 import { LayoutEditor } from './layout-editor';
 import { PreviewPanel } from './preview';
 
-/* 🖼 «Dizaynlar kutubxonasi»: tayyor dizaynlar (Standart, Daftar) va yaratilganlari bitta ro'yxatda. */
+/* 🖼 «Sayt dizaynlari»: tayyor dizaynlar (Standart, Daftar) va yaratilganlari bitta ro'yxatda. */
 export function Themes({
   open,
   onOpen,

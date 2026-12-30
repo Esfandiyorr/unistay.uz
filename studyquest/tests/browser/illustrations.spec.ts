@@ -383,7 +383,7 @@ test('the administrator uploads, crops, tries, replaces, reverts, archives and d
     }).observe(document, { subtree: true, childList: true, characterData: true });
   });
   const studio = await openStudio(admin, 'Rasmlar kutubxonasi');
-  await unfold(studio, 'Daftar dizayni illustratsiyalari (foydalanuvchi tanlaydigan rasmlar)');
+  await unfold(studio, 'Dizayn rasmlari (Daftar va boshqa uslublar)');
   const lib = admin.locator('#dizayn-rasmlari');
   await expect(lib.getByRole('heading', { name: 'Rasmlar kutubxonasi' })).toBeVisible();
   await expect(lib.locator('.ill-item')).toHaveCount(3);

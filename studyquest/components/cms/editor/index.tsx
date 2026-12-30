@@ -935,7 +935,7 @@ function LayoutPane({
       {design.startsWith('d-') ? (
         <p className="ad-text">
           Yaratilgan dizaynning bo‘limlari uning o‘z konstruktorida o‘zgaradi: Dizayn va kontent →
-          Dizaynlar kutubxonasi.
+          Sayt dizaynlari.
         </p>
       ) : desk.can('edit') ? (
         <LayoutEditor

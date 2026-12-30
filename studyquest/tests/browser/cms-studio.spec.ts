@@ -120,7 +120,7 @@ test('course cover: upload with crop, phone and computer preview, only this plac
   const cell = studio.locator('.st-grid button').filter({ hasText: /^1\./ }).first();
   await cell.click();
   const image = page.getByRole('dialog').last();
-  await expect(image).toContainText('tavsiya:');
+  await expect(image).toContainText('Tavsiya: 900 × 600 px');
   await image.locator('input[type=file]').setInputFiles('public/skins/daftar/cover-team.webp');
   await expect(image.locator('.st-crop-frame')).toBeVisible();
   await expect(image.locator('.st-shots figure')).toHaveCount(2);

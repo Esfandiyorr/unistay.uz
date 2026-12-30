@@ -17,7 +17,7 @@ Bu yerda saytdagi matn, rasm, logotip va dizaynlarni o‘zingiz almashtirasiz. K
 | Matnni o‘zgartirish | Yozuvni qidirib topasiz va yangisini yozasiz |
 | Rasmni almashtirish | Rasm yuklaysiz va joyiga qo‘yasiz |
 | Saytni tahrirlash | Sayt sahifasining o‘zida yozuv yoki rasm ustiga bosasiz |
-| Dizaynlarim | Rang, shrift, tugma shakli, bo‘limlar tartibi |
+| Sayt dizaynlari | Rang, shrift, tugma shakli, bo‘limlar tartibi |
 
 Qolgan bo‘limlar pastdagi «Studiyaning hamma bo‘limlari» ichida.
 
@@ -93,7 +93,7 @@ Majburiy bo‘limlar (masalan, davom etish kartasi) yashirilmaydi: talaba darsin
 
 ## 5. Dizayndan nusxa qanday olaman?
 
-1. «Dizaynlarim» da dizayn kartasini toping.
+1. «Sayt dizaynlari» da dizayn kartasini toping.
 2. «Nusxa olish» ni bosing va yangi nom bering.
 
 Nusxa alohida yashaydi: uni o‘zgartirsangiz, asl dizayn o‘zgarmaydi. Standart va Daftar dizaynlarining o‘zi tahrirlanmaydi, faqat nusxasi. Shuning uchun ular doim buzilmagan holda turadi.

@@ -509,6 +509,18 @@ test('the administrator opens Daftar to everyone without Premium and makes it th
     // hujjat uchun rasm: yopishqoq sarlavha blok ustiga tushmasin
     await adminPage.addStyleTag({ content: '.app-header{position:static!important}' });
     await card.screenshot({ path: path.join(dir, 'admin-dizaynlar.png') });
+    // standart dizayn hammaning tanlovidan ustun turadi — avval so'raladi: «Bekor» desa hech narsa saqlanmaydi
+    const asked: string[] = [];
+    let agree = false;
+    adminPage.on('dialog', (d) => {
+      asked.push(d.message());
+      void (agree ? d.accept() : d.dismiss());
+    });
+    await card.getByRole('button', { name: 'Saqlash' }).click();
+    await expect.poll(() => asked.length).toBe(1);
+    expect(asked[0]).toContain('Standartni o‘zgartirish');
+    expect((await (await a.request.get('/api/skin')).json()).config.mode).toBe('off');
+    agree = true;
     await card.getByRole('button', { name: 'Saqlash' }).click();
     await expect(adminPage.locator('.toast').last()).toContainText('Saqlandi');
     expect((await (await a.request.get('/api/skin')).json()).config).toMatchObject({
