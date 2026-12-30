@@ -11,6 +11,7 @@ import { courseCatalog } from '../course-access';
 import { query, transaction } from '../unistay/db';
 import { decide, financeSettings, purchaseRow, reconfirm, requireFinance } from './core';
 import { restOf } from './core';
+import { serviceNames } from '../services';
 import { freeOf } from './refunds';
 import { providersReady } from './providers';
 import { claimsView } from './review';
@@ -197,7 +198,7 @@ const confirmFields = {
 export const shareInput = z
   .object({
     op: z.literal('share'),
-    scope: z.enum(['course', 'person', 'platform']),
+    scope: z.enum(['course', 'service', 'person', 'platform']),
     kind: z.enum(['course', 'service']),
     ref: z.string().max(140),
     /** sotuvchi ulushi, %; null — shu darajadagi qoida olib tashlanadi */
@@ -215,7 +216,7 @@ export const grantInput = z
 
 export async function shareRules(a: Actor) {
   await requireFinance(a);
-  const [rows, people, courses] = await Promise.all([
+  const [rows, people, courses, services] = await Promise.all([
     query<{
       id: string;
       scope: ShareRule['scope'];
@@ -240,15 +241,24 @@ export async function shareRules(a: Actor) {
         order by display_name limit 500`,
     ),
     courseCatalog(true),
+    serviceNames(),
   ]);
   const title = (id: string) => String(courses.find((c) => c.id === id)?.title || id);
+  const named = (scope: string, ref: string, person: string | null) =>
+    scope === 'course'
+      ? title(ref)
+      : scope === 'service'
+        ? services.find((s) => s.id === ref)?.title || ref
+        : scope === 'person'
+          ? person || ref
+          : '';
   return {
     rules: rows.map((r): ShareRule => ({
       id: Number(r.id),
       scope: r.scope,
       kind: r.kind,
       ref: r.ref,
-      refTitle: r.scope === 'course' ? title(r.ref) : r.scope === 'person' ? r.person || r.ref : '',
+      refTitle: named(r.scope, r.ref, r.person),
       bps: r.bps,
       discountBy: r.discount_by,
       from: ms(r.valid_from),
@@ -258,13 +268,24 @@ export async function shareRules(a: Actor) {
     })),
     people,
     courses: courses.map((c) => ({ id: String(c.id), title: String(c.title) })),
+    services,
   };
 }
 /** Yangi qoida — faqat keyingi sotuvlarga. Eski yozuv o'zgarmaydi va o'chmaydi. */
 export async function saveShare(a: Actor, v: z.infer<typeof shareInput>) {
   await requireFinance(a);
   check((v.scope === 'platform') === !v.ref, 400, 'Kimga yoki qaysi kursga ekanini tanlang.');
-  check(v.scope !== 'course' || v.kind === 'course', 400, 'Kurs qoidasi faqat kurslar uchun.');
+  check(
+    v.scope === 'person' || v.scope === 'platform' || v.scope === v.kind,
+    400,
+    'Kurs qoidasi faqat kurslar, xizmat qoidasi faqat xizmatlar uchun.',
+  );
+  if (v.scope === 'service')
+    check(
+      (await serviceNames()).some((s) => s.id === v.ref),
+      404,
+      'Xizmat topilmadi.',
+    );
   if (v.scope === 'course')
     check(
       (await courseCatalog(true)).some((c) => c.id === v.ref),

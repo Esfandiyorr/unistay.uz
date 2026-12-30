@@ -260,7 +260,8 @@ async function orders({ a, now }: Ctx): Promise<Draft[]> {
           title: `Buyurtma: ${o.title}`.slice(0, 160),
           detail: who(o.name, o.group),
           at: o.upd,
-          due: working ? dateDue(o.ready || o.due) : undefined,
+          // narx aytilmagan buyurtmada — taklif aytilishi kerak bo'lgan kun
+          due: working ? dateDue(o.ready || o.replyBy || o.due) : undefined,
           status: move
             ? 'Yangi muddat so‘raldi'
             : fix

@@ -3,9 +3,12 @@ import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import type { Actor } from '../types';
 import {
+  COURSE_INFO_MAX,
   COURSE_RECEIPT_MAX,
+  SAMPLES_MAX,
   type CourseEntry,
   type CourseGrant,
+  type CourseInfo,
   type CourseRequest,
   type CourseRow,
   type CourseRule,
@@ -13,7 +16,7 @@ import {
   type Joins,
   type PaidCourseState,
 } from '../course-access';
-import { course as mainCourse, extraCourses } from '../seed';
+import { course as mainCourse, extraCourses, extraLessons, lessons as mainLessons } from '../seed';
 import { isStaffRole } from '../unistay/permissions';
 import { administrator, ApiError, check } from './auth';
 import { authAdmin, demo, repository } from './repository';
@@ -198,13 +201,32 @@ const buyersOf = async (course: string) =>
     ).map((r) => r.user_id),
   );
 
-type StoredShop = Partial<CourseShop> & { paid?: unknown; groups?: unknown };
+type StoredShop = Partial<CourseShop> & {
+  paid?: unknown;
+  groups?: unknown;
+  info?: unknown;
+  samples?: unknown;
+};
 const shopMem = globalThis as {
   __sqCourseRules?: { v: Record<string, StoredShop>; at: number };
 };
 function normalizeShop(raw: Partial<CourseShop> | null | undefined): CourseShop {
   const s = (v: unknown, n: number) => (typeof v === 'string' ? v.trim().slice(0, n) : '');
   return { price: s(raw?.price, 80), how: s(raw?.how, 600) };
+}
+/** Tayyor taqdimotli darslar: bepul namuna sifatida faqat shular tanlanadi (tayyorlanayotgani — yo'q). */
+export const readyLessons = (course: string) =>
+  [...mainLessons, ...extraLessons].filter(
+    (l) => l.courseId === course && !!l.legacyFile && !l.draft,
+  );
+function infoOf(raw: unknown): CourseInfo {
+  const v = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
+  return Object.fromEntries(
+    Object.entries(COURSE_INFO_MAX).flatMap(([k, max]) => {
+      const t = typeof v[k] === 'string' ? (v[k] as string).trim().slice(0, max) : '';
+      return t ? [[k, t]] : [];
+    }),
+  );
 }
 function ruleOf(course: string, raw?: StoredShop | null): CourseRule {
   const own = standalone();
@@ -215,7 +237,25 @@ function ruleOf(course: string, raw?: StoredShop | null): CourseRule {
       own && Array.isArray(raw?.groups)
         ? raw.groups.filter((g): g is string => typeof g === 'string')
         : [],
+    info: own ? infoOf(raw?.info) : {},
+    samples:
+      own && Array.isArray(raw?.samples)
+        ? readyLessons(course)
+            .map((l) => l.id)
+            .filter((id) => (raw.samples as unknown[]).includes(id))
+        : [],
   };
+}
+/** 🎁 Administrator belgilagan namuna darsi: kirish, guruh va to'lovsiz ochiladi. Yo'q yoki bo'lim o'chiq — null. */
+export async function sampleLesson(id: string) {
+  if (!standalone() || moduleOff('trial-lessons')) return null;
+  const l = [...mainLessons, ...extraLessons].find((x) => x.id === id);
+  if (!l || !l.legacyFile || l.draft) return null;
+  const c = extraCourses.find((x) => x.id === l.courseId);
+  const rule = await courseRule(l.courseId);
+  // hali hammaga yopiq (tayyorlanayotgan) fanning darsi namuna sifatida ham chiqmaydi
+  if (c?.closed && !rule.paid) return null;
+  return rule.samples.includes(id) ? l : null;
 }
 /** Hamma kurs qoidalari (30 soniya xotirada; administrator o'zgartirsa — darhol yangilanadi). */
 async function shops(): Promise<Record<string, StoredShop>> {
@@ -247,7 +287,9 @@ export async function withPrices<T extends { courses?: unknown }>(state: T): Pro
     // muallif ismi va baho — kartadagi bezak: o'qilmasa ham kurslar ro'yxati chiqadi
     courseExtras().catch(() => ({}) as Awaited<ReturnType<typeof courseExtras>>),
   ]);
-  const lessons = (state as { lessons?: { courseId: string; trial?: boolean }[] }).lessons;
+  const lessons = (
+    state as { lessons?: { id: string; courseId: string; made?: boolean; trial?: boolean }[] }
+  ).lessons;
   // 🎁 «Bepul» belgisi faqat pullik kursda va bo'lim yoqilganda (server ham faqat shunda ochadi)
   const trials = !moduleOff('trial-lessons');
   return {
@@ -256,16 +298,21 @@ export async function withPrices<T extends { courses?: unknown }>(state: T): Pro
       ({ paid, ...raw }) => {
         void paid;
         const c = raw.made ? { ...raw, ...extras[raw.id] } : raw;
-        return ruleOf(c.id, all[c.id]).paid ? { ...c, paid: true } : c;
+        const rule = ruleOf(c.id, all[c.id]);
+        return {
+          ...c,
+          ...(rule.paid ? { paid: true, ...(rule.price ? { price: rule.price } : {}) } : {}),
+          ...(Object.keys(rule.info).length ? { info: rule.info } : {}),
+        };
       },
     ),
     ...(lessons
       ? {
-          lessons: lessons.map((l) =>
-            l.trial && !(trials && ruleOf(l.courseId, all[l.courseId]).paid)
-              ? { ...l, trial: undefined }
-              : l,
-          ),
+          lessons: lessons.map((l) => {
+            const rule = ruleOf(l.courseId, all[l.courseId]);
+            const free = trials && (l.made ? l.trial && rule.paid : rule.samples.includes(l.id));
+            return !!free === !!l.trial ? l : { ...l, trial: free ? true : undefined };
+          }),
         }
       : {}),
   };
@@ -715,6 +762,10 @@ export async function courseAccessAdmin(a: Actor, course?: string) {
     shop,
     /** 🐘 bepul guruhlar */
     groups: rule.groups,
+    /** 🪪 karta ma'lumotlari va 🎁 bepul namuna darslari (tanlash mumkin bo'lganlari bilan) */
+    info: rule.info,
+    samples: rule.samples,
+    ready: standalone() ? readyLessons(w.course).map((l) => ({ id: l.id, title: l.title })) : [],
     grants: Object.values(allGrants)
       .filter((g) => valid(g) && g.by !== 'student')
       .sort((x, y) => y.at - x.at),
@@ -784,6 +835,16 @@ const input = z.discriminatedUnion('op', [
       // 🐘 mustaqil rejim: pullikmi va qaysi guruhlarga bepul
       paid: z.boolean().optional(),
       groups: z.array(z.string().min(1).max(40)).max(300).optional(),
+      info: z
+        .object(
+          Object.fromEntries(
+            Object.entries(COURSE_INFO_MAX).map(([k, n]) => [k, z.string().trim().max(n)]),
+          ) as Record<keyof CourseInfo, z.ZodString>,
+        )
+        .partial()
+        .strict()
+        .optional(),
+      samples: z.array(z.string().max(60)).max(SAMPLES_MAX).optional(),
     })
     .strict(),
 ]);
@@ -873,6 +934,12 @@ export async function manageCourseAccess(
         ...next,
         paid: p.paid ?? cur.paid,
         groups: p.groups ? [...new Set(p.groups)].filter((g) => all.includes(g)) : cur.groups,
+        info: p.info ? infoOf(p.info) : cur.info,
+        samples: p.samples
+          ? readyLessons(w.course)
+              .map((l) => l.id)
+              .filter((id) => p.samples!.includes(id))
+          : cur.samples,
       };
     }
     await siteUpdate({ ['courseShop/' + w.course]: next });

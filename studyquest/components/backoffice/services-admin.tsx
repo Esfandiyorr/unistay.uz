@@ -40,6 +40,7 @@ import {
   formatSum,
   hasTrialDebt,
   isActive,
+  REPLY_MAX,
   isProduct,
   PREMIUM_TERMS,
   serviceKind,
@@ -1135,6 +1136,7 @@ function Settings({
   const [how, setHow] = useState(view.how);
   const [days, setDays] = useState(view.workdays);
   const [fix, setFix] = useState(String(view.fixDays || ''));
+  const [reply, setReply] = useState(String(view.replyDays || ''));
   const [busy, setBusy] = useState(false);
   async function save(input: Record<string, unknown>) {
     setBusy(true);
@@ -1206,7 +1208,12 @@ function Settings({
         className="sw-days"
         onSubmit={(e) => {
           e.preventDefault();
-          void save({ op: 'workdays', days, ...(view.fixDays ? { fix: Number(fix) } : {}) });
+          void save({
+            op: 'workdays',
+            days,
+            reply: Number(reply) || 0,
+            ...(view.fixDays ? { fix: Number(fix) } : {}),
+          });
         }}
       >
         <fieldset>
@@ -1232,6 +1239,22 @@ function Settings({
             </label>
           ))}
         </fieldset>
+        <label className="ad-field">
+          {L(
+            'Narxi kelishiladigan buyurtmaga necha ish kunida taklif aytiladi',
+            'Working days to name a price for “by agreement” orders',
+            'За сколько рабочих дней называем цену «по договорённости»',
+          )}
+          <input
+            className="input"
+            inputMode="numeric"
+            value={reply}
+            placeholder={L('belgilanmagan', 'not set', 'не задано')}
+            onChange={(e) =>
+              setReply(e.target.value.replace(/\D/g, '').replace(/^0+/, '').slice(0, 2))
+            }
+          />
+        </label>
         {!!view.fixDays && (
           <label className="ad-field">
             {L(
@@ -1255,7 +1278,10 @@ function Settings({
             busy ||
             !days.length ||
             (!!view.fixDays && !Number(fix)) ||
-            (days.join() === view.workdays.join() && Number(fix || 0) === (view.fixDays || 0))
+            Number(reply) > REPLY_MAX ||
+            (days.join() === view.workdays.join() &&
+              Number(reply || 0) === (view.replyDays || 0) &&
+              Number(fix || 0) === (view.fixDays || 0))
           }
         >
           {L('Muddat qoidasini saqlash', 'Save deadline rules', 'Сохранить правила срока')}

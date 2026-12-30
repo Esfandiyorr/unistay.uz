@@ -47,6 +47,8 @@ export type CabinetPay = {
   id: string;
   /** xizmat buyurtmasi bo'lsa — uning belgisi */
   order?: string;
+  /** kurs bo'lsa — kurs belgisi */
+  course?: string;
   title: string;
   at: number;
   /** tiyin */

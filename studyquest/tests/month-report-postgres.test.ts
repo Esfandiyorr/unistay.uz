@@ -179,6 +179,12 @@ run('16.1-5: namunaviy oy hisoboti (PostgreSQL)', () => {
     const r = await report();
     expect(r.total).toEqual({
       income: M(28.5),
+      courses: M(21),
+      services: M(7.5),
+      ads: 0,
+      tax: 0,
+      other: 0,
+      profit: M(10),
       refunds: 0,
       fees: M(0.5),
       teachers: M(12),
@@ -250,6 +256,8 @@ run('16.1-5: namunaviy oy hisoboti (PostgreSQL)', () => {
         await finance(admin, {
           op: 'expense',
           note: 'Soliq (sinov)',
+          cat: 'tax',
+          product: '',
           amount: 700_000,
           opRef: 'SOLIQ-1',
           ...nowFields(Date.now()),
@@ -297,6 +305,13 @@ run('16.1-5: namunaviy oy hisoboti (PostgreSQL)', () => {
     const r = await report();
     expect(r.total).toEqual({
       income: M(28.5),
+      courses: M(21),
+      services: M(7.5),
+      ads: 0,
+      tax: M(0.7),
+      other: 0,
+      // soliq «soliqdan oldingi foyda»ga kirmaydi
+      profit: M(9.8),
       refunds: M(1),
       fees: M(0.5),
       teachers: M(11.2),
@@ -307,5 +322,114 @@ run('16.1-5: namunaviy oy hisoboti (PostgreSQL)', () => {
     });
     expect(r.today).toMatchObject({ income: M(1.25), refunds: M(1) });
     same(r);
+  });
+
+  it('mahsulot foydasi: reklama faqat o‘z kursidan, umumiy xarajat esa faqat jamidan ayriladi', async () => {
+    const spend = (cat: string, product: string, amount: number, opRef: string) =>
+      finance(admin, {
+        op: 'expense',
+        note: 'Sinov xarajati',
+        cat,
+        product,
+        amount,
+        opRef,
+        ...nowFields(Date.now()),
+        date: to,
+        checked: true,
+      });
+    expect((await spend('ads', 'course:' + OWN, 800_000, 'REK-1')).status).toBe(200);
+    expect((await spend('other', '', 1_000_000, 'SERVER-1')).status).toBe(200);
+    // xuddi shu operatsiya ikkinchi marta yozilmaydi; yo'q mahsulot va turi yo'q xarajat o'tmaydi
+    expect((await spend('ads', 'course:' + OWN, 800_000, 'REK-1')).status).toBe(409);
+    expect((await spend('ads', 'course:yoq-kurs', 1_000, 'REK-2')).status).toBe(404);
+    expect((await spend('', '', 1_000, 'REK-3')).status).toBe(400);
+    const r = await report();
+    expect(r.total).toMatchObject({
+      platform: M(9.8),
+      ads: M(0.8),
+      other: M(1),
+      tax: M(0.7),
+      expenses: M(2.5),
+      profit: M(8),
+    });
+    same(r);
+    const by = Object.fromEntries(r.products.map((p: any) => [p.kind + ':' + p.item, p]));
+    expect(by['course:' + OWN]).toMatchObject({
+      sales: 2,
+      income: M(6),
+      payee: 0,
+      platform: M(5.8),
+      costs: M(0.8),
+      profit: M(5),
+    });
+    expect(by['course:' + TAUGHT]).toMatchObject({
+      title: 'Ustoz kursi',
+      sales: 3,
+      income: M(15),
+      refunds: M(1),
+      payee: M(11.2),
+      platform: M(2.5),
+      profit: M(2.5),
+    });
+    // xizmat nomi — katalogdagi nom, mijoz yozgan mavzu emas
+    expect(by['service:taqdimot']).toMatchObject({ sales: 3, income: M(7.5), profit: M(1.5) });
+    expect(by['service:taqdimot'].title).not.toContain('Sinov ishi');
+    // foydasi kattasi birinchi; mahsulotlar yig'indisi jamiga teng (umumiy xarajat va soliqdan tashqari)
+    expect(r.products.map((p: any) => p.profit)).toEqual([M(5), M(2.5), M(1.5)]);
+    const sum = (k: string) => r.products.reduce((n: number, p: any) => n + p[k], 0);
+    expect(sum('income')).toBe(r.total.income);
+    expect(sum('platform')).toBe(r.total.platform);
+    expect(sum('profit') - r.total.other).toBe(r.total.profit);
+    // mahsulot filtrida o'z reklamasi ko'rinadi, umumiysi — yo'q
+    expect((await report('&kind=course&item=' + OWN)).total).toMatchObject({
+      ads: M(0.8),
+      other: 0,
+      tax: 0,
+      profit: M(5),
+    });
+    const csv = (await financeView(admin, `view=csv&from=${from}&to=${to}`)).text;
+    expect(csv).toContain('Xarajat turi');
+    expect(csv).toContain('Reklama');
+  });
+
+  it('bitta xizmatning ulushi: o‘sha xizmatda ustun, boshqasida umumiy qoida; berilgan buyurtma o‘zgarmaydi', async () => {
+    const rule = (scope: string, kind: string, ref: string, percent: number) =>
+      finance(admin, {
+        op: 'share',
+        scope,
+        kind,
+        ref,
+        percent,
+        by: 'shared',
+        from: '',
+        reason: 'sinov kelishuvi',
+        ...sure(admin),
+      });
+    const old = await account('Eski Mijoz');
+    const oldId = await order(old);
+    await pay(old, { op: 'open', kind: 'service', product: oldId });
+    expect((await rule('service', 'course', 'taqdimot', 50)).status).toBe(400);
+    expect((await rule('service', 'service', 'yoq-xizmat', 50)).status).toBe(404);
+    expect((await rule('person', 'service', exec.id, 70)).status).toBe(200);
+    expect((await rule('service', 'service', 'taqdimot', 60)).status).toBe(200);
+    const list = (await financeView(admin, 'view=shares')).json;
+    expect(list.rules.find((x: any) => x.scope === 'service').refTitle).toBeTruthy();
+    expect(list.services.some((x: any) => x.id === 'taqdimot')).toBe(true);
+    const { findRule } = await import('@/lib/server/commerce/shares');
+    const bps = async (item: string) =>
+      (await findRule({ kind: 'service', item, person: exec.id }))!.bps;
+    expect(await bps('taqdimot')).toBe(6000);
+    expect(await bps('dizayn')).toBe(7000);
+    const fresh = await account('Yangi Mijoz');
+    const newId = await order(fresh);
+    await pay(fresh, { op: 'open', kind: 'service', product: newId });
+    const rows = await query<{ product: string; payee_bps: number }>(
+      `select product, payee_bps from purchases where product = any($1)`,
+      [[oldId, newId]],
+    );
+    expect(Object.fromEntries(rows.map((x) => [x.product, x.payee_bps]))).toEqual({
+      [oldId]: 8000,
+      [newId]: 6000,
+    });
   });
 });

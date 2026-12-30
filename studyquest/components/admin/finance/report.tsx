@@ -9,7 +9,14 @@ import { IncomeChart } from './chart';
 import { money } from '@/lib/commerce/money';
 import { tashDay } from '@/lib/commerce/time';
 import { responseError } from '@/lib/outcome';
-import { METHODS, METHOD_TITLE, type FinanceReport, type LedgerKind } from '@/lib/commerce/types';
+import {
+  METHODS,
+  METHOD_TITLE,
+  type ExpenseCat,
+  type FinanceReport,
+  type LedgerKind,
+  type ProductKind,
+} from '@/lib/commerce/types';
 
 /* 📊 15/16.1-5: hisobot. Karta, grafik, taqsimot jadvali va operatsiyalar — bitta so'rovning bitta javobi. */
 const KIND: Record<LedgerKind, string> = {
@@ -19,6 +26,17 @@ const KIND: Record<LedgerKind, string> = {
   fee: 'Provayder haqi',
   fee_back: 'Provayder haqi qaytdi',
   expense: 'Xarajat',
+};
+export const CAT: Record<ExpenseCat, string> = {
+  ads: 'Reklama',
+  tax: 'Soliq',
+  other: 'Boshqa xarajat',
+};
+const week = (day: string) => {
+  const t = Date.parse(day + 'T00:00:00Z');
+  const from = t - ((new Date(t).getUTCDay() + 6) % 7) * 86400_000;
+  const text = (n: number) => new Date(n).toISOString().slice(0, 10);
+  return { from: text(from), to: text(from + 6 * 86400_000) };
 };
 const month = (day: string, back = 0) => {
   const d = new Date(day.slice(0, 7) + '-01T00:00:00Z');
@@ -67,6 +85,7 @@ export function ReportPanel() {
   };
   const presets: [string, { from: string; to: string }][] = [
     ['Bugun', { from: today, to: today }],
+    ['Shu hafta', week(today)],
     ['Shu oy', month(today)],
     ['O‘tgan oy', month(today, 1)],
     ['Shu yil', { from: today.slice(0, 4) + '-01-01', to: today.slice(0, 4) + '-12-31' }],
@@ -199,7 +218,12 @@ export function ReportPanel() {
             <div className="fn-card">
               <small>UniStay platforma ulushi</small>
               <b>{money(t.platform)}</b>
-              <span>Sof foyda emas: soliq va boshqa xarajatlar alohida</span>
+              <span>Sof foyda emas: reklama, boshqa xarajat va soliq hali ayrilmagan</span>
+            </div>
+            <div className={'fn-card' + (t.profit < 0 ? ' is-minus' : '')}>
+              <small>Soliqdan oldingi foyda</small>
+              <b>{money(t.profit)}</b>
+              <span>Platforma ulushi − reklama − boshqa xarajatlar</span>
             </div>
           </div>
           <IncomeChart report={r} />
@@ -230,12 +254,6 @@ export function ReportPanel() {
                 </tr>
               </tfoot>
             </table>
-            {!!t.expenses && (
-              <p className="pw-note">
-                Alohida yozilgan boshqa xarajatlar va soliqlar: {money(t.expenses)}. Bu jadvalga
-                qo‘shilmagan.
-              </p>
-            )}
             <p className="pw-note">
               O‘qituvchi va ijrochiga to‘lab berilgan pul bu yerda ikkinchi marta xarajat bo‘lib
               yozilmaydi — ulush allaqachon ajratilgan.
@@ -253,6 +271,70 @@ export function ReportPanel() {
               </p>
             )}
           </section>
+          <section className="panel fn-split" aria-labelledby="fn-profit-h">
+            <h3 id="fn-profit-h">Tushumdan foydagacha</h3>
+            <table className="fn-table fn-steps">
+              <tbody>
+                <tr>
+                  <td>Kurslardan tushum</td>
+                  <td>{money(t.courses)}</td>
+                </tr>
+                <tr>
+                  <td>Xizmatlardan tushum</td>
+                  <td>{money(t.services)}</td>
+                </tr>
+                <tr className="is-sum">
+                  <td>Umumiy tasdiqlangan tushum</td>
+                  <td>{money(t.income)}</td>
+                </tr>
+                {(
+                  [
+                    ['Qaytarilgan mablag‘lar', t.refunds],
+                    ['O‘qituvchilar ulushi', t.teachers],
+                    ['Ijrochilar ulushi', t.executors],
+                    ['To‘lov tizimi komissiyasi', t.fees],
+                    ...(t.surplus ? [['Ortiqcha tushum (qaror kutmoqda)', t.surplus]] : []),
+                  ] as [string, number][]
+                ).map(([name, v]) => (
+                  <tr key={name}>
+                    <td>{name}</td>
+                    <td>{v ? '−' + money(v) : money(0)}</td>
+                  </tr>
+                ))}
+                <tr className="is-sum">
+                  <td>UniStay platforma ulushi</td>
+                  <td>{money(t.platform)}</td>
+                </tr>
+                <tr>
+                  <td>Reklama xarajatlari</td>
+                  <td>{t.ads ? '−' + money(t.ads) : money(0)}</td>
+                </tr>
+                <tr>
+                  <td>Boshqa xarajatlar</td>
+                  <td>{t.other ? '−' + money(t.other) : money(0)}</td>
+                </tr>
+                <tr className="is-sum">
+                  <td>Soliqdan oldingi foyda</td>
+                  <td className={t.profit < 0 ? 'fn-minus' : ''}>{money(t.profit)}</td>
+                </tr>
+                <tr>
+                  <td>Yozilgan soliq</td>
+                  <td>{t.tax ? '−' + money(t.tax) : money(0)}</td>
+                </tr>
+                <tr>
+                  <td>Soliqdan keyin qoladi</td>
+                  <td className={t.profit < t.tax ? 'fn-minus' : ''}>{money(t.profit - t.tax)}</td>
+                </tr>
+              </tbody>
+            </table>
+            <p className="pw-note">
+              Foyda faqat shu bo‘limga yozilgan xarajatlar bo‘yicha hisoblanadi. Yozilmagan xarajat
+              bu yerda ko‘rinmaydi.
+              {!!(f.kind || f.payee || f.method) &&
+                ' Filtr tanlangan: umumiy (mahsulotga bog‘lanmagan) xarajatlar kirmagan.'}
+            </p>
+          </section>
+          <Products r={r} />
           <section className="panel fn-ops" aria-labelledby="fn-ops-h">
             <header>
               <h3 id="fn-ops-h">Operatsiyalar</h3>
@@ -264,7 +346,7 @@ export function ReportPanel() {
                   Provayder haqi
                 </Button>
                 <Button size="sm" variant="outline" onClick={() => setWrite('expense')}>
-                  Boshqa xarajat
+                  Xarajat yozish
                 </Button>
               </span>
             </header>
@@ -275,7 +357,7 @@ export function ReportPanel() {
                   <span className="fn-row-main">
                     <b>{o.title || o.note || KIND[o.kind]}</b>
                     <small>
-                      {KIND[o.kind]} · {timeText(o.at)}
+                      {o.kind === 'expense' && o.cat ? CAT[o.cat] : KIND[o.kind]} · {timeText(o.at)}
                       {o.method !== 'system' && ' · ' + METHOD_TITLE[o.method]}
                       {o.no && ' · ' + o.no}
                     </small>
@@ -300,27 +382,112 @@ export function ReportPanel() {
           </section>
         </>
       )}
-      {write && <WriteSheet kind={write} onClose={() => setWrite('')} onDone={load} />}
+      {write && (
+        <WriteSheet kind={write} pick={r?.pick} onClose={() => setWrite('')} onDone={load} />
+      )}
     </div>
+  );
+}
+/** 🏆 Mahsulotlar: qaysi kurs va xizmat haqiqatan foyda keltiryapti. Bitta jadval, foydasi kattasi tepada. */
+function Products({ r }: { r: FinanceReport }) {
+  const [kind, setKind] = useState<'' | ProductKind>('');
+  const [all, setAll] = useState(false);
+  const list = r.products.filter((p) => !kind || p.kind === kind);
+  const shown = all ? list : list.slice(0, 10);
+  return (
+    <section className="panel fn-split" aria-labelledby="fn-top-h">
+      <header>
+        <h3 id="fn-top-h">Eng daromadli kurslar va xizmatlar</h3>
+        <span className="fn-seg" role="group" aria-label="Mahsulot turi">
+          {(
+            [
+              ['', 'Hammasi'],
+              ['course', 'Kurslar'],
+              ['service', 'Xizmatlar'],
+            ] as const
+          ).map(([k, name]) => (
+            <button
+              key={k}
+              type="button"
+              className={kind === k ? 'on' : ''}
+              aria-pressed={kind === k}
+              onClick={() => setKind(k)}
+            >
+              {name}
+            </button>
+          ))}
+        </span>
+      </header>
+      {!list.length ? (
+        <p className="muted">Bu davrda mahsulot bo‘yicha tasdiqlangan yozuv yo‘q.</p>
+      ) : (
+        <div className="fn-scroll">
+          <table className="fn-table">
+            <thead>
+              <tr>
+                <th>Mahsulot</th>
+                <th>Sotuv</th>
+                <th>Tushum</th>
+                <th>Qaytarildi</th>
+                <th>Sotuvchiga</th>
+                <th>UniStay ulushi</th>
+                <th>O‘z xarajati</th>
+                <th>Foyda</th>
+              </tr>
+            </thead>
+            <tbody>
+              {shown.map((p) => (
+                <tr key={p.kind + p.item}>
+                  <td>
+                    {p.title}
+                    <small>{p.kind === 'course' ? 'kurs' : 'xizmat'}</small>
+                  </td>
+                  <td>{p.sales}</td>
+                  <td>{money(p.income)}</td>
+                  <td>{p.refunds ? money(p.refunds) : '—'}</td>
+                  <td>{p.payee ? money(p.payee) : '—'}</td>
+                  <td>{money(p.platform)}</td>
+                  <td>{p.costs ? money(p.costs) : '—'}</td>
+                  <td className={p.profit < 0 ? 'fn-minus' : ''}>{money(p.profit)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {list.length > 10 && (
+        <button type="button" className="sm-link" onClick={() => setAll(!all)}>
+          {all ? 'Faqat birinchi 10 tasi' : `Hammasi (${list.length} ta)`}
+        </button>
+      )}
+      <p className="pw-note">
+        Soliqdan oldin. Umumiy xarajatlar mahsulotlarga bo‘linmaydi — faqat shu mahsulotga bog‘lab
+        yozilgani ayriladi.
+      </p>
+    </section>
   );
 }
 function WriteSheet({
   kind,
+  pick,
   onClose,
   onDone,
 }: {
   kind: 'fee' | 'expense';
+  pick?: FinanceReport['pick'];
   onClose: () => void;
   onDone: () => Promise<void>;
 }) {
   const [facts, setFacts] = useState(() => newFacts());
   const [no, setNo] = useState('');
   const [note, setNote] = useState('');
+  const [cat, setCat] = useState<ExpenseCat | ''>('');
+  const [product, setProduct] = useState('');
   const [method, setMethod] = useState('click');
   const [back, setBack] = useState(false);
   const { run, busy, error } = useDo(onDone);
   return (
-    <Sheet title={kind === 'fee' ? 'Provayder haqi' : 'Boshqa xarajat'} onClose={onClose}>
+    <Sheet title={kind === 'fee' ? 'Provayder haqi' : 'Xarajat yozish'} onClose={onClose}>
       <form
         className="fn-form"
         onSubmit={async (e) => {
@@ -328,7 +495,7 @@ function WriteSheet({
           const ok = await run(
             kind === 'fee'
               ? { op: 'fee', kind: back ? 'fee_back' : 'fee', no, method, ...factsBody(facts) }
-              : { op: 'expense', note: note.trim(), ...factsBody(facts) },
+              : { op: 'expense', note: note.trim(), cat, product, ...factsBody(facts) },
             'Yozildi',
           );
           if (ok) onClose();
@@ -367,15 +534,51 @@ function WriteSheet({
             </label>
           </>
         ) : (
-          <label className="ad-field">
-            Nimaga sarflandi (soliq, server, reklama…)
-            <input
-              required
-              maxLength={200}
-              value={note}
-              onChange={(e) => setNote(e.target.value)}
-            />
-          </label>
+          <>
+            <div className="ad-grid">
+              <label className="ad-field">
+                Xarajat turi
+                <select
+                  required
+                  value={cat}
+                  onChange={(e) => setCat(e.target.value as ExpenseCat | '')}
+                >
+                  <option value="">Tanlang</option>
+                  {Object.entries(CAT).map(([k, name]) => (
+                    <option key={k} value={k}>
+                      {name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="ad-field">
+                Qaysi mahsulot uchun
+                <select value={product} onChange={(e) => setProduct(e.target.value)}>
+                  <option value="">Umumiy (butun platforma)</option>
+                  {pick?.courses.map((c) => (
+                    <option key={c.id} value={'course:' + c.id}>
+                      Kurs: {c.title}
+                    </option>
+                  ))}
+                  {pick?.services.map((s) => (
+                    <option key={s.id} value={'service:' + s.id}>
+                      Xizmat: {s.title}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+            <label className="ad-field">
+              Nimaga sarflandi (masalan: server, Instagram reklamasi)
+              <input
+                required
+                minLength={3}
+                maxLength={200}
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+              />
+            </label>
+          </>
         )}
         <BankFacts
           value={facts}

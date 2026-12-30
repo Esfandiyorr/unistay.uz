@@ -1,4 +1,4 @@
-import type { CourseEntry, CourseShop, Joins, PaidCourseState } from './course-access';
+import type { CourseEntry, CourseInfo, CourseShop, Joins, PaidCourseState } from './course-access';
 export type Role = 'student' | 'teacher' | 'admin';
 export type Lang = 'uz' | 'en' | 'ru';
 export type ReadingHistory = {
@@ -86,6 +86,9 @@ export type Course = {
   stars?: { avg: number; count: number };
   /** yangi o'quvchi va xaridor qabul qilinmaydi; o'qiyotganlar davom etadi */
   archived?: boolean;
+  /** 🪪 administrator yozgan narx va karta ma'lumotlari (mustaqil rejim) */
+  price?: string;
+  info?: CourseInfo;
 };
 export type LessonPlan = { hours: string; about: string; task: string; result: string };
 export type Module = { id: string; courseId: string; title: string; order: number };
@@ -213,6 +216,12 @@ export type Data = {
   search?: true;
   /** 💼 «Pullik xizmatlar» bo'limi menyuda ko'rinadimi (yo'q — vaqtincha yopiq) — lib/server/services.ts */
   servicesShown?: boolean;
+  /** 👀 xaridlar holati izi (modul finance, faqat kirgan odamga) — components/pay/watch.tsx */
+  pay?: import('./commerce/types').PayWatchView;
+  /** 🎯 yakuniy test bankidagi HAQIQIY sonlar (mustaqil rejim): va'da shu songa qarab yoziladi */
+  exam?: import('./exam').ExamFacts;
+  /** ✉️ mustaqil rejim: e-pochta ulangan (tiklash xati yuboriladi) */
+  mail?: true;
   /** 🔗 pastki qismdagi ijtimoiy tarmoqlar (faqat administrator kiritganlari) — lib/server/site-contacts.ts */
   social?: import('./site-contacts').SocialLinks;
   /** ✈️ menyudagi «Travel» tugmasi ko'rinishi (yo'q — o'chirilgan) — lib/travel-link.ts */

@@ -5,11 +5,19 @@ import { Button } from './ui/button';
 import { tr } from '@/lib/points';
 import type { HelpRow } from '@/lib/server/account-help';
 import type { Vars } from '@/lib/cms/runtime';
-export function AccountHelpForm() {
-  const { lang } = useApp(),
+/** Kira olmagan odamning yordam so'rovi. opened — boshidan ochiq turadi (e-pochta ulanmagan bo'lsa yagona yo'l). */
+export function AccountHelpForm({
+  login = '',
+  opened = false,
+}: {
+  login?: string;
+  opened?: boolean;
+}) {
+  const { lang, data } = useApp(),
     L = (a: string, b: string, c: string, key?: string, vars?: Vars) =>
       tr(lang, a, b, c, key, vars),
-    [open, setOpen] = useState(false),
+    own = data?.mode === 'standalone',
+    [open, setOpen] = useState(opened),
     [receipt, setReceipt] = useState(''),
     [status, setStatus] = useState<{ status: string; reply: string } | null>(null),
     [message, setMessage] = useState(''),
@@ -144,10 +152,35 @@ export function AccountHelpForm() {
               autoComplete="name"
             />
           </label>
-          <label>
-            {L('Guruh (bo‘lsa)', 'Group (if any)', 'Группа (если есть)', 'help.group-if-any.label')}
-            <input className="input" name="group" maxLength={60} />
-          </label>
+          {own ? (
+            <label>
+              {L(
+                'Login yoki buyurtma raqami (esingizda bo‘lsa)',
+                'Login or order number (if you remember)',
+                'Логин или номер заказа (если помните)',
+                'help.login-order-number.label',
+              )}
+              <input
+                className="input"
+                name="login"
+                maxLength={120}
+                defaultValue={login}
+                autoCapitalize="none"
+                autoComplete="off"
+                spellCheck={false}
+              />
+            </label>
+          ) : (
+            <label>
+              {L(
+                'Guruh (bo‘lsa)',
+                'Group (if any)',
+                'Группа (если есть)',
+                'help.group-if-any.label',
+              )}
+              <input className="input" name="group" maxLength={60} />
+            </label>
+          )}
           <label>
             {L(
               'Email yoki telefon',
@@ -252,10 +285,14 @@ export function AccountHelpAdmin() {
             }
           }}
         >
-          <h3>
-            {row.name} · {row.group}
-          </h3>
+          <h3>{[row.name, row.group].filter(Boolean).join(' · ')}</h3>
           <p>{row.contact}</p>
+          {row.login && (
+            <p>
+              {L('Login yoki buyurtma raqami', 'Login or order number', 'Логин или номер заказа')}:{' '}
+              <b>{row.login}</b>
+            </p>
+          )}
           <p>{row.message}</p>
           <label>
             {L('Holat', 'Status', 'Статус')}

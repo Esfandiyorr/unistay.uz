@@ -10,6 +10,23 @@ type Entry = { value: PayStatus | null; at: number; wait?: Promise<PayStatus> };
 const memory = new Map<string, Entry>();
 const listeners = new Set<() => void>();
 const say = () => listeners.forEach((f) => f());
+/** Ochiq turgan to'lov kartalari va «Xaridlarim»: holat o'zgarganda hammasi qayta so'raydi. */
+const loaders = new Set<() => void>();
+export const reloadPay = () => loaders.forEach((f) => f());
+export function useReloadPay(load: () => void, on = true) {
+  useEffect(() => {
+    if (!on) return;
+    loaders.add(load);
+    return () => void loaders.delete(load);
+  }, [load, on]);
+}
+/** Shu oynada to'lov amali bajarildi — kuzatuvchi (watch.tsx) darhol tekshiradi va boshqa oynalarga aytadi. */
+const touches = new Set<() => void>();
+export const onPayTouched = (f: () => void) => {
+  touches.add(f);
+  return () => void touches.delete(f);
+};
+export const payTouched = () => touches.forEach((f) => f());
 
 /** To'lash bo'limi shu yerda ko'rinadimi: modul yoqilgan va Play Market ilovasi emas (Google qoidasi). */
 export function usePayOn() {
@@ -62,8 +79,11 @@ export function usePay(kind: ProductKind, product: string, on = true) {
     (value: PayStatus) => {
       memory.set(key, { value, at: Date.now() });
       say();
+      payTouched();
     },
     [key],
   );
+  const again = useCallback(() => void load(), [load]);
+  useReloadPay(again, on);
   return { status: on ? memory.get(key)?.value || null : null, error, load, set };
 }

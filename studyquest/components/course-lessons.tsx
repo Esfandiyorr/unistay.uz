@@ -100,7 +100,9 @@ export function CourseLessons({
     const h = history[l.id],
       pts = topicPoints(h),
       access = accessOf(data, l.id),
-      locked = state(l) === 'locked',
+      // 🎁 bepul namuna: kursni hali olmagan odamga ham ochiq (sinov darsi oynasida)
+      sample = !!l.trial && (!data.user || paidLock === 'paid'),
+      locked = !sample && state(l) === 'locked',
       progress = data.progress?.find((p) => p.lessonId === l.id),
       seen = Math.max(h?.seenSlides || 0, progress?.seen.length || 0, progress?.legacySeen || 0),
       number = lessons.findIndex((x) => x.id === l.id) + 1,
@@ -194,6 +196,14 @@ export function CourseLessons({
                 'In preparation',
                 'Готовится',
                 'topics.in-preparation.button',
+              )
+            ) : sample ? (
+              tr(
+                lang,
+                'Bepul ko‘rish',
+                'Watch for free',
+                'Смотреть бесплатно',
+                'topics.watch-for-free.button',
               )
             ) : paidLock === 'join' ? (
               tr(

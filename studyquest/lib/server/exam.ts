@@ -11,6 +11,7 @@ import {
   questionId,
   type ExamAdminView,
   type ExamCert,
+  type ExamFacts,
   type ExamItem,
   type ExamRun,
   type ExamView,
@@ -125,6 +126,28 @@ async function readBank() {
       .filter(([id, s]) => QID.test(id) && s && typeof s.q === 'string' && Array.isArray(s.o))
       .sort(([, a], [, b]) => (a.n || 0) - (b.n || 0));
   return bank;
+}
+/* Savollar soni har sahifa ochilishida kerak, bank esa kamdan-kam o'zgaradi: 60 soniya xotirada, yuklangach — darhol. */
+const factsMem = globalThis as { __sqExamFacts?: { v: ExamFacts; at: number } };
+const forgetFacts = () => {
+  factsMem.__sqExamFacts = undefined;
+};
+/** 🎯 Bankdagi haqiqiy sonlar (kurs kartasi, kurs sahifasi va xizmat matni shu songa tayanadi). */
+export async function examFacts(now = Date.now()): Promise<ExamFacts> {
+  const kept = factsMem.__sqExamFacts;
+  if (kept && now - kept.at < 60_000) return kept.v;
+  const bank = Object.values(await readBank());
+  const count = bank.reduce((n, list) => n + Math.min(FINAL.perTopic, list.length), 0);
+  const v = {
+    total: bank.reduce((n, list) => n + list.filter(practice).length, 0),
+    topics: bank.filter((list) => list.length).length,
+    count,
+    minutes: FINAL.minutes,
+    pass: FINAL.pass,
+    ready: count === fullRun(),
+  };
+  factsMem.__sqExamFacts = { v, at: now };
+  return v;
 }
 /** O'qituvchi yoki administrator: tejamkor (readOnly) so'rovda Firestore'dagi rol ko'rinmaydi — bir marta tekshiriladi. */
 async function isStaff(a: Actor | null) {
@@ -717,6 +740,8 @@ export async function examAdminAct(a: Actor, raw: unknown, now = Date.now()) {
     await siteUpdate({ ['examAccess/' + keyOf(v.uid)]: null });
     return { admin: await examAdmin(a) };
   }
+  // savollar o'zgaradi: saytdagi sonlar keyingi so'rovda qayta sanaladi
+  forgetFacts();
   if (v.op === 'cert-off' || v.op === 'cert-on') {
     await certState(a, v, now);
     return { admin: await examAdmin(a) };
@@ -729,11 +754,13 @@ export async function examAdminAct(a: Actor, raw: unknown, now = Date.now()) {
   const path = 'examQ/' + v.topic;
   if (v.op === 'clear') {
     await siteUpdate({ [path]: null });
+    forgetFacts();
     return { admin: await examAdmin(a) };
   }
   if (v.op === 'remove') {
     check(QID.test(v.id), 404, 'Savol topilmadi.');
     await siteUpdate({ [path + '/items/' + v.id]: null });
+    forgetFacts();
     return { admin: await examAdmin(a) };
   }
   if (v.op === 'flag') {
@@ -741,6 +768,7 @@ export async function examAdminAct(a: Actor, raw: unknown, now = Date.now()) {
     const cur = await siteGet<StoredQ>(path + '/items/' + v.id);
     check(cur?.q, 404, 'Savol topilmadi.');
     await siteUpdate({ [path + '/items/' + v.id + '/x']: v.exam ? 1 : null });
+    forgetFacts();
     return { admin: await examAdmin(a) };
   }
   const { items, errors } = parseQuestions(v.text);
@@ -766,6 +794,7 @@ export async function examAdminAct(a: Actor, raw: unknown, now = Date.now()) {
     [path]: { items: merged, at: now, by: (a.name || a.id).slice(0, 60) },
   });
   await journal(a, 'exam', 'questions:add', v.topic, [String(items.length)], now);
+  forgetFacts();
   return { admin: await examAdmin(a), added: items.length - dup, updated: dup, errors };
 }
 

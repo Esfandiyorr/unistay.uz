@@ -25,6 +25,8 @@ export const usageInput = z
   })
   .strict();
 
+/** Mehmon faqat xarid yo'lining boshini sanata oladi; qolgan yo'llar — kirgan foydalanuvchi uchun. */
+export const guestEvents = (events: string[][]) => events.every(([p]) => p === 'shop');
 /** Xodimlar sanalmaydi: ular bo'limlarni ish yuzasidan ochadi va natijani buzadi. */
 export const usageCounted = (a: Actor) => a.role === 'student';
 

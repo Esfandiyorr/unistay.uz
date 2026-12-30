@@ -14,8 +14,17 @@ export const USAGE_PATHS = {
 export type UsagePath = keyof typeof USAGE_PATHS;
 export type UsageStep = 'look' | 'pick' | 'fill' | 'read' | 'open' | 'done';
 export type UsageKind = 'step' | 'error';
+/** 🛒 Xarid yo'lining boshi (mehmon ham sanaladi): saytga kirdi, mahsulotni ko'rdi, uni mehmon bo'lib ko'rdi, shu
+    tashrifda ro'yxatdan o'tdi, xaridni boshladi. Mahsulot nomi yuborilmaydi. To'lovdan keyingi bosqichlar bazadagi
+    haqiqiy xaridlardan olinadi (lib/server/shop-stats.ts). */
+export const SHOP_STEPS = ['visit', 'view', 'guest', 'join', 'buy'] as const;
+export type ShopStep = (typeof SHOP_STEPS)[number];
 /** Yo'lga bog'lanmagan bo'limdagi xato: site + part. */
-export type UsageEvent = [path: UsagePath | 'site', step: UsageStep | 'part', kind: UsageKind];
+export type UsageEvent = [
+  path: UsagePath | 'site' | 'shop',
+  step: UsageStep | ShopStep | 'part',
+  kind: UsageKind,
+];
 
 export const VISIT_IDLE = 30 * 60_000;
 export const USAGE_DAYS = [7, 30, 90] as const;
@@ -23,10 +32,12 @@ export const USAGE_DAYS = [7, 30, 90] as const;
 export const usageEventOk = (path: unknown, step: unknown, kind: unknown): boolean =>
   path === 'site'
     ? step === 'part' && kind === 'error'
-    : typeof path === 'string' &&
-      Object.hasOwn(USAGE_PATHS, path) &&
-      (USAGE_PATHS[path as UsagePath] as readonly unknown[]).includes(step) &&
-      (kind === 'step' || kind === 'error');
+    : path === 'shop'
+      ? kind === 'step' && (SHOP_STEPS as readonly unknown[]).includes(step)
+      : typeof path === 'string' &&
+        Object.hasOwn(USAGE_PATHS, path) &&
+        (USAGE_PATHS[path as UsagePath] as readonly unknown[]).includes(step) &&
+        (kind === 'step' || kind === 'error');
 
 /** Shu tashrifda sanab bo'lingan bosqichlar («service.pick», xato — «service.done!»). */
 export type Visit = { at: number; seen: string[] };
@@ -51,7 +62,7 @@ export function visitAfter(
     send.push(e);
   };
   const [path, step, kind] = event;
-  if (path === 'site' || kind === 'error' || step === 'look') add(event);
+  if (path === 'site' || path === 'shop' || kind === 'error' || step === 'look') add(event);
   else {
     const steps = USAGE_PATHS[path] as readonly UsageStep[];
     if (path !== 'lesson' || step === 'pick' || seen.includes('lesson.pick'))

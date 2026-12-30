@@ -1,12 +1,13 @@
 'use client';
 import { useApp } from './provider';
-import { tr } from '@/lib/points';
+import { dayText, tr } from '@/lib/points';
 import {
   SERVICE_DIRS,
   STAGE_LABEL,
   STAGE_TEXT,
   TRACK,
   formatSum,
+  nextStep,
   priceText,
   serviceKind,
   type OrderStage,
@@ -55,14 +56,34 @@ export function StageTrack({ stage }: { stage: OrderStage }) {
   );
 }
 
-/** Hozir nima bo'lyapti va keyin nima bo'ladi. */
-export function StageNow({ stage }: { stage: OrderStage }) {
+/** Hozir nima bo'lyapti va keyin nima bo'ladi: kim (siz yoki jamoa) nima qiladi va qaysi kungacha. */
+export function StageNow({ stage, order }: { stage: OrderStage; order?: ServiceOrder }) {
   const { lang } = useApp();
+  const next = order && nextStep(order);
   return (
-    <p className="os-now" role="status">
+    <div className="os-now" role="status">
       <b>{tr(lang, ...STAGE_LABEL[stage])}</b>
-      <span>{tr(lang, ...STAGE_TEXT[stage])}</span>
-    </p>
+      {!next ? (
+        <span>{tr(lang, ...STAGE_TEXT[stage])}</span>
+      ) : (
+        <span className={'os-next is-' + next.who}>
+          <em>
+            {next.who === 'you'
+              ? tr(lang, 'Sizdan', 'Your turn', 'Ваш ход', 'services.your-turn.label')
+              : tr(lang, 'Bizdan', 'Our turn', 'Наш ход', 'services.our-turn.label')}
+          </em>{' '}
+          {tr(lang, ...next.text)}
+          {next.by && (
+            <small>
+              📅{' '}
+              {tr(lang, '{day} gacha', 'by {day}', 'до {day}', 'services.by-day.text', {
+                day: dayText(next.by, lang),
+              })}
+            </small>
+          )}
+        </span>
+      )}
+    </div>
   );
 }
 
@@ -74,6 +95,8 @@ export function Terms({
   dir,
   total,
   hidePrice,
+  reply,
+  fixes,
 }: {
   price: ServicePrice;
   days?: string;
@@ -81,6 +104,9 @@ export function Terms({
   dir?: ServiceDir;
   total?: number;
   hidePrice?: boolean;
+  /** narx kelishiladigan xizmatda taklif necha ish kunida aytiladi */
+  reply?: number;
+  fixes?: number;
 }) {
   const { lang } = useApp();
   const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
@@ -100,6 +126,30 @@ export function Terms({
             L('Kelishiladi', 'By agreement', 'По договорённости', 'services.by-agreement.text')}
         </dd>
       </div>
+      {!!reply && (
+        <div>
+          <dt>
+            {L('Taklif aytiladi', 'You get an offer', 'Предложение', 'services.offer-time.label')}
+          </dt>
+          <dd>
+            {L(
+              '{n} ish kuni ichida',
+              'within {n} working days',
+              'в течение {n} раб. дн.',
+              'services.within-working-days.text',
+              { n: reply },
+            )}
+          </dd>
+        </div>
+      )}
+      {fixes !== undefined && (
+        <div>
+          <dt>
+            {L('Bepul tuzatish', 'Free revisions', 'Бесплатные правки', 'services.fixes.label')}
+          </dt>
+          <dd>{L('{n} marta', '{n}', '{n}', 'services.fixes-count.text', { n: fixes })}</dd>
+        </div>
+      )}
       {dir && (
         <div>
           <dt>{L('Yordam turi', 'Type of help', 'Вид помощи', 'services.type-help.label')}</dt>

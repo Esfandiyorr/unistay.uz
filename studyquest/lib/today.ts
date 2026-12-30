@@ -7,7 +7,7 @@ import {
   type CabinetOrder,
   type CabinetPay,
 } from './cabinet';
-import { daysLeft, studiedCourses } from './home-facts';
+import { courseBegan, daysLeft, studiedCourses } from './home-facts';
 import type { MistakesFeed, Place } from './learn';
 import type { LifeNext } from './life-plan';
 import { lessonHref } from './lesson-questions';
@@ -53,6 +53,8 @@ export type TodayItem = Base &
         days?: number;
       }
     | { kind: 'pay'; title: string; need?: CabinetPay['need'] }
+    /** 🎓 sotib olingan, hali birorta darsi ochilmagan kurs */
+    | { kind: 'bought'; course: string; title: string; topics: number }
     | { kind: 'ask'; title: string; reply?: true; report?: true }
     | { kind: 'chat'; reply?: true }
     | { kind: 'lesson'; place: Place }
@@ -73,6 +75,8 @@ export type TodayInput = {
   /** oxirgi o'qilgan joy; undefined — «Davom etish» yopiq yoki hali boshlanmagan */
   place?: Place | null;
   practice?: MistakesFeed | null;
+  /** har kursda oxirgi o'qilgan joy (feed.resume.by) */
+  places?: Record<string, Place>;
   /** bugungi jonli o'yin (kira oladigan odamga) */
   live?: { start: number; end: number; title: string; href: string } | null;
   /** administrator avtomatik mavzu eslatmasini o'chirgan bo'lsa — false */
@@ -228,6 +232,24 @@ export function todayItems(input: TodayInput): TodayItem[] {
         ...(p.need ? { need: p.need } : { quiet: true as const }),
       });
 
+  /* 2 — to'lovi tasdiqlangan, hali ochilmagan kurs: odam uni kutib turibdi */
+  if (!u.closed?.includes('lessons'))
+    for (const p of got(feed?.pays) || []) {
+      const c = p.state === 'paid' && p.course && d.courses.find((x) => x.id === p.course);
+      if (!c || courseShut(d, c.extra ? c : undefined) || courseBegan(d, c.id, i.places?.[c.id]))
+        continue;
+      all.push({
+        kind: 'bought',
+        key: 'course:' + c.id,
+        rank: 2,
+        at: p.at,
+        href: 'course/' + c.id,
+        course: c.id,
+        title: c.title,
+        topics: d.lessons.filter((l) => l.courseId === c.id && !l.draft).length,
+      });
+    }
+
   /* 2 — javob kutayotgan buyurtma va savollar; 4 — bajarilayotgan buyurtma */
   for (const o of got(feed?.orders) || []) {
     if (!o.active) continue;
@@ -321,7 +343,12 @@ export function todayItems(input: TodayInput): TodayItem[] {
       .filter((l) => l.courseId === main?.id && !l.draft)
       .sort((a, b) => a.order - b.order);
     const first = list.find((l) => accessOf(d, l.id)?.state !== 'locked');
-    if (main && first && !Object.values(u.readingHistory || {}).some((h) => h.status !== 'new'))
+    if (
+      main &&
+      first &&
+      !all.some((x) => x.kind === 'bought' && x.course === main.id) &&
+      !Object.values(u.readingHistory || {}).some((h) => h.status !== 'new')
+    )
       all.push({
         kind: 'begin',
         key: 'lesson:' + first.id,

@@ -20,6 +20,7 @@ import { setRtSession } from '@/lib/rt-auth';
 import type { Data, Lang, Actor } from '@/lib/types';
 import { mayLeave } from './offline/leave';
 import { cmsVersion, subscribeCms } from '@/lib/cms/runtime';
+import { isEntry, keepReturn, LOGIN_HASH, takeReturn } from '@/lib/return-to';
 type Legacy = {
   id: string;
   name: string;
@@ -286,6 +287,11 @@ export function Provider({
     let previous = location.hash;
     const enterStaff = () => {
       const next = location.hash;
+      // 🔙 qaysi sahifadan kirishga o'tilgani eslab qolinadi; kirgan odamga kirish oynasi ko'rsatilmaydi
+      if (isEntry(next)) {
+        if (dataRef.current?.user) return location.replace('#home');
+        if (!isEntry(previous)) keepReturn(previous);
+      }
       if (/^#(?:admin|teacher)(?:\/|$)/.test(next)) void refresh();
       else if (previous.startsWith('#lesson/') && !next.startsWith('#lesson/')) {
         const left = decodeURIComponent(previous.slice(8).split(/[/?]/)[0]);
@@ -334,7 +340,8 @@ export function Provider({
     // Google hisobi bilan kirildi, lekin talaba hali eski profilini ulash-ulamasligini tanlamadi
     if (hold && !data.user.id.startsWith('legacy_')) return;
     setLogin(false);
-    if (location.hash === '#login') location.hash = 'home';
+    // tanlagan kursi yoki xizmatiga qaytadi; «Orqaga» bosilganda kirish oynasi qayta chiqmasin (replace)
+    if (isEntry(location.hash)) location.replace('#' + (takeReturn() || 'home'));
   }, [data, preferLegacy, legacy, hold]);
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -365,7 +372,7 @@ export function Provider({
       cache: 'no-store',
     });
     const v = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(v.error || 'Kirish bajarilmadi');
+    if (!r.ok) throw Object.assign(new Error(v.error || 'Kirish bajarilmadi'), { code: v.code });
     if (v.mfa) return { mfa: true };
     await refresh();
     return { mfa: false };
@@ -378,7 +385,7 @@ export function Provider({
       cache: 'no-store',
     });
     const v = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(v.error || 'Kod qabul qilinmadi');
+    if (!r.ok) throw Object.assign(new Error(v.error || 'Kod qabul qilinmadi'), { code: v.code });
     await refresh();
   };
   const useEmailMode = () => {
@@ -390,6 +397,8 @@ export function Provider({
     localStorage.setItem('sq-session-mode', 'email');
   };
   const showLogin = (v: boolean) => {
+    // mustaqil rejimda kirishning o'z manzili bor: «Orqaga» ishlaydi, kirgach shu sahifaga qaytadi
+    if (v && standaloneMode) return void (location.hash = LOGIN_HASH);
     if (v) {
       setPreferLegacy(true);
       localStorage.setItem('sq-session-mode', 'legacy');

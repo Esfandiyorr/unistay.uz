@@ -6,7 +6,7 @@ import { Button } from '../ui/button';
 import { dueText } from '@/lib/points';
 import { useAdminView, useL } from './common';
 import type { CourseAccessAdminView } from '@/lib/server/course-access';
-import type { CourseRow } from '@/lib/course-access';
+import { COURSE_INFO_MAX, SAMPLES_MAX, type CourseInfo, type CourseRow } from '@/lib/course-access';
 
 /* 🗂 «Kurslar va narxlar» (mustaqil rejim): hamma kurslar bitta ro'yxatda. Har kurs uchun — bepul yoki pullik, narx,
    shartlar, kimga bepul (guruh yoki alohida odam) va qatnashish so'rovlari. Yangi kurs ro'yxatga o'zi qo'shiladi.
@@ -171,7 +171,40 @@ function PriceForm({
   const [paid, setPaid] = useState(view.paid),
     [price, setPrice] = useState(view.shop.price),
     [how, setHow] = useState(view.shop.how),
-    [free, setFree] = useState<string[]>(view.groups);
+    [free, setFree] = useState<string[]>(view.groups),
+    [info, setInfo] = useState<CourseInfo>(view.info),
+    [samples, setSamples] = useState<string[]>(view.samples);
+  const fields: [keyof CourseInfo, string, string][] = [
+    [
+      'teacher',
+      L('O‘qituvchi', 'Teacher', 'Преподаватель'),
+      L('Bo‘sh qolsa — tizimdagi ism', 'Empty — name from the system', 'Пусто — имя из системы'),
+    ],
+    [
+      'duration',
+      L('Davomiyligi', 'Duration', 'Длительность'),
+      L('Masalan: 4 hafta', 'E.g. 4 weeks', 'Например: 4 недели'),
+    ],
+    [
+      'format',
+      L('O‘qish tarzi', 'Format', 'Формат'),
+      L('Bo‘sh qolsa — onlayn, o‘z vaqtida', 'Empty — online, own pace', 'Пусто — онлайн'),
+    ],
+    [
+      'result',
+      L('Natija: odam nimani o‘rganadi', 'Outcome', 'Результат обучения'),
+      L('Masalan: biznes reja tuzasiz', 'E.g. you build a business plan', 'Например: бизнес-план'),
+    ],
+    [
+      'certificate',
+      L('Sertifikat va shartlari', 'Certificate and terms', 'Сертификат и условия'),
+      L(
+        'Faqat haqiqatan berilsa yozing',
+        'Only if it is really issued',
+        'Только если действительно выдаётся',
+      ),
+    ],
+  ];
   const save = () => {
     if (
       paid &&
@@ -186,7 +219,16 @@ function PriceForm({
     )
       return;
     void act(
-      { op: 'shop', course: view.course, price: price.trim(), how: how.trim(), paid, groups: free },
+      {
+        op: 'shop',
+        course: view.course,
+        price: price.trim(),
+        how: how.trim(),
+        paid,
+        groups: free,
+        info,
+        samples,
+      },
       'shop',
       '💾 ' + L('Saqlandi', 'Saved', 'Сохранено'),
     ).catch(() => {});
@@ -275,6 +317,54 @@ function PriceForm({
             )}
           </fieldset>
         </>
+      )}
+      <fieldset className="bo-course-info">
+        <legend>
+          {L(
+            'Kurs kartasidagi ma’lumot (hammaga ko‘rinadi)',
+            'Course card details (shown to everyone)',
+            'Данные карточки курса (видны всем)',
+          )}
+        </legend>
+        {fields.map(([k, name, hint]) => (
+          <label key={k}>
+            {name}
+            <input
+              className="input"
+              maxLength={COURSE_INFO_MAX[k]}
+              value={info[k] || ''}
+              placeholder={hint}
+              onChange={(e) => setInfo({ ...info, [k]: e.target.value })}
+            />
+          </label>
+        ))}
+      </fieldset>
+      {!!view.ready.length && (
+        <fieldset className="bo-free-groups">
+          <legend>
+            🎁{' '}
+            {L(
+              `Bepul namuna darslari — ro‘yxatdan o‘tmasdan ochiladi (${SAMPLES_MAX} tagacha)`,
+              `Free sample lessons — open without signing up (up to ${SAMPLES_MAX})`,
+              `Бесплатные пробные уроки — открыты без регистрации (до ${SAMPLES_MAX})`,
+            )}
+          </legend>
+          {view.ready.map((l) => (
+            <label key={l.id}>
+              <input
+                type="checkbox"
+                checked={samples.includes(l.id)}
+                disabled={!samples.includes(l.id) && samples.length >= SAMPLES_MAX}
+                onChange={(e) =>
+                  setSamples(
+                    e.target.checked ? [...samples, l.id] : samples.filter((x) => x !== l.id),
+                  )
+                }
+              />{' '}
+              {l.title}
+            </label>
+          ))}
+        </fieldset>
       )}
       <div className="bo-actions">
         <Button type="submit" disabled={!!busy}>

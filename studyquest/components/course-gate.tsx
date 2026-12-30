@@ -6,6 +6,7 @@ import { CreditCard, GraduationCap, Hand, Lock, ReceiptText } from 'lucide-react
 import { useApp } from './provider';
 import { Button } from './ui/button';
 import { adminChatPath, navigate } from './nav';
+import { EntryButtons, usePicked } from './entry';
 import { ReceiptPick } from './receipt';
 import { PayPanel } from './pay/panel';
 import { usePay, usePayOn } from './pay/store';
@@ -24,7 +25,7 @@ import { EmoText } from './emo';
 import type { Vars } from '@/lib/cms/runtime';
 
 /** Narx va shartlar ko'rinadimi (Play Market ilovasida — yo'q, Google qoidasi). */
-function usePriceShown() {
+export function usePriceShown() {
   const [show, setShow] = useState(false);
   useEffect(() => setShow(!isPlayApp()), []);
   return show;
@@ -538,9 +539,9 @@ export function CourseGate({ compact }: { compact?: boolean }) {
           )}
         </p>
         {showPayments && <CoursePrice shop={data?.courseShop} />}
-        <Button onClick={() => navigate('login')}>
-          {tr(lang, 'Kirish', 'Sign in', 'Войти', 'courses.sign-in.button')}
-        </Button>
+        <div className="course-gate-actions">
+          <EntryButtons single={tr(lang, 'Kirish', 'Sign in', 'Войти', 'courses.sign-in.button')} />
+        </div>
       </div>
     </section>
   );
@@ -786,15 +787,7 @@ function SignInFirst() {
           )}
         </p>
         <div className="course-gate-actions">
-          <Button onClick={() => navigate('login')}>
-            {tr(
-              lang,
-              'Kirish yoki ro‘yxatdan o‘tish',
-              'Sign in or register',
-              'Войти или зарегистрироваться',
-              'courses.sign-in-register.button',
-            )}
-          </Button>
+          <EntryButtons />
         </div>
       </div>
     </section>
@@ -914,7 +907,15 @@ function PaidCourseCard({ courseId, compact }: { courseId: string; compact?: boo
   const payOn = usePayOn() && !state?.receiptSubmitted;
   const { status: bill } = usePay('course', courseId, payOn);
   const sells = payOn && !!bill && (bill.can || (!!bill.purchase && !bill.why));
+  // mehmon ham kirgach shu yerda o'zi sotib oladi: «faqat administrator tasdiqlaydi» deyish noto'g'ri bo'lardi
+  const guestBuys = !signedIn && showPrice && !!data?.enabledModules?.includes('finance');
   useEffect(() => setPending(state?.pending || null), [state?.pending]);
+  // 🛒 shu kursni tanlab hisobga kirgan odam: karta ko'rinadigan joyga suriladi va eslatma chiqadi
+  const picked = usePicked('course/' + courseId, signedIn);
+  useEffect(() => {
+    if (picked)
+      document.getElementById('paid-gate-h-' + courseId)?.scrollIntoView({ block: 'center' });
+  }, [picked, courseId]);
   async function act(op: 'request' | 'cancel') {
     setBusy(true);
     try {
@@ -985,7 +986,7 @@ function PaidCourseCard({ courseId, compact }: { courseId: string; compact?: boo
           />
         </h2>
         <p>
-          {sells
+          {sells || guestBuys
             ? L(
                 '«{title}» darslari to‘lov tasdiqlangach ochiladi. Guruh va o‘qituvchi tasdig‘i kerak emas.',
                 'The lessons of “{title}” open once the payment is confirmed. No group or teacher approval is needed.',
@@ -1001,17 +1002,21 @@ function PaidCourseCard({ courseId, compact }: { courseId: string; compact?: boo
                 { title: course?.title || '' },
               )}
         </p>
+        {picked && (
+          <p className="course-gate-picked" role="status">
+            {L(
+              'Siz tanlagan kurs shu. Xaridni davom ettirishingiz mumkin — pul avtomatik yechilmaydi.',
+              'This is the course you chose. You can continue your purchase — no money is charged automatically.',
+              'Это выбранный вами курс. Можно продолжить покупку — деньги автоматически не списываются.',
+              'courses.picked-course.text',
+            )}
+          </p>
+        )}
         {showPrice && !sells && <CoursePrice shop={state} />}
         {!signedIn ? (
           <div className="course-gate-actions">
-            <Button onClick={() => navigate('login')}>
-              {L(
-                'Kirish yoki ro‘yxatdan o‘tish',
-                'Sign in or register',
-                'Войти или зарегистрироваться',
-                'courses.sign-in-register.button',
-              )}
-            </Button>
+            {/* 🔙 dars ichidan bosilsa ham kurs sahifasiga — sotib olish joyiga qaytadi */}
+            <EntryButtons want={'course/' + courseId} />
           </div>
         ) : sells ? (
           <PayPanel kind="course" product={courseId} />

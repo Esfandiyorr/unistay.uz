@@ -1,4 +1,5 @@
 import 'server-only';
+import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import type { Actor } from '../../types';
 import { SUM_MAX, SUM_MIN, toTiyin } from '../../commerce/money';
@@ -7,6 +8,8 @@ import type {
   ClaimNote,
   ClaimView,
   PayStatus,
+  PayWatchRow,
+  PayWatchView,
   ProductKind,
   PurchaseView,
 } from '../../commerce/types';
@@ -171,6 +174,10 @@ export async function payStatus(a: Actor, kind: ProductKind, product: string): P
     ...(open && !why && methods.includes('bank') ? { to: (await activeRequisites())! } : {}),
     methods: why ? [] : methods,
     ...(can ? await discountInfo(a, kind) : {}),
+    rules: {
+      ...(settings.checkHours ? { checkHours: settings.checkHours } : {}),
+      ...(settings.refundDays ? { refundDays: settings.refundDays } : {}),
+    },
   };
 }
 
@@ -414,6 +421,64 @@ export async function myPurchases(a: Actor): Promise<PurchaseView[]> {
     [a.id],
   );
   return viewAll(rows.map(purchaseRow));
+}
+
+/** 👀 Bitta arzon so'rov: xaridlar holati va uning izi. Kirish huquqini bermaydi — u har safar bazadan tekshiriladi. */
+export async function payWatch(a: Pick<Actor, 'id'>): Promise<PayWatchView> {
+  const rows = await query<{
+    id: string;
+    no: string;
+    kind: ProductKind;
+    product: string;
+    title: string;
+    state: PayWatchRow['state'];
+    access: boolean;
+    received: string;
+    returned: string;
+    held: string;
+    updated_at: Date;
+    claim: PayWatchRow['claim'] | null;
+    notes: number | null;
+  }>(
+    `select p.id, p.no, p.kind, p.product, p.title, p.state, p.access, p.received, p.returned, p.held,
+            p.updated_at, c.state as claim, jsonb_array_length(c.thread) as notes
+       from purchases p
+       left join lateral (select state, thread from pay_claims
+                           where purchase_id = p.id order by created_at desc, id desc limit 1) c on true
+      where p.user_id = $1 and p.state <> 'cancelled'
+      order by p.updated_at desc limit 100`,
+    [a.id],
+  );
+  const day = Date.now() - 24 * HOUR;
+  return {
+    sign: createHash('sha256')
+      .update(
+        rows
+          .map((r) =>
+            [r.id, r.state, r.access, r.received, r.returned, r.held, r.claim, r.notes].join(':'),
+          )
+          .sort()
+          .join('|'),
+      )
+      .digest('hex')
+      .slice(0, 16),
+    // to'lanmay tashlab ketilgan eski buyurtma sabab brauzer server bilan abadiy gaplashib turmaydi
+    live: rows.filter(
+      (r) =>
+        r.state === 'open' &&
+        (r.claim === 'checking' || r.claim === 'question' || ms(r.updated_at) > day),
+    ).length,
+    list: rows.map((r) => ({
+      id: r.id,
+      no: r.no,
+      kind: r.kind,
+      product: r.product,
+      title: r.title,
+      state: r.state,
+      access: r.access,
+      ...(r.claim ? { claim: r.claim } : {}),
+    })),
+  };
 }
 
 /* ---------- 📨 «To'lov qildim» ---------- */

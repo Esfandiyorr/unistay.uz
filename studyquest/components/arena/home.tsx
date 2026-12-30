@@ -5,7 +5,6 @@ import { useApp } from '../provider';
 import { navigate } from '../nav';
 import { Button } from '../ui/button';
 import { ReportProblem } from '../report-problem';
-import { ArenaHeroArt } from './art';
 import { tri, useArenaApi } from './api';
 import { GameCard } from './cards';
 import { ArenaTools } from './tools';
@@ -237,8 +236,9 @@ export function ArenaHomePage() {
   if (!home.open)
     return (
       <div className="ar-hub-main ar-hub-closed">
+        {/* o'yinlar yopiq, dars vositalari esa ishlaydi — ular birinchi turadi */}
+        <ArenaTools />
         <section className="panel feature-closed ar-panel" role="status">
-          <ArenaHeroArt />
           <h1>
             {L(
               'Arena hozircha yopiq',
@@ -249,9 +249,9 @@ export function ArenaHomePage() {
           </h1>
           <p>
             {L(
-              'Jonli test bo‘limini administrator ochadi. Kurs darslari va testlari odatdagidek ishlaydi.',
-              'An administrator opens the live quiz section. Course lessons and tests work as usual.',
-              'Раздел живого теста открывает администратор. Уроки и тесты курса работают как обычно.',
+              'Jonli o‘yinlarni administrator ochadi. Yuqoridagi vositalar, kurs darslari va testlari odatdagidek ishlaydi.',
+              'An administrator opens the live games. The tools above, course lessons and tests work as usual.',
+              'Живые игры открывает администратор. Инструменты выше, уроки и тесты курса работают как обычно.',
               'arena.administrator-opens-live-quiz.text',
             )}
           </p>
@@ -261,7 +261,6 @@ export function ArenaHomePage() {
             </Button>
           </div>
         </section>
-        <ArenaTools />
       </div>
     );
   return (

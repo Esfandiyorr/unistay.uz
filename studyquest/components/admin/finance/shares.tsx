@@ -14,12 +14,13 @@ import {
 import { tashDay } from '@/lib/commerce/time';
 import type { ShareRule } from '@/lib/commerce/types';
 
-/* ⚖️ 15/16.1-9: ulush qoidalari. Avval kurs, keyin o'qituvchi (ijrochi), so'ng platforma standarti olinadi.
+/* ⚖️ 15/16.1-9: ulush qoidalari. Avval kurs yoki xizmat, keyin o'qituvchi (ijrochi), so'ng platforma standarti olinadi.
    Yangi qoida faqat keyingi sotuvlarga: har sotuv o'z kelishuvini o'zida saqlaydi. */
 type Rules = {
   rules: ShareRule[];
   people: { id: string; name: string; role: string }[];
   courses: { id: string; title: string }[];
+  services: { id: string; title: string }[];
 };
 export const DISCOUNT_WHO: Record<DiscountBy, string> = {
   shared: 'Ikkalasi: chegirmadan keyingi summa bo‘linadi',
@@ -29,9 +30,11 @@ export const DISCOUNT_WHO: Record<DiscountBy, string> = {
 const place = (r: Pick<ShareRule, 'scope' | 'kind' | 'refTitle'>) =>
   r.scope === 'course'
     ? `Kurs: ${r.refTitle}`
-    : r.scope === 'person'
-      ? `${r.kind === 'course' ? 'O‘qituvchi' : 'Ijrochi'}: ${r.refTitle}`
-      : `Platforma standarti (${r.kind === 'course' ? 'kurslar' : 'xizmatlar'})`;
+    : r.scope === 'service'
+      ? `Xizmat: ${r.refTitle}`
+      : r.scope === 'person'
+        ? `${r.kind === 'course' ? 'O‘qituvchi' : 'Ijrochi'}: ${r.refTitle}`
+        : `Platforma standarti (${r.kind === 'course' ? 'kurslar' : 'xizmatlar'})`;
 const key = (r: ShareRule) => r.scope + '/' + r.kind + '/' + r.ref;
 export function SharesPanel() {
   const { data, error, busy, load } = useAdminData<Rules>('/api/finance?view=shares');
@@ -58,8 +61,8 @@ export function SharesPanel() {
           </Button>
         </header>
         <p className="pw-note">
-          Tartib: avval kurs qoidasi, u bo‘lmasa o‘qituvchi yoki ijrochi, u ham bo‘lmasa platforma
-          standarti. 0% ham haqiqiy qoida.
+          Tartib: avval kurs yoki xizmatning o‘z qoidasi, u bo‘lmasa o‘qituvchi yoki ijrochi, u ham
+          bo‘lmasa platforma standarti. 0% ham haqiqiy qoida.
         </p>
         {!live.length && (
           <p className="fn-warn">
@@ -191,17 +194,21 @@ function ShareSheet({
               <option value="person:course">Bitta o‘qituvchining kurslari</option>
               <option value="course:course">Bitta kurs</option>
               <option value="platform:service">Hamma xizmatlar (standart)</option>
+              <option value="service:service">Bitta xizmat</option>
               <option value="person:service">Bitta ijrochining ishlari</option>
             </select>
           </label>
           {scope !== 'platform' && (
             <label className="ad-field">
-              {scope === 'course' ? 'Qaysi kurs' : 'Kim'}
+              {scope === 'course' ? 'Qaysi kurs' : scope === 'service' ? 'Qaysi xizmat' : 'Kim'}
               <select required value={ref} onChange={(e) => setRef(e.target.value)}>
                 <option value="">Tanlang</option>
-                {(scope === 'course'
-                  ? data.courses.map((c) => ({ id: c.id, name: c.title }))
-                  : data.people
+                {(scope === 'person'
+                  ? data.people
+                  : (scope === 'course' ? data.courses : data.services).map((c) => ({
+                      id: c.id,
+                      name: c.title,
+                    }))
                 ).map((x) => (
                   <option key={x.id} value={x.id}>
                     {x.name}

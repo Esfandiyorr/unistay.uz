@@ -113,10 +113,10 @@ describe('sozlama va grafik', () => {
     });
   });
   it('ustunlar yig‘indisi davr tushumiga teng, kelajak kunlari chiqmaydi', () => {
-    const none = { refunds: 0, fees: 0, teachers: 0, executors: 0, platform: 0, surplus: 0 };
+    const none = { refunds: 0, platform: 0, profit: 0 };
     const days = [
-      { day: '2026-12-03', income: 500, expenses: 0, ...none },
-      { day: '2026-12-24', income: 700, expenses: 0, ...none },
+      { day: '2026-12-03', income: 500, ...none },
+      { day: '2026-12-24', income: 700, ...none },
     ];
     const base = { days, today: { day: '2026-12-24', income: 700, refunds: 0 } };
     const month = barsOf({ ...base, from: '2026-12-01', to: '2026-12-31' });
@@ -125,6 +125,15 @@ describe('sozlama va grafik', () => {
     const year = barsOf({ ...base, from: '2026-01-01', to: '2026-12-31' });
     expect(year).toHaveLength(12);
     expect(year[11]).toMatchObject({ name: 'dek', income: 1200 });
+    // haftalik: dushanbadan boshlanadi, yig'indi o'zgarmaydi
+    const weeks = barsOf({ ...base, from: '2026-12-01', to: '2026-12-31' }, 'week');
+    expect(weeks.map((w) => w.id)).toEqual([
+      '2026-11-30',
+      '2026-12-07',
+      '2026-12-14',
+      '2026-12-21',
+    ]);
+    expect(weeks.map((w) => w.income)).toEqual([500, 0, 0, 700]);
     expect(niceTop(som(1_250_000))).toBe(som(2_000_000));
     expect(niceTop(0)).toBe(som(1));
   });

@@ -30,7 +30,7 @@ export type SignupInput = { firstName: string; lastName: string; login: string; 
 export async function register(p: SignupInput, ip: string, device = '') {
   if (limited('signup', ip)) {
     await audit('account.signup_limited');
-    throw new ApiError(429, tooManyMessage);
+    throw new ApiError(429, tooManyMessage, 'TOO_MANY');
   }
   hit('signup', ip);
   const first = clean(p.firstName),
@@ -52,7 +52,7 @@ export async function register(p: SignupInput, ip: string, device = '') {
      values ($1, $2, $3, 'student', 'independent', $4, now(), $5)`,
     [id, login, name, hash, JSON.stringify(rec)],
   ).catch((e) => {
-    if (conflict(e)) throw new ApiError(409, 'Bu login band. Boshqasini tanlang.');
+    if (conflict(e)) throw new ApiError(409, 'Bu login band. Boshqasini tanlang.', 'LOGIN_TAKEN');
     throw e;
   });
   await audit('account.signup', id, id);

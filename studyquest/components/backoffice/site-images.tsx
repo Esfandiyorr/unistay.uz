@@ -41,6 +41,23 @@ const home: [string, string, Tri][] = [
   ['guest-2', '🧪', ['Mehmon · Testlar', 'Guest · Tests', 'Гость · Тесты']],
   ['guest-3', '🏆', ['Mehmon · Reyting', 'Guest · Ranking', 'Гость · Рейтинг']],
   ['guest-4', '🎮', ['Mehmon · Arena', 'Guest · Arena', 'Гость · Арена']],
+  ['guest-5', '📚', ['Mehmon yo‘nalishi · Kurslar', 'Guest way · Courses', 'Направление · Курсы']],
+  [
+    'guest-6',
+    '💼',
+    ['Mehmon yo‘nalishi · Xizmatlar', 'Guest way · Services', 'Направление · Услуги'],
+  ],
+  ['guest-7', '🎁', ['Mehmon yo‘nalishi · Bepul', 'Guest way · Free', 'Направление · Бесплатно']],
+  [
+    'guest-8',
+    '🤝',
+    ['Mehmon yo‘nalishi · Korxonalar', 'Guest way · Companies', 'Направление · Компании'],
+  ],
+  [
+    'guest-9',
+    '👨‍🏫',
+    ['Mehmon yo‘nalishi · O‘qituvchi', 'Guest way · Teacher', 'Направление · Преподаватель'],
+  ],
 ];
 
 /** Saytdagi almashtiriladigan rasmlar guruhlari — bu yerda ham, «Dizayn va kontent» studiyasida ham shu ro'yxat. */

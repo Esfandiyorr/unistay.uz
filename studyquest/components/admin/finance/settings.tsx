@@ -231,6 +231,10 @@ function RulesCard({ d, reload }: Data) {
       <Facts2
         rows={[
           ['Narx necha soat saqlanadi', s.priceHours + ' soat'],
+          [
+            'To‘lov necha soatda tekshiriladi',
+            s.checkHours === null ? 'belgilanmagan — xaridorga aytilmaydi' : s.checkHours + ' soat',
+          ],
           [MISSING.refundDays, days(s.refundDays)],
           [MISSING.holdDays, days(s.holdDays)],
           [MISSING.payoutMin, s.payoutMin === null ? 'belgilanmagan' : sumText(s.payoutMin)],
@@ -253,6 +257,7 @@ function RulesSheet({ d, reload, onClose }: Data & { onClose: () => void }) {
   const text = (n: number | null) => (n === null ? '' : String(n));
   const [v, setV] = useState({
     priceHours: String(s.priceHours),
+    checkHours: text(s.checkHours),
     refundDays: text(s.refundDays),
     holdDays: text(s.holdDays),
     payoutMin: text(s.payoutMin),
@@ -291,6 +296,7 @@ function RulesSheet({ d, reload, onClose }: Data & { onClose: () => void }) {
           e.preventDefault();
           const data: SettingsData = {
             priceHours: Number(v.priceHours),
+            checkHours: num(v.checkHours),
             refundDays: num(v.refundDays),
             holdDays: num(v.holdDays),
             payoutMin: num(v.payoutMin),
@@ -320,6 +326,11 @@ function RulesSheet({ d, reload, onClose }: Data & { onClose: () => void }) {
             'priceHours',
             'Narx necha soat saqlanadi',
             'Ochilgan buyurtmadagi narx va chegirma joyi',
+          )}
+          {field(
+            'checkHours',
+            'To‘lov necha soatda tekshiriladi',
+            'Xaridorga ko‘rinadi. Bajara oladigan muddatingizni yozing',
           )}
           {field('refundDays', 'Qaytarish so‘rash muddati, kun', 'To‘lov tasdiqlangan kundan')}
           {field('holdDays', 'Ulush necha kundan keyin yechiladi', 'Qaytarish davri tugashi uchun')}

@@ -123,7 +123,7 @@ async function reprice(c: Db, a: Actor, p: Purchase, list: number) {
   });
 }
 async function setExecutor(c: Db, a: Actor, p: Purchase, exec: string | undefined) {
-  const rule = exec ? await findRule({ kind: 'service', person: exec }, c) : null;
+  const rule = exec ? await findRule({ kind: 'service', item: p.item, person: exec }, c) : null;
   check(
     !exec || rule,
     409,

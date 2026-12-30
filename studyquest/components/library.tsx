@@ -30,6 +30,7 @@ import { visualPath } from '@/lib/site-visuals';
 import { Button } from './ui/button';
 import { ReportProblem } from './report-problem';
 import { navigate } from './nav';
+import { useEnter } from './entry';
 import { openBackOffice } from './backoffice/sections';
 import { PremiumBadge } from './premium';
 import { PremiumOffer } from './parts';
@@ -229,6 +230,7 @@ export function Library({ sub = '' }: { sub?: string }) {
     );
   const admin = data?.user?.role === 'admin';
   const signedIn = !!data?.user;
+  const enter = useEnter();
   // #library/<id> — kitob haqida; #library/read/<id> — o'qish
   const reading = sub.startsWith('read/') ? sub.slice(5) : '';
   const detailId = reading ? '' : sub;
@@ -247,14 +249,14 @@ export function Library({ sub = '' }: { sub?: string }) {
   const read = (x: LibraryItem) => {
     if (x.locked)
       return x.why === 'signed'
-        ? navigate('login')
+        ? enter('login', 'library/' + x.id)
         : x.why === 'course'
           ? navigate('library/' + x.id)
           : setOffer(true);
     // video va Office fayli — kartasida ko'riladi yoki yuklab olinadi
     if (videoOf(x) || (x.file && !isBook(x))) return navigate('library/' + x.id);
     if (!isBook(x) && x.link) return void window.open(x.link, '_blank', 'noopener,noreferrer');
-    if (!signedIn) return navigate('login');
+    if (!signedIn) return enter('signup', 'library/' + x.id);
     navigate('library/read/' + x.id);
   };
   const toggleFav = async (x: LibraryItem) => {

@@ -1020,3 +1020,71 @@
     }
   }
 }
+
+/* 👤 Mustaqil kirish: ism va familiya bir qatorda, parolni ko'rsatish tugmasi, yordam bo'limi. */
+.la-page[data-auth='standalone'] {
+  & .la-pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  & .has-eye {
+    position: relative;
+  }
+  & .has-eye .la-input {
+    padding-right: 52px;
+  }
+  & .la-eye {
+    position: absolute;
+    top: 50%;
+    right: 4px;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    transform: translateY(-50%);
+    border: 0;
+    border-radius: 10px;
+    background: none;
+    color: #5b4a73;
+    cursor: pointer;
+  }
+  & .account-help {
+    margin: 0;
+    padding: 14px;
+    border-radius: 13px;
+    background: var(--surface);
+    color: var(--text);
+    text-align: start;
+    font-size: 14px;
+  }
+  & .account-help summary {
+    min-height: 32px;
+    font-weight: 650;
+    cursor: pointer;
+  }
+  & .account-help form {
+    display: grid;
+    gap: 10px;
+    margin-top: 8px;
+  }
+  & .account-help label {
+    display: grid;
+    gap: 4px;
+  }
+  & .la-contacts {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px 18px;
+  }
+  & .la-contacts a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+  }
+}
+.dark .la-page[data-auth='standalone'] .la-eye {
+  color: #d2c2ff;
+}

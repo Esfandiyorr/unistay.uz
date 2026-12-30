@@ -41,9 +41,11 @@ const SHOWN = 3,
 export function Cabinet() {
   const mine = useMine();
   const { data, lang } = useApp();
+  const empty = useEmpty();
   if (!mine || !data?.user) return null;
   const L: T = (uz, en, ru, key, vars) => tr(lang, uz, en, ru, key, vars);
   const student = data.user.role === 'student';
+  const has = (id: Spare) => !empty.includes(id);
   return (
     <div className="cabinet" data-testid="cabinet">
       <Head mine={mine} L={L} />
@@ -58,21 +60,239 @@ export function Cabinet() {
           <Activity mine={mine} L={L} />
         </div>
         <div className="cb-tiles">
-          <Orders mine={mine} L={L} />
           <Purchases mine={mine} L={L} />
-          <Asks mine={mine} L={L} />
-          <Saved mine={mine} L={L} />
-          <Market mine={mine} L={L} />
-          <PlanBox mine={mine} L={L} />
-          <Grants mine={mine} L={L} />
-          <Passport mine={mine} L={L} />
-          <Awards mine={mine} L={L} />
-          <Teach mine={mine} L={L} />
-          <Invite L={L} />
+          {has('orders') && <Orders mine={mine} L={L} />}
+          {has('asks') && <Asks mine={mine} L={L} />}
+          {has('awards') && <Awards mine={mine} L={L} />}
+          {has('saved') && <Saved mine={mine} L={L} />}
+          {has('plan') && <PlanBox mine={mine} L={L} />}
+          {has('grants') && <Grants mine={mine} L={L} />}
+          {has('market') && <Market mine={mine} L={L} />}
+          {has('passport') && <Passport mine={mine} L={L} />}
+          {has('teach') && <Teach mine={mine} L={L} />}
         </div>
       </div>
+      <More empty={empty} L={L} />
       <Setup L={L} />
     </div>
+  );
+}
+
+const SPARES = [
+  'orders',
+  'asks',
+  'awards',
+  'saved',
+  'plan',
+  'grants',
+  'market',
+  'passport',
+  'teach',
+] as const;
+type Spare = (typeof SPARES)[number];
+/** Hali hech narsasi yo'q bo'limlar: katta bo'sh quti o'rniga «Yana imkoniyatlar» ro'yxatida bitta qator bo'ladi.
+    O'qib bo'lmagan yoki yo'ldagi ma'lumot «bo'sh» hisoblanmaydi — o'z qutisida holati ko'rinadi. */
+function useEmpty(): Spare[] {
+  const { feed } = useCabinet();
+  const { data } = useApp();
+  if (!feed) return [];
+  const u = data?.user;
+  const m = got(feed.market),
+    g = got(feed.grants),
+    p = got(feed.passport),
+    l = got(feed.life);
+  const none = (part: { ok: boolean } | undefined, v: boolean) => !!part?.ok && v;
+  const chat = feed.chat ? none(feed.chat, !got(feed.chat)) : true,
+    asks = feed.asks ? none(feed.asks, !got(feed.asks)?.length) : true;
+  const badges =
+    u?.role === 'student' &&
+    !u.closed?.includes('badges') &&
+    learns(data!) &&
+    achievementsOf(data!).some((a) => a.value >= a.goal);
+  const is: Record<Spare, boolean> = {
+    orders: none(feed.orders, !got(feed.orders)?.length),
+    asks: chat && asks && !!(feed.chat || feed.asks),
+    awards: !badges && (!feed.certs || none(feed.certs, !got(feed.certs)?.length)),
+    saved: none(feed.books, !got(feed.books)?.length),
+    plan: none(feed.life, !!l && !l.n),
+    grants: none(feed.grants, !!g && !g.n),
+    market: none(feed.market, !!m && !m.reply && !m.fix && !m.live && !m.review),
+    passport: none(feed.passport, !!p && p.percent === null && !p.link),
+    teach: none(feed.teach, !got(feed.teach)),
+  };
+  return SPARES.filter((x) => is[x]);
+}
+
+/** «Yana imkoniyatlar»: bo'sh bo'limlarning bittadan foydali keyingi qadami. */
+function More({ empty, L }: { empty: Spare[]; L: T }) {
+  const { data } = useApp();
+  const { feed } = useCabinet();
+  const invite = usePayOn() && !!data?.enabledModules?.includes('referral');
+  type Step = { id: string; pic: string; href: string; title: string; note: string };
+  const step: Partial<Record<Spare, Step>> = {
+    orders: {
+      id: 'orders',
+      pic: '🧾',
+      href: 'services',
+      title: L(
+        'Xizmatlarni ko‘rish',
+        'See the services',
+        'Посмотреть услуги',
+        'cabinet.see-services.label',
+      ),
+      note: L(
+        'Buyurtma bersangiz, holati shu kabinetda ko‘rinadi',
+        'Your order status will appear in this account',
+        'Статус заказа будет виден в этом кабинете',
+        'cabinet.more-orders.text',
+      ),
+    },
+    asks: {
+      id: 'asks',
+      pic: '💬',
+      href: feed?.chat ? adminChatPath(data) : 'savollar',
+      title: L('Savol berish', 'Ask a question', 'Задать вопрос', 'cabinet.ask-question.label'),
+      note: L(
+        'Javob kelsa, bosh sahifada birinchi bo‘lib chiqadi',
+        'The answer will show up first on your home page',
+        'Ответ появится первым на главной',
+        'cabinet.more-asks.text',
+      ),
+    },
+    saved: {
+      id: 'saved',
+      pic: '📚',
+      href: 'library',
+      title: L(
+        'Kutubxonani ochish',
+        'Open the library',
+        'Открыть библиотеку',
+        'cabinet.open-library.label',
+      ),
+      note: L(
+        '❤️ bosilgan kitoblar kabinetda turadi',
+        'Books you mark with ❤️ stay in your account',
+        'Книги с ❤️ остаются в кабинете',
+        'cabinet.more-saved.text',
+      ),
+    },
+    plan: {
+      id: 'plan',
+      pic: '🎯',
+      href: 'reja/yangi',
+      title: L('Reja tuzish', 'Make a plan', 'Составить план', 'cabinet.make-plan.label'),
+      note: L(
+        'Maqsad haftalik kichik qadamlarga bo‘linadi',
+        'Your goal is split into small weekly steps',
+        'Цель делится на небольшие шаги по неделям',
+        'cabinet.more-plan.text',
+      ),
+    },
+    grants: {
+      id: 'grants',
+      pic: '🌍',
+      href: 'grantlar',
+      title: L(
+        'Imkoniyat tanlash',
+        'Find an opportunity',
+        'Найти возможность',
+        'cabinet.find-opportunity.label',
+      ),
+      note: L(
+        'Grant va stajirovkalar, muddat eslatmasi bilan',
+        'Grants and internships with deadline reminders',
+        'Гранты и стажировки с напоминанием о сроках',
+        'cabinet.more-grants.text',
+      ),
+    },
+    market: {
+      id: 'market',
+      pic: '🛍️',
+      href: 'bozor',
+      title: L(
+        'Marketplace’ni ochish',
+        'Open the marketplace',
+        'Открыть маркетплейс',
+        'cabinet.open-market.label',
+      ),
+      note: L(
+        'Mahsulotlar va sotuvchiga savol',
+        'Products and questions to the seller',
+        'Товары и вопросы продавцу',
+        'cabinet.more-market.text',
+      ),
+    },
+    passport: {
+      id: 'passport',
+      pic: '📄',
+      href: 'pasport',
+      title: L('Men haqimda va CV', 'About me and CV', 'Обо мне и CV', 'cabinet.passport-cv.title'),
+      note: L(
+        'Savollarga javob bering, CV tayyor bo‘ladi',
+        'Answer the questions and get a CV',
+        'Ответьте на вопросы и получите CV',
+        'cabinet.more-passport.text',
+      ),
+    },
+    teach: {
+      id: 'teach',
+      pic: '🎓',
+      href: 'ariza',
+      title: L(
+        'O‘qituvchi bo‘lish',
+        'Become a teacher',
+        'Стать преподавателем',
+        'cabinet.become-teacher.aria',
+      ),
+      note: L(
+        'Kurs yarating va undan ulush oling',
+        'Create a course and earn a share',
+        'Создайте курс и получайте долю',
+        'cabinet.more-teach.text',
+      ),
+    },
+  };
+  const list = empty.map((x) => step[x]).filter((x) => !!x);
+  if (invite)
+    list.push({
+      id: 'invite',
+      pic: '🤝',
+      href: 'taklif',
+      title: L(
+        'Do‘stni taklif qilish',
+        'Invite a friend',
+        'Пригласить друга',
+        'cabinet.invite-friend.aria',
+      ),
+      note: L(
+        'Do‘stingizning birinchi xaridi uchun chegirma',
+        'A discount for your friend’s first purchase',
+        'Скидка за первую покупку друга',
+        'cabinet.more-invite.text',
+      ),
+    });
+  if (!list.length) return null;
+  return (
+    <Box
+      id="more"
+      pic="🧭"
+      title={L('Yana imkoniyatlar', 'More to explore', 'Ещё возможности', 'cabinet.more.title')}
+    >
+      <ul className="cb-setup">
+        {list.map((x) => (
+          <li key={x.id}>
+            <a href={hashOf(x.href)}>
+              <Pic id={x.id} icon={x.pic} />
+              <span>
+                <b>{x.title}</b>
+                <small>{x.note}</small>
+              </span>
+              <ArrowRight size={16} aria-hidden="true" />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </Box>
   );
 }
 
@@ -893,37 +1113,6 @@ function Passport({ mine, L }: { mine: Mine; L: T }) {
           </ul>
         )}
       </Source>
-    </Box>
-  );
-}
-
-/** 🎁 16.1: do'stni taklif qilish — faqat modul yoqilganda va to'lov mumkin bo'lgan joyda. */
-function Invite({ L }: { L: T }) {
-  const { data } = useApp();
-  if (!usePayOn() || !data?.enabledModules?.includes('referral')) return null;
-  return (
-    <Box
-      id="invite"
-      pic="🤝"
-      title={L(
-        'Do‘stni taklif qilish',
-        'Invite a friend',
-        'Пригласить друга',
-        'cabinet.invite-friend.aria',
-      )}
-      all={{
-        href: 'taklif',
-        label: L('Havolamni olish', 'Get my link', 'Получить ссылку', 'cabinet.get-my-link.label'),
-      }}
-    >
-      <p className="cb-empty">
-        {L(
-          'Do‘stingiz birinchi xaridini qilsa, siz chegirma olasiz.',
-          'When your friend makes a first purchase, you get a discount.',
-          'Когда друг сделает первую покупку, вы получите скидку.',
-          'cabinet.when-friend-makes-first.empty',
-        )}
-      </p>
     </Box>
   );
 }

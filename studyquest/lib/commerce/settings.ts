@@ -10,6 +10,8 @@ export const settingsData = z
     priceHours: z.number().int().min(1).max(720).default(48),
     /** xaridor necha kun ichida qaytarish so'ray oladi */
     refundDays: days(365).default(null),
+    /** to'lov xabari odatda necha soatda tekshiriladi (xaridorga ko'rinadi) */
+    checkHours: z.number().int().min(1).max(240).nullable().default(null),
     /** sotuvdan necha kun keyin ulushni yechish mumkin */
     holdDays: days(365).default(null),
     /** eng kam yechish summasi (so'm) */

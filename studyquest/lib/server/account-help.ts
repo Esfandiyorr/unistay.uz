@@ -11,7 +11,9 @@ const hash = (s: string) => createHash('sha256').update(s).digest('hex');
 const form = z
   .object({
     name: z.string().trim().min(3).max(150),
-    group: z.string().trim().max(60),
+    group: z.string().trim().max(60).default(''),
+    // mustaqil rejim: login yoki buyurtma raqami — egasini aniqlashga yordam beradi (hisob bor-yo'qligi aytilmaydi)
+    login: z.string().trim().max(120).optional(),
     contact: z.string().trim().min(5).max(150),
     message: z.string().trim().min(5).max(1000),
   })
@@ -20,6 +22,7 @@ export type HelpRow = {
   id: string;
   name: string;
   group: string;
+  login?: string;
   contact: string;
   message: string;
   status: 'new' | 'reviewing' | 'resolved';

@@ -68,7 +68,29 @@ export type CourseShop = { price: string; how: string };
     groups — kurs bepul ochilgan guruhlar (guruhini tanlab, o'qituvchi tasdig'ini olsa — darslar ochiladi). */
 export type PaidCourseState = CourseEntry & CourseShop & { groups?: string[] };
 /** 🐘 «Kurslar va narxlar» (mustaqil rejim): kurs qoidasi — bepul yoki pullik, narx, shartlar, bepul guruhlar. */
-export type CourseRule = CourseShop & { paid: boolean; groups: string[] };
+export type CourseRule = CourseShop & {
+  paid: boolean;
+  groups: string[];
+  info: CourseInfo;
+  /** 🎁 tayyor taqdimotli darslardan hammaga ochiq bepul namunalar (administrator tanlaydi) */
+  samples: string[];
+};
+/** 🪪 Kurs kartasida va sahifasida ko'rinadigan ma'lumot: administrator yozadi, bo'sh maydon ko'rsatilmaydi. */
+export type CourseInfo = {
+  teacher?: string;
+  duration?: string;
+  format?: string;
+  result?: string;
+  certificate?: string;
+};
+export const COURSE_INFO_MAX: Record<keyof CourseInfo, number> = {
+  teacher: 80,
+  duration: 60,
+  format: 100,
+  result: 300,
+  certificate: 300,
+};
+export const SAMPLES_MAX = 5;
 export type CourseRow = {
   id: string;
   title: string;

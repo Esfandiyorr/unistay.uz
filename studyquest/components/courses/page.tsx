@@ -6,18 +6,20 @@ import {
   CheckCircle2,
   ClipboardCheck,
   Clock,
-  Gift,
   Lock,
   Paperclip,
   PencilLine,
   Star,
   Video,
 } from 'lucide-react';
+import { CourseBooks } from '../course-books';
 import { useApp } from '../provider';
+import { shopped } from '../usage';
 import { ProgressBar, navigate } from '../nav';
 import { Button } from '../ui/button';
 import { PaidCourseGate, usePaidLocked } from '../course-gate';
 import { CourseChip, sortedLessons } from '../course-bits';
+import { CourseBuyLine, CourseDetails } from './card';
 import { CourseCover, CourseFacts, useL } from './parts';
 import { t } from '@/lib/i18n';
 import { stamp } from '@/lib/commerce/time';
@@ -42,8 +44,8 @@ export function MadeCourse({ course }: { course: Course }) {
         .filter((l) => mine.has(l.id) && !mine.get(l.id)!.completed)
         .sort((a, b) => (mine.get(b.id)!.updatedAt || 0) - (mine.get(a.id)!.updatedAt || 0))[0] ||
       lessons.find((l) => !mine.get(l.id)?.completed),
-    trial = lessons.find((l) => l.trial),
     author = !!u && (u.role === 'admin' || (!!course.ownerId && course.ownerId === u.id));
+  useEffect(() => shopped('view'), [course.id]);
   return (
     <>
       <Button variant="ghost" className="back-link" onClick={() => navigate('courses')}>
@@ -56,7 +58,9 @@ export function MadeCourse({ course }: { course: Course }) {
           {(course.paid || course.closed) && <CourseChip course={course} />}
           <h1>{course.title}</h1>
           <CourseFacts course={course} />
+          <CourseBuyLine course={course} />
           <p className="cx-about">{course.description}</p>
+          <CourseDetails course={course} />
           {course.archived && (
             <p className="cx-note" role="note">
               {L(
@@ -93,17 +97,6 @@ export function MadeCourse({ course }: { course: Course }) {
                 <ArrowRight size={17} aria-hidden="true" />
               </Button>
             )}
-            {!inside && trial && (
-              <Button variant="outline" onClick={() => navigate('sinov/' + trial.id)}>
-                <Gift size={17} aria-hidden="true" />
-                {L(
-                  'Bepul darsni ko‘rish',
-                  'Watch the free lesson',
-                  'Посмотреть бесплатный урок',
-                  'courses.watch-free-lesson.button',
-                )}
-              </Button>
-            )}
             {author && (
               <Button variant="ghost" onClick={() => navigate('muharrir/' + course.id)}>
                 <PencilLine size={17} aria-hidden="true" />
@@ -127,6 +120,7 @@ export function MadeCourse({ course }: { course: Course }) {
           ))}
         </ol>
       </section>
+      <CourseBooks course={course.id} />
       <Reviews course={course} inside={inside} />
     </>
   );

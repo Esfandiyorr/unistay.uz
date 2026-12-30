@@ -25,6 +25,7 @@ import {
   UserRoundCheck,
   type LucideIcon,
 } from 'lucide-react';
+import { NotReadyList } from './shop-stats';
 import { useApp } from '../provider';
 import { Button } from '../ui/button';
 import { StaffActivity } from '../staff-activity';
@@ -562,6 +563,7 @@ export function DeskHome({ onOff }: { onOff?: () => void }) {
         </section>
       )}
       {(me.admin || sections.includes('questions')) && data.deadlines !== undefined && <Activity />}
+      {me.admin && <NotReadyList />}
       {me.admin && <Desks sections={sections} />}
 
       {dialog?.kind === 'form' && (

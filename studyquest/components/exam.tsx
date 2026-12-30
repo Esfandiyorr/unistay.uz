@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import qrcode from 'qrcode-generator';
 import { useApp } from './provider';
 import { Button } from './ui/button';
+import { EntryButtons } from './entry';
 import { dueText, tr } from '@/lib/points';
 import { dayDot } from '@/lib/passport';
 import type { ExamCert, ExamItem, ExamView } from '@/lib/exam';
@@ -158,13 +159,34 @@ export function ExamPrep({ courseId }: { courseId: string }) {
           )}
         </h2>
         <p>
-          {L(
-            '15 mavzu bo‘yicha {total} ta test, xatolar tahlili va yakuniy sinov. {pass} % va undan ko‘p to‘plaganlarga QR-kodli sertifikat beriladi.',
-            '{total} questions on 15 topics, mistake review and a final exam. Score {pass}% or more to get a certificate with a QR code.',
-            '{total} вопросов по 15 темам, разбор ошибок и итоговый тест. Набравшим {pass}% и больше — сертификат с QR-кодом.',
-            'exam.questions-on-15-topics.text',
-            { total: view.total || 450, pass: view.final.pass },
-          )}
+          {view.total
+            ? L(
+                '{total} ta test va xatolar tahlili.',
+                '{total} questions and mistake review.',
+                'Вопросов: {total}, с разбором ошибок.',
+                'exam.real-questions.text',
+                { total: view.total },
+              )
+            : L(
+                'Mashq savollari hali yuklanmagan.',
+                'Practice questions are not uploaded yet.',
+                'Вопросы для практики ещё не загружены.',
+                'exam.no-practice-yet.text',
+              )}{' '}
+          {view.final.ready
+            ? L(
+                'Yakuniy sinovda {pass} % va undan ko‘p to‘plaganlarga QR-kodli sertifikat beriladi.',
+                'Score {pass}% or more in the final exam to get a certificate with a QR code.',
+                'Набравшим в итоговом тесте {pass}% и больше — сертификат с QR-кодом.',
+                'exam.certificate-for-pass.text',
+                { pass: view.final.pass },
+              )
+            : L(
+                'Yakuniy sinov va sertifikat savollar to‘liq bo‘lgach ochiladi.',
+                'The final exam and certificate open once all questions are ready.',
+                'Итоговый тест и сертификат откроются, когда будут готовы все вопросы.',
+                'exam.final-opens-later.text',
+              )}
         </p>
       </div>
       <span className="ex-hero-art" aria-hidden="true">
@@ -184,13 +206,23 @@ export function ExamPrep({ courseId }: { courseId: string }) {
           <ul className="ex-perks">
             <li>
               📚{' '}
-              <b>{L('450 ta test', '450 questions', '450 вопросов', 'exam.450-questions.text')}</b>
+              <b>
+                {view.total
+                  ? L(
+                      '{total} ta test',
+                      '{total} questions',
+                      'Вопросов: {total}',
+                      'exam.total-questions.text',
+                      { total: view.total },
+                    )
+                  : L('Mavzu testlari', 'Topic tests', 'Тесты по темам', 'exam.topic-tests.text')}
+              </b>
               <small>
                 {L(
-                  'Har mavzudan 30 tadan — mavzu bo‘yicha yoki aralash ishlaysiz',
-                  '30 per topic — practise by topic or mixed',
-                  'По 30 на тему — по темам или вперемешку',
-                  'exam.30-per-topic-practise.text',
+                  'Mavzu bo‘yicha yoki aralash ishlaysiz',
+                  'Practise by topic or mixed',
+                  'По темам или вперемешку',
+                  'exam.practise-by-topic.text',
                 )}
               </small>
             </li>
@@ -216,10 +248,20 @@ export function ExamPrep({ courseId }: { courseId: string }) {
             <li>
               🏁{' '}
               <b>
-                {L('Yakuniy sinov', 'Final exam', 'Итоговый тест', 'exam.final-exam.text')} ·{' '}
-                {view.final.count || 45}{' '}
-                {L('savol', 'questions', 'вопросов', 'exam.questions.text')} · {view.final.minutes}{' '}
-                {L('daqiqa', 'min', 'мин', 'exam.min.text')}
+                {L('Yakuniy sinov', 'Final exam', 'Итоговый тест', 'exam.final-exam.text')}
+                {view.final.ready ? (
+                  <>
+                    {' '}
+                    · {view.final.count}{' '}
+                    {L('savol', 'questions', 'вопросов', 'exam.questions.text')} ·{' '}
+                    {view.final.minutes} {L('daqiqa', 'min', 'мин', 'exam.min.text')}
+                  </>
+                ) : (
+                  <>
+                    {' '}
+                    · {L('tayyorlanmoqda', 'in preparation', 'готовится', 'exam.preparing.text')}
+                  </>
+                )}
               </b>
               <small>
                 {L(
@@ -254,9 +296,9 @@ export function ExamPrep({ courseId }: { courseId: string }) {
                   'exam.section-free-for-everyone.text',
                 )}
               </p>
-              <Button onClick={() => setLogin(true)}>
-                {L('Kirish', 'Sign in', 'Войти', 'exam.sign-in.button')}
-              </Button>
+              <div className="course-gate-actions">
+                <EntryButtons single={L('Kirish', 'Sign in', 'Войти', 'exam.sign-in.button')} />
+              </div>
             </div>
           ) : (
             <p className="ex-soon">

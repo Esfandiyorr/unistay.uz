@@ -4,7 +4,7 @@ import { Award, BookCheck, ClipboardList, GraduationCap, PlayCircle } from 'luci
 import catalog from '@/lib/catalog.generated.json';
 import { useApp } from './provider';
 import { useLearnFeed } from './learn-feed';
-import { reached } from './usage';
+import { reached, shopped } from './usage';
 import { courseBegan } from '@/lib/home-facts';
 import { useOutlines } from './topic-sections';
 import { Button } from './ui/button';
@@ -19,6 +19,87 @@ import type { Vars } from '@/lib/cms/runtime';
 
 /** Asosiy fan (asl 15 mavzu) — o'qituvchisi va yakuniy testi shu fanniki. */
 const MAIN_COURSE = 'tad-asoslari';
+
+/** 🧮 Ball tartibi oddiy so'z bilan: formula o'sha (lib/points.ts topicPoints), bu yerda faqat tushuntiriladi. */
+function ScoreRules() {
+  const { lang, data } = useApp();
+  const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
+    tr(lang, uz, en, ru, key, vars);
+  const alone = data?.user?.learnerType === 'independent';
+  return (
+    <details className="co-card co-rules" data-testid="co-rules">
+      <summary>
+        <ClipboardList size={20} aria-hidden="true" />
+        {L(
+          'Ball qanday hisoblanadi?',
+          'How are points counted?',
+          'Как считаются баллы?',
+          'courses.how-points-counted.title',
+        )}
+      </summary>
+      <ul>
+        <li>
+          {L(
+            'Har mavzu — 100 ball: slaydlarni ko‘rish 30, o‘qishga ajratilgan vaqt (1 soat) 20, mavzu testi 50.',
+            'Each topic is 100 points: viewing slides 30, reading time (1 hour) 20, topic test 50.',
+            'Каждая тема — 100 баллов: просмотр слайдов 30, время чтения (1 час) 20, тест 50.',
+            'courses.points-per-topic.text',
+          )}
+        </li>
+        <li>
+          {L(
+            'Mavzu o‘zlashtirilgan hisoblanishi uchun testda kamida {pct}% kerak.',
+            'A topic counts as mastered with at least {pct}% in its test.',
+            'Тема считается освоенной при результате теста от {pct}%.',
+            'courses.mastered-needs.text',
+            { pct: MASTERY_PCT },
+          )}
+        </li>
+        <li>
+          <b>
+            {L(
+              'Universitet guruhida:',
+              'In a university group:',
+              'В группе университета:',
+              'courses.in-university-group.label',
+            )}
+          </b>{' '}
+          {L(
+            'ballar o‘qituvchingiz jurnalida ko‘rinadi, muddatini va rasmiy bahoni o‘qituvchi belgilaydi.',
+            'your teacher sees the points in the register and sets the deadlines and the official grade.',
+            'баллы видны в журнале преподавателя; сроки и официальную оценку ставит он.',
+            'courses.group-points.text',
+          )}
+        </li>
+        <li>
+          <b>
+            {L(
+              'Mustaqil o‘qisangiz:',
+              'Studying on your own:',
+              'При самостоятельном обучении:',
+              'courses.on-your-own.label',
+            )}
+          </b>{' '}
+          {L(
+            'natija faqat o‘zingiz uchun, rasmiy bahoga aylanmaydi.',
+            'results are for you only and do not become an official grade.',
+            'результат только для вас и не становится официальной оценкой.',
+            'courses.own-points.text',
+          )}
+          {alone && ' ✓'}
+        </li>
+        <li>
+          {L(
+            'Pullik xizmat yoki xarid ballga ham, bahoga ham ta’sir qilmaydi.',
+            'Paid services or purchases never affect points or grades.',
+            'Платные услуги и покупки не влияют ни на баллы, ни на оценку.',
+            'courses.purchases-no-effect.text',
+          )}
+        </li>
+      </ul>
+    </details>
+  );
+}
 
 /** 08: kurs sahifasidagi xulosa: o'qituvchi, o'zlashtirish darajasi, tugatilgan mavzular, davom etayotgan mavzu
  *  («Davom etish»), testlar va topshiriqlar, sertifikat olish shartlari. Ma'lumoti yo'q band ko'rinmaydi. */
@@ -50,18 +131,30 @@ export function CourseOverview({
   useEffect(() => {
     if (fresh) reached('lesson', 'pick');
   }, [fresh]);
+  useEffect(() => {
+    shopped('view');
+  }, [course.id]);
   const personal = !!u && !staff,
     pct = s.testable ? Math.round((s.mastered / s.testable) * 100) : 0,
     level = masteryLevel(pct);
-  const cert = main
-    ? L(
-        'Yakuniy test: har mavzudan {perTopic} tadan savol, {minutes} daqiqa. {pass}% va undan yuqori natija — QR-kodli sertifikat. Test bepul.',
-        'Final test: {perTopic} questions from each topic, {minutes} minutes. {pass}% or more earns a QR-verified certificate. The test is free.',
-        'Итоговый тест: по {perTopic} вопроса из каждой темы, {minutes} минут. {pass}% и выше — сертификат с QR-кодом. Тест бесплатный.',
-        'courses.final-test-questions-from.text',
-        { perTopic: FINAL.perTopic, minutes: FINAL.minutes, pass: FINAL.pass },
-      )
-    : course.entry || '';
+  const cert =
+    main && data.exam && !data.exam.ready
+      ? L(
+          'Yakuniy test savollari hali to‘liq yuklanmagan, shuning uchun test va sertifikat hozircha yopiq. Tayyor bo‘lgach: har mavzudan {perTopic} tadan savol, {pass}% va undan yuqori natijaga QR-kodli sertifikat, bepul.',
+          'The final test questions are not fully uploaded yet, so the test and certificate are closed for now. Once ready: {perTopic} questions per topic and a QR-verified certificate for {pass}% or more, free of charge.',
+          'Вопросы итогового теста загружены не полностью, поэтому тест и сертификат пока закрыты. Когда всё будет готово: по {perTopic} вопроса из темы, сертификат с QR-кодом за {pass}% и выше, бесплатно.',
+          'courses.final-test-not-ready.text',
+          { perTopic: FINAL.perTopic, pass: FINAL.pass },
+        )
+      : main
+        ? L(
+            'Yakuniy test: har mavzudan {perTopic} tadan savol, {minutes} daqiqa. {pass}% va undan yuqori natija — QR-kodli sertifikat. Test bepul.',
+            'Final test: {perTopic} questions from each topic, {minutes} minutes. {pass}% or more earns a QR-verified certificate. The test is free.',
+            'Итоговый тест: по {perTopic} вопроса из каждой темы, {minutes} минут. {pass}% и выше — сертификат с QR-кодом. Тест бесплатный.',
+            'courses.final-test-questions-from.text',
+            { perTopic: FINAL.perTopic, minutes: FINAL.minutes, pass: FINAL.pass },
+          )
+        : course.entry || '';
   return (
     <section
       className="course-overview"
@@ -247,6 +340,7 @@ export function CourseOverview({
             </div>
           </article>
         )}
+        {main && <ScoreRules />}
         {cert && (
           <article className="co-card co-cert" data-testid="co-cert">
             <Award size={20} aria-hidden="true" />
@@ -260,7 +354,7 @@ export function CourseOverview({
                 )}
               </h3>
               <p>{cert}</p>
-              {main && (
+              {main && !(data.exam && !data.exam.ready && !data.exam.total) && (
                 <a className="co-link" href={'#course/' + course.id + '/exam'}>
                   {L(
                     'Yakuniy testga o‘tish',

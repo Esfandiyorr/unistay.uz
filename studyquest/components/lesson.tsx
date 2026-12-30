@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import catalog from '@/lib/catalog.generated.json';
 import { SkinIcon } from './skin-icon';
+import { CourseBooks } from './course-books';
 import { useApp } from './provider';
 import { broke, reached, technical } from './usage';
 import { Button } from './ui/button';
@@ -892,6 +893,7 @@ function OriginalLessonView({ id, at }: { id: string; at?: number }) {
               )}
             </>
           )}
+          <CourseBooks course={meta.courseId} lesson={id} />
           {lesson.materialId && (
             <Button variant="outline" onClick={material}>
               <Download size={16} />

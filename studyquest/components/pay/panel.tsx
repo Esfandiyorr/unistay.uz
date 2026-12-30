@@ -6,6 +6,7 @@ import { useApp } from '../provider';
 import { Button } from '../ui/button';
 import { usePay } from './store';
 import { tr } from '@/lib/points';
+import { shopped } from '../usage';
 import { money } from '@/lib/commerce/money';
 import type { Vars } from '@/lib/cms/runtime';
 import type { ProductKind } from '@/lib/commerce/types';
@@ -160,10 +161,24 @@ export function PayPanel({
         {word}
         {p && <small>{p.no}</small>}
       </span>
+      {p?.state === 'paid' && kind === 'course' && (
+        // kirish huquqini server allaqachon ochgan: sahifa yangilanadi va darslar ko'rinadi
+        <Button
+          onClick={async () => {
+            await refresh();
+            location.hash = 'course/' + product;
+          }}
+        >
+          {L('Kursni boshlash', 'Start the course', 'Начать курс', 'pay.start-course-2.button')}
+        </Button>
+      )}
       {(main || p?.state === 'paid' || c?.state === 'checking') && (
         <Button
           variant={main && !soft && c?.state !== 'checking' ? 'default' : 'outline'}
-          onClick={() => setOpen(true)}
+          onClick={() => {
+            if (main) shopped('buy');
+            setOpen(true);
+          }}
         >
           {main && c?.state !== 'checking' && <CreditCard size={16} aria-hidden="true" />}
           {label}

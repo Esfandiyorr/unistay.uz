@@ -6,7 +6,9 @@ import { tr } from '@/lib/points';
 import { USAGE_DAYS, type UsagePath, type UsagePathView, type UsageView } from '@/lib/usage';
 import type { Lang } from '@/lib/types';
 import type { Vars } from '@/lib/cms/runtime';
+import type { ShopFunnel } from '@/lib/shop-stats';
 import { LoadFail, useAdminData } from './kit';
+import { ShopSteps } from './shop-stats';
 
 /* 📈 11: «Foydalanish statistikasi» (faqat administrator): uchta yo'l — kim emas, nechta tashrif. Ma'lumot olinmasa
    «0» emas, «Ma'lumot olinmadi» chiqadi; hali hech narsa yig'ilmagan bo'lsa — shuni aytadi. */
@@ -168,7 +170,9 @@ function PathCard({ p }: { p: UsagePathView }) {
 export function UsageStats() {
   const { L } = useL();
   const [days, setDays] = useState<number>(30);
-  const { data, error, busy, load } = useAdminData<UsageView>('/api/admin/usage?days=' + days);
+  const { data, error, busy, load } = useAdminData<UsageView & { shop: ShopFunnel }>(
+    '/api/admin/usage?days=' + days,
+  );
   const shown = data?.days === days ? data : null;
   return (
     <div className="us" data-testid="usage-stats">
@@ -191,13 +195,16 @@ export function UsageStats() {
           <div className="skeleton h-64" />
         </div>
       ) : !shown.since ? (
-        <p className="soft-empty panel">
-          {L(
-            'Hali ma’lumot yig‘ilmagan. Foydalanuvchilar kirib xizmat, kitob yoki kursni ochgach, sonlar shu yerda chiqadi.',
-            'No data yet. Numbers appear after users sign in and open a service, a book or a course.',
-            'Данных пока нет. Числа появятся, когда пользователи войдут и откроют услугу, книгу или курс.',
-          )}
-        </p>
+        <>
+          <ShopSteps shop={shown.shop} />
+          <p className="soft-empty panel">
+            {L(
+              'Hali ma’lumot yig‘ilmagan. Foydalanuvchilar kirib xizmat, kitob yoki kursni ochgach, sonlar shu yerda chiqadi.',
+              'No data yet. Numbers appear after users sign in and open a service, a book or a course.',
+              'Данных пока нет. Числа появятся, когда пользователи войдут и откроют услугу, книгу или курс.',
+            )}
+          </p>
+        </>
       ) : (
         <>
           <p className="muted">
@@ -214,6 +221,7 @@ export function UsageStats() {
                   },
                 )}
           </p>
+          <ShopSteps shop={shown.shop} />
           <div className="us-paths">
             {shown.paths.map((p) => (
               <PathCard key={p.id} p={p} />
@@ -254,9 +262,9 @@ export function UsageStats() {
           </li>
           <li>
             {L(
-              'Faqat kirgan foydalanuvchilar sanaladi. Administrator, o‘qituvchi va vakolatli xodimlar sanalmaydi. Darsda faqat shu kursni hali boshlamaganlar sanaladi.',
-              'Only signed-in users are counted. Administrators, teachers and staff are not. The lesson path counts only those who have not started that course yet.',
-              'Считаются только вошедшие пользователи. Администраторы, преподаватели и сотрудники — нет. В пути урока считаются только те, кто ещё не начал этот курс.',
+              'Xizmat, kitob va dars yo‘lida faqat kirgan foydalanuvchilar sanaladi; «Xarid bosqichlari»ning tashrif va ko‘rish qatorida mehmonlar ham bor. Administrator, o‘qituvchi va vakolatli xodimlar sanalmaydi. Darsda faqat shu kursni hali boshlamaganlar sanaladi.',
+              'The service, book and lesson paths count signed-in users only; the visit and view rows of “Purchase steps” include guests. Administrators, teachers and staff are not. The lesson path counts only those who have not started that course yet.',
+              'В путях услуги, книги и урока считаются только вошедшие пользователи; в строках визитов и просмотров «Этапов покупки» есть и гости. Администраторы, преподаватели и сотрудники — нет. В пути урока считаются только те, кто ещё не начал этот курс.',
             )}
           </li>
           <li>

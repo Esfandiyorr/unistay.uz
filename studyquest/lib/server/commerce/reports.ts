@@ -4,15 +4,19 @@ import type { Actor } from '../../types';
 import { toTiyin, SUM_MAX } from '../../commerce/money';
 import { tashDay } from '../../commerce/time';
 import {
+  EXPENSE_CATS,
   METHODS,
+  type ExpenseCat,
   type FinanceReport,
   type LedgerKind,
   type LedgerRow,
   type Method,
   type ProductKind,
+  type ReportProduct,
 } from '../../commerce/types';
 import { ApiError, check } from '../auth';
-import { SERVICE_KINDS } from '../../services';
+import { serviceNames } from '../services';
+import { courseCatalog } from '../course-access';
 import { query, transaction } from '../unistay/db';
 import { bookFee, opRef, requireFreshOp } from './book';
 import { decide, lockPurchase, requireFinance, rowsOf } from './core';
@@ -46,8 +50,9 @@ function where(q: ReportQuery) {
     values.push(v);
     parts.push(sql.replace('?', '$' + values.length));
   };
-  if (q.kind) add('p.kind = ?', q.kind);
-  if (q.item) add('p.item = ?', q.item);
+  // mahsulotga bog'langan xarajat ham o'sha mahsulot filtriga tushadi
+  if (q.kind) add('coalesce(p.kind, l.item_kind) = ?', q.kind);
+  if (q.item) add('coalesce(p.item, l.item) = ?', q.item);
   // ijrochi o'zgargan yozuvlar ham o'z egasiga tushadi: avval qatorning o'zidagi, bo'lmasa xaridniki
   if (q.payee) add('coalesce(l.payee_id, p.payee_id) = ?', q.payee);
   if (q.method) add('l.method = ?', q.method);
@@ -57,6 +62,8 @@ type Sum = {
   day: string;
   kind: LedgerKind;
   payee_kind: 'teacher' | 'executor' | null;
+  pkind: ProductKind | null;
+  cat: ExpenseCat | null;
   amount: string;
   payee: string;
   platform: string;
@@ -65,6 +72,12 @@ type Sum = {
 
 const zero = () => ({
   income: 0,
+  courses: 0,
+  services: 0,
+  ads: 0,
+  tax: 0,
+  other: 0,
+  profit: 0,
   refunds: 0,
   fees: 0,
   teachers: 0,
@@ -78,14 +91,21 @@ function put(t: ReturnType<typeof zero>, r: Sum) {
   const n = Number(r.amount);
   if (r.kind === 'expense') {
     t.expenses -= n;
+    t[r.cat || 'other'] -= n;
+    // soliq foydadan keyin turadi: «soliqdan oldingi foyda»ga kirmaydi
+    if (r.cat !== 'tax') t.profit += n;
     return;
   }
-  if (r.kind === 'income') t.income += n;
+  if (r.kind === 'income') {
+    t.income += n;
+    if (r.pkind) t[r.pkind === 'course' ? 'courses' : 'services'] += n;
+  }
   if (r.kind === 'refund') t.refunds -= n;
   if (r.kind === 'fee' || r.kind === 'fee_back') t.fees -= n;
   if (r.payee_kind === 'teacher') t.teachers += Number(r.payee);
   if (r.payee_kind === 'executor') t.executors += Number(r.payee);
   t.platform += Number(r.platform);
+  t.profit += Number(r.platform);
   t.surplus += Number(r.surplus);
 }
 
@@ -106,6 +126,8 @@ type OpRow = {
   platform_share: string;
   surplus: string;
   note: string;
+  cat: ExpenseCat | null;
+  item: string | null;
   by_name: string | null;
 };
 export const opView = (r: OpRow): LedgerRow => ({
@@ -125,13 +147,57 @@ export const opView = (r: OpRow): LedgerRow => ({
   surplus: Number(r.surplus),
   op: r.op_ref || '',
   note: r.note,
+  ...(r.cat ? { cat: r.cat } : {}),
+  ...(r.item ? { item: r.item } : {}),
   by: r.by_name || '',
 });
-const OPS = `select l.id, l.kind, l.method, l.op_ref, l.op_at, l.day::text as day, p.no, p.title, p.kind pkind,
-    t.display_name payee, l.payee_kind, l.amount, l.payee_share, l.platform_share, l.surplus, l.note,
+const OPS = `select l.id, l.kind, l.method, l.op_ref, l.op_at, l.day::text as day, p.no, p.title,
+    coalesce(p.kind, l.item_kind) pkind, l.cat, l.item, t.display_name payee, l.payee_kind, l.amount, l.payee_share, l.platform_share, l.surplus, l.note,
     b.display_name by_name
   from ledger l left join purchases p on p.id = l.purchase_id left join users t on t.id = l.payee_id
   left join decision_log d on d.id = l.decision_id left join users b on b.id = d.actor_id`;
+
+const SUMS = `select l.day::text as day, l.kind, l.payee_kind, p.kind pkind, l.cat, sum(l.amount) amount,
+    sum(l.payee_share) payee, sum(l.platform_share) platform, sum(l.surplus) surplus
+  from ledger l left join purchases p on p.id = l.purchase_id`;
+type ProductRow = {
+  kind: ProductKind;
+  item: string;
+  title: string | null;
+  sales: string;
+  income: string;
+  refunds: string;
+  payee: string;
+  platform: string;
+  costs: string;
+};
+/** Bitta mahsulot — bitta qator: sotuv va unga bog'langan xarajat o'sha shart bilan yig'iladi, ikki marta sanalmaydi. */
+const PRODUCTS = `select coalesce(p.kind, l.item_kind) kind, coalesce(p.item, l.item) item,
+    (array_agg(p.title order by l.op_at desc) filter (where p.title is not null))[1] title,
+    count(distinct l.purchase_id) filter (where l.kind = 'income') sales,
+    coalesce(sum(l.amount) filter (where l.kind = 'income'), 0) income,
+    coalesce(-sum(l.amount) filter (where l.kind = 'refund'), 0) refunds,
+    coalesce(sum(l.payee_share) filter (where l.kind <> 'expense'), 0) payee,
+    coalesce(sum(l.platform_share) filter (where l.kind <> 'expense'), 0) platform,
+    coalesce(-sum(l.amount) filter (where l.kind = 'expense' and l.cat is distinct from 'tax'), 0) costs
+  from ledger l left join purchases p on p.id = l.purchase_id`;
+const productView = (r: ProductRow, names: Map<string, string>): ReportProduct => {
+  const platform = Number(r.platform),
+    costs = Number(r.costs);
+  return {
+    kind: r.kind,
+    item: r.item,
+    // xizmatda xarid nomi — mijoz yozgan mavzu, shuning uchun xizmat turining nomi olinadi
+    title: names.get(r.kind + ':' + r.item) || (r.kind === 'course' ? r.title : '') || r.item,
+    sales: Number(r.sales),
+    income: Number(r.income),
+    refunds: Number(r.refunds),
+    payee: Number(r.payee),
+    platform,
+    costs,
+    profit: platform - costs,
+  };
+};
 
 export async function financeReport(a: Actor, q: ReportQuery): Promise<FinanceReport> {
   await requireFinance(a);
@@ -139,44 +205,51 @@ export async function financeReport(a: Actor, q: ReportQuery): Promise<FinanceRe
   const { sql, values } = where(q);
   const today = tashDay(Date.now());
   const page = q.page || 0;
-  const [sums, ops, count, now, sellers, courses, flagged, open] = await Promise.all([
-    query<Sum>(
-      `select l.day::text as day, l.kind, l.payee_kind, sum(l.amount) amount, sum(l.payee_share) payee,
-              sum(l.platform_share) platform, sum(l.surplus) surplus
-         from ledger l left join purchases p on p.id = l.purchase_id where ${sql}
-        group by 1, 2, 3 order by 1`,
-      values,
-    ),
-    query<OpRow>(
-      `${OPS} where ${sql} order by l.op_at desc, l.id desc limit ${PAGE} offset ${page * PAGE}`,
-      values,
-    ),
-    query<{ n: string }>(
-      `select count(*) n from ledger l left join purchases p on p.id = l.purchase_id where ${sql}`,
-      values,
-    ),
-    // «Bugun» kartasi tanlangan davrga bog'liq emas, lekin mahsulot filtriga bo'ysunadi
-    query<Sum>(
-      `select l.day::text as day, l.kind, l.payee_kind, sum(l.amount) amount, sum(l.payee_share) payee,
-              sum(l.platform_share) platform, sum(l.surplus) surplus
-         from ledger l left join purchases p on p.id = l.purchase_id
-        where ${where({ ...q, from: today, to: today }).sql} group by 1, 2, 3`,
-      where({ ...q, from: today, to: today }).values,
-    ),
-    query<{ id: string; name: string; kind: 'teacher' | 'executor' }>(
-      `select distinct p.payee_id id, u.display_name name, p.payee_kind kind
+  const [sums, ops, count, now, sellers, sold, flagged, open, rows, services, catalog] =
+    await Promise.all([
+      query<Sum>(`${SUMS} where ${sql} group by 1, 2, 3, 4, 5 order by 1`, values),
+      query<OpRow>(
+        `${OPS} where ${sql} order by l.op_at desc, l.id desc limit ${PAGE} offset ${page * PAGE}`,
+        values,
+      ),
+      query<{ n: string }>(
+        `select count(*) n from ledger l left join purchases p on p.id = l.purchase_id where ${sql}`,
+        values,
+      ),
+      // «Bugun» kartasi tanlangan davrga bog'liq emas, lekin mahsulot filtriga bo'ysunadi
+      query<Sum>(
+        `${SUMS} where ${where({ ...q, from: today, to: today }).sql} group by 1, 2, 3, 4, 5`,
+        where({ ...q, from: today, to: today }).values,
+      ),
+      query<{ id: string; name: string; kind: 'teacher' | 'executor' }>(
+        `select distinct p.payee_id id, u.display_name name, p.payee_kind kind
          from purchases p join users u on u.id = p.payee_id where p.received > 0 order by 2 limit 300`,
-    ),
-    query<{ id: string; title: string }>(
-      `select distinct on (item) item id, title from purchases where kind = 'course' and received > 0
+      ),
+      query<{ id: string; title: string }>(
+        `select distinct on (item) item id, title from purchases where kind = 'course' and received > 0
         order by item, created_at desc limit 300`,
-    ),
-    query<{ n: string }>(
-      `select count(*) n from purchases where received > 0 and payee_id is not null and rule_id is null`,
-    ),
-    query<{ n: string; sum: string | null }>(
-      `select count(*) n, sum(amount) sum from pay_claims where state in ('checking', 'question')`,
-    ),
+      ),
+      query<{ n: string }>(
+        `select count(*) n from purchases where received > 0 and payee_id is not null and rule_id is null`,
+      ),
+      query<{ n: string; sum: string | null }>(
+        `select count(*) n, sum(amount) sum from pay_claims where state in ('checking', 'question')`,
+      ),
+      query<ProductRow>(
+        `${PRODUCTS} where ${sql} and coalesce(p.item, l.item) <> '' group by 1, 2 limit 1000`,
+        values,
+      ),
+      serviceNames(),
+      courseCatalog(true),
+    ]);
+  // sotilgan (hozir katalogda bo'lmasa ham) va hozirgi kurslar: hisobot filtri va xarajatni bog'lash uchun
+  const courses = [
+    ...catalog.map((c) => ({ id: String(c.id), title: String(c.title) })),
+    ...sold.filter((x) => !catalog.some((c) => c.id === x.id)),
+  ];
+  const names = new Map([
+    ...courses.map((c) => ['course:' + c.id, c.title] as const),
+    ...services.map((s) => ['service:' + s.id, s.title] as const),
   ]);
   const total = zero(),
     day = zero();
@@ -194,6 +267,9 @@ export async function financeReport(a: Actor, q: ReportQuery): Promise<FinanceRe
     total,
     today: { day: today, income: day.income, refunds: day.refunds },
     days: [...days].map(([d, t]) => ({ day: d, ...t })),
+    products: rows
+      .map((r) => productView(r, names))
+      .sort((x, y) => y.profit - x.profit || y.income - x.income),
     ops: ops.map(opView),
     count: Number(count[0].n),
     page,
@@ -204,7 +280,7 @@ export async function financeReport(a: Actor, q: ReportQuery): Promise<FinanceRe
     pick: {
       payees: sellers,
       courses,
-      services: SERVICE_KINDS.map((k) => ({ id: k.id, title: k.name[0] })),
+      services,
     },
   };
 }
@@ -226,6 +302,9 @@ export const expenseInput = z
   .object({
     op: z.literal('expense'),
     note: z.string().trim().min(3, 'Xarajat nimaga ekanini yozing.').max(200),
+    cat: z.enum(EXPENSE_CATS),
+    /** qaysi mahsulot uchun («course:<id>» yoki «service:<id>»); bo'sh — umumiy xarajat */
+    product: z.union([z.literal(''), z.string().regex(/^(course|service):[A-Za-z0-9_-]{1,80}$/)]),
     ...incomeFields,
   })
   .strict();
@@ -264,22 +343,32 @@ export async function recordExpense(a: Actor, v: z.infer<typeof expenseInput>) {
   await requireFinance(a);
   const f = incomeFacts(v);
   check(f.amount <= toTiyin(SUM_MAX), 400, 'Summa juda katta.');
+  const [itemKind, item] = v.product ? v.product.split(':') : [null, null];
+  if (item) {
+    const list = itemKind === 'course' ? await courseCatalog(true) : await serviceNames();
+    check(
+      list.some((x) => x.id === item),
+      404,
+      'Bunday mahsulot topilmadi.',
+    );
+  }
   await transaction(async (c) => {
     await requireFreshOp(c, 'expense', 'bank', opRef(v.opRef));
     const decision = await decide(c, {
       by: a.id,
       action: 'expense.recorded',
       reason: v.note,
-      data: { amount: f.amount },
+      data: { amount: f.amount, cat: v.cat },
     });
     await c.query(
-      `insert into ledger (kind, method, op_ref, op_at, amount, platform_share, decision_id, note)
-       values ('expense', 'bank', $1, $2, $3, $3, $4, $5)`,
-      [f.op, f.at, -f.amount, decision, v.note],
+      `insert into ledger (kind, method, op_ref, op_at, amount, platform_share, decision_id, note, cat, item_kind, item)
+       values ('expense', 'bank', $1, $2, $3, $3, $4, $5, $6, $7, $8)`,
+      [f.op, f.at, -f.amount, decision, v.note, v.cat, itemKind, item],
     );
   });
 }
 
+const CAT_NAME: Record<ExpenseCat, string> = { ads: 'Reklama', tax: 'Soliq', other: 'Boshqa' };
 /** CSV: tanlangan davr va filtrdagi hamma operatsiya (Excel ochadigan ko'rinishda). */
 export async function reportCsv(a: Actor, q: ReportQuery): Promise<string> {
   await requireFinance(a);
@@ -305,6 +394,7 @@ export async function reportCsv(a: Actor, q: ReportQuery): Promise<string> {
     'UniStay',
     'Ortiqcha',
     'Operatsiya',
+    'Xarajat turi',
   ];
   const line = (l: (string | number)[]) => l.map(cell).join(';');
   return (
@@ -324,6 +414,7 @@ export async function reportCsv(a: Actor, q: ReportQuery): Promise<string> {
           r.platformShare / 100,
           r.surplus / 100,
           r.op,
+          r.cat ? CAT_NAME[r.cat] : '',
         ]),
       ),
     ].join('\r\n')

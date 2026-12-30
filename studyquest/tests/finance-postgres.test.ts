@@ -38,6 +38,7 @@ import {
   stop,
   sure,
   today,
+  watchView,
   type Person,
 } from './commerce-app';
 
@@ -200,6 +201,45 @@ describe.skipIf(!APP_URL || !OWNER_URL)('15: to‘lov va moliya (PostgreSQL)', (
     const home = await call(platformGet, aziz, '/api/platform');
     expect(home.json.notices.list[0].title).toContain('tasdiqlandi');
     expect(home.json.finance).toBeUndefined();
+  });
+
+  it('holat kuzatuvi: xarid ochilgani belgidan darhol bilinadi, begonaga ko‘rinmaydi, qayta buyurtma ochilmaydi', async () => {
+    const mine = await account('Kuzatuvchi Sinov');
+    const watch = async (p: Person) => (await watchView(p)).json;
+    expect(await watch(mine)).toMatchObject({ live: 0, list: [] });
+    const o = await pay(mine, { op: 'open', kind: 'course', product: COURSE });
+    const id = o.json.purchase.id as string;
+    const before = await watch(mine);
+    expect(before.live).toBe(1);
+    expect(before.list).toEqual([
+      expect.objectContaining({
+        id,
+        kind: 'course',
+        product: COURSE,
+        state: 'open',
+        access: false,
+      }),
+    ]);
+    // kuzatuvda summa, rekvizit va shaxsiy ma'lumot yo'q
+    expect(JSON.stringify(before)).not.toMatch(/8600|SINOV QABUL|received|amount/);
+    expect((await watch(bek)).list.some((r: any) => r.id === id)).toBe(false);
+
+    await pay(mine, claimBody(id, 100_000, 'Kuzatuvchi'));
+    const checking = await watch(mine);
+    expect(checking.sign).not.toBe(before.sign);
+    expect(checking.list[0].claim).toBe('checking');
+    expect((await watch(mine)).sign).toBe(checking.sign);
+
+    await finance(admin, approveBody(await claimOf(admin, id), 100_000, 'KUZATUV-1'));
+    const opened = await watch(mine);
+    expect(opened).toMatchObject({ live: 0 });
+    expect(opened.sign).not.toBe(checking.sign);
+    expect(opened.list[0]).toMatchObject({ state: 'paid', access: true });
+    expect(await opens(mine)).toBe(true);
+    // to'langan kursga ikkinchi buyurtma ochilmaydi
+    const more = await pay(mine, { op: 'open', kind: 'course', product: COURSE });
+    expect(more.json).toMatchObject({ why: 'owned', purchase: { id } });
+    expect((await watch(mine)).list).toHaveLength(1);
   });
 
   it('bir xil ism va summali ikki tushum ajratiladi, bitta tushum ikki akkauntga ishlamaydi', async () => {
@@ -768,6 +808,8 @@ describe.skipIf(!APP_URL || !OWNER_URL)('15: to‘lov va moliya (PostgreSQL)', (
         await finance(admin, {
           op: 'expense',
           note: 'Server ijarasi',
+          cat: 'other',
+          product: '',
           amount: 50_000,
           opRef: 'XAR-1',
           ...nowFields(),

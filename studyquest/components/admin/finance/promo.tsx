@@ -5,7 +5,7 @@ import { Button } from '../../ui/button';
 import { Confirm, LoadFail, Sheet, timeText, useAdminData } from '../kit';
 import { Facts2, Fault, Reconfirm, nameActions, sumInput, sumValue, useDo } from './common';
 import { DISCOUNT_WHO } from './shares';
-import { money, percentOff, toTiyin, type DiscountBy } from '@/lib/commerce/money';
+import { money, payeeFull, percentOff, toTiyin, type DiscountBy } from '@/lib/commerce/money';
 import { tashDay, tashTime } from '@/lib/commerce/time';
 import type { PromoDesk, PromoRow, PromoState } from '@/lib/commerce/types';
 
@@ -218,6 +218,15 @@ function PromoSheet({
     (onServices !== 'some' || v.services.length > 0);
   const list = toTiyin(sumValue(price));
   const off = p >= 1 && p <= 99 ? percentOff(list, p) : 0;
+  /** Bitta sotuvda UniStay'ga qancha qoladi: chegirmasiz va chegirma bilan (hozirgi platforma qoidasi bo'yicha). */
+  const effect = (['course', 'service'] as const).flatMap((k) => {
+    const rule = desk.share[k];
+    if (!rule || (k === 'course' ? onCourses : onServices) === 'none') return [];
+    const by = (v.by || rule.by) as DiscountBy;
+    const before = list - payeeFull(list, list, rule.bps, by);
+    const after = list - off - payeeFull(list, list - off, rule.bps, by);
+    return [{ k, before, after, bps: rule.bps }];
+  });
   return (
     <Sheet title={old ? `${old.code}: tahrirlash` : 'Yangi promokod'} onClose={onClose} wide>
       <form
@@ -410,7 +419,7 @@ function PromoSheet({
           <input maxLength={300} value={v.note} onChange={(e) => set({ note: e.target.value })} />
         </label>
         <div className="fn-effect">
-          <b>Xaridor nimani ko‘radi</b>
+          <b>Chegirma nimani o‘zgartiradi</b>
           <label className="ad-field">
             Namunaviy narx (so‘m)
             <input
@@ -422,8 +431,25 @@ function PromoSheet({
           <ul>
             <li>Dastlabki narx: {money(list)}</li>
             <li>Chegirma: {off ? '−' + money(off) : '—'}</li>
-            <li>To‘lanadi: {off ? money(list - off) : '—'}</li>
+            <li>Xaridor to‘laydi: {off ? money(list - off) : '—'}</li>
+            {effect.map((x) => (
+              <li key={x.k} className={x.after <= 0 ? 'fn-minus' : ''}>
+                UniStay’ga {x.k === 'course' ? '(kurs)' : '(xizmat)'}: {money(x.before)}
+                {off ? ` → ${money(x.after)} (${money(x.after - x.before)})` : ''}
+              </li>
+            ))}
           </ul>
+          {!!off && effect.some((x) => x.after <= 0) && (
+            <p className="fn-warn">
+              Bu chegirmada UniStay’ga hech narsa qolmaydi. Foizni yoki kim ko‘tarishini
+              o‘zgartiring.
+            </p>
+          )}
+          <small>
+            {effect.length
+              ? 'Hisob platformaning standart ulushi bo‘yicha: o‘z qoidasi bor kurs, xizmat yoki odamda boshqacha chiqadi. O‘qituvchisi yoki ijrochisi yo‘q mahsulotda hamma summa UniStay’niki.'
+              : 'Platformaning standart ulushi belgilanmagan («Ulushlar»), shuning uchun UniStay daromadiga ta’siri hisoblanmadi.'}
+          </small>
         </div>
         <Reconfirm value={secret} onChange={setSecret} />
         <Fault text={error} />

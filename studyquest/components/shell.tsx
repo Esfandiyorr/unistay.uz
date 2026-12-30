@@ -46,6 +46,8 @@ import { QuestionsNavLink } from './questions-link';
 import { DeskNavLink, useDeskFirst } from './admin/desk-link';
 import { isHelper } from '@/lib/admin/duties';
 import { AuthPanel } from './auth-panel';
+import { entryMode, isEntry, peekReturn } from '@/lib/return-to';
+import { useEnter } from './entry';
 import { isBoSection } from './backoffice/sections';
 import { startEditor } from './cms/editor-switch';
 import { previewing } from './cms/preview-gate';
@@ -104,6 +106,7 @@ const LifePage = part(() => import('./life/page').then((m) => m.LifePage));
 const PassportPage = part(() => import('./passport/page').then((m) => m.PassportPage));
 const PortfolioPage = part(() => import('./passport/public').then((m) => m.PortfolioPage));
 const SkinsPage = part(() => import('./skin-settings').then((m) => m.SkinsPage));
+const PayWatch = part(() => import('./pay/watch').then((m) => m.PayWatch), { wait: null });
 const StandaloneLink = part(() => import('./standalone-login').then((m) => m.StandaloneLink));
 /* xodimlar bo'limlari */
 const Staff = part(() => import('./staff').then((m) => m.Staff));
@@ -262,11 +265,11 @@ export function StudyQuest() {
     // Play Market ilovasi (TWA) ichidami — lib/play-app.ts; serverda doim false, brauzerda effektda aniqlanadi
     [play, setPlay] = useState(false);
   useEffect(() => setPlay(isPlayApp()), []);
-  // 📈 11: jamlangan foydalanish sonlari — modul yoqilgan bo'lsa, faqat kirgan va xodim bo'lmagan foydalanuvchida
+  // 📈 11: jamlangan foydalanish sonlari — modul yoqilgan bo'lsa, xodim bo'lmagan foydalanuvchida; mehmonda faqat
+  // xarid yo'lining boshi (tashrif, mahsulotni ko'rish)
   const person = data?.user,
     counted =
-      person?.role === 'student' &&
-      !person.duties?.length &&
+      (!person || (person.role === 'student' && !person.duties?.length)) &&
       !!data?.enabledModules?.includes('usage-stats');
   useEffect(() => {
     if (data) setUsage(counted, person?.id || '');
@@ -323,7 +326,7 @@ export function StudyQuest() {
         }}
       />
     );
-  if (!data && view.split('/')[0] === 'login') return <AuthPanel />;
+  if (!data && isEntry(view)) return <AuthPanel mode={entryMode(view)} />;
   if (!data)
     return (
       <div className="error-page">
@@ -578,7 +581,13 @@ export function StudyQuest() {
   const adminCourse = data.courses.find((c) => !c.extra) || data.courses[0];
   const shut = viewFeature(view);
   let content;
-  if (view === 'login') content = <AuthPanel />;
+  if (isEntry(view))
+    content = (
+      <AuthPanel
+        mode={entryMode(view)}
+        onClose={standalone ? () => location.replace('#' + (peekReturn() || 'home')) : undefined}
+      />
+    );
   else if (shut && closed.includes(shut)) content = <FeatureClosed f={shut} lang={lang} />;
   // Namuna oynasida faqat hammaga ochiq sarlavhalar va darsning tashqi qobig'i.
   else if (previewing && ['lesson', 'quiz', 'topshiriq'].includes(mainView)) {
@@ -899,9 +908,16 @@ export function StudyQuest() {
         <ServicesReadyPopup />
       </>
     );
+  // 👀 to'lov holati: administrator tasdiqlagach hamma ochiq oyna o'zi yangilanadi
+  const payWatch = user && standalone && data.enabledModules?.includes('finance') && !play && (
+    <Guard quiet>
+      <PayWatch />
+    </Guard>
+  );
   if ((mainView === 'lesson' && user) || content.type === TrialLesson)
     return (
       <main className="focus-learning">
+        {payWatch}
         <ConnectionNotice />
         {content}
         {popups}
@@ -909,6 +925,7 @@ export function StudyQuest() {
     );
   return (
     <div className="app-shell" data-page={mainView}>
+      {payWatch}
       <ConnectionNotice />
       {popups}
       {menu && (
@@ -1316,7 +1333,8 @@ function SearchBox({ side = false }: { side?: boolean }) {
   return data?.search ? <SmartSearch side={side} /> : <TitleSearch side={side} />;
 }
 function TitleSearch({ side = false }: { side?: boolean }) {
-  const { data, lang, call, toast, setLogin } = useApp(),
+  const { data, lang, call, toast } = useApp(),
+    enter = useEnter(),
     [q, setQ] = useState(''),
     [open, setOpen] = useState(false),
     [active, setActive] = useState(0),
@@ -1376,11 +1394,7 @@ function TitleSearch({ side = false }: { side?: boolean }) {
     if (l.draft || data.courses.find((c) => c.id === l.courseId)?.extra)
       return navigate('lesson/' + l.id);
     if (data.mode === 'legacy' || data.limited) return navigate('lesson/' + l.id);
-    if (!data.user) {
-      if (data.mode === 'demo') navigate('login');
-      else setLogin(true);
-      return;
-    }
+    if (!data.user) return enter('signup', 'lesson/' + l.id);
     try {
       await call('enroll', { courseId: l.courseId });
       navigate('lesson/' + l.id);

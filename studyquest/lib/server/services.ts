@@ -27,6 +27,7 @@ import {
   fileExt,
   formatSum,
   isActive,
+  REPLY_MAX,
   isProduct,
   serviceKind,
   type ProductId,
@@ -131,7 +132,8 @@ import { course } from '../seed';
                                            ijrochi, holat, versiya; own — administrator qo'shgan xizmat
      serviceOrders/<buyurtmachi>/<id>   = buyurtma: matn, shartlar nusxasi (terms), bosqich, to'lov, yozishma, fayllar
      serviceFiles/<buyurtmachi>/<fayl>/<n> = faylning n-bo'lagi (base64, ≤ 2,5 MB)
-     serviceStats/<yo'nalish>/<foydalanuvchi>    — shu xizmatga buyurtma bergan (kartadagi «N kishi foydalandi»)
+     serviceStats/<yo'nalish>/<foydalanuvchi>    — shu xizmatga buyurtma bergan (kartadagi sanoq bundan EMAS,
+                                           yakunlangan buyurtmalardan olinadi — tallyOrders)
      serviceInterest/<yo'nalish>/<foydalanuvchi> — «tez orada» paytida kutayotganini bildirgan («N kishi kutmoqda»)
    Buyurtma yo'li (stage): new → seen → accepted → work → check → review (Tayyor) → done; istalgan paytda cancel.
    status — umumiy holat: new…check bosqichlarida «work» (to'lov va fayl qoidalari shunga bog'langan).
@@ -194,6 +196,8 @@ export type Stored = {
   /** 🤝 14: kelishuv nusxasi, amaldagi muddat, tuzatishlar va javob kutayotgan so'rovlar (service-deal.ts) */
   deal?: Deal;
   ready?: string;
+  /** taklif aytiladigan oxirgi kun (narx kelishiladigan buyurtma) */
+  replyBy?: string;
   fixes?: number;
   fixUsed?: number;
   offer?: Offer;
@@ -278,11 +282,49 @@ function tally(raw: Marks | null) {
   }
   return { per, total: all.size };
 }
+/** Xarid bosqichlari uchun: har buyurtma nimaga yetgani (matn va aloqa ma'lumotisiz). */
+export async function serviceDeals() {
+  return flatten(await readAll())
+    .filter(({ s }) => !isProduct(s.kind) && !s.trial && s.role === 'student')
+    .map(({ uk, id, s }) => ({
+      product: uk + '/' + id,
+      at: s.at || 0,
+      paid: !!s.payOk || (s.bill ? s.bill.received > 0 : false),
+      result: !!s.deliveredAt || statusOf(s) === 'done',
+      off: statusOf(s) === 'cancel',
+    }));
+}
+/** Moliya ro'yxatlari uchun: hamma xizmatlar (arxivdagisi ham) — hozirgi nomi bilan. */
+export async function serviceNames() {
+  const { catalog } = await readCatalog(true);
+  return catalog.map((k) => ({ id: k.id, title: k.name[0] }));
+}
+type Count = { asked: Set<string>; paid: Set<string>; done: Set<string>; orders: number };
+type Counts = { per: Record<string, Count>; all: Count };
+/** Sanoqlar buyurtmalarning o'zidan: so'rov yuborgan, to'lagan va ishi yakunlangan odamlar alohida to'plamda turadi.
+    Shunchaki so'rov «foydalandi» deb ko'rsatilmaydi. Mahsulotlar (Premium, eski yakuniy test) xizmat emas. */
+function tallyOrders(flat: { uk: string; s: Stored }[]): Counts {
+  const none = (): Count => ({ asked: new Set(), paid: new Set(), done: new Set(), orders: 0 });
+  const out: Counts = { per: {}, all: none() };
+  for (const { uk, s } of flat) {
+    // administratorning sinov buyurtmasi — mijoz emas
+    if (isProduct(s.kind) || s.role === 'admin') continue;
+    const paid = !!s.payOk || (s.bill ? s.bill.received > s.bill.returned : false);
+    for (const c of [(out.per[s.kind] ||= none()), out.all]) {
+      c.asked.add(uk);
+      if (paid) c.paid.add(uk);
+      if (statusOf(s) === 'done') {
+        c.done.add(uk);
+        c.orders++;
+      }
+    }
+  }
+  return out;
+}
 /** all — administratorga: arxivlangan, ijrochi va versiya bilan. Talabaga arxivlangani va xodim nomi berilmaydi. */
-async function readCatalog(all: boolean) {
-  const [set, used, wants] = await Promise.all([
+async function readCatalog(all: boolean, used?: Counts, replyDays?: number) {
+  const [set, wants] = await Promise.all([
     siteGet<Record<string, ServiceSetting>>('serviceCatalog').then((v) => v || {}),
-    siteGet<Marks>('serviceStats').then(tally),
     siteGet<Marks>('serviceInterest').then(tally),
   ]);
   const known = new Set(SERVICE_KINDS.map((k) => k.id));
@@ -294,16 +336,19 @@ async function readCatalog(all: boolean) {
       id,
       SERVICE_KINDS.find((k) => k.id === id),
       set[id] || {},
-      used.per[id] || 0,
+      used?.per[id]?.done.size || 0,
       wants.per[id] || 0,
     );
     if (!card || (!all && card.state === 'archived')) return [];
     if (all) return [card];
     // tasdiqlanmagan tarif foydalanuvchiga umuman yuborilmaydi
     const { exec: _, v: __, tariff, ...open } = card;
-    return [{ ...open, ...(tariff?.ok ? { tariff } : {}) } as ServiceCard];
+    const reply = open.reply || replyDays;
+    return [
+      { ...open, ...(tariff?.ok ? { tariff } : {}), ...(reply ? { reply } : {}) } as ServiceCard,
+    ];
   });
-  return { catalog, people: used.total, fans: wants.total };
+  return { catalog, fans: wants.total };
 }
 const FIX_DAYS = 3;
 async function readInfo() {
@@ -314,12 +359,15 @@ async function readInfo() {
     trial?: boolean;
     workdays?: number[];
     fixDays?: number;
+    replyDays?: number;
   }>('serviceInfo');
   return {
     how: v?.how || '',
     workdays: v?.workdays?.length ? Object.values(v.workdays) : WORKDAYS,
     // 🔁 16.1: bepul tuzatishga beriladigan ish kuni
     fixDays: v?.fixDays || FIX_DAYS,
+    // ⏱ narxi kelishiladigan xizmatda taklif necha ish kunida aytiladi: administrator belgilamaguncha va'da yo'q
+    replyDays: v?.replyDays,
     open: v?.open === true,
     // Eski ochiq sozlama sinovda boshlaydi. To‘liq rejim aniq tanlanadi.
     trial: v?.open === true && v.trial !== false,
@@ -422,6 +470,7 @@ function toOrder(uk: string, id: string, s: Stored): ServiceOrder {
     ...(s.agreedAt ? { agreedAt: s.agreedAt } : {}),
     ...(s.deal ? { deal: s.deal } : {}),
     ...(s.ready ? { ready: s.ready } : {}),
+    ...(s.replyBy && !s.total && isActive(statusOf(s)) ? { replyBy: s.replyBy } : {}),
     ...(s.fixes !== undefined ? { fixes: s.fixes } : {}),
     ...(s.fixUsed ? { fixUsed: s.fixUsed } : {}),
     ...(s.offer ? { offer: s.offer } : {}),
@@ -604,23 +653,21 @@ export async function openServices() {
 
 /** Foydalanuvchi (yoki mehmon): katalog, ko'rsatkichlar va o'z buyurtmalari. */
 export async function servicesView(a: Actor | null, now = Date.now()): Promise<ServicesView> {
-  const [{ catalog, people, fans }, info, all] = await Promise.all([
-    readCatalog(false),
-    readInfo(),
-    readAll(),
-  ]);
+  const [info, all] = await Promise.all([readInfo(), readAll()]);
   const patch = sweep(all, now);
   if (Object.keys(patch).length) await siteUpdate(patch);
   const flat = flatten(all);
+  const counts = tallyOrders(flat);
+  const { catalog, fans } = await readCatalog(false, counts, info.replyDays);
   const head = {
     open: info.open,
     trial: info.trial,
     shown: info.shown,
     workdays: info.workdays,
     catalog,
-    people,
+    people: counts.all.done.size,
     fans,
-    done: flat.filter((x) => statusOf(x.s) === 'done' && !isProduct(x.s.kind)).length,
+    done: counts.all.orders,
   };
   if (!a) return { ...head, signedIn: false };
   const me = keyOf(a.id);
@@ -753,12 +800,17 @@ export async function listServicePayments(a: Actor) {
 /** Administrator: hamma buyurtmalar (buyurtmachi ma'lumotlari bilan, oxirgi o'zgarish bo'yicha) va sozlamalar. */
 export async function servicesAdmin(a: Actor, now = Date.now()): Promise<ServicesAdminView> {
   administrator(a);
-  const [all, { catalog, people, fans }, { how, open, shown, trial, workdays, fixDays }] =
-    await Promise.all([readAll(), readCatalog(true), readInfo()]);
+  const [all, { how, open, shown, trial, workdays, fixDays, replyDays }] = await Promise.all([
+    readAll(),
+    readInfo(),
+  ]);
   const patch = sweep(all, now);
   if (Object.keys(patch).length) await siteUpdate(patch);
   let used = 0;
-  const orders: AdminOrder[] = flatten(all).map(({ uk, id, s }) => {
+  const flat = flatten(all);
+  const counts = tallyOrders(flat);
+  const { catalog, fans } = await readCatalog(true, counts);
+  const orders: AdminOrder[] = flat.map(({ uk, id, s }) => {
     used += Object.values(s.files || {}).reduce((n, f) => n + (f?.size || 0), 0);
     return toAdmin(uk, id, s);
   });
@@ -780,8 +832,15 @@ export async function servicesAdmin(a: Actor, now = Date.now()): Promise<Service
     trial,
     workdays,
     ...(careOn() ? { fixDays } : {}),
+    ...(replyDays ? { replyDays } : {}),
+    tally: Object.fromEntries(
+      [['', counts.all] as const, ...Object.entries(counts.per)].map(([id, c]) => [
+        id,
+        { asked: c.asked.size, paid: c.paid.size, done: c.orders },
+      ]),
+    ),
     catalog,
-    people,
+    people: counts.all.done.size,
     fans,
     how,
     orders,
@@ -1197,8 +1256,11 @@ export async function manageServices(a: Actor, raw: unknown, now = Date.now()) {
       days: kind.days,
       result: kind.result,
       dir,
+      fixes: sure ? sure.quote.fixes : kind.fixes,
       at: now,
     }) as ServiceTerms;
+    // narx kelishiladi: taklif qaysi kungacha aytilishi buyurtmaning o'zida saqlanadi (keyin o'zgarmaydi)
+    const reply = !trial && !total ? kind.reply || info.replyDays : undefined;
     const order: Stored = {
       uid: a.id,
       name: (a.name || 'Foydalanuvchi').slice(0, 120),
@@ -1218,7 +1280,12 @@ export async function manageServices(a: Actor, raw: unknown, now = Date.now()) {
       terms,
       // qat'iy narx yoki tasdiqlangan hisob: buyurtmachi uni ko'rib buyurtma berdi — alohida rozilik so'ralmaydi
       ...(total ? { total, agreedAt: now, deal: dealOf(total, terms, now, sure) } : {}),
-      ...(sure ? { ready: sure.ready, fixes: sure.quote.fixes } : {}),
+      ...(sure
+        ? { ready: sure.ready, fixes: sure.quote.fixes }
+        : kind.fixes !== undefined
+          ? { fixes: kind.fixes }
+          : {}),
+      ...(reply ? { replyBy: readyDay(now, reply, info.workdays) } : {}),
       ...(exec ? { exec } : {}),
       status: 'work',
       stage: 'new',
@@ -1650,6 +1717,9 @@ const adminInput = z.discriminatedUnion('op', [
         })
         .strict(),
       days: z.string().trim().max(40),
+      // yo'q — o'zgarmaydi; 0 / null — bo'limning umumiy qiymati (tuzatishda — kelishiladi)
+      reply: z.number().int().min(0).max(REPLY_MAX).optional(),
+      fixes: z.number().int().min(0).max(TARIFF_MAX.fixes).nullable().optional(),
       exec: z.string().max(200),
       dirs: z.array(z.enum(DIR_IDS as [ServiceDir, ...ServiceDir[]])).max(DIR_IDS.length),
       // 🧮 yo'q — tarif o'zgarmaydi, null — olib tashlanadi
@@ -1672,6 +1742,7 @@ const adminInput = z.discriminatedUnion('op', [
       op: z.literal('workdays'),
       days: z.array(z.number().int().min(1).max(7)).min(1).max(7),
       fix: z.number().int().min(1).max(30).optional(),
+      reply: z.number().int().min(0).max(REPLY_MAX).optional(),
     })
     .strict(),
   z.object({ op: z.literal('launch'), open: z.boolean(), trial: z.boolean().optional() }).strict(),
@@ -1890,6 +1961,8 @@ async function saveService(a: Actor, v: ServiceInput, now: number) {
         ...(v.price.mode === 'agree' ? {} : { amount: v.price.amount }),
       },
       days: v.days || undefined,
+      ...(v.reply === undefined ? {} : { reply: v.reply || undefined }),
+      ...(v.fixes === undefined ? {} : { fixes: v.fixes ?? undefined }),
       exec,
       dirs: group === 'study' ? v.dirs : undefined,
       ...(v.tariff === undefined ? {} : { tariff: tariffOf(v.tariff, cur?.tariff, a, now) }),
@@ -2147,6 +2220,7 @@ export async function adminServices(a: Actor, raw: unknown, now = Date.now()) {
     await siteUpdate({
       'serviceInfo/workdays': [...new Set(v.days)].sort(),
       ...(v.fix ? { 'serviceInfo/fixDays': v.fix } : {}),
+      ...(v.reply === undefined ? {} : { 'serviceInfo/replyDays': v.reply || null }),
     });
     await journal(a, 'services', 'service:workdays', '', ['workdays'], now);
     return done();

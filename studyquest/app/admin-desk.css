@@ -2145,3 +2145,190 @@ p.us-errors {
 .dk-desks a:hover {
   border-color: var(--violet);
 }
+
+/* 🧰 14-8: xizmatlar — sanoq, yetishmayotgan ma'lumot, rasm va namunalar */
+.sc-tally {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin: 0;
+}
+.sc-tally div {
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+}
+.sc-tally dt {
+  color: var(--muted);
+  font-size: 13px;
+}
+.sc-tally dd {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+.sc-main .sc-lack {
+  color: var(--ad-amber);
+}
+.sc-pics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 10px 14px 14px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+.sc-pics legend {
+  padding: 0 6px;
+  font-weight: 700;
+}
+.sc-pics img {
+  width: 30px;
+  height: 24px;
+  border-radius: 6px;
+  object-fit: cover;
+}
+.sc-pics small {
+  flex-basis: 100%;
+  color: var(--muted);
+}
+.svc-more {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 0 14px;
+}
+.svc-more > summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+  font-weight: 650;
+}
+.svc-more[open] {
+  padding-bottom: 14px;
+}
+.svc-samples {
+  display: grid;
+  gap: 8px;
+}
+.svc-samples > div {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.svc-samples button {
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-soft);
+  cursor: pointer;
+}
+.svc-samples button[aria-pressed='true'],
+.svc-samples button:focus-visible {
+  outline: 2px solid var(--violet);
+  outline-offset: 2px;
+}
+.svc-samples button img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+.svc-sample-big {
+  width: 100%;
+  max-height: 70vh;
+  border-radius: 14px;
+  object-fit: contain;
+  background: var(--surface-soft);
+}
+.os-now .os-next em {
+  margin-right: 4px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 12.5px;
+  font-style: normal;
+  font-weight: 700;
+}
+.os-now .os-next.is-you em {
+  background: var(--ad-amber-soft);
+  color: var(--ad-amber);
+}
+.os-now .os-next small {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+}
+.bo-course-info {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 10px 14px 14px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+.bo-course-info legend {
+  padding: 0 6px;
+  font-weight: 700;
+}
+
+/* 🛒 xarid bosqichlari va sotuvga tayyor bo'lmaganlar */
+.us-shop .us-steps small {
+  display: block;
+}
+.dk-ready {
+  padding: 4px 16px;
+}
+.dk-ready > summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  cursor: pointer;
+}
+.dk-ready > summary svg {
+  flex: none;
+  color: var(--ad-amber);
+}
+.dk-ready small,
+.dk-ready em {
+  display: block;
+  color: var(--muted);
+  font-size: 13.5px;
+  font-style: normal;
+}
+.dk-ready em.is-stop {
+  color: var(--ad-red);
+}
+.dk-ready ul {
+  margin: 0;
+  padding: 0 0 8px;
+  list-style: none;
+}
+.dk-ready li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--border);
+}
+.dk-ready li > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.dk-ready li a {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 6px;
+  color: var(--violet);
+  font-weight: 650;
+}

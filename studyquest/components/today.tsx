@@ -84,6 +84,7 @@ export function useMine(): Mine | null {
     feed: cabinet.feed,
     place,
     practice: learn.feed?.mistakes,
+    places: learn.feed?.resume?.by,
     live:
       g && canJoinLive(data.user, g)
         ? { start: g.start, end: g.end, title: gameName(g, lang), href: gamePath(g) }
@@ -216,6 +217,20 @@ export function rowOf(x: TodayItem, lang: Lang, now: number): Row {
                 time: clock(x.start),
               }),
         go: L('Kirish', 'Join', 'Войти', 'home.join.text'),
+      };
+    case 'bought':
+      return {
+        icon: GraduationCap,
+        kicker: L('Yangi kursingiz', 'Your new course', 'Ваш новый курс', 'home.new-course.text'),
+        title: x.title,
+        note: L(
+          'To‘lov tasdiqlandi, {n} ta dars ochiq',
+          'Payment confirmed, {n} lessons are open',
+          'Оплата подтверждена, открыто уроков: {n}',
+          'home.course-paid-open.text',
+          { n: x.topics },
+        ),
+        go: L('Kursni boshlash', 'Start the course', 'Начать курс', 'home.start-course.text'),
       };
     case 'order': {
       const stage = STAGE_LABEL[x.stage][lang === 'en' ? 1 : lang === 'ru' ? 2 : 0];

@@ -83,7 +83,7 @@ async function pays(a: Actor): Promise<CabinetPay[]> {
     const c = p.state === 'open' ? p.claim?.state : undefined;
     return {
       id: p.id,
-      ...(p.kind === 'service' ? { order: p.product.split('/')[1] } : {}),
+      ...(p.kind === 'service' ? { order: p.product.split('/')[1] } : { course: p.product }),
       title: p.title,
       at: p.claim?.at || p.paidAt || p.at,
       amount: p.amount,

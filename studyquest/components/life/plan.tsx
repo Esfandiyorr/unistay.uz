@@ -19,6 +19,9 @@ import {
 import { useApp } from '../provider';
 import { Button } from '../ui/button';
 import { useCabinet } from '../cabinet-feed';
+import { useLearnFeed } from '../learn-feed';
+import { studiedCourses } from '@/lib/home-facts';
+import { lessonHref } from '@/lib/lesson-questions';
 import { Oops } from '../passport/common';
 import { dayText } from '@/lib/points';
 import { useWords, type LifeStore } from './common';
@@ -55,6 +58,19 @@ export function Plan({
   const words = useWords();
   const { L, W, time, day, name } = words;
   const [open, setOpen] = useState<null | 'set' | 'add' | Slot>(null);
+  const { data } = useApp();
+  const { feed } = useLearnFeed();
+  const places = feed?.resume?.by;
+  const going =
+    data &&
+    studiedCourses({ d: data, places }).find(
+      (c) => c.fact.kind !== 'read' || c.fact.read < c.fact.total,
+    );
+  const spot = going && places?.[going.id];
+  const course = going && {
+    title: going.fact.title,
+    href: '#' + (spot ? lessonHref(spot.lesson, spot.slide) : 'course/' + going.id),
+  };
   const s = schedule(plan, today);
   const total = weeksOf(plan);
   const now = thisWeek(s);
@@ -81,6 +97,20 @@ export function Plan({
     const key = stepOf(x.tpl)?.link;
     const href = key && links[key];
     if (!href) return null;
+    // o'qilayotgan kursi bor odam ro'yxatga emas, to'xtagan darsiga boradi
+    if (key === 'courses' && course)
+      return (
+        <a className="lf-link" href={course.href}>
+          {L(
+            'Davom etish: {course}',
+            'Continue: {course}',
+            'Продолжить: {course}',
+            'plan.continue-course.label',
+            { course: course.title },
+          )}{' '}
+          <ArrowRight size={15} aria-hidden="true" />
+        </a>
+      );
     const label = {
       courses: L(
         'Kurslarni ko‘rish',

@@ -72,6 +72,16 @@ export type ExamView = {
   /** tugallanmagan yakuniy sinov (sahifa yangilansa davom etadi; ans — serverda saqlangan javoblar) */
   open?: { id: string; end: number; items: ExamItem[]; ans?: Record<string, number> } | null;
 };
+/** Bankdagi haqiqiy sonlar: total — mashq savollari, count — yakuniy sinovga tushadigan savollar. */
+export type ExamFacts = {
+  total: number;
+  topics: number;
+  count: number;
+  minutes: number;
+  pass: number;
+  /** yakuniy sinov va sertifikat ochiqmi */
+  ready: boolean;
+};
 export type ExamAdminView = {
   /** administrator yordamchisi: faqat savollar (o'chirishsiz), sertifikat va xaridorlar ko'rinmaydi */
   helper: boolean;

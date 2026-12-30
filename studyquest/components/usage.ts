@@ -2,6 +2,7 @@
 import {
   visitAfter,
   visitKey,
+  type ShopStep,
   type UsageEvent,
   type UsagePath,
   type UsageStep,
@@ -18,6 +19,8 @@ type Saved = { v: Visit | null; q: UsageEvent[] };
 /** null — hali ma'lum emas (hisob yuklanmagan): hodisalar shu yerda kutadi */
 let on: boolean | null = null;
 let who = '';
+/** hali kirmagan odam: faqat xarid yo'lining boshi sanaladi */
+let guest = false;
 let early: UsageEvent[] = [];
 let timer: ReturnType<typeof setTimeout> | null = null;
 let sending = false;
@@ -72,19 +75,31 @@ async function flush() {
 }
 
 function add(e: UsageEvent) {
-  if (on === false || (leaving && e[2] === 'error')) return;
+  if (on === false || (guest && e[0] !== 'shop') || (leaving && e[2] === 'error')) return;
   if (on === null) {
     if (early.length < 20) early.push(e);
     return;
   }
   const saved = read();
-  const { visit, send } = visitAfter(saved.v, e, Date.now());
+  const now = Date.now();
+  let { visit, send } = visitAfter(saved.v, e, now);
+  // oyna ochiq turib 30 daqiqadan keyin davom etilsa — yangi tashrif ham sanaladi
+  if (!visit.seen.includes('shop.visit')) {
+    const first = visitAfter(visit, ['shop', 'visit', 'step'], now);
+    visit = first.visit;
+    send = [...first.send, ...send];
+  }
   write({ v: visit, q: [...saved.q, ...send].slice(-40) });
   if (send.length) later();
 }
 
 /** Bosqichga yetdi. */
 export const reached = (path: UsagePath, step: UsageStep) => add([path, step, 'step']);
+/** 🛒 Xarid yo'li: mahsulotni mehmon ko'rsa, bu alohida ham sanaladi («nechtasi ro'yxatdan o'tdi» uchun). */
+export const shopped = (step: ShopStep) => {
+  add(['shop', step, 'step']);
+  if (step === 'view' && guest) add(['shop', 'guest', 'step']);
+};
 /** Shu bosqichda texnik xato chiqdi (ruxsat yo'qligi yoki noto'g'ri to'ldirish — xato emas). */
 export const broke = (path: UsagePath, step: UsageStep) => add([path, step, 'error']);
 /** Server yoki tarmoq xatosimi (rad javobi — 4xx — emas). */
@@ -104,7 +119,8 @@ export function sectionBroke(block?: boolean) {
   else add(['site', 'part', 'error']);
 }
 
-/** Hisob ma'lum bo'ldi: sanaladimi. Boshqa odam kirsa yoki chiqilsa — tashrif noldan. */
+/** Hisob ma'lum bo'ldi: sanaladimi. Boshqa odam kirsa yoki chiqilsa — tashrif noldan; mehmon o'zi ro'yxatdan o'tsa
+    yoki kirsa — o'sha tashrif davom etadi. */
 export function setUsage(active: boolean, user: string) {
   if (!active || (who && who !== user)) {
     try {
@@ -112,10 +128,12 @@ export function setUsage(active: boolean, user: string) {
     } catch {}
   }
   who = active ? user : '';
+  guest = active && !user;
   on = active;
   const waiting = early;
   early = [];
   if (active) {
+    shopped('visit');
     waiting.forEach(add);
     later();
   }

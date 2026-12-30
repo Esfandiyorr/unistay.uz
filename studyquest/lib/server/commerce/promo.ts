@@ -11,7 +11,7 @@ import type {
   PromoStop,
   ProductKind,
 } from '../../commerce/types';
-import { SERVICE_KINDS } from '../../services';
+import { serviceNames } from '../services';
 import { ApiError, check } from '../auth';
 import { staleMessage } from '../admin/records';
 import { courseCatalog } from '../course-access';
@@ -22,6 +22,7 @@ import { hit, requireNotLimited } from '../unistay/sessions';
 import { decide, newKey, reconfirm, requireFinance, rowsOf, type Db } from './core';
 import type { Discount } from './discounts';
 import { productOf, type Product } from './products';
+import { findRule } from './shares';
 
 /* 🏷 16.1-4: promokodlar. Kod, muddat, guruh, birinchi xarid va limitlar faqat shu yerda (serverda) tekshiriladi.
    To'lovga o'tilganda limitdan joy band bo'ladi (promo_uses.held): joy raqami bazada takrorlanmaydi, shuning uchun
@@ -257,10 +258,13 @@ const VIEW = `select k.*, count(u.id) filter (where u.state = 'used') used,
   limit 300`;
 export async function promoDesk(a: Actor): Promise<PromoDesk> {
   await requireFinance(a);
-  const [rows, courses, groups] = await Promise.all([
+  const [rows, courses, groups, services, onCourse, onService] = await Promise.all([
     query<Row & { used: string; held: string }>(VIEW),
     courseCatalog(true),
     allGroups(),
+    serviceNames(),
+    findRule({ kind: 'course', person: '' }),
+    findRule({ kind: 'service', person: '' }),
   ]);
   const now = Date.now();
   return {
@@ -298,8 +302,12 @@ export async function promoDesk(a: Actor): Promise<PromoDesk> {
       };
     }),
     courses: courses.map((c) => ({ id: String(c.id), title: String(c.title) })),
-    services: SERVICE_KINDS.map((s) => ({ id: s.id, title: s.name[0] })),
+    services,
     groups,
+    share: {
+      ...(onCourse ? { course: { bps: onCourse.bps, by: onCourse.by } } : {}),
+      ...(onService ? { service: { bps: onService.bps, by: onService.by } } : {}),
+    },
   };
 }
 

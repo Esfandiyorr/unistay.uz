@@ -403,9 +403,9 @@ export const PRODUCTS: Record<ProductId, Product> = {
     tone: ['#b91c1c', '#f87171'],
     name: ['Yakuniy testga tayyorgarlik', 'Final exam preparation', 'Подготовка к итоговому тесту'],
     text: [
-      '«Tadbirkorlik asoslari»: 15 mavzu bo‘yicha 450 ta test, xatolar tahlili va yakuniy sinov — o‘tganlarga sertifikat',
-      '“Fundamentals of Entrepreneurship”: 450 questions on 15 topics, mistake review and a final exam with a certificate',
-      '«Основы предпринимательства»: 450 вопросов по 15 темам, разбор ошибок и итоговый тест с сертификатом',
+      '«Tadbirkorlik asoslari» mavzulari bo‘yicha testlar, xatolar tahlili va yakuniy sinov — o‘tganlarga sertifikat',
+      'Tests on the topics of “Fundamentals of Entrepreneurship”, mistake review and a final exam with a certificate',
+      'Тесты по темам «Основ предпринимательства», разбор ошибок и итоговый тест с сертификатом',
     ],
     hint: ['', '', ''],
   },
@@ -462,6 +462,10 @@ export type ServiceSetting = {
   days?: string;
   /** 🧮 14: hisoblagich tarifi; ok bo'lmasa (tasdiqlanmagan) foydalanuvchiga ko'rinmaydi */
   tariff?: Tariff;
+  /** narx kelishiladigan xizmatda taklif necha ish kunida aytiladi (yo'q — bo'limning umumiy qiymati) */
+  reply?: number;
+  /** tarifsiz xizmatda bepul tuzatishlar soni (yo'q — kelishiladi) */
+  fixes?: number;
   state?: ServiceState;
   /** odatdagi ijrochi: yangi buyurtma unga biriktiriladi */
   exec?: { id: string; name: string };
@@ -503,12 +507,15 @@ export type ServiceCard = ServiceKind & {
   price: ServicePrice;
   days?: string;
   tariff?: Tariff;
+  /** taklif necha ish kunida aytiladi; bepul tuzatishlar soni */
+  reply?: number;
+  fixes?: number;
   state?: ServiceState;
   own?: true;
   /** faqat administratorga: odatdagi ijrochi va versiya */
   exec?: { id: string; name: string };
   v?: number;
-  /** shu xizmatga buyurtma bergan foydalanuvchilar soni */
+  /** shu xizmatdan buyurtmasi yakunlangan odamlar soni (so'rov yuborgan yoki to'lagan — hali foydalangan emas) */
   used: number;
   /** «tez orada» paytida shu xizmatni kutayotganini bildirganlar soni */
   wants: number;
@@ -550,6 +557,8 @@ export function cardOf(
     price: s.price || DEFAULT_PRICE,
     ...(s.days ? { days: String(s.days) } : {}),
     ...(s.tariff ? { tariff: s.tariff } : {}),
+    ...(s.reply ? { reply: s.reply } : {}),
+    ...(s.fixes !== undefined ? { fixes: s.fixes } : {}),
     ...(state ? { state } : {}),
     ...(s.own ? { own: true as const } : {}),
     ...(s.exec ? { exec: s.exec } : {}),
@@ -566,6 +575,8 @@ export type ServiceTerms = {
   days?: string;
   result?: Tri;
   dir?: ServiceDir;
+  /** va'da qilingan bepul tuzatishlar soni */
+  fixes?: number;
   at: number;
 };
 
@@ -631,6 +642,89 @@ export const STAGE_TEXT: Record<OrderStage, Tri> = {
 };
 /** Kuzatuv chizig'i: bekor qilinganidan tashqari hamma bosqich. */
 export const TRACK = ORDER_STAGES.filter((s) => s !== 'cancel');
+/** Xizmatning ochiq ish namunalari — sayt rasmlari omborida (uch o'rin). */
+export const SAMPLE_KEYS = (id: string) => [1, 2, 3].map((n) => `/visuals/service-work/${id}-${n}`);
+/** Javob muddati chegarasi (ish kuni). */
+export const REPLY_MAX = 14;
+
+/** ⏭ Buyurtmachiga: endi kim nima qiladi va qachongacha. Bitta joyda — karta, kabinet va bosh sahifa bir xil aytadi. */
+export type NextStep = { who: 'you' | 'team'; text: Tri; by?: string };
+export function nextStep(o: ServiceOrder): NextStep | null {
+  const you = (text: Tri, by?: string): NextStep => ({ who: 'you', text, ...(by ? { by } : {}) });
+  const team = (text: Tri, by?: string): NextStep => ({ who: 'team', text, ...(by ? { by } : {}) });
+  if (!isActive(o.status) || isProduct(o.kind)) return null;
+  const left =
+    o.bill && o.bill.state !== 'cancelled' ? o.bill.amount - o.bill.received + o.bill.returned : 0;
+  if (o.bill?.claim === 'question')
+    return you([
+      'To‘lov bo‘yicha savolga javob bering',
+      'Answer the question about your payment',
+      'Ответьте на вопрос об оплате',
+    ]);
+  if (o.offer || (o.total && !o.agreedAt))
+    return you([
+      'Taklifni ko‘rib, narxni tasdiqlang',
+      'Review the offer and confirm the price',
+      'Посмотрите предложение и подтвердите цену',
+    ]);
+  if (o.extra)
+    return you([
+      'Qo‘shimcha xarajatga javob bering',
+      'Answer the extra cost request',
+      'Ответьте на запрос о доплате',
+    ]);
+  if (o.move?.by === 'team')
+    return you([
+      'Yangi muddatga javob bering',
+      'Answer the new date request',
+      'Ответьте на запрос о новом сроке',
+    ]);
+  if (o.status === 'review') {
+    if (o.bill?.claim === 'checking')
+      return team([
+        'To‘lovingiz tekshirilmoqda',
+        'Your payment is being checked',
+        'Ваша оплата проверяется',
+      ]);
+    if (left > 0)
+      return you([
+        'Ishni ko‘ring va to‘lang — shundan keyin to‘liq fayl ochiladi',
+        'Look at the work and pay — then the full file opens',
+        'Посмотрите работу и оплатите — затем откроется полный файл',
+      ]);
+    return you([
+      'Natijani qabul qiling yoki tuzatish so‘rang',
+      'Accept the result or ask for changes',
+      'Примите результат или попросите правки',
+    ]);
+  }
+  if (!o.total && !o.trial && (o.stage === 'new' || o.stage === 'seen'))
+    return team(
+      [
+        'Ishni ko‘rib, narx va muddatni aytamiz',
+        'We review the task and name the price and date',
+        'Изучим задачу и назовём цену и срок',
+      ],
+      o.replyBy,
+    );
+  if (o.stage === 'check')
+    return team(
+      [
+        'Sifatini tekshirib, sizga yuboramiz',
+        'We check the quality and send it to you',
+        'Проверим качество и отправим вам',
+      ],
+      o.ready,
+    );
+  return team(
+    [
+      'Ishni bajarib, namunasini yuboramiz',
+      'We do the work and send you a preview',
+      'Выполним работу и пришлём образец',
+    ],
+    o.ready,
+  );
+}
 /** Vazifa hali tugamagan (buyurtmachi bir vaqtda ko'pi bilan ACTIVE_MAX tasini ochiq tutadi). */
 export const isActive = (s: ServiceStatus) => s !== 'done' && s !== 'cancel';
 export const ACTIVE_MAX = 5;
@@ -667,6 +761,14 @@ export function cardPrice(k: Pick<ServiceCard, 'price' | 'tariff'>, lang = 'uz')
 /** Jami oldindan ma'lum emas: buyurtma o'rniga taklif so'raladi. */
 export const asksOffer = (k: Pick<ServiceCard, 'price' | 'tariff'>) =>
   !k.tariff?.ok && !(k.price.mode === 'fixed' && k.price.amount);
+
+/** Mijoz qaror qilishi uchun kerakli, lekin administrator hali yozmagan shartlar. */
+export const serviceLacks = (k: ServiceCard, replyDays?: number) => [
+  ...(asksOffer(k) && !k.reply && !replyDays ? ['taklif muddati'] : []),
+  ...(!asksOffer(k) && !k.days && !k.tariff?.ok ? ['bajarish muddati'] : []),
+  ...(!k.result ? ['natija'] : []),
+  ...(!k.tariff && k.fixes === undefined ? ['bepul tuzatishlar soni'] : []),
+];
 
 /** Narx matni aniq so‘m summasi bo‘lsa, saralash uchun songa aylantiradi. */
 export function priceAmount(price?: string): number | undefined {
@@ -808,6 +910,8 @@ export type ServiceOrder = {
   /** 🤝 14: rozi bo'lingan shartlar nusxasi; ready — amaldagi tayyor bo'lish kuni (YYYY-MM-DD) */
   deal?: Deal;
   ready?: string;
+  /** narx hali aytilmagan buyurtmada: taklif shu kungacha aytiladi (YYYY-MM-DD) */
+  replyBy?: string;
   /** bepul tuzatishlar soni va ishlatilgani (fixes yo'q — cheklanmagan, eski buyurtma) */
   fixes?: number;
   fixUsed?: number;
@@ -969,7 +1073,13 @@ export type MakerPage = Maker & {
   exp: string[];
   samples: { id: string; title: string; kind: string }[];
 };
+/** Bitta xizmat bo'yicha uch xil sanoq: so'rov yuborgan, to'lagan va ishi yakunlangan odamlar aralashmaydi. */
+export type ServiceTally = { asked: number; paid: number; done: number };
 export type ServicesAdminView = {
+  /** xizmat id si → sanoqlar; '' — hammasi birga */
+  tally: Record<string, ServiceTally>;
+  /** bo'lim bo'yicha umumiy javob muddati (ish kuni) */
+  replyDays?: number;
   trial: boolean;
   open: boolean;
   shown: boolean;

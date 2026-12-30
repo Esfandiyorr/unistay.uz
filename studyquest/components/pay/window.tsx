@@ -5,6 +5,7 @@ import { useApp } from '../provider';
 import { Button } from '../ui/button';
 import { Sheet } from '../admin/kit';
 import { ReceiptPick } from '../receipt';
+import { HelpButton } from '../care/help';
 import { DiscountBox, Sums, discountText, type Pick } from './discount';
 import { tr } from '@/lib/points';
 import { money, toTiyin } from '@/lib/commerce/money';
@@ -229,21 +230,7 @@ function ClaimForm({
           'pay.tashkent-time.text',
         )}
       </small>
-      <label className="ad-field">
-        {L(
-          'Tranzaksiya raqami (bo‘lsa)',
-          'Transaction number (if any)',
-          'Номер операции (если есть)',
-          'pay.transaction-number-if-any.label',
-        )}
-        <input
-          maxLength={60}
-          autoComplete="off"
-          value={opNo}
-          onChange={(e) => setOpNo(e.target.value)}
-        />
-      </label>
-      <details className="pw-more" open={!!receipt || undefined}>
+      <details className="pw-more" open={!!receipt || !!old?.opNo || undefined}>
         <summary>
           {old?.receipt
             ? L(
@@ -253,12 +240,26 @@ function ClaimForm({
                 'pay.receipt-attached-replace-it.button',
               )
             : L(
-                'Chek rasmi (ixtiyoriy)',
-                'Receipt picture (optional)',
-                'Фото чека (необязательно)',
-                'pay.receipt-picture-optional.button',
+                'Chek va tranzaksiya raqami (ixtiyoriy)',
+                'Receipt and transaction number (optional)',
+                'Чек и номер операции (необязательно)',
+                'pay.receipt-number-optional.button',
               )}
         </summary>
+        <label className="ad-field">
+          {L(
+            'Tranzaksiya raqami (bo‘lsa)',
+            'Transaction number (if any)',
+            'Номер операции (если есть)',
+            'pay.transaction-number-if-any.label',
+          )}
+          <input
+            maxLength={60}
+            autoComplete="off"
+            value={opNo}
+            onChange={(e) => setOpNo(e.target.value)}
+          />
+        </label>
         <p className="pw-tip">
           {L(
             'Rasmda karta raqami to‘liq yoki boshqa ortiqcha ma’lumot ko‘rinsa, avval yopib qo‘ying. Chekni faqat siz va to‘lovni tekshiruvchi administrator ko‘radi.',
@@ -307,6 +308,59 @@ function ClaimForm({
   );
 }
 
+/** To'lashdan oldin ko'rinadigan shartlar: tekshiruv muddati, qaytarish, qayta to'lamaslik. Muddatni administrator
+    belgilamagan bo'lsa, taxminiy raqam aytilmaydi. */
+function Rules({ s }: { s: PayStatus }) {
+  const { L } = useL();
+  const { checkHours, refundDays } = s.rules || {};
+  return (
+    <ul className="pw-rules">
+      <li>
+        {checkHours
+          ? L(
+              'To‘lov odatda {n} soat ichida tekshiriladi.',
+              'Payments are usually checked within {n} hours.',
+              'Обычно оплату проверяют в течение {n} ч.',
+              'pay.checked-within-hours.text',
+              { n: checkHours },
+            )
+          : L(
+              'Administrator to‘lovni bankdan qo‘lda tekshiradi. Natija kelishi bilan xabar beramiz.',
+              'The administrator checks the payment with the bank by hand. We will notify you of the result.',
+              'Администратор проверяет оплату в банке вручную. О результате сообщим.',
+              'pay.checked-by-hand.text',
+            )}
+      </li>
+      <li>
+        {refundDays
+          ? L(
+              'Pulni qaytarishni to‘lov tasdiqlangan (xizmatda — ish topshirilgan) kundan {n} kun ichida so‘rash mumkin. Har bir so‘rovni administrator ko‘rib chiqadi.',
+              'You can ask for a refund within {n} days after the payment is confirmed (for services — after delivery). The administrator reviews every request.',
+              'Запросить возврат можно в течение {n} дн. после подтверждения оплаты (для услуг — после сдачи работы). Каждый запрос рассматривает администратор.',
+              'pay.refund-within-days.text',
+              { n: refundDays },
+            )
+          : L(
+              'Pulni qaytarish so‘rovini administrator alohida ko‘rib chiqadi.',
+              'The administrator reviews every refund request individually.',
+              'Каждый запрос на возврат администратор рассматривает отдельно.',
+              'pay.refund-reviewed.text',
+            )}{' '}
+        <a href="/terms" target="_blank" rel="noreferrer">
+          {L('Shartlar', 'Terms', 'Условия', 'pay.terms.label')}
+        </a>
+      </li>
+      <li>
+        {L(
+          'Pulni bir marta o‘tkazing: javob kechiksa ham qayta to‘lamang.',
+          'Transfer the money once: do not pay again even if the answer is late.',
+          'Переводите деньги один раз: не платите повторно, даже если ответ задерживается.',
+          'pay.transfer-once.text',
+        )}
+      </li>
+    </ul>
+  );
+}
 function Track({ step }: { step: 0 | 1 | 2 }) {
   const { L } = useL();
   const steps = [
@@ -396,7 +450,8 @@ export function PayWindow({
   onClose: () => void;
 }) {
   const { lang, L } = useL();
-  const { request, refresh } = useApp();
+  const { request, refresh, data } = useApp();
+  const care = !!data?.enabledModules?.includes('order-care');
   const [form, setForm] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -473,10 +528,20 @@ export function PayWindow({
       <b>{s.title}</b>
       {p ? (
         <span>
+          <small>
+            {p.state === 'paid'
+              ? L('To‘langan', 'Paid', 'Оплачено', 'pay.paid-total.label')
+              : L('Jami to‘lanadi', 'Total to pay', 'Итого к оплате', 'pay.total-pay.label')}
+          </small>
           {p.discount > 0 && <s>{money(p.list, lang)}</s>} {money(p.amount, lang)}
         </span>
       ) : (
-        !!s.price && <span>{money(s.price, lang)}</span>
+        !!s.price && (
+          <span>
+            <small>{L('Narxi', 'Price', 'Цена', 'pay.price.label')}</small>
+            {money(s.price, lang)}
+          </span>
+        )
       )}
     </p>
   );
@@ -504,7 +569,7 @@ export function PayWindow({
         <div className="pw-actions">
           {p.kind === 'course' ? (
             <Button onClick={() => void leave('course/' + p.product)}>
-              {L('Kursni ochish', 'Open the course', 'Открыть курс', 'pay.open-course.button')}
+              {L('Kursni boshlash', 'Start the course', 'Начать курс', 'pay.start-course.button')}
             </Button>
           ) : (
             <Button onClick={() => void leave('services/mine/' + (p.product.split('/')[1] || ''))}>
@@ -540,7 +605,16 @@ export function PayWindow({
                 'The administrator checks with the bank that the money arrived. The result appears here and under the bell.',
                 'Администратор проверит поступление в банке. Результат появится здесь и в уведомлениях.',
                 'pay.administrator-checks-with-bank.text',
-              )}
+              )}{' '}
+              {s.rules?.checkHours
+                ? L(
+                    'Odatda {n} soatgacha.',
+                    'Usually up to {n} hours.',
+                    'Обычно до {n} ч.',
+                    'pay.usually-up-to-hours.text',
+                    { n: s.rules.checkHours },
+                  )
+                : ''}
             </small>
           </span>
         </div>
@@ -812,6 +886,7 @@ export function PayWindow({
                 { stamp: stamp(p.until) },
               )}
             </p>
+            <Rules s={s} />
           </>
         ) : (
           !online.length && (
@@ -935,6 +1010,7 @@ export function PayWindow({
           )}
         </p>
         <DiscountBox s={s} busy={busy} pick={pick} onPick={setPick} />
+        <Rules s={s} />
         {error && (
           <p className="form-error" role="alert">
             {error}
@@ -966,6 +1042,10 @@ export function PayWindow({
       <div className="pw">
         {head}
         {body}
+        {/* kursda buyurtma ochilishi bilan, xizmatda buyurtma bor paytning o'zida */}
+        {care && p && !form && !fix && (
+          <HelpButton kind={p.kind} product={p.product} onChanged={() => void load()} />
+        )}
       </div>
     </Sheet>
   );

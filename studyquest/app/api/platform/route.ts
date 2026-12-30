@@ -67,12 +67,7 @@ import {
   withPrices,
   withVisible,
 } from '@/lib/server/course-access';
-import {
-  isMainLesson,
-  issueLessonAccess,
-  lessonAccessCookie,
-  lessonAccessLifetime,
-} from '@/lib/server/course-assets';
+import { isMainLesson, setLessonAccess } from '@/lib/server/course-assets';
 import type { Actor, User } from '@/lib/types';
 import { setTopicMode, topicAccessList } from '@/lib/server/topic-access';
 import { Platform } from '@/lib/server/platform';
@@ -144,6 +139,9 @@ import { searchOn } from '@/lib/server/search';
 import { financeRight } from '@/lib/server/commerce/core';
 import { myNotices } from '@/lib/server/commerce/notices';
 import { financeOn, noticesOn } from '@/lib/server/commerce/on';
+import { payWatch } from '@/lib/server/commerce/purchases';
+import { examFacts } from '@/lib/server/exam';
+import { mailEnabled } from '@/lib/server/unistay/mail';
 import { servicesReady, servicesShown } from '@/lib/server/services';
 import { contactsAdmin, manageContacts, socialLinks, travelLook } from '@/lib/server/site-contacts';
 import { dbSecurityView, manageDbSecurity } from '@/lib/server/db-security';
@@ -222,17 +220,10 @@ const legacySees = (
     ? learnerSees(board.find((r) => r.id === a.id)?.classId || a.classId || '', scope)
     : () => true;
 function lessonResponse(content: unknown, topic: string) {
-  const response = NextResponse.json(content, {
-    headers: { 'Cache-Control': 'private, no-store' },
-  });
-  response.cookies.set(lessonAccessCookie(topic), issueLessonAccess(topic), {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'strict',
-    path: '/',
-    maxAge: lessonAccessLifetime,
-  });
-  return response;
+  return setLessonAccess(
+    NextResponse.json(content, { headers: { 'Cache-Control': 'private, no-store' } }),
+    topic,
+  );
 }
 /** 🧩 Mustaqil rejim: menyuda yopiq bo'limlar va yoqilgan modullar ro'yxati (brauzer shu bo'yicha yashiradi). */
 function withStandalone<T extends object>(state: T) {
@@ -243,9 +234,17 @@ function withStandalone<T extends object>(state: T) {
   // 🙈 PIN, xesh, telefon, push obunasi kabi maydonlar hech qachon brauzerga ketmaydi
   return redactSecrets({
     ...state,
+    // ✉️ e-pochta ulanganmi: ulanmagan bo'lsa «Parolni unutdim» xat va'da qilmaydi
+    ...(mailEnabled() ? { mail: true } : {}),
     enabledModules: standaloneModules(),
     closed: standaloneClosed(),
   });
+}
+/** 🎯 Yakuniy test bankidagi haqiqiy sonlar: «450 ta test» kabi doimiy va'da o'rniga. Olinmasa — aytilmaydi. */
+async function examPart() {
+  if (!standalone() || moduleOff('exam')) return {};
+  const exam = await examFacts().catch(() => null);
+  return exam ? { exam } : {};
 }
 export async function GET(req: NextRequest) {
   try {
@@ -436,6 +435,15 @@ export async function GET(req: NextRequest) {
       const a = await actor(req, true).catch(() => null);
       // 🎚 guruh yoki talabaga kutubxona yopilgan bo'lsa
       if (a) await requireFeature(a, 'library');
+      // 📎 kurs va dars sahifasidagi tavsiya: faqat shu kursga biriktirilgan materiallar (ruxsat o'sha-o'sha)
+      const only = req.nextUrl.searchParams.get('course');
+      if (only) {
+        const p = a ? await premiumView(a) : null;
+        const items = (await readLibrary(viewerOf(a, !!p?.state.active))).filter(
+          (x) => x.course === only,
+        );
+        return NextResponse.json({ items }, { headers: { 'Cache-Control': 'private, no-store' } });
+      }
       const [p, mine] = await Promise.all([
         a ? premiumView(a) : null,
         // 📊 o'z o'qishi: kitoblar bo'yicha oxirgi sahifa va vaqt, kunlar bo'yicha vaqt
@@ -654,6 +662,7 @@ export async function GET(req: NextRequest) {
           servicesShown: await servicesShown().catch(() => false),
           social: await socialLinks(),
           travel: await travelLook(),
+          ...(await examPart()),
           ...(searchOn() ? { search: true } : {}),
         }),
       );
@@ -775,6 +784,9 @@ export async function GET(req: NextRequest) {
       id: a.id,
       group: (state.user as { classId?: string } | undefined)?.classId || a.classId,
     }).catch(() => []);
+    // 👀 xaridlar izi kirish huquqidan OLDIN o'qiladi: oraliqda tasdiq kelsa, brauzer farqni sezib qayta so'raydi
+    const pay = financeOn() ? await payWatch(a).catch(() => null) : null;
+    if (pay) (state as { pay?: unknown }).pay = pay;
     // 💳 pullik kurslar (restoran kursi): kira oladimi, so'rov holati, narx
     const paid = await paidView(a).catch(() => ({}));
     (state as { paid?: unknown }).paid = paid;
@@ -811,6 +823,7 @@ export async function GET(req: NextRequest) {
         // 🗂 12: shaxsiy kabinet va «Bugun»dagi eng muhim ish (modul yopiq bo'lsa — hech narsa o'zgarmaydi)
         ...(cabinetOn() ? { cabinet: true } : {}),
         ...((await rankingScope()) === 'all' ? { rankingAll: true } : {}),
+        ...(await examPart()),
         ...(searchOn() ? { search: true } : {}),
         // 🔔 to'lov, qaytarish, kurs va ariza xabarlari (15–16.1 bo'limlari yoqilganda)
         ...(noticesOn() ? { notices: await myNotices(a).catch(() => null) } : {}),

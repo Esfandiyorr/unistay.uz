@@ -94,6 +94,7 @@ test('an order shows its stage, reaches the administrator as a chat and gets the
   await form.getByRole('radio', { name: 'Tekshirish' }).check();
   await expect(form).toContainText('Siz tasdiqlamaguningizcha ish boshlanmaydi');
   await expect(form.getByLabel(/Qancha to‘lay olasiz/)).toHaveCount(0);
+  await form.locator('.svc-more > summary').click();
   await form.getByLabel('Qachongacha kerak?').fill('2030-12-01');
   await form.getByLabel(/Telefon yoki Telegram/).fill('@ali_test');
   await form
@@ -611,6 +612,7 @@ test('price is agreed in advance; the executor works only on the assigned order'
     const form = student.getByRole('dialog', { name: 'Dizayn' });
     await form.getByLabel('Mavzu yoki ish nomi').fill('Kafe logotipi');
     await form.getByLabel(/Nima kerak/).fill('Kafe uchun sodda logotip kerak');
+    await form.locator('.svc-more > summary').click();
     await form.getByLabel(/Telefon yoki Telegram/).fill('@maxfiy_aloqa');
     await form.getByRole('button', { name: /Taklif so‘rash/ }).click();
     const order = student.locator('.svc-order').filter({ hasText: 'Kafe logotipi' });

@@ -9,6 +9,7 @@ import {
   type Visit,
 } from '@/lib/usage';
 import type { Data } from '@/lib/types';
+import { shopFunnel, type Deal } from '../lib/shop-stats';
 
 /* 📈 11: jamlangan foydalanish sonlari — tashrif qanday sanaladi va ko'rinish qanday hisoblanadi. */
 const step = (path: string, s: string) => [path, s, 'step'] as UsageEvent;
@@ -72,6 +73,9 @@ describe('tashrif', () => {
     expect(usageEventOk('site', 'part', 'step')).toBe(false);
     expect(usageEventOk('toString', 'look', 'step')).toBe(false);
     expect(usageEventOk('service', 'look', 'ism')).toBe(false);
+    expect(usageEventOk('shop', 'view', 'step')).toBe(true);
+    expect(usageEventOk('shop', 'view', 'error')).toBe(false);
+    expect(usageEventOk('shop', 'look', 'step')).toBe(false);
   });
 });
 
@@ -117,5 +121,36 @@ describe('bosh sahifa', () => {
     expect(facts('admin')).toEqual([]);
     expect(facts('teacher', { done: 3, started: 4 })).toEqual([]);
     expect(facts('student', { done: 3, started: 4 })).toEqual([]);
+  });
+});
+
+describe('xarid bosqichlari', () => {
+  const row = (s: string, n: number) => ({ path: 'shop', step: s, kind: 'step', n });
+  const deal = (x: Partial<Deal> = {}): Deal => ({
+    paid: false,
+    confirmed: false,
+    result: false,
+    off: false,
+    ...x,
+  });
+  it('har bosqich oldingisining ichida; tasdiqlanmagan ishning natijasi sanalmaydi', () => {
+    const f = shopFunnel(
+      [row('visit', 10), row('view', 12), row('guest', 4), row('buy', 2)],
+      3,
+      [
+        deal(),
+        deal({ off: true }),
+        deal({ paid: true }),
+        deal({ confirmed: true, result: true }),
+        deal({ result: true }),
+      ],
+      { bought: 1, again: 0 },
+    );
+    expect(f.visits).toEqual({ all: 10, view: 10, guest: 4, join: 0, buy: 2 });
+    expect(f.deals).toEqual({ started: 5, paid: 2, confirmed: 1, result: 1 });
+    expect(f.dropped).toBe(1);
+  });
+  it('tashriflar hali sanalmagan bo‘lsa «0» emas, null', () => {
+    expect(shopFunnel([], 0, [], { bought: 0, again: 0 }).visits).toBeNull();
   });
 });

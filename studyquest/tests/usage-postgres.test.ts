@@ -166,10 +166,60 @@ describe.skipIf(!APP_URL || !OWNER_URL)('foydalanish statistikasi (PostgreSQL)',
 
   it('kirmagan odam yubora olmaydi; xodim sanalmaydi', async () => {
     expect((await step(NOBODY, ['book', 'look'])).status).toBe(401);
+    // mehmon faqat xarid yo'lining boshini sanata oladi; aralash so'rov ham rad etiladi
+    expect((await step(NOBODY, ['shop', 'visit'], ['book', 'look'])).status).toBe(401);
+    expect((await step(NOBODY, ['shop', 'parol'])).status).toBe(400);
     expect((await step(admin, ['book', 'look'])).status).toBe(200);
     expect((await step(teacher, ['book', 'look'])).status).toBe(200);
     expect((await step(helper, ['book', 'look'])).status).toBe(200);
     expect(await rows()).toEqual([]);
+  });
+
+  it('xarid bosqichlari: mehmon tashrifi, yangi hisob va haqiqiy xaridlar; xodim xaridi kirmaydi', async () => {
+    expect(
+      (await step(NOBODY, ['shop', 'visit'], ['shop', 'view'], ['shop', 'guest'])).status,
+    ).toBe(200);
+    expect((await step(NOBODY, ['shop', 'visit'])).status).toBe(200);
+    expect((await step(admin, ['shop', 'visit'])).status).toBe(200);
+    expect((await rows()).map((r) => [r.step, r.n])).toEqual([
+      ['guest', 1],
+      ['view', 1],
+      ['visit', 2],
+    ]);
+    const buy = (id: string, user: string, product: string, received: number, state: string) =>
+      query(
+        `insert into purchases (id, no, user_id, kind, product, item, title, list_amount, amount, received, state, price_until)
+         values ($1, $2, $3, 'course', $4, $4, 'Sinov', 1000, 1000, $5, $6, now())`,
+        [
+          'p_' + id.padEnd(14, '0'),
+          'US-' + id.toUpperCase().padEnd(8, '0'),
+          user,
+          product,
+          received,
+          state,
+        ],
+      );
+    await buy('a1', ali.id, 'k-bir', 1000, 'paid');
+    await buy('a2', ali.id, 'k-ikki', 1000, 'paid');
+    await buy('b1', vali.id, 'k-bir', 0, 'cancelled');
+    await buy('c1', admin.id, 'k-bir', 1000, 'paid');
+    await query(
+      `insert into progress (id, user_id, lesson_id, course_id, completed) values ('pr1', $1, 'l1', 'k-bir', true)`,
+      [ali.id],
+    );
+    const { json } = await see(admin);
+    expect(json.shop).toMatchObject({
+      visits: { all: 2, view: 1, guest: 1, join: 0, buy: 0 },
+      deals: { started: 3, paid: 2, confirmed: 2, result: 1 },
+      dropped: 1,
+      people: { bought: 1, again: 1 },
+    });
+    expect(json.shop.joined).toBeGreaterThanOrEqual(2);
+    // javobda odam yoki mahsulot nomi yo'q
+    expect(JSON.stringify(json.shop)).not.toMatch(/k-bir|u_/);
+    expect((await see(ali)).status).toBe(403);
+    await query('delete from progress');
+    await owner((c) => c.query('delete from purchases'));
   });
 
   it('noma’lum hodisa, ortiqcha maydon va haddan ko‘p so‘rov rad etiladi', async () => {

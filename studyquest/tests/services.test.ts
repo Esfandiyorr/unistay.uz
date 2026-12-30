@@ -1,6 +1,6 @@
 import { beforeAll, beforeEach, expect, it } from 'vitest';
 import type { Actor } from '../lib/types';
-import { KEEP_DAYS, SERVICE_KINDS } from '../lib/services';
+import { KEEP_DAYS, SERVICE_KINDS, nextStep } from '../lib/services';
 import {
   adminServices,
   forgetServiceUser,
@@ -377,7 +377,7 @@ it('until the administrator launches the section only the administrator can orde
   expect((await servicesAdmin(admin)).how).toBe('Karta: 8600 …');
 });
 
-it('cards count the people who ordered and who wait; suggestions reach «Message the admin»', async () => {
+it('cards count the people who got their work and who wait; suggestions reach «Message the admin»', async () => {
   const card = async (a: Actor | null, id: string) =>
     (await servicesView(a, NOW)).catalog.find((k) => k.id === id)!;
   await adminServices(admin, { op: 'launch', open: false });
@@ -400,12 +400,18 @@ it('cards count the people who ordered and who wait; suggestions reach «Message
     '💡 PULLIK XIZMATLAR — TAKLIF\nKerakli xizmatlar: Taqdimot, Sayt yaratish\nTaklif: Arzonroq bo‘lsin',
   );
   await adminServices(admin, { op: 'launch', open: true });
-  await order(ali);
+  const first = await order(ali);
   await order(ali, NOW + 1);
   await order(vali, NOW, 'sayt');
-  await order(admin); // sanalmaydi
+  const own = await order(admin); // sanalmaydi
+  // so'rov yuborish — hali foydalanish emas
+  expect(await card(ali, 'taqdimot')).toMatchObject({ used: 0 });
+  await siteUpdate({
+    [`serviceOrders/${keyOf(ali.id)}/${first}/status`]: 'done',
+    [`serviceOrders/${keyOf(admin.id)}/${own}/status`]: 'done',
+  });
   expect(await card(ali, 'taqdimot')).toMatchObject({ used: 1 });
-  expect(await servicesView(ali, NOW)).toMatchObject({ people: 2 });
+  expect(await servicesView(ali, NOW)).toMatchObject({ people: 1 });
 });
 
 it('charges a trial order once at delivery and requires confirmed payment before a new full-mode order', async () => {
@@ -520,4 +526,44 @@ it('a delivered order is «ready» on every visit until the client accepts it or
   expect((await servicesReady(ali)).map((r) => r.id)).toEqual([second]);
   await adminServices(admin, { op: 'remove', uk, id: second });
   expect(await servicesReady(ali)).toEqual([]);
+});
+
+it('counts are kept apart: who asked, who paid, how many orders were finished', async () => {
+  const a = await order(ali);
+  await order(ali, NOW + 1);
+  await order(vali, NOW + 2);
+  const uk = keyOf(ali.id);
+  // so'rov yuborganning o'zi «foydalandi» emas
+  expect((await servicesAdmin(admin)).tally.taqdimot).toEqual({ asked: 2, paid: 0, done: 0 });
+  expect((await servicesView(null)).catalog.find((k) => k.id === 'taqdimot')!.used).toBeFalsy();
+  await adminServices(admin, { op: 'stage', uk, id: a, to: 'accepted', was: 'new' });
+  const at = `serviceOrders/${uk}/${a}`;
+  await siteUpdate({ [at + '/payOk']: NOW, [at + '/paidAt']: NOW });
+  expect((await servicesAdmin(admin)).tally['']).toEqual({ asked: 2, paid: 1, done: 0 });
+  await siteUpdate({ [at + '/status']: 'done', [at + '/doneAt']: NOW });
+  const view = await servicesAdmin(admin);
+  expect(view.tally.taqdimot).toEqual({ asked: 2, paid: 1, done: 1 });
+  expect(view.tally.dizayn).toBeUndefined();
+  expect(await servicesView(null)).toMatchObject({ done: 1, people: 1 });
+});
+
+it('an agreed-price order promises an answer date only when the administrator set one', async () => {
+  const plain = await order(ali);
+  expect((await servicesView(ali, NOW)).orders!.find((o) => o.id === plain)!.replyBy).toBeFalsy();
+  await saveCard('taqdimot', { reply: 2, fixes: 3 });
+  const id = await order(ali, NOW + 1);
+  let mine = (await servicesView(ali, NOW)).orders!.find((o) => o.id === id)!;
+  expect(mine.replyBy).toMatch(/^2026-11-1\d$/);
+  expect(nextStep(mine)).toMatchObject({ who: 'team', by: mine.replyBy });
+  // tuzatishlar soni buyurtma bilan saqlanadi: keyingi o'zgarish unga tegmaydi
+  expect(mine.terms).toMatchObject({ fixes: 3 });
+  await saveCard('taqdimot', { reply: 0, fixes: 1 });
+  mine = (await servicesView(ali, NOW)).orders!.find((o) => o.id === id)!;
+  expect(mine.terms).toMatchObject({ fixes: 3 });
+  // narx aytilgach javob muddati emas, xaridorning qadami ko'rinadi
+  await adminServices(admin, { op: 'stage', uk: keyOf(ali.id), id, to: 'seen', was: 'new' });
+  await adminServices(admin, { op: 'total', uk: keyOf(ali.id), id, total: 90000, was: null });
+  mine = (await servicesView(ali, NOW)).orders!.find((o) => o.id === id)!;
+  expect(mine.replyBy).toBeFalsy();
+  expect(nextStep(mine)!.who).toBe('you');
 });

@@ -2,10 +2,11 @@
 import type { LoginDesign } from '@/lib/login-design';
 import { useApp } from './provider';
 import { part } from './part';
+import type { EntryMode } from '@/lib/return-to';
 
 /* 🔑 Kirish oynasi ikki xil: mustaqil (UZCLOUD) rejimda — login va parol (standalone-login.tsx), aks holda —
    avvalgi talaba/Google kirishi (legacy-auth.tsx). Faqat keraklisi yuklanadi. */
-type LoginProps = { onClose?: () => void; preview?: LoginDesign };
+type LoginProps = { onClose?: () => void; preview?: LoginDesign; mode?: EntryMode };
 export const StandaloneLogin = part<LoginProps>(() =>
   import('./standalone-login').then((m) => m.StandaloneLogin),
 );

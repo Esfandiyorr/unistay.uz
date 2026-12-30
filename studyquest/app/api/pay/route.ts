@@ -14,6 +14,7 @@ import {
   openPurchase,
   openReceipt,
   payStatus,
+  payWatch,
   submitClaim,
 } from '@/lib/server/commerce/purchases';
 import { checkoutUrl } from '@/lib/server/commerce/providers';
@@ -28,6 +29,7 @@ export const dynamic = 'force-dynamic';
 /* 💳 15: xaridorning to'lov oynasi (modul «finance», faqat mustaqil rejim — lib/server/commerce/purchases.ts).
      GET ?kind=course|service&product=…  — narx, to'lash mumkinmi, ochiq buyurtma va rekvizit
      GET ?my=1                           — o'z xaridlari
+     GET ?watch=1                        — xaridlar holatining qisqa izi (ochiq oynalar kuzatuvi)
      GET ?receipt=<so'rov>               — chek rasmi (faqat egasi va moliyaviy administrator)
      POST JSON {op: open | drop | cancel | checkout | claim | answer}
      POST multipart (input — JSON, receipt — rasm)  — claim va answer
@@ -82,6 +84,7 @@ export const GET = route(async (req: NextRequest) => {
       },
     });
   }
+  if (q.get('watch')) return ok(await payWatch(a));
   if (q.get('my')) return ok({ purchases: await myPurchases(a) });
   const v = z
     .object(productFields)

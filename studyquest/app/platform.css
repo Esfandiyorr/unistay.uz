@@ -1455,9 +1455,65 @@ a.stat-card {
 .guest-hero > .course-hero-art .course-hero-title {
   font-size: 28px;
 }
+.guest-ways {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+}
+.guest-way {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 76px;
+  padding: 12px 14px;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+  transition:
+    transform 0.2s,
+    border-color 0.2s;
+}
+.guest-way:hover {
+  transform: translateY(-2px);
+  border-color: var(--violet);
+}
+.guest-way > span:first-child {
+  flex: none;
+  font-size: 30px;
+  line-height: 1;
+}
+.guest-way > span:nth-child(2) {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+.guest-way b {
+  font-size: 15px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.guest-way small {
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--muted);
+}
+.guest-way > svg {
+  flex: none;
+  color: var(--muted);
+}
+.guest-free {
+  margin-left: 8px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--ad-green-soft);
+  color: var(--ad-green);
+  font-style: normal;
+  font-size: 12px;
+}
 .guest-features {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: 14px;
 }
 .guest-feature {
@@ -3942,9 +3998,56 @@ a.stat-card {
     gap: 20px;
     border-radius: 24px;
   }
+  /* telefonda birinchi ekran — yo'nalishlar: rasm ixcham, takroriy belgi va uzun matn yo'q */
+  .guest-home {
+    gap: 16px;
+  }
+  .guest-hero {
+    padding: 16px;
+    gap: 12px;
+  }
   .guest-hero > .course-hero-art {
-    min-height: 190px;
+    min-height: 96px;
     order: -1;
+  }
+  .guest-badge {
+    display: none;
+  }
+  .guest-hero h1 {
+    margin: 0 0 8px;
+    font-size: 28px;
+  }
+  .guest-hero-text > p {
+    font-size: 15px;
+    line-height: 1.45;
+  }
+  .guest-actions {
+    width: 100%;
+    margin-top: 14px;
+  }
+  .guest-ways {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .guest-way {
+    min-height: 64px;
+    padding: 10px;
+    gap: 9px;
+  }
+  .guest-way > span:first-child {
+    font-size: 24px;
+  }
+  .guest-way b {
+    font-size: 14px;
+  }
+  .guest-way small {
+    font-size: 12px;
+  }
+  .guest-way > svg {
+    display: none;
+  }
+  .guest-way:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
   }
   .guest-actions > button {
     flex: 1 1 140px;

@@ -63,6 +63,18 @@ export type PurchaseView = {
   /** chegirma: promokod nomi (bonusda — bo'sh) va foizi; held — joyi hali shu xaridda band */
   disc?: { kind: 'promo' | 'bonus'; label: string; percent: number; held: boolean };
 };
+/** 👀 Kuzatuv: xaridlar holatining qisqa ko'rinishi (hamma ochiq oynada bir xil bo'lishi uchun). */
+export type PayWatchRow = Pick<
+  PurchaseView,
+  'id' | 'no' | 'kind' | 'product' | 'title' | 'state' | 'access'
+> & { claim?: ClaimState };
+export type PayWatchView = {
+  /** holat izi: o'zgarsa — sahifa yangilanadi */
+  sign: string;
+  /** qaror kutilayotgan xaridlar soni (0 — tez-tez so'rash shart emas) */
+  live: number;
+  list: PayWatchRow[];
+};
 /** Nega hozir to'lab bo'lmaydi. */
 export type PayStop =
   'owned' | 'free' | 'price' | 'closed' | 'share' | 'agree' | 'legacy' | 'paid' | 'gone';
@@ -82,6 +94,8 @@ export type PayStatus = {
   /** chegirma kodi va shaxsiy bonuslar (modullari yoqilgan bo'lsa) */
   promo?: boolean;
   bonuses?: { id: string; percent: number; until: number }[];
+  /** to'lovdan oldin ko'rsatiladigan shartlar (administrator belgilagan bo'lsa) */
+  rules?: { checkHours?: number; refundDays?: number };
 };
 
 /* ---------- administrator ---------- */
@@ -137,11 +151,14 @@ export type LedgerRow = {
   surplus: number;
   op: string;
   note: string;
+  /** xarajat turi va (bo'lsa) qaysi mahsulotga tegishli */
+  cat?: ExpenseCat;
+  item?: string;
   by: string;
 };
 export type ShareRule = {
   id: number;
-  scope: 'course' | 'person' | 'platform';
+  scope: 'course' | 'service' | 'person' | 'platform';
   kind: ProductKind;
   ref: string;
   refTitle: string;
@@ -160,9 +177,20 @@ export type Decision = {
   target: string;
   reason: string;
 };
-/** Hisobot jamlari (tiyin). platform — provayder haqi ayrilgandan keyingi UniStay qoldig'i (sof foyda emas). */
+/** Xarajat turi. Eski yozuvlarda turi yo'q — «boshqa» qatoriga qo'shiladi. */
+export const EXPENSE_CATS = ['ads', 'tax', 'other'] as const;
+export type ExpenseCat = (typeof EXPENSE_CATS)[number];
+/** Hisobot jamlari (tiyin). platform — provayder haqi ayrilgandan keyingi UniStay qoldig'i (sof foyda emas).
+    profit — soliqdan oldingi foyda: platform − reklama − boshqa xarajatlar; soliq (tax) alohida. */
 export type ReportSums = {
   income: number;
+  /** tushumning kurs va xizmat qismi */
+  courses: number;
+  services: number;
+  ads: number;
+  tax: number;
+  other: number;
+  profit: number;
   refunds: number;
   fees: number;
   teachers: number;
@@ -171,12 +199,28 @@ export type ReportSums = {
   surplus: number;
   expenses: number;
 };
+export type ReportProduct = {
+  kind: ProductKind;
+  item: string;
+  title: string;
+  /** tushum tushgan xaridlar soni */
+  sales: number;
+  income: number;
+  refunds: number;
+  payee: number;
+  platform: number;
+  /** shu mahsulotga bog'lab yozilgan xarajat (reklama va boshqa) */
+  costs: number;
+  profit: number;
+};
 export type FinanceReport = {
   from: string;
   to: string;
   total: ReportSums;
   today: { day: string; income: number; refunds: number };
   days: ({ day: string } & ReportSums)[];
+  /** har mahsulot bo'yicha (foydasi kattasi birinchi) — kartalardagi filtr bilan bir xil shart */
+  products: ReportProduct[];
   ops: LedgerRow[];
   count: number;
   page: number;
@@ -468,6 +512,8 @@ export type PromoDesk = {
   courses: { id: string; title: string }[];
   services: { id: string; title: string }[];
   groups: string[];
+  /** hozirgi platforma ulushi qoidasi — chegirma ta'sirini oldindan hisoblash uchun (bps — sotuvchi ulushi) */
+  share: Partial<Record<ProductKind, { bps: number; by: DiscountBy }>>;
 };
 /** «Qo'llash» natijasi (tiyin). */
 export type PromoCheck = {

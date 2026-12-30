@@ -11,6 +11,7 @@ import {
   Paperclip,
   Sun,
 } from 'lucide-react';
+import { CourseBooks } from '../course-books';
 import { useApp } from '../provider';
 import { ProgressBar, navigate } from '../nav';
 import { Button } from '../ui/button';
@@ -18,8 +19,9 @@ import { AskButton } from '../lesson-ask';
 import { OfflineButton } from '../offline/save';
 import { LoadFailure } from '../load-failure';
 import { usePaidLocked, PaidCourseGate } from '../course-gate';
-import { priceAmount } from '@/lib/services';
-import { money, toTiyin } from '@/lib/commerce/money';
+import { useEnter } from '../entry';
+import { NativeSurface } from '../native-surface';
+import { priceText } from './card';
 import { usePlaceSaver } from '../resume';
 import { broke, reached, technical } from '../usage';
 import { sortedLessons } from '../course-bits';
@@ -421,6 +423,7 @@ export function MadeLesson({ id, at }: { id: string; at?: number }) {
       ) : (
         <div className="cx-scroll" ref={top} tabIndex={0}>
           <LessonPages lesson={lesson} index={index}>
+            <CourseBooks course={meta.courseId} lesson={meta.id} />
             {quiz && (
               <section className="cx-quiz">
                 <h2>{L('Dars testi', 'Lesson quiz', 'Тест урока', 'lesson.lesson-quiz.title')}</h2>
@@ -458,16 +461,14 @@ export function MadeLesson({ id, at }: { id: string; at?: number }) {
 
 /* 🎁 16.1: bepul sinov darsi (#sinov/<dars>). Guruh, yozilish va to'lov talab qilinmaydi; natija, ball va reyting
    yozilmaydi. Oxirida kurs narxi va bitta tugma: «Kursni sotib olish», ruxsati borlarga — «Davom etish». */
-/** «100 000» → «100 000 so‘m»; raqam bo'lmagan narx matni o'zgarmaydi. */
-const priceText = (price: string, lang: string) => {
-  const sum = priceAmount(price);
-  return sum ? money(toTiyin(sum), lang) : price;
-};
 
 export function TrialLesson({ id }: { id: string }) {
   const { data, lang, request } = useApp();
   const L = useL();
-  const [lesson, setLesson] = useState<(Body & { price: string }) | null>(null),
+  const enter = useEnter();
+  const [lesson, setLesson] = useState<(Body & { price: string; legacyFile?: string }) | null>(
+      null,
+    ),
     [error, setError] = useState(''),
     [again, setAgain] = useState(0),
     [index, setIndex] = useState(0);
@@ -490,7 +491,10 @@ export function TrialLesson({ id }: { id: string }) {
     meta = d.lessons.find((l) => l.id === id),
     courseId = lesson?.courseId || meta?.courseId || '',
     course = d.courses.find((c) => c.id === courseId),
-    has = !!d.user && !!course && (d.user.role === 'admin' || !!d.paid?.[courseId]?.ok);
+    // pullik kursda — ruxsat bor; bepul kursda — hisobga kirgan
+    has =
+      !!d.user && !!course && (d.user.role === 'admin' || !course.paid || !!d.paid?.[courseId]?.ok),
+    free = !!course && !course.paid;
   const go = (n: number) => {
     setIndex(n);
     top.current?.scrollTo({ top: 0 });
@@ -498,6 +502,18 @@ export function TrialLesson({ id }: { id: string }) {
   const main = has ? (
     <Button className="reader-next" onClick={() => navigate('lesson/' + id)}>
       <span>{L('Davom etish', 'Continue', 'Продолжить', 'lesson.continue-2.button')}</span>
+      <ArrowRight size={19} />
+    </Button>
+  ) : free ? (
+    <Button className="reader-next" onClick={() => enter('signup', 'lesson/' + id)}>
+      <span>
+        {L(
+          'Ro‘yxatdan o‘tib davom etish',
+          'Sign up to continue',
+          'Зарегистрироваться и продолжить',
+          'lesson.sign-up-continue.button',
+        )}
+      </span>
       <ArrowRight size={19} />
     </Button>
   ) : (
@@ -520,7 +536,9 @@ export function TrialLesson({ id }: { id: string }) {
           {L('Bepul', 'Free', 'Бесплатно', 'lesson.free.text')}
         </span>
       </Bar>
-      <ProgressBar value={((index + 1) / Math.max(1, lesson?.slideCount || 1)) * 100} />
+      {!lesson?.legacyFile && (
+        <ProgressBar value={((index + 1) / Math.max(1, lesson?.slideCount || 1)) * 100} />
+      )}
       {error ? (
         <div className="cx-scroll">
           <div className="empty-state">
@@ -550,6 +568,36 @@ export function TrialLesson({ id }: { id: string }) {
             'lesson.loading-lesson-3.aria',
           )}
         />
+      ) : lesson.legacyFile ? (
+        <>
+          {/* tayyor taqdimot: faqat shu dars fayli ochiladi, sqDemo — hech qayerga yozmaydi */}
+          <div className="presentation-viewer reader-viewer colorful-reader native-viewer">
+            <NativeSurface
+              fit
+              title={lesson.title}
+              src={'/legacy/' + lesson.legacyFile + '?sqEmbed=lesson&sqDemo=1#1'}
+            />
+          </div>
+          <div className="cx-sample">
+            <small>
+              {free
+                ? L(
+                    'Namuna darsi. Ro‘yxatdan o‘tsangiz, qolgan darslar ochiladi va natijangiz saqlanadi.',
+                    'Free sample. Sign up to open the other lessons and keep your results.',
+                    'Пробный урок. После регистрации откроются остальные уроки, а результаты сохранятся.',
+                    'lesson.sample-sign-up.text',
+                  )
+                : L(
+                    'Namuna darsi. Qolgan darslar kursni sotib olgach ochiladi.',
+                    'Free sample. The other lessons open once you buy the course.',
+                    'Пробный урок. Остальные уроки откроются после покупки курса.',
+                    'lesson.sample-buy.text',
+                  )}
+              {!has && lesson.price ? ' ' + priceText(lesson.price, lang) : ''}
+            </small>
+            {main}
+          </div>
+        </>
       ) : (
         <div className="cx-scroll" ref={top} tabIndex={0}>
           <LessonPages lesson={lesson} index={index}>
@@ -601,7 +649,9 @@ export function TrialLesson({ id }: { id: string }) {
           </LessonPages>
         </div>
       )}
-      {lesson && !error && <Steps index={index} count={lesson.slideCount} go={go} main={main} />}
+      {lesson && !error && !lesson.legacyFile && (
+        <Steps index={index} count={lesson.slideCount} go={go} main={main} />
+      )}
     </section>
   );
 }

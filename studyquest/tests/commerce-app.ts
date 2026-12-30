@@ -174,6 +174,7 @@ export const pay = (p: Person, body: unknown, receipt?: Buffer) =>
     body,
     receipt && { field: 'receipt', bytes: receipt, name: 'chek.png' },
   );
+export const watchView = (p: Person | null) => call(payGet, p, '/api/pay?watch=1');
 export const receiptOf = (p: Person | null, claim: string) =>
   call(payGet, p, '/api/pay?receipt=' + claim);
 export const desk = async (p: Person) => (await call(financeGet, p, '/api/finance')).json;

@@ -2,7 +2,13 @@ import 'server-only';
 import type { Actor, Role } from '../../types';
 import { filesIn, type MadeLesson, type WorkDraft, type WorkFile } from '../../courses/draft';
 import { check } from '../auth';
-import { coursePaid, courseRule, paidEntry, requirePaidCourse } from '../course-access';
+import {
+  coursePaid,
+  courseRule,
+  paidEntry,
+  requirePaidCourse,
+  sampleLesson,
+} from '../course-access';
 import { moduleOff } from '../admin/gate';
 import { repository } from '../repository';
 import { notFound } from './access';
@@ -55,8 +61,30 @@ async function trialLesson(id: string): Promise<LessonRow | null> {
   const c = await courseOf(l.courseId);
   return c?.published && !c.archived && (await coursePaid(l.courseId)) ? l : null;
 }
-/** Sinov darsi mazmuni: matn, rasm va faqat tasdiqlangan ilovalar. Natija, ball va test yozilmaydi. */
-export async function openTrial(id: string): Promise<MadeLesson & { price: string }> {
+/** Sinov darsi mazmuni: matn, rasm va faqat tasdiqlangan ilovalar. Natija, ball va test yozilmaydi.
+    legacyFile — administrator tanlagan tayyor taqdimot (o'zi saqlanmaydigan rejimda ochiladi). */
+export async function openTrial(
+  id: string,
+): Promise<MadeLesson & { price: string; legacyFile?: string }> {
+  const ready = await sampleLesson(id);
+  if (ready) {
+    const rule = await courseRule(ready.courseId);
+    return {
+      id: ready.id,
+      courseId: ready.courseId,
+      title: ready.title,
+      about: '',
+      minutes: 0,
+      slides: [],
+      slideCount: ready.slideCount,
+      minSeconds: 0,
+      files: [],
+      sample: true,
+      hidden: 0,
+      price: rule.paid ? rule.price : '',
+      legacyFile: ready.legacyFile,
+    };
+  }
   const l = await trialLesson(id);
   if (!l) throw notFound();
   const ok = new Set(l.trialFiles || []);

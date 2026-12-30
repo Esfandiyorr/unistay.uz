@@ -1,0 +1,221 @@
+'use client';
+import { ShoppingBag, TriangleAlert } from 'lucide-react';
+import { useApp } from '../provider';
+import { tr } from '@/lib/points';
+import type { NotReady, ShopFunnel } from '@/lib/shop-stats';
+import type { Vars } from '@/lib/cms/runtime';
+import { LoadFail, useAdminData } from './kit';
+
+/* 🛒 Administrator: xarid bosqichlari va sotuvga tayyor bo'lmagan mahsulotlar. Ikki xil birlik (tashrif va xarid)
+   bir-biriga bo'linmaydi — foiz faqat bir xil birlikdagi oldingi bosqichga nisbatan. */
+const useL = () => {
+  const { lang } = useApp();
+  return (uz: string, en: string, ru: string, vars?: Vars) => tr(lang, uz, en, ru, undefined, vars);
+};
+const num = (n: number) => n.toLocaleString('ru-RU').replace(/\u00a0/g, ' ');
+
+export function ShopSteps({ shop: s }: { shop: ShopFunnel }) {
+  const L = useL();
+  const v = s.visits,
+    d = s.deals;
+  type Step = {
+    id: string;
+    name: string;
+    n: number | null;
+    of?: number;
+    left?: string;
+    note?: string;
+  };
+  const visits = L('tashrif', 'visits', 'визитов'),
+    deals = L('xarid', 'purchases', 'покупок');
+  const left = (n: number) =>
+    n > 0
+      ? L('{n} tasi shu yerda to‘xtagan', '{n} stopped here', 'Остановились здесь: {n}', {
+          n: num(n),
+        })
+      : '';
+  const steps: (Step & { unit: string })[] = [
+    {
+      id: 'visit',
+      name: L('Tashrif', 'Visit', 'Визит'),
+      n: v && v.all,
+      unit: visits,
+      left: v ? left(v.all - v.view) : '',
+    },
+    {
+      id: 'view',
+      name: L('Mahsulotni ko‘rish', 'Viewed a product', 'Просмотр товара'),
+      n: v && v.view,
+      of: v?.all,
+      unit: visits,
+      left: v ? left(v.view - v.buy) : '',
+    },
+    {
+      id: 'join',
+      name: L('Ro‘yxatdan o‘tish', 'Signed up', 'Регистрация'),
+      n: s.joined,
+      unit: L('yangi hisob', 'new accounts', 'новых аккаунтов'),
+      note: v
+        ? L(
+            'Mehmon bo‘lib mahsulot ko‘rgan {g} tashrif bor; {j} tashrifda ro‘yxatdan o‘tishgan.',
+            '{g} visits viewed a product as a guest; {j} visits included a sign-up.',
+            'Визитов, где товар смотрел гость: {g}; визитов с регистрацией: {j}.',
+            { g: num(v.guest), j: num(v.join) },
+          )
+        : '',
+    },
+    {
+      id: 'start',
+      name: L('Xaridni boshlash', 'Started a purchase', 'Начало покупки'),
+      n: d.started,
+      unit: deals,
+      left: left(d.started - d.paid),
+      note: s.dropped
+        ? L(
+            '{n} tasi to‘lanmasdan bekor qilingan.',
+            '{n} were cancelled before payment.',
+            'Отменено до оплаты: {n}.',
+            { n: num(s.dropped) },
+          )
+        : '',
+    },
+    {
+      id: 'pay',
+      name: L('To‘lov', 'Payment sent', 'Оплата'),
+      n: d.paid,
+      of: d.started,
+      unit: deals,
+      left: left(d.paid - d.confirmed),
+    },
+    {
+      id: 'confirm',
+      name: L('Tasdiqlash', 'Confirmed', 'Подтверждение'),
+      n: d.confirmed,
+      of: d.started,
+      unit: deals,
+      left: left(d.confirmed - d.result),
+    },
+    {
+      id: 'result',
+      name: L('Natija olish', 'Got the result', 'Получен результат'),
+      n: d.result,
+      of: d.started,
+      unit: deals,
+      note: L(
+        'Xizmatda — ish topshirilgan, kursda — xariddan keyin kamida bitta dars tugatilgan.',
+        'For services: the work is delivered. For courses: at least one lesson finished after the purchase.',
+        'Для услуг — работа сдана, для курсов — после покупки пройден хотя бы один урок.',
+      ),
+    },
+    {
+      id: 'again',
+      name: L('Takroriy xarid', 'Bought again', 'Повторная покупка'),
+      n: s.people.again,
+      of: s.people.bought,
+      unit: L('kishi', 'people', 'чел.'),
+      note: L(
+        'Hamma vaqt bo‘yicha: jami {n} xaridordan.',
+        'All time: out of {n} buyers.',
+        'За всё время: из {n} покупателей.',
+        { n: num(s.people.bought) },
+      ),
+    },
+  ];
+  // eng ko'p yo'qotilgan joy: xarid ichida; xarid bo'lmasa — tashriflarda
+  const lost: [string, number][] = d.started
+    ? [
+        ['start', d.started - d.paid],
+        ['pay', d.paid - d.confirmed],
+        ['confirm', d.confirmed - d.result],
+      ]
+    : v
+      ? [
+          ['visit', v.all - v.view],
+          ['view', v.view - v.buy],
+        ]
+      : [];
+  const worst = lost.reduce((a, b) => (b[1] > a[1] ? b : a), ['', 0] as [string, number])[0];
+  return (
+    <section className="us-path us-shop" aria-labelledby="us-shop" data-path="shop">
+      <h2 id="us-shop">
+        <ShoppingBag size={20} aria-hidden="true" />{' '}
+        {L('Xarid bosqichlari', 'Purchase steps', 'Этапы покупки')}
+      </h2>
+      <ol className="us-steps">
+        {steps.map((x) => {
+          const share = x.of ? Math.round(((x.n || 0) / x.of) * 100) : null;
+          return (
+            <li key={x.id} data-step={x.id}>
+              <span className="us-step">
+                <b>{x.name}</b>
+                <em>
+                  {x.n === null
+                    ? L('hali sanalmagan', 'not counted yet', 'ещё не считалось')
+                    : `${num(x.n)} ${x.unit}`}
+                  {share !== null && ` · ${share}%`}
+                </em>
+              </span>
+              {share !== null && (
+                <span className="us-bar" aria-hidden="true">
+                  <i style={{ width: share + '%' }} />
+                </span>
+              )}
+              {x.left && <small className={x.id === worst ? 'is-worst' : ''}>{x.left}</small>}
+              {x.note && <small>{x.note}</small>}
+            </li>
+          );
+        })}
+      </ol>
+      <p className="us-note">
+        {L(
+          'Birinchi ikki bosqich — tashriflar (mehmonlar ham), qolgani — bazadagi haqiqiy hisob va xaridlar. Xodimlarning sinov xaridlari kirmaydi.',
+          'The first two steps are visits (guests included); the rest are real accounts and purchases. Staff test purchases are left out.',
+          'Первые два этапа — визиты (включая гостей), остальные — реальные аккаунты и покупки. Тестовые покупки сотрудников не учитываются.',
+        )}
+      </p>
+    </section>
+  );
+}
+
+/** «Bugun» stolida: nima sotilmayapti va nega. Hammasi tayyor bo'lsa — hech narsa ko'rinmaydi. */
+export function NotReadyList() {
+  const { data, error, busy, load } = useAdminData<{ list: NotReady[] }>(
+    '/api/admin/usage?view=ready',
+  );
+  if (error)
+    return (error as { code?: string }).code === 'MODULE_DISABLED' ? null : (
+      <LoadFail detail={error.message} retry={() => void load()} busy={!!busy} />
+    );
+  if (!data?.list.length) return null;
+  const stop = data.list.filter((x) => x.stop.length);
+  return (
+    <details className="dk-ready panel" data-testid="not-ready">
+      <summary>
+        <TriangleAlert size={18} aria-hidden="true" />
+        <span>
+          <b>Sotuvga tayyor emas: {data.list.length}</b>
+          <small>
+            {stop.length
+              ? `${stop.length} tasini hozir sotib bo‘lmaydi, qolganida shartlar to‘liq yozilmagan`
+              : 'Sotib olish mumkin, lekin shartlari to‘liq yozilmagan'}
+          </small>
+        </span>
+      </summary>
+      <ul>
+        {data.list.map((x) => (
+          <li key={x.kind + x.id}>
+            <span>
+              <b>{x.title}</b>
+              <small>
+                {x.kind === 'course' ? 'kurs' : x.kind === 'service' ? 'xizmat' : 'umumiy'}
+              </small>
+              {!!x.stop.length && <em className="is-stop">Sotib bo‘lmaydi: {x.stop.join(', ')}</em>}
+              {!!x.warn.length && <em>Yozilmagan: {x.warn.join(', ')}</em>}
+            </span>
+            <a href={x.href}>Tuzatish</a>
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
+}

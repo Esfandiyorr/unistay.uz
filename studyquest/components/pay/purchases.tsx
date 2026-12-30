@@ -6,8 +6,10 @@ import { Button } from '../ui/button';
 import { BackToCabinet } from '../cabinet-back';
 import { HelpButton } from '../care/help';
 import { PayPanel } from './panel';
+import { useReloadPay } from './store';
 import { tr } from '@/lib/points';
 import { money } from '@/lib/commerce/money';
+import { goodsHash } from '@/lib/commerce/watch';
 import { stamp } from '@/lib/commerce/time';
 import { responseError } from '@/lib/outcome';
 import type { Vars } from '@/lib/cms/runtime';
@@ -33,6 +35,9 @@ export function PurchasesPage({ focus = '' }: { focus?: string }) {
     }
   }, [request]);
   useEffect(() => void load(), [load]);
+  // 👀 administrator qaror qilganda ro'yxat o'zi yangilanadi
+  const again = useCallback(() => void load(), [load]);
+  useReloadPay(again);
   useEffect(() => {
     if (list && focus) at.current?.scrollIntoView({ block: 'center' });
   }, [list, focus]);
@@ -184,20 +189,14 @@ export function PurchasesPage({ focus = '' }: { focus?: string }) {
               </dl>
               {p.state === 'open' && <PayPanel kind={p.kind} product={p.product} />}
               {p.state !== 'open' && p.access && (
-                <Button asChild variant="outline" size="sm">
-                  <a
-                    href={
-                      p.kind === 'course'
-                        ? '#course/' + p.product
-                        : '#services/mine/' + (p.product.split('/')[1] || '')
-                    }
-                  >
+                <Button asChild size="sm" className="px-go">
+                  <a href={goodsHash(p)}>
                     {p.kind === 'course'
                       ? L(
-                          'Kursni ochish',
-                          'Open the course',
-                          'Открыть курс',
-                          'pay.open-course.label',
+                          'Kursni boshlash',
+                          'Start the course',
+                          'Начать курс',
+                          'pay.start-course.label',
                         )
                       : L(
                           'Buyurtmani ko‘rish',

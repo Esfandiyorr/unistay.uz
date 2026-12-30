@@ -1,5 +1,6 @@
 import 'server-only';
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
+import type { NextResponse } from 'next/server';
 import catalog from '../catalog.generated.json';
 
 export const lessonAccessLifetime = 900;
@@ -44,6 +45,18 @@ export function issueLessonAccess(topic: string, now = Date.now()) {
   if (!key) throw new Error('Dars fayllari uchun server kaliti sozlanmagan.');
   const expires = now + lessonAccessLifetime * 1000;
   return expires + '.' + signature(key, topic, expires).toString('hex');
+}
+
+/** Javobga shu dars fayllari uchun qisqa muddatli ruxsat belgisini qo'yish. */
+export function setLessonAccess<T extends NextResponse>(response: T, topic: string): T {
+  response.cookies.set(lessonAccessCookie(topic), issueLessonAccess(topic), {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'strict',
+    path: '/',
+    maxAge: lessonAccessLifetime,
+  });
+  return response;
 }
 
 export function validLessonAccess(topic: string, value?: string, now = Date.now()) {

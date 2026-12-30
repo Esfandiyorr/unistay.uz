@@ -246,4 +246,27 @@ describe('kim nimani ko‘radi', () => {
     expect(seesRanking({ ...none, cabinet: undefined })).toBe(false);
     expect(seesRanking({ ...person(), cabinet: undefined })).toBe(true);
   });
+
+  it('to‘lovi tasdiqlangan, hali ochilmagan kurs birinchi turadi; bitta dars ochilgach yo‘qoladi', () => {
+    const own = extraCourses.find((c) => c.paid)!;
+    const pays = (state: 'paid' | 'checking'): CabinetFeed['pays'] => ({
+      ok: true,
+      v: [{ id: 'p1', course: own.id, title: own.title, at: NOW - HOUR, amount: 100, state }],
+    });
+    const d = alone({ paid: { [own.id]: { ok: true, paid: true } } as unknown as Data['paid'] });
+    const at = (i: Partial<TodayInput>) => todayItems(input(d, i));
+    const [first] = at({ feed: feed({ pays: pays('paid') }) });
+    expect(first).toMatchObject({ kind: 'bought', href: 'course/' + own.id });
+    expect(first.quiet).toBeUndefined();
+    expect(toDo(at({ feed: feed({ pays: pays('paid') }) }))).toBe(1);
+    // tekshirilayotgan to'lov — boshlash taklifi emas
+    expect(at({ feed: feed({ pays: pays('checking') }) }).map((x) => x.kind)).toEqual(['pay']);
+    const began = { [own.id]: { ...place(0, NOW), course: own.id } };
+    expect(at({ feed: feed({ pays: pays('paid') }), places: began })).toEqual([]);
+    // ruxsati bekor qilingan (pul qaytarilgan) kurs taklif qilinmaydi
+    const shut = alone({
+      paid: { [own.id]: { ok: false, paid: true } } as unknown as Data['paid'],
+    });
+    expect(todayItems(input(shut, { feed: feed({ pays: pays('paid') }) }))).toEqual([]);
+  });
 });

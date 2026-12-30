@@ -2,13 +2,16 @@
 import { Check, Lock } from 'lucide-react';
 import { useApp } from './provider';
 import { navigate } from './nav';
+import { useEnter } from './entry';
 import { accessOf, tr } from '@/lib/points';
+import { courseShut } from '@/lib/course-access';
 import type { Course, Data, Lang, Lesson } from '@/lib/types';
 import { Emo } from './emo';
 
 /** Darsni ochish: yopiq mavzuga kiritmaydi, mehmonni kirishga yuboradi. */
 export function useOpenLesson() {
-  const { data, call, toast, setLogin, lang } = useApp();
+  const { data, call, toast, lang } = useApp();
+  const enter = useEnter();
   return async (l: Lesson) => {
     const d = data!;
     const access = accessOf(d, l.id);
@@ -28,11 +31,12 @@ export function useOpenLesson() {
     if (l.draft || d.courses.find((c) => c.id === l.courseId)?.extra)
       return navigate('lesson/' + l.id);
     if (d.mode === 'legacy' || d.limited) return navigate('lesson/' + l.id);
-    if (!d.user) {
-      if (d.mode === 'demo') navigate('login');
-      else setLogin(true);
-      return;
-    }
+    // 🎁 administrator bepul ochgan namuna: mehmon va kursni hali olmagan odam ham aynan shu darsni ko'radi
+    const c = d.courses.find((x) => x.id === l.courseId);
+    if (l.trial && (!d.user || (c && courseShut(d, c) === 'paid')))
+      return navigate('sinov/' + l.id);
+    // 🔙 hisobga kirgach aynan shu mavzu ochiladi
+    if (!d.user) return enter('signup', 'lesson/' + l.id);
     try {
       await call('enroll', { courseId: l.courseId });
       navigate('lesson/' + l.id);

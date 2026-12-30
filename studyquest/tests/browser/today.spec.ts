@@ -248,10 +248,9 @@ test('two courses: both open at the last slide, the cabinet leads to settings an
     'Guruhim',
     'Muddatlar',
     'So‘nggi faollik',
-    'Buyurtmalarim',
-    'Savollarim',
-    'Saqlanganlar',
     'Yutuqlar va sertifikatlar',
+    'Saqlanganlar',
+    'Yana imkoniyatlar',
     'Sozlamalar',
   ]);
   await fits(page);

@@ -3,7 +3,7 @@ import { useMemo, useState, type FormEvent } from 'react';
 import { Archive, ImagePlus, Pause, PencilLine, Play, Plus } from 'lucide-react';
 import { useApp } from '../provider';
 import { Button } from '../ui/button';
-import { SiteVisual, openSiteImageEditor } from '../site-content';
+import { SiteVisual, openSiteImageEditor, useSiteContent } from '../site-content';
 import { servicesAct } from '../service-files';
 import { Confirm, Sheet, isStale } from '../admin/kit';
 import { TariffForm, draftOf, tariffInput, tariffProblem } from './service-tariff';
@@ -12,12 +12,15 @@ import {
   BUDGET_MAX,
   DIR_IDS,
   PAY_MIN,
+  REPLY_MAX,
+  SAMPLE_KEYS,
   SERVICE_ARTS,
   SERVICE_DIRS,
   SERVICE_GROUPS,
   cardPrice,
   formatSum,
   isActive,
+  serviceLacks,
   type PriceMode,
   type ServiceCard,
   type ServiceDir,
@@ -113,6 +116,20 @@ export function ServicesCatalog({
           <Plus size={15} aria-hidden="true" /> Xizmat qo‘shish
         </Button>
       </div>
+      <dl className="sc-tally">
+        <div>
+          <dt>So‘rov yuborganlar</dt>
+          <dd>{view.tally['']?.asked || 0}</dd>
+        </div>
+        <div>
+          <dt>To‘laganlar</dt>
+          <dd>{view.tally['']?.paid || 0}</dd>
+        </div>
+        <div>
+          <dt>Yakunlangan buyurtmalar</dt>
+          <dd>{view.tally['']?.done || 0}</dd>
+        </div>
+      </dl>
       <p className="muted">
         Yangi narx faqat yangi buyurtmalarga amal qiladi. Berilgan buyurtmalar eski shartda qoladi.
       </p>
@@ -135,8 +152,15 @@ export function ServicesCatalog({
                   {k.exec ? ` · ijrochi: ${k.exec.name}` : ''}
                 </small>
                 <small className="muted">
-                  Ochiq buyurtmalar: {openOrders[k.id] || 0} · foydalangan: {k.used}
+                  So‘rov yuborgan: {view.tally[k.id]?.asked || 0} · to‘lagan:{' '}
+                  {view.tally[k.id]?.paid || 0} · yakunlangan ish: {view.tally[k.id]?.done || 0} ·
+                  ochiq buyurtma: {openOrders[k.id] || 0}
                 </small>
+                {st === 'on' && !!serviceLacks(k, view.replyDays).length && (
+                  <small className="sc-lack">
+                    Yetishmaydi: {serviceLacks(k, view.replyDays).join(', ')}
+                  </small>
+                )}
               </div>
               <div className="sc-acts">
                 <Button
@@ -187,6 +211,7 @@ export function ServicesCatalog({
         <CardForm
           card={edit === 'new' ? null : edit}
           execs={view.execs}
+          replyDays={view.replyDays}
           busy={busy}
           onClose={() => setEdit(null)}
           save={async (input) => {
@@ -218,12 +243,14 @@ export function ServicesCatalog({
 function CardForm({
   card,
   execs,
+  replyDays,
   busy,
   save,
   onClose,
 }: {
   card: ServiceCard | null;
   execs: ServicesAdminView['execs'];
+  replyDays?: number;
   busy: boolean;
   save: (input: Record<string, unknown>) => Promise<void>;
   onClose: () => void;
@@ -237,6 +264,8 @@ function CardForm({
     mode: (card?.price.mode || 'agree') as PriceMode,
     amount: card?.price.amount ? group(String(card.price.amount)) : '',
     days: card?.days || '',
+    reply: card?.reply ? String(card.reply) : '',
+    fixes: card?.fixes === undefined ? '' : String(card.fixes),
     exec: card?.exec?.id || '',
     dirs: (card?.dirs || []) as ServiceDir[],
     group: (card?.group || 'create') as ServiceGroup,
@@ -254,9 +283,20 @@ function CardForm({
           ? 'Buyurtmachi nima olishini yozing.'
           : f.mode !== 'agree' && (amount < PAY_MIN || amount > BUDGET_MAX)
             ? `Narxni yozing: ${formatSum(PAY_MIN)} dan ${formatSum(BUDGET_MAX)} gacha.`
-            : study && !f.dirs.length
-              ? 'Kamida bitta yordam turini tanlang.'
-              : tariffProblem(tariff);
+            : Number(f.reply) > REPLY_MAX
+              ? `Taklif muddati ${REPLY_MAX} ish kunidan oshmasin.`
+              : study && !f.dirs.length
+                ? 'Kamida bitta yordam turini tanlang.'
+                : tariffProblem(tariff);
+  const { images } = useSiteContent();
+  /** 0 — kartadagi rasm, 1–3 — ish namunalari */
+  function picture(n: number) {
+    onClose();
+    openSiteImageEditor(n ? SAMPLE_KEYS(card!.id)[n - 1] : visualPath('services', card!.id), {
+      icon: n ? '🖼️' : card!.art,
+      label: card!.name[0] + (n ? ` — ${n}-namuna` : ''),
+    });
+  }
   const [tried, setTried] = useState(false);
   function submit(e: FormEvent) {
     e.preventDefault();
@@ -270,6 +310,8 @@ function CardForm({
       result: f.result.trim(),
       price: { mode: f.mode, ...(f.mode === 'agree' ? {} : { amount }) },
       days: f.days.trim(),
+      reply: Number(f.reply) || 0,
+      fixes: f.fixes === '' ? null : Number(f.fixes),
       exec: f.exec,
       dirs: study ? f.dirs : [],
       ...(tariff.on || card?.tariff
@@ -346,6 +388,36 @@ function CardForm({
             />
           </label>
           <label className="ad-field">
+            Taklif necha ish kunida aytiladi
+            <input
+              className="input"
+              inputMode="numeric"
+              value={f.reply}
+              onChange={(e) =>
+                setF({
+                  ...f,
+                  reply: e.target.value.replace(/\D/g, '').replace(/^0+/, '').slice(0, 2),
+                })
+              }
+              placeholder={replyDays ? `umumiy: ${replyDays}` : 'belgilanmagan'}
+            />
+            <small>Narxi kelishiladigan xizmatda mijozga ko‘rinadi.</small>
+          </label>
+          {!tariff.on && (
+            <label className="ad-field">
+              Bepul tuzatishlar soni
+              <input
+                className="input"
+                inputMode="numeric"
+                value={f.fixes}
+                onChange={(e) =>
+                  setF({ ...f, fixes: e.target.value.replace(/\D/g, '').slice(0, 2) })
+                }
+                placeholder="belgilanmagan"
+              />
+            </label>
+          )}
+          <label className="ad-field">
             Odatdagi ijrochi
             <select
               className="input"
@@ -420,20 +492,39 @@ function CardForm({
           </fieldset>
         )}
         {card && (
-          <Button
-            type="button"
-            size="sm"
-            variant="ghost"
-            onClick={() => {
-              onClose();
-              openSiteImageEditor(visualPath('services', card.id), {
-                icon: card.art,
-                label: card.name[0],
-              });
-            }}
-          >
-            <ImagePlus size={15} aria-hidden="true" /> Rasmni almashtirish
-          </Button>
+          <fieldset className="sc-pics">
+            <legend>Rasm va ish namunalari</legend>
+            <Button type="button" size="sm" variant="outline" onClick={() => picture(0)}>
+              <ImagePlus size={15} aria-hidden="true" /> Asosiy rasm
+            </Button>
+            {SAMPLE_KEYS(card.id).map((key, i) => (
+              <Button
+                key={key}
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() => picture(i + 1)}
+              >
+                {images[key] ? (
+                  <img src={images[key]} alt="" />
+                ) : (
+                  <ImagePlus size={15} aria-hidden="true" />
+                )}{' '}
+                {i + 1}-namuna
+              </Button>
+            ))}
+            <small>
+              Namunalar hammaga ko‘rinadi. Mijozning ishi yoki shaxsiy ma’lumoti bo‘lsa, avval uning
+              roziligini oling. Oldin shakldagi o‘zgarishlarni saqlang.
+            </small>
+          </fieldset>
+        )}
+        {card && (
+          <p className="muted">
+            Ijrochi va UniStay ulushi pul qoidasi bo‘lgani uchun{' '}
+            <a href="#admin/moliya/shares">«Moliya → Ulushlar»</a>da, xizmatning o‘ziga alohida
+            belgilanadi.
+          </p>
         )}
         {tried && problem && (
           <p className="error-state" role="alert">

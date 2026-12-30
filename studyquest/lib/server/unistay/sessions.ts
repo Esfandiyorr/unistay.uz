@@ -42,6 +42,8 @@ const LIMITS = {
   signup: { max: 100, windowMs: 60 * 60_000 },
   // 11: jamlangan foydalanish sonlari — bitta odam sonlarni sun'iy ko'paytira olmasin
   usage: { max: 60, windowMs: 10 * 60_000 },
+  // mehmon tashriflari: bitta tarmoqdan (sinf, yotoqxona) ko'p odam kirishi mumkin
+  usageGuest: { max: 300, windowMs: 10 * 60_000 },
   // kabinetdagi profil rasmi: rasmni qayta ishlash qimmat
   portrait: { max: 20, windowMs: 60 * 60_000 },
   // Arena: blanka muqovasi va savol rasmlari (bitta blankada 51 tagacha)
@@ -83,7 +85,8 @@ export function resetLoginLimits() {
   buckets.clear();
 }
 export function requireNotLimited(...checks: [LimitKind, string][]) {
-  if (checks.some(([kind, value]) => limited(kind, value))) throw new ApiError(429, tooManyMessage);
+  if (checks.some(([kind, value]) => limited(kind, value)))
+    throw new ApiError(429, tooManyMessage, 'TOO_MANY');
 }
 
 /** Caddy/Nginx ortida: X-Forwarded-For ning eng o'ng qiymati — bizning proksi qo'shgan manzil. */
@@ -160,7 +163,7 @@ export async function login(loginName: string, password: string, ip: string, dev
   const name = normalizeLogin(loginName);
   if (limited('login', name) || limited('ip', ip)) {
     await audit('auth.login_limited');
-    throw new ApiError(429, tooManyMessage);
+    throw new ApiError(429, tooManyMessage, 'TOO_MANY');
   }
   const [user] = await query<{ id: string; password_hash: string | null; status: string }>(
     'select id, password_hash, status from users where login = $1',
@@ -171,7 +174,7 @@ export async function login(loginName: string, password: string, ip: string, dev
     hit('login', name);
     hit('ip', ip);
     await audit('auth.login_failed');
-    throw new ApiError(401, loginFailedMessage);
+    throw new ApiError(401, loginFailedMessage, 'LOGIN_FAILED');
   }
   check(user.status === 'active', 403, 'Hisob bloklangan. Administratorga murojaat qiling.');
   clearLimit('login', name);
@@ -245,7 +248,7 @@ export async function completeMfa(req: NextRequest, code: string) {
   check(row.mfa_pending, 409, 'Seans allaqachon tasdiqlangan.');
   if (limited('mfa', row.session_id)) {
     await query('update sessions set revoked_at = now() where id = $1', [row.session_id]);
-    throw new ApiError(429, tooManyMessage);
+    throw new ApiError(429, tooManyMessage, 'TOO_MANY');
   }
   const { checkSecondFactor } = await import('./mfa');
   const ok = await checkSecondFactor(row.id, code);

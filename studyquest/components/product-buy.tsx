@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useApp } from './provider';
 import { Button } from './ui/button';
+import { EntryButtons } from './entry';
 import { servicesAct } from './service-files';
 import { ReceiptPick, Receipts, uploadReceipt } from './receipt';
 import { tr } from '@/lib/points';
@@ -59,9 +60,7 @@ export function ProductBuy({ product }: { product: ProductId }) {
   if (!signedIn)
     return (
       <div className="pb">
-        <Button onClick={() => setLogin(true)}>
-          {L('Kirish', 'Sign in', 'Войти', 'services.sign-in-3.button')}
-        </Button>
+        <EntryButtons single={L('Kirish', 'Sign in', 'Войти', 'services.sign-in-3.button')} />
       </div>
     );
   if (!view) return <div className="skeleton pb-skeleton" />;

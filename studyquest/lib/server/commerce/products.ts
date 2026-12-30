@@ -105,7 +105,7 @@ export async function shareOf(p: Product, list: number, amount: number, cover?: 
   if (!p.payee) return { bps: 0, full: 0, by: 'shared' as DiscountBy, rule: null as number | null };
   const rule = await findRule({
     kind: p.kind,
-    ...(p.kind === 'course' ? { course: p.product } : {}),
+    item: p.kind === 'course' ? p.product : p.item,
     person: p.payee,
   });
   if (!rule) return null;

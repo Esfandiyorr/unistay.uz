@@ -36,11 +36,12 @@ import {
 } from 'lucide-react';
 import { useApp } from './provider';
 import { useSeen } from './cabinet-feed';
-import { broke, reached, technical } from './usage';
+import { broke, reached, shopped, technical } from './usage';
 import { Button } from './ui/button';
 import { navigate } from './nav';
+import { EntryButtons, useEnter, usePicked } from './entry';
 import { openBackOffice } from './backoffice/sections';
-import { SiteVisual } from './site-content';
+import { SiteVisual, useSiteContent } from './site-content';
 import { visualPath } from '@/lib/site-visuals';
 import { PremiumOffer } from './parts';
 import { ReceiptPick, Receipts, uploadReceipt } from './receipt';
@@ -68,6 +69,7 @@ import {
   SERVICE_GROUPS,
   STAGE_LABEL,
   SERVICE_DIRS,
+  SAMPLE_KEYS,
   asksOffer,
   cardPrice,
   PRODUCTS,
@@ -188,6 +190,7 @@ function Stars({ n }: { n: number | null | undefined }) {
 
 export function Services({ sub = '', order = '' }: { sub?: string; order?: string }) {
   const { data, lang, request, setLogin } = useApp();
+  const enter = useEnter();
   const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
     tr(lang, uz, en, ru, key, vars);
   const tab: Tab = (TABS as string[]).includes(sub) ? (sub as Tab) : 'order';
@@ -226,6 +229,14 @@ export function Services({ sub = '', order = '' }: { sub?: string; order?: strin
     el?.scrollIntoView({ block: 'center' });
     el?.focus({ preventScroll: true });
   }, [card]);
+  // 🔙 mehmon shu xizmatni tanlab hisobga kirdi: buyurtma shakli o'sha xizmat bilan ochiladi (hech narsa yuborilmaydi)
+  const picked = usePicked('services/xizmat/' + card, !!card && !!view?.signedIn);
+  useEffect(() => {
+    const k = picked && view?.catalog.find((x) => x.id === card);
+    if (k && k.state !== 'paused' && view?.open && !view.banned) setPick(k);
+    // faqat bir marta — kirgandan keyingi birinchi ochilishda
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [picked]);
   const admin = data?.user?.role === 'admin';
   const orders = view?.orders || [];
   const openOrders = orders.filter((o) => isActive(o.status)).length;
@@ -751,12 +762,20 @@ export function Services({ sub = '', order = '' }: { sub?: string; order?: strin
                     </span>
                     <b className="svc-card-name">{tr(lang, ...PRODUCTS['yakuniy-test'].name)}</b>
                     <span className="svc-card-text">
-                      {L(
-                        '15 mavzu bo‘yicha savollar bilan yakuniy testga tayyorlaning',
-                        'Prepare for the final test with questions on all 15 topics',
-                        'Подготовка к итоговому тесту по вопросам всех 15 тем',
-                        'services.prepare-for-final-test.label',
-                      )}
+                      {data?.exam?.total
+                        ? L(
+                            '{n} ta savol bilan yakuniy testga tayyorlaning',
+                            'Prepare for the final test with {n} questions',
+                            'Подготовка к итоговому тесту: вопросов — {n}',
+                            'services.prepare-with-questions.label',
+                            { n: data.exam.total },
+                          )
+                        : L(
+                            'Yakuniy testga tayyorgarlik savollari tayyorlanmoqda',
+                            'Practice questions for the final test are being prepared',
+                            'Вопросы для подготовки к итоговому тесту готовятся',
+                            'services.questions-being-prepared.label',
+                          )}
                     </span>
                     <span className="svc-card-meta">
                       <em>
@@ -799,9 +818,12 @@ export function Services({ sub = '', order = '' }: { sub?: string; order?: strin
                     }
                     disabled={blocked || (k.state === 'paused' && !waiting)}
                     style={{ '--c1': k.tone[0], '--c2': k.tone[1] } as CSSProperties}
-                    onClick={() =>
-                      waiting ? setSoon([k.id]) : view.signedIn ? setPick(k) : setLogin(true)
-                    }
+                    onClick={() => {
+                      shopped('view');
+                      if (waiting) setSoon([k.id]);
+                      else if (view.signedIn) setPick(k);
+                      else enter('signup', 'services/xizmat/' + k.id);
+                    }}
                   >
                     <span className="svc-card-top">
                       <SiteVisual
@@ -831,6 +853,22 @@ export function Services({ sub = '', order = '' }: { sub?: string; order?: strin
                     )}
                     <span className="svc-card-meta">
                       <em>{trial ? formatSum(TRIAL_PRICE) : cardPrice(k, lang)}</em>
+                      {!trial && asksOffer(k) && !!k.reply && (
+                        <small>
+                          {L(
+                            'Taklif {n} ish kunida',
+                            'Offer in {n} working days',
+                            'Предложение за {n} раб. дн.',
+                            'services.offer-in-days.text',
+                            { n: k.reply },
+                          )}
+                        </small>
+                      )}
+                      {!waiting && !!k.used && (
+                        <small>
+                          <UserCount card={k} soon={false} />
+                        </small>
+                      )}
                     </span>
                     <span className="svc-card-go">
                       {waiting
@@ -982,6 +1020,49 @@ export function Services({ sub = '', order = '' }: { sub?: string; order?: strin
   );
 }
 
+/** 🖼 Administrator qo'ygan ish namunalari (ochiq rasmlar). Yuklanmagan bo'lsa hech narsa ko'rinmaydi. */
+function WorkSamples({ id }: { id: string }) {
+  const { lang } = useApp();
+  const { images } = useSiteContent();
+  const list = SAMPLE_KEYS(id).flatMap((k) => (images[k] ? [images[k]] : []));
+  const [big, setBig] = useState('');
+  if (!list.length) return null;
+  return (
+    <section className="svc-samples">
+      <b>
+        {tr(
+          lang,
+          'Ish namunalari',
+          'Examples of our work',
+          'Примеры работ',
+          'services.work-samples.title',
+        )}
+      </b>
+      <div>
+        {list.map((src, i) => (
+          <button
+            key={src}
+            type="button"
+            aria-pressed={big === src}
+            aria-label={tr(
+              lang,
+              '{n}-namunani kattalashtirish',
+              'Enlarge example {n}',
+              'Увеличить пример {n}',
+              'services.enlarge-sample.aria',
+              { n: i + 1 },
+            )}
+            onClick={() => setBig(big === src ? '' : src)}
+          >
+            <img src={src} alt="" loading="lazy" decoding="async" />
+          </button>
+        ))}
+      </div>
+      {big && <img className="svc-sample-big" src={big} alt="" />}
+    </section>
+  );
+}
+
 /** Kartadagi sanoq: ishga tushgach — nechta odam foydalangani, «tez orada» paytida — nechta odam kutayotgani. */
 function UserCount({ card: k, soon }: { card: ServiceCard; soon: boolean }) {
   const { lang } = useApp();
@@ -1020,7 +1101,7 @@ function UserCount({ card: k, soon }: { card: ServiceCard; soon: boolean }) {
 }
 
 function SignInNote() {
-  const { lang, setLogin } = useApp();
+  const { lang } = useApp();
   return (
     <div className="mk-empty">
       <span aria-hidden="true">
@@ -1035,9 +1116,11 @@ function SignInNote() {
           'services.please-sign-in.empty',
         )}
       </b>
-      <Button onClick={() => setLogin(true)}>
-        {tr(lang, 'Kirish', 'Sign in', 'Войти', 'services.sign-in-2.button')}
-      </Button>
+      <div className="svc-form-actions">
+        <EntryButtons
+          single={tr(lang, 'Kirish', 'Sign in', 'Войти', 'services.sign-in-2.button')}
+        />
+      </div>
     </div>
   );
 }
@@ -1497,6 +1580,7 @@ function OrderForm({
         ...(f.contact.trim() ? { contact: f.contact.trim() } : {}),
       });
       reached('service', 'done');
+      shopped('buy');
       let view = r.view;
       const made = view.orders?.find((o) => o.id === r.id);
       let failed = 0;
@@ -1603,8 +1687,11 @@ function OrderForm({
             price={trial ? { mode: 'fixed', amount: TRIAL_PRICE } : card.price}
             days={card.days}
             result={card.result}
+            reply={asks ? card.reply : undefined}
+            fixes={trial ? undefined : card.fixes}
           />
         )}
+        <WorkSamples id={card.id} />
         {tariff && (
           <QuotePick
             tariff={tariff}
@@ -1692,33 +1779,6 @@ function OrderForm({
             )}
           </p>
         )}
-        <div className="svc-form-row">
-          <label>
-            {L('Qachongacha kerak?', 'Needed by', 'Нужно к', 'services.needed-by.label')}
-            <input
-              className="input"
-              type="date"
-              min={today()}
-              value={f.due}
-              onChange={(e) => setF({ ...f, due: e.target.value })}
-            />
-          </label>
-          <label>
-            {L(
-              'Telefon yoki Telegram (ixtiyoriy)',
-              'Phone or Telegram (optional)',
-              'Телефон или Telegram',
-              'services.phone-telegram-optional.label',
-            )}
-            <input
-              className="input"
-              maxLength={80}
-              value={f.contact}
-              onChange={(e) => setF({ ...f, contact: e.target.value })}
-              placeholder="@username"
-            />
-          </label>
-        </div>
         <div className="svc-attach">
           <label className="svc-attach-btn">
             <Paperclip size={16} />
@@ -1769,6 +1829,44 @@ function OrderForm({
             </ul>
           )}
         </div>
+        {/* kerak bo'lsagina ochiladi: buyurtma uchun ikki maydon yetarli */}
+        <details className="svc-more">
+          <summary>
+            {L(
+              'Muddat va aloqa (ixtiyoriy)',
+              'Date and contact (optional)',
+              'Срок и контакт (необязательно)',
+              'services.date-contact-optional.button',
+            )}
+          </summary>
+          <div className="svc-form-row">
+            <label>
+              {L('Qachongacha kerak?', 'Needed by', 'Нужно к', 'services.needed-by.label')}
+              <input
+                className="input"
+                type="date"
+                min={today()}
+                value={f.due}
+                onChange={(e) => setF({ ...f, due: e.target.value })}
+              />
+            </label>
+            <label>
+              {L(
+                'Telefon yoki Telegram (ixtiyoriy)',
+                'Phone or Telegram (optional)',
+                'Телефон или Telegram',
+                'services.phone-telegram-optional.label',
+              )}
+              <input
+                className="input"
+                maxLength={80}
+                value={f.contact}
+                onChange={(e) => setF({ ...f, contact: e.target.value })}
+                placeholder="@username"
+              />
+            </label>
+          </div>
+        </details>
         {error && <p className="error-state">{error}</p>}
         <div className="svc-form-actions">
           <Button
@@ -1930,7 +2028,7 @@ function OrderCard({
       {o.status !== 'cancel' && !product && (
         <>
           <StageTrack stage={o.stage} />
-          {o.status !== 'done' && <StageNow stage={o.stage} />}
+          {o.status !== 'done' && <StageNow stage={o.stage} order={o} />}
         </>
       )}
       <p className="svc-order-meta">
