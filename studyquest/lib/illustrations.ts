@@ -67,7 +67,16 @@ const HERO_NAMES: Record<string, string> = {
   boy: 'Yigit',
   girl: 'Qiz',
   neutral: 'Neytral chizma',
+  rocket: 'Raketa',
+  desk: 'Ish stoli',
+  plan: 'Reja varag‘i',
+  backpack: 'Ryukzak',
+  strip: 'Uch kadrli komiks',
+  library: 'Kutubxona zali',
 };
+/** Dastlabki uchtadan keyingi rasmning joyi — fayl nomidan: hero-rocket.webp → rocket. */
+const heroSlotOf = (path: string, i: number) =>
+  HERO_ROLES[i] || path.match(/hero-([a-z0-9-]+)\.webp$/)?.[1] || 'hero' + i;
 const SECTION_NAMES: Record<string, string> = {
   courses: 'Kurslar',
   library: 'Kutubxona',
@@ -128,9 +137,10 @@ export function builtinIllustrations(skin: SkinDef): Illustration[] {
       rotate: kind === 'hero' && slot !== 'neutral',
     });
   };
-  skin.heroes.forEach((path, i) =>
-    add('hero', HERO_ROLES[i] || 'hero' + i, path, HERO_NAMES[HERO_ROLES[i]] || path, i),
-  );
+  skin.heroes.forEach((path, i) => {
+    const slot = heroSlotOf(path, i);
+    add('hero', slot, path, HERO_NAMES[slot] || path, i);
+  });
   Object.entries(skin.sections).forEach(
     ([slot, path], i) => path && add('section', slot, path, SECTION_NAMES[slot] || slot, i),
   );

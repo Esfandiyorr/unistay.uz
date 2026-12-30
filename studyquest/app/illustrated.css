@@ -594,7 +594,7 @@ html[data-skin='campus'] {
   & .study-home :is(.dh-date, .dh-hello, .study-next a) {
     color: #f5f7ff;
   }
-  & .study-home .study-next a {
+  & .study-home .dh-hero-text :is(.study-next a, .dh-link) {
     color: #cfc6ff;
   }
   & .study-home .dh-pic {
@@ -821,6 +821,7 @@ html[data-skin='campus'] {
   }
   html[data-skin='campus'][data-themed] .study-home .dh-pic .dh-pic-stage img {
     height: 100%;
+    max-height: none;
     aspect-ratio: auto;
     object-fit: cover;
     object-position: 77% center;

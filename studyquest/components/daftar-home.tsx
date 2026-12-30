@@ -163,8 +163,10 @@ export function DaftarHome({
   const courseLessons = lessons.filter((l) => l.courseId === activeCourse?.id && !l.draft);
   const read = courseLessons.filter((l) => u.readingHistory?.[l.id]?.status === 'read').length;
   const learning = !!activeCourse && !shut.includes('lessons');
+  // kursni boshlamagan odamga bosh sahifa kurs emas, kunlik ishlar yordamchisi bo'lib ochiladi
+  const started = learning && (read > 0 || !!spot);
   const hello =
-    illustrated && !order ? (
+    illustrated && !order && started ? (
       <div className="dh-hero-text">
         <p className="dh-date">{todayLabel(lang, n)}</p>
         <h1 className="dh-hello" id="dh-hello">
@@ -235,7 +237,7 @@ export function DaftarHome({
         <p className="dh-date">{todayLabel(lang, n)}</p>
         <h1 id="dh-hello" className="dh-hello">
           {L('Salom', 'Hello', 'Привет', 'home.hello.title')},{' '}
-          <span className="dh-name">{first}</span>!
+          <span className={illustrated ? undefined : 'dh-name'}>{first}</span>!
         </h1>
         <p className="dh-lead">
           {mine ? (

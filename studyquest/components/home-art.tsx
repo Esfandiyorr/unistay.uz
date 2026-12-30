@@ -59,6 +59,9 @@ export const heroName = (x: Illustration, lang: Lang) =>
   x.builtin && ROLE_NAMES[x.slot] ? tr(lang, ...ROLE_NAMES[x.slot]) : x.name;
 
 const SIZES = '(max-width: 760px) 360px, (max-width: 1099px) 440px, 560px';
+/** Keng rasm («Tungi kampus») butun bannerni to'ldiradi — unga kichik nusxa yuklansa, xira ko'rinadi. */
+const heroSizes = (x: Illustration) =>
+  x.kind === 'hero' && x.w >= x.h * 1.8 ? '(max-width: 760px) 720px, 1120px' : SIZES;
 /** <picture>: AVIF (tayyor rasmlarda) → WebP; kichik va katta nusxa — ekranga mos. */
 /* 10.2: administrator yigit, qiz yoki neytral rasm o'rniga boshqasini qo'ygan bo'lsa — o'sha ko'rinadi. Rasmning
    roli (boy, girl, neutral) o'zgarmaydi: talabaning tanlovi va surib almashtirish avvalgidek ishlaydi. */
@@ -96,7 +99,7 @@ export function useHeroItems(list: Illustration[] | undefined): Illustration[] {
 
 export function ArtPicture({
   item,
-  sizes = SIZES,
+  sizes = heroSizes(item),
   priority = false,
   className,
   onError,
@@ -165,7 +168,7 @@ function preload(item: Illustration | undefined) {
       'imagesrcset',
       `${item.small} ${item.smallW || 560}w, ${item.src} ${item.w}w`,
     );
-  link.setAttribute('imagesizes', SIZES);
+  link.setAttribute('imagesizes', heroSizes(item));
   link.href = href;
   document.head.appendChild(link);
 }

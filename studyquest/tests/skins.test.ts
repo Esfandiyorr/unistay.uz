@@ -318,7 +318,12 @@ it.each(['voxel', 'notebook', 'comic', 'campus'])(
     const s = skinOf(skin)!;
     expect(s.access).toBe(skinOf('daftar')?.access);
     const list = builtinIllustrations(s);
-    expect(list).toHaveLength(23);
+    expect(list).toHaveLength(25);
+    // 5 ta bosh sahifa rasmi: nomi bor, qo‘shimchalari surishda ham navbat bilan chiqadi
+    const heroes = list.filter((x) => x.kind === 'hero');
+    expect(new Set(heroes.map((x) => x.slot)).size).toBe(5);
+    for (const x of heroes) expect(x.name, x.src).not.toMatch(/\//);
+    expect(heroes.filter((x) => x.rotate)).toHaveLength(4);
     const file = (src: string) => join(__dirname, '..', 'public', src);
     expect(existsSync(file(s.preview))).toBe(true);
     for (const a of list) {
@@ -340,11 +345,11 @@ it('Dizaynlar o‘z bosh rasmini saqlaydi, eski versiyadagi administrator yozuvi
   await setSkin(ali, { skin: 'daftar', hero: 'girl' }, now + 2);
   await setSkin(ali, { skin: 'comic' }, now + 3);
   await setHomeArt(ali, { hero: 'neutral' }, now + 4);
-  await setSkin(ali, { skin: 'campus', hero: 'boy' }, now + 5);
+  await setSkin(ali, { skin: 'campus', hero: 'library' }, now + 5);
   for (const [skin, hero] of [
     ['daftar', 'girl'],
     ['comic', 'neutral'],
-    ['campus', 'boy'],
+    ['campus', 'library'],
   ])
     expect(await setSkin(ali, { skin }, now + 6)).toMatchObject({ skin, hero });
 });

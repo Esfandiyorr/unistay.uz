@@ -598,3 +598,69 @@ test('Daftar top menu: nothing overlaps at any width or language, the rest and s
   await expect(more.getByRole('link', { name: 'Boshqaruv' })).toBeHidden();
   await a.request.put('/api/skin', { data: { skin: 'asl' } });
 });
+
+test('illustrated designs: extra home pictures, and a newcomer sees today, not a course', async ({
+  page,
+}) => {
+  test.setTimeout(180_000);
+  const { a } = await setup(page, { mode: 'all', premium: true });
+  let fresh = false;
+  await page.route('**/api/platform', async (r) => {
+    if (r.request().method() !== 'GET' || !fresh) return r.fallback();
+    const response = await r.fetch();
+    const json = await response.json();
+    if (json.user) json.user.readingHistory = {};
+    await r.fulfill({ response, json });
+  });
+  await page.route('**/api/learn*', (r) =>
+    fresh && r.request().method() === 'GET' ? r.fulfill({ status: 404, json: {} }) : r.fallback(),
+  );
+  const extra = {
+    voxel: ['rocket', 'desk'],
+    notebook: ['plan', 'backpack'],
+    comic: ['rocket', 'strip'],
+    campus: ['desk', 'library'],
+  };
+  const start = {
+    uz: ['Darsni davom ettirish', 'Bugungi ishlar'],
+    ru: ['Продолжить урок', 'Задачи на сегодня'],
+    en: ['Continue lesson', 'Today’s tasks'],
+  };
+  const langs = ['uz', 'ru', 'en', 'uz'] as const;
+  for (const [i, [skin, heroes]] of Object.entries(extra).entries()) {
+    const lang = langs[i];
+    for (const [k, hero] of heroes.entries()) {
+      fresh = k === 1;
+      expect((await page.request.put('/api/skin', { data: { skin, hero } })).ok()).toBe(true);
+      await page.setViewportSize(k ? { width: 390, height: 844 } : { width: 1440, height: 900 });
+      await page.goto('/', { waitUntil: 'domcontentloaded' });
+      await page.evaluate((l) => localStorage.setItem('sq-lang', l), lang);
+      await page.goto('/?' + skin + k + '#home', { waitUntil: 'domcontentloaded' });
+      const picture = page.locator('.dh-hero .dh-pic-stage img').first();
+      await expect(picture).toHaveAttribute('src', new RegExp(`/skins/${skin}/hero-${hero}`));
+      await expect
+        .poll(() => picture.evaluate((x: HTMLImageElement) => x.complete && x.naturalWidth))
+        .toBeGreaterThan(300);
+      expect(await skinOf(page)).toBe(skin);
+      await expect(page.locator('.dh-hero .dh-primary')).toContainText(start[lang][k]);
+      await expect(page.locator('.dh-hero .study-next')).toHaveCount(k ? 0 : 1);
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        ),
+      ).toBeLessThanOrEqual(0);
+    }
+  }
+  // «Tungi kampus» rasmi telefonda bannerni to'liq qoplaydi (pastdan kesilmaydi) va to'liq nusxasi yuklanadi
+  const wide = page.locator('.dh-hero .dh-pic-stage img').first();
+  expect(
+    await wide.evaluate(
+      (x: HTMLImageElement) =>
+        x.closest('.dh-hero')!.clientHeight - x.getBoundingClientRect().height,
+    ),
+  ).toBeLessThan(4);
+  // «Tungi kampus»: rasm qorong'i — ikkinchi havola ham och rangda
+  await expect(page.locator('.dh-hero .dh-link')).toHaveCSS('color', 'rgb(207, 198, 255)');
+  await page.evaluate(() => localStorage.setItem('sq-lang', 'uz'));
+  await a.close();
+});

@@ -1651,6 +1651,21 @@ To‘xtatish mezoni oldindan: xato 1 %, p95 1,5 s, xotira 1,5 GB yoki bitta yo�
 
 ## Jurnal
 
+### 2026-12-30 — To‘rtta yangi sayt dizayni va bosh sahifaning qo‘shimcha rasmlari
+
+Egasining so‘rovi: ChatGPT tayyorlagan dizaynlarni chiqarish va bosh sahifa rasmlarini 2–3 xil qilib qo‘shish. Migratsiya yo‘q.
+
+- `chatgpt/yangi-dizaynlar` (`6c3f2ba`) ishchi tarmoqqa birlashtirildi: «Biznes kubiklari», «G‘oyalar daftari», «Startap komiksi», «Tungi kampus». To‘rttasi ham Premium.
+- Birlashtirishda `app/cms-theme.css` to‘qnashdi: yangi `data-themed` belgisi olindi, oldingi ikki rang tuzatishi saqlandi.
+- Har dizaynga yana ikkitadan bosh sahifa rasmi chizildi (odamsiz, o‘z uslubida). Endi har birida 5 ta rasm bor:
+  - Biznes kubiklari: raketa, ish stoli;
+  - G‘oyalar daftari: reja varag‘i, ryukzak;
+  - Startap komiksi: raketa, uch kadrli komiks;
+  - Tungi kampus: ish stoli, kutubxona zali.
+- Yangi rasmlar tanlash oynasida va surishda chiqadi. Administrator ularni «Rasmlar kutubxonasi»da almashtiradi yoki yashiradi.
+- Kursni boshlamagan odamga yangi dizaynlarning bosh sahifasi kursni emas, bugungi ishlarni ko‘rsatadi. Kurs boshlangan bo‘lsa, «Darsni davom ettirish» qoladi.
+- «Tungi kampus»da qorong‘i rasm ustidagi havola ko‘rinmas edi, rangi och qilindi.
+
 ### 2026-12-30 — Kirish oynasidagi yozuvlar: «siz»lab va shaxsiy yordamchi haqida
 
 Egasining ikki so‘rovi: yozuvlar «siz»lab yozilsin; sayt kurs haqida emas, ichida ko‘p xizmat bor shaxsiy yordamchi. Migratsiya yo‘q.

@@ -465,9 +465,10 @@ describe('talaba: bosh sahifa rasmi va ko‘rsatma (hisobga yoziladi)', () => {
       now,
     );
     const items = (await skinView(ali, now)).art!.items;
-    expect(items).toHaveLength(115);
+    // Daftar — 23 ta, qolgan to‘rttasida yana ikkitadan bosh sahifa rasmi
+    expect(items).toHaveLength(123);
     for (const k of ['daftar', 'voxel', 'notebook', 'comic', 'campus'])
-      expect(items.filter((i) => i.skin === k)).toHaveLength(23);
+      expect(items.filter((i) => i.skin === k)).toHaveLength(k === 'daftar' ? 23 : 25);
     expect(items.every((x) => x.status === 'active')).toBe(true);
     expect(mediaUrl('il-abcdefgh')).toBe('/api/site/img/il-abcdefgh');
   });

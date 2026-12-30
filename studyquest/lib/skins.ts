@@ -39,7 +39,7 @@ export type SkinDef = {
   fonts?: { title: string; text: string; hand: string };
   /** sozlamalardagi kichik namuna */
   preview: string;
-  /** bosh sahifa rasmlari: [yigit, qiz, neytral] */
+  /** bosh sahifa rasmlari: [yigit, qiz, neytral, qo‘shimchalar…] */
   heroes: string[];
   /** mavzu muqovalari (<kurs id>/<mavzu id> → rasm) */
   covers: Record<string, string>;
@@ -50,6 +50,13 @@ export type SkinDef = {
 export type IllustratedSkin = Exclude<ThemeBase, 'asl' | 'daftar'>;
 export const isIllustrated = (key: string): key is IllustratedSkin =>
   key !== 'asl' && key !== 'daftar' && Object.hasOwn(BASE_SPEC, key);
+/** Bosh sahifaning qo'shimcha rasmlari — shu dizaynning o'z uslubida, odamsiz (fayl: hero-<nom>.webp). */
+const EXTRA_HEROES: Record<IllustratedSkin, string[]> = {
+  voxel: ['rocket', 'desk'],
+  notebook: ['plan', 'backpack'],
+  comic: ['rocket', 'strip'],
+  campus: ['desk', 'library'],
+};
 function illustrated(key: IllustratedSkin, name: Tri, note: Tri): SkinDef {
   const spec = BASE_SPEC[key],
     dir = '/skins/' + key + '/';
@@ -70,7 +77,7 @@ function illustrated(key: IllustratedSkin, name: Tri, note: Tri): SkinDef {
     preview: file('preview'),
     colors: { light: palette(spec.colors.light), dark: palette(spec.colors.dark) },
     fonts: { title: spec.fonts.h1.font, text: spec.fonts.body.font, hand: spec.fonts.deco.font },
-    heroes: ['boy', 'girl', 'neutral'].map((x) => file('hero-' + x)),
+    heroes: ['boy', 'girl', 'neutral', ...EXTRA_HEROES[key]].map((x) => file('hero-' + x)),
     covers: Object.fromEntries(
       Array.from({ length: 15 }, (_, i) => ['tad-asoslari/m' + (i + 1), file('cover-m' + (i + 1))]),
     ),
