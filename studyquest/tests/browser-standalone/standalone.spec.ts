@@ -5594,14 +5594,19 @@ test('mehmon bosh sahifasi: 5 yo‘nalish birinchi ekranda; admin tanlagan namun
   for (const v of Object.values(info)) await expect(paid).toContainText(v);
   await expect(paid.getByRole('button', { name: 'Sotib olish' })).toBeVisible();
   await expect(page.locator('[data-course="tad-asoslari"] .cc-price')).toHaveText('Bepul');
-  // imtihon savollari yuklanmagan — sertifikat va'da qilinmaydi
-  await expect(page.locator('[data-course="tad-asoslari"]')).toContainText('hozircha berilmaydi');
+  // sertifikat faqat imtihon savollari tayyor bo'lsa va'da qilinadi (baza boshqa sinovdan to'lgan bo'lishi mumkin)
+  const { exam } = (await call(page, '/api/platform')).json as { exam: { ready: boolean } };
+  const ready = exam.ready;
+  const free = page.locator('[data-course="tad-asoslari"]');
+  await expect(free).toContainText(ready ? 'Bor: yakuniy testda' : 'hozircha berilmaydi');
+  await expect(free).not.toContainText(ready ? 'hozircha berilmaydi' : 'Bor: yakuniy testda');
   await paid.getByRole('button', { name: 'Sotib olish' }).click();
   await expect(page).toHaveURL(new RegExp('#course/' + PAID_COURSE + '$'));
   const buy = (await page.locator('.cc-buy').boundingBox())!;
   expect(buy.y + buy.height).toBeLessThanOrEqual(844);
   await page.goto('/#course/tad-asoslari/exam');
-  await expect(page.locator('.ex-page')).toContainText('hali yuklanmagan');
+  await expect(page.locator('.ex-page')).toBeVisible();
+  if (!ready) await expect(page.locator('.ex-page')).toContainText('hali yuklanmagan');
   await expect(page.locator('.ex-page')).not.toContainText('450');
 
   // admin shu sozlamalarni oynadan ham boshqaradi

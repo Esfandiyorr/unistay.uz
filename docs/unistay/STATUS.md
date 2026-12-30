@@ -1676,7 +1676,7 @@ Oldindan bor edi, qayta yozilmadi: oxirgi darsni davom ettirish, xatolar daftari
 
 **Sinov (2026-12-30, mahalliy, sun’iy hisoblar, haqiqiy pul yo‘q):**
 
-- PostgreSQL rejimidagi qabul sinovlari — 35 ta, hammasi o‘tdi. Sakkizta qabul yo‘li ham shu yerda: mehmon va bepul dars; pullik kurs va aynan shu kursga qaytish; xizmat, namuna va to‘lov; o‘qituvchi kursi va ulushi; qisman qaytarish va hisobot; administrator matn, rasm va narxni almashtirishi; parolni tiklash; telefon va kompyuter kengliklari.
+- PostgreSQL rejimidagi qabul sinovlari — 35 ta, hammasi o‘tdi. GitHub’dagidek bitta bazada ketma-ket ham yuritildi: shunda ikkita sinov bo‘sh bazani kutgani ko‘rindi, ular bazaning haqiqiy holatiga bog‘landi. Sakkizta qabul yo‘li ham shu yerda: mehmon va bepul dars; pullik kurs va aynan shu kursga qaytish; xizmat, namuna va to‘lov; o‘qituvchi kursi va ulushi; qisman qaytarish va hisobot; administrator matn, rasm va narxni almashtirishi; parolni tiklash; telefon va kompyuter kengliklari.
 - Unit va PostgreSQL — 1135 ta o‘tdi, 11 ta o‘tkazib yuborildi (o‘z muhiti kerak).
 - Brauzer (demo) — 222 ta o‘tdi, 28 ta o‘tkazib yuborildi. Birinchi yurishda 8 tasi yiqildi: uchtasi eski yozuvni kutgan, bittasi sekin birinchi ochilish, to‘rttasi shularning oqibati. Sinovlar yangi matnga moslandi va qayta o‘tdi.
 - TypeScript toza, yig‘ish o‘tdi, matn kalitlari to‘liq (4596).
