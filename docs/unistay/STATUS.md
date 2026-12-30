@@ -1658,7 +1658,9 @@ Egasining ikki so‘rovi: yozuvlar «siz»lab yozilsin; sayt kurs haqida emas, i
 - Oltita kirish dizaynining sarlavha va izohi uch tilda qayta yozildi: xizmatlar, o‘qish, kutubxona, shaxsiy reja. Asl ko‘rinishdagi «Xush kelibsiz!» o‘zgarmadi.
 - Rasm yonidagi belgilarda birinchi bo‘lib «Xizmatlar» turadi. «G‘oyalar daftari»dan «Chat» olib tashlandi: bu bo‘lim serverda yopiq.
 - Yozuvda faqat serverda ochiq bo‘limlar aytilgan (o‘qish so‘rovi bilan ko‘rildi).
-- Administrator o‘zi yozgan matn o‘zgarmaydi. Eski HTML saytga tegilmadi. Serverga chiqarilmagan.
+- Administrator o‘zi yozgan matn o‘zgarmaydi. Eski HTML saytga tegilmadi.
+- **Chiqarish:** egasining «chiqar» javobi bilan `3043fc7` server tarmog‘iga qo‘shildi (pastdagi dizayn ranglari tuzatishi bilan birga). GitHub’dagi hamma tekshiruv yashil, obraz ochiq yuklanadi. Serverda buyruq hali bajarilmagan.
+- **To‘liq sinov (mahalliy):** server rejimi qabul sinovlari, birlik va PostgreSQL sinovlari o‘tdi. Brauzer: 220 o‘tdi, 28 tasi shu muhitga tegishli emas, 1 tasi yiqildi: sinov serveri birinchi sahifani 20 soniya yig‘gan, sinov 15 soniya kutadi. Alohida qayta yugurishda o‘tdi. Firebase kirish sinovlarida 8 ta eski xato turibdi.
 
 ### 2026-12-30 — «Yordamchilar» dizayn fayli va dizayn ranglaridagi ikki xato
 
@@ -1668,7 +1670,7 @@ Egasi namunadan ilhomlangan, yordamchi personajli dizaynni `.json` fayl qilib so
 - **Chegarasi:** dizayn paketi harakatli rasm va kod qabul qilmaydi, shuning uchun personajlar faqat yaxlit rasm bo‘lib suzadi. Ko‘z qisish, qo‘l silkitish yoki bosilganda javob berish kodda qilinadi. Hali so‘ralmagan.
 - **Topilgan xatolar (tuzatildi):** «Daftar» asosida tuzilgan dizaynda tungi rejimning havola, sana, tugma va chiziq ranglari o‘rniga Daftar’niki chiqardi. Yaratilgan har qanday dizaynda «Sozlamalar»dagi ism to‘q bannerda to‘q rangda turardi.
 - **Sinovlar:** dizayn, bezak va kontent brauzer sinovlari o‘tdi (5 va 12 ta), server rejimidagi kontent qabul sinovi ham o‘tdi. To‘liq to‘plam ishlatilmadi.
-- **Tekshirilmagan:** haqiqiy telefon va Safari. Tuzatishlar serverga chiqarilmagan, egasining ruxsati kerak.
+- **Tekshirilmagan:** haqiqiy telefon va Safari. Tuzatishlar `3043fc7` bilan server tarmog‘iga chiqdi.
 
 ### 2026-12-29 — Kirish oynasi: logotip o‘rtada, logotip va yozuvlar admin paneldan
 
