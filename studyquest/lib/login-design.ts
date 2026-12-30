@@ -18,6 +18,7 @@ export function loginArt(id: LoginDesign) {
 }
 
 export const stickerLabels = {
+  services: ['Xizmatlar', 'Services', 'Услуги'],
   courses: ['Kurslar', 'Courses', 'Курсы'],
   library: ['Kutubxona', 'Library', 'Библиотека'],
   test: ['Testlar', 'Tests', 'Тесты'],
@@ -34,10 +35,10 @@ export type Sticker = keyof typeof stickerLabels;
 export const loginStickers: Record<LoginDesign, Sticker[]> = {
   workspace: [],
   rocket: [],
-  voxel: ['courses', 'idea', 'star'],
-  notebook: ['courses', 'library', 'test', 'arena', 'chat'],
+  voxel: ['services', 'courses', 'library'],
+  notebook: ['services', 'courses', 'library', 'test', 'arena'],
   comic: ['think'],
-  campus: ['courses', 'library', 'arena'],
+  campus: ['services', 'courses', 'library'],
 };
 export const stepStickers: Sticker[] = ['graduate', 'globe', 'time'];
 export const stickerPath = (design: LoginDesign, icon: Sticker) =>
@@ -61,59 +62,59 @@ export const loginWords: Record<LoginLook, { title: Tri; text: Tri }> = {
     ],
   },
   workspace: {
-    title: ['Bilimdan biznes sari.', 'From learning to building.', 'От знаний к бизнесу.'],
+    title: [
+      'Hamma ishingiz bir joyda.',
+      'Everything you need in one place.',
+      'Всё нужное в одном месте.',
+    ],
     text: [
-      'Kurslar, jonli testlar va o‘yinlar bir joyda.',
-      'Courses, live quizzes and games in one place.',
-      'Курсы, живые тесты и игры в одном месте.',
+      'Xizmatlar, o‘qish, kutubxona va shaxsiy reja bitta hisobda.',
+      'Services, learning, library and a personal plan in one account.',
+      'Услуги, учёба, библиотека и личный план в одном аккаунте.',
     ],
   },
   rocket: {
-    title: ['Biznes start', 'Business startup', 'Старт бизнеса'],
-    text: ['Bilimdan biznes sari.', 'From learning to building.', 'От знаний к бизнесу.'],
+    title: ['Maqsad sari tezroq', 'Reach goals faster', 'Быстрее к цели'],
+    text: [
+      'Shaxsiy yordamchingiz doim yoningizda.',
+      'Your personal assistant is always with you.',
+      'Ваш личный помощник всегда рядом.',
+    ],
   },
   voxel: {
-    title: [
-      'Bilimingizni qadamma-qadam quring',
-      'Build your knowledge step by step',
-      'Стройте свои знания шаг за шагом',
-    ],
+    title: ['Sizning shaxsiy yordamchingiz', 'Your personal assistant', 'Ваш личный помощник'],
     text: [
-      'Kursni tanlang, mashq qiling va natijangizni kuzating.',
-      'Choose a course, practise and track your progress.',
-      'Выберите курс, практикуйтесь и следите за результатами.',
+      'Xizmatlar, o‘qish va kutubxona bir joyda.',
+      'Services, learning and library in one place.',
+      'Услуги, учёба и библиотека в одном месте.',
     ],
   },
   notebook: {
-    title: [
-      'G‘oyani yozing. Sinab ko‘ring.',
-      'Write it down. Try it out.',
-      'Запишите идею. Попробуйте.',
-    ],
+    title: ['Yordam kerakmi? U shu yerda.', 'Need a hand? Start here.', 'Нужна помощь? Она здесь.'],
     text: [
-      'Darslardan ilhom oling, testlarda bilimingizni tekshiring.',
-      'Get inspired by lessons and test your knowledge.',
-      'Вдохновляйтесь уроками и проверяйте знания в тестах.',
+      'Xizmatni tanlang, ishingizni rejalang va bilimingizni oshiring.',
+      'Choose a service, plan your work and keep learning.',
+      'Выберите услугу, планируйте дела и учитесь новому.',
     ],
   },
   comic: {
-    title: [
-      'G‘oyadan ilk mahsulotgacha',
-      'From idea to first product',
-      'От идеи до первого продукта',
-    ],
+    title: ['G‘oyadan natijagacha', 'From idea to result', 'От идеи до результата'],
     text: [
-      'O‘rganganlaringizni o‘z loyihangizda sinab ko‘ring.',
-      'Try what you learn in your own project.',
-      'Примените новые знания в своём проекте.',
+      'Kerakli xizmat va foydali bilim bir joyda.',
+      'The services and knowledge you need in one place.',
+      'Нужные услуги и полезные знания в одном месте.',
     ],
   },
   campus: {
-    title: ['Bugun nimani o‘rganamiz?', 'What will we learn today?', 'Что изучим сегодня?'],
+    title: [
+      'Bugun nimada yordam beramiz?',
+      'How can we help you today?',
+      'Чем помочь вам сегодня?',
+    ],
     text: [
-      'Unistay.uz bilan darslaringizni davom ettiring.',
-      'Continue learning with Unistay.uz.',
-      'Продолжайте учиться с Unistay.uz.',
+      'O‘qish, xizmatlar va kundalik ishlaringiz uchun yordamchi.',
+      'Your assistant for learning, services and daily tasks.',
+      'Помощник в учёбе, услугах и повседневных делах.',
     ],
   },
 };

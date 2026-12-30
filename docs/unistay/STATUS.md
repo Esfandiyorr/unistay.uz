@@ -1651,9 +1651,14 @@ To‘xtatish mezoni oldindan: xato 1 %, p95 1,5 s, xotira 1,5 GB yoki bitta yo�
 
 ## Jurnal
 
-### 2026-12-30 — Kirish oynasidagi yozuvlar «siz»lab
+### 2026-12-30 — Kirish oynasidagi yozuvlar: «siz»lab va shaxsiy yordamchi haqida
 
-Egasining so‘rovi: kirish oynasidagi yozuvlar «sen»lab yozilgan edi. «Biznes kubiklari», «G‘oyalar daftari», «Startap komiksi» va «Tungi kampus» dizaynlaridagi tayyor yozuvlar o‘zbekchada «siz»ga, ruschada «Вы»ga o‘tkazildi. Qolgan kirish va ro‘yxatdan o‘tish matnlari oldindan «siz»lab yozilgan. Administrator o‘zi yozgan matn o‘zgarmaydi. Eski HTML saytning shu yozuvlariga tegilmadi. Serverga chiqarilmagan.
+Egasining ikki so‘rovi: yozuvlar «siz»lab yozilsin; sayt kurs haqida emas, ichida ko‘p xizmat bor shaxsiy yordamchi. Migratsiya yo‘q.
+
+- Oltita kirish dizaynining sarlavha va izohi uch tilda qayta yozildi: xizmatlar, o‘qish, kutubxona, shaxsiy reja. Asl ko‘rinishdagi «Xush kelibsiz!» o‘zgarmadi.
+- Rasm yonidagi belgilarda birinchi bo‘lib «Xizmatlar» turadi. «G‘oyalar daftari»dan «Chat» olib tashlandi: bu bo‘lim serverda yopiq.
+- Yozuvda faqat serverda ochiq bo‘limlar aytilgan (o‘qish so‘rovi bilan ko‘rildi).
+- Administrator o‘zi yozgan matn o‘zgarmaydi. Eski HTML saytga tegilmadi. Serverga chiqarilmagan.
 
 ### 2026-12-30 — «Yordamchilar» dizayn fayli va dizayn ranglaridagi ikki xato
 
