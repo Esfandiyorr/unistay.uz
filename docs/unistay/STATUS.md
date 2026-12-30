@@ -1669,7 +1669,8 @@ Egasining so‘rovi: ChatGPT tayyorlagan dizaynlarni chiqarish va bosh sahifa ra
 - Eskirgan sinovlar moslandi: «Sayt dizaynlari» bo‘lim nomi, standart dizayn almashishidan oldingi savol, beshta dizaynning 123 ta tayyor rasmi.
 - Sinovlar (mahalliy): unit va PostgreSQL 1107 ta o‘tdi (12 tasi o‘tkazib yuborilgan); server rejimi qabul sinovlari o‘tdi. Eski Firebase kirishining 8 ta sinovi avvalgidek yiqiladi, hozirgi serverga aloqasi yo‘q.
 - Bitta yiqilish sinov papkasidan chiqdi: demo sinov dars fayllariga «demo nusxa» belgisini qo‘yib ketgan, server sinovi shu fayllarni olgan. Toza yig‘ilmada sinov o‘tadi; sayt kodi o‘zgarmadi.
-- Chiqarilishi: hali server tarmog‘ida emas.
+- To‘liq brauzer sinovi: 222 ta o‘tdi, yiqilgani yo‘q (28 tasi o‘tkazib yuborilgan). GitHub’dagi hamma tekshiruv yashil.
+- Chiqarilishi: `e854614` server tarmog‘ida. Serverda yangilash buyrug‘ini egasi beradi, jonli sayt undan keyin tekshiriladi.
 
 ### 2026-12-30 — Kirish oynasidagi yozuvlar: «siz»lab va shaxsiy yordamchi haqida
 
