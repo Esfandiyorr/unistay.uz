@@ -620,7 +620,7 @@ test('Daftar home fits every width from 320 to 1920 px without sideways scroll o
   await ctx.close();
 });
 
-test('the chosen picture changes nothing in the profile, avatar, points or rating; all 23 Daftar pictures load', async ({
+test('the chosen picture changes nothing in the profile, avatar, points or rating; all ready pictures of the five designs load', async ({
   browser,
   page,
 }) => {
@@ -663,8 +663,10 @@ test('the chosen picture changes nothing in the profile, avatar, points or ratin
   const after = { stats: await stats(), ...(await profile()) };
   expect(after).toEqual(before);
 
-  // 23 ta tayyor rasm (3 bosh sahifa, 5 bo'lim, 15 muqova): har bir o'lchami va formati brauzerda ochiladi
+  // Daftar: 23 ta tayyor rasm (3 bosh sahifa, 5 bo'lim, 15 muqova); yangi to'rt dizaynda 25 tadan (5 + 5 + 15).
+  // Hammasining har bir o'lchami va formati brauzerda ochiladi
   const art = (await (await page.request.get('/api/skin')).json()).art.items as {
+    skin: string;
     kind: string;
     builtin: boolean;
     src: string;
@@ -674,10 +676,19 @@ test('the chosen picture changes nothing in the profile, avatar, points or ratin
     thumb?: string;
   }[];
   const builtin = art.filter((x) => x.builtin);
-  expect(builtin).toHaveLength(23);
-  expect(builtin.filter((x) => x.kind === 'hero')).toHaveLength(3);
-  expect(builtin.filter((x) => x.kind === 'section')).toHaveLength(5);
-  expect(builtin.filter((x) => x.kind === 'cover')).toHaveLength(15);
+  for (const [skin, heroes] of [
+    ['daftar', 3],
+    ['voxel', 5],
+    ['notebook', 5],
+    ['comic', 5],
+    ['campus', 5],
+  ] as const) {
+    const of = (kind: string) => builtin.filter((x) => x.skin === skin && x.kind === kind);
+    expect(of('hero'), skin).toHaveLength(heroes);
+    expect(of('section'), skin).toHaveLength(5);
+    expect(of('cover'), skin).toHaveLength(15);
+  }
+  expect(builtin).toHaveLength(123);
   const urls = [
     ...new Set(
       builtin.flatMap((x) => [x.src, x.small, x.avif, x.avifSmall, x.thumb].filter(Boolean)),

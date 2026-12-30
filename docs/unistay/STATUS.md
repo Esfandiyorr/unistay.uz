@@ -1665,6 +1665,11 @@ Egasining so‘rovi: ChatGPT tayyorlagan dizaynlarni chiqarish va bosh sahifa ra
 - Yangi rasmlar tanlash oynasida va surishda chiqadi. Administrator ularni «Rasmlar kutubxonasi»da almashtiradi yoki yashiradi.
 - Kursni boshlamagan odamga yangi dizaynlarning bosh sahifasi kursni emas, bugungi ishlarni ko‘rsatadi. Kurs boshlangan bo‘lsa, «Darsni davom ettirish» qoladi.
 - «Tungi kampus»da qorong‘i rasm ustidagi havola ko‘rinmas edi, rangi och qilindi.
+- «Tungi kampus» rasmi kompyuterda xira edi (keng joyga kichik nusxa yuklanardi), telefonda pastdan kesilardi. Ikkalasi tuzatildi.
+- Eskirgan sinovlar moslandi: «Sayt dizaynlari» bo‘lim nomi, standart dizayn almashishidan oldingi savol, beshta dizaynning 123 ta tayyor rasmi.
+- Sinovlar (mahalliy): unit va PostgreSQL 1107 ta o‘tdi (12 tasi o‘tkazib yuborilgan); server rejimi qabul sinovlari o‘tdi. Eski Firebase kirishining 8 ta sinovi avvalgidek yiqiladi, hozirgi serverga aloqasi yo‘q.
+- Bitta yiqilish sinov papkasidan chiqdi: demo sinov dars fayllariga «demo nusxa» belgisini qo‘yib ketgan, server sinovi shu fayllarni olgan. Toza yig‘ilmada sinov o‘tadi; sayt kodi o‘zgarmadi.
+- Chiqarilishi: hali server tarmog‘ida emas.
 
 ### 2026-12-30 — Kirish oynasidagi yozuvlar: «siz»lab va shaxsiy yordamchi haqida
 
