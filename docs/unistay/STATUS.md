@@ -1651,6 +1651,10 @@ To‘xtatish mezoni oldindan: xato 1 %, p95 1,5 s, xotira 1,5 GB yoki bitta yo�
 
 ## Jurnal
 
+### 2026-12-30 — Kirish oynasidagi yozuvlar «siz»lab
+
+Egasining so‘rovi: kirish oynasidagi yozuvlar «sen»lab yozilgan edi. «Biznes kubiklari», «G‘oyalar daftari», «Startap komiksi» va «Tungi kampus» dizaynlaridagi tayyor yozuvlar o‘zbekchada «siz»ga, ruschada «Вы»ga o‘tkazildi. Qolgan kirish va ro‘yxatdan o‘tish matnlari oldindan «siz»lab yozilgan. Administrator o‘zi yozgan matn o‘zgarmaydi. Eski HTML saytning shu yozuvlariga tegilmadi. Serverga chiqarilmagan.
+
 ### 2026-12-30 — «Yordamchilar» dizayn fayli va dizayn ranglaridagi ikki xato
 
 Egasi namunadan ilhomlangan, yordamchi personajli dizaynni `.json` fayl qilib so‘radi. Migratsiya yo‘q.

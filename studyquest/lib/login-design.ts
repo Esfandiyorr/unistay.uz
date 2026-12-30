@@ -74,22 +74,26 @@ export const loginWords: Record<LoginLook, { title: Tri; text: Tri }> = {
   },
   voxel: {
     title: [
-      'Bilimingni qadamma-qadam qur',
+      'Bilimingizni qadamma-qadam quring',
       'Build your knowledge step by step',
-      'Строй свои знания шаг за шагом',
+      'Стройте свои знания шаг за шагом',
     ],
     text: [
-      'Kursni tanla, mashq qil va natijangni kuzat.',
+      'Kursni tanlang, mashq qiling va natijangizni kuzating.',
       'Choose a course, practise and track your progress.',
-      'Выбери курс, практикуйся и следи за результатами.',
+      'Выберите курс, практикуйтесь и следите за результатами.',
     ],
   },
   notebook: {
-    title: ['G‘oyani yoz. Sinab ko‘r.', 'Write it down. Try it out.', 'Запиши идею. Попробуй.'],
+    title: [
+      'G‘oyani yozing. Sinab ko‘ring.',
+      'Write it down. Try it out.',
+      'Запишите идею. Попробуйте.',
+    ],
     text: [
-      'Darslardan ilhom ol, testlarda bilimingni tekshir.',
+      'Darslardan ilhom oling, testlarda bilimingizni tekshiring.',
       'Get inspired by lessons and test your knowledge.',
-      'Вдохновляйся уроками и проверяй знания в тестах.',
+      'Вдохновляйтесь уроками и проверяйте знания в тестах.',
     ],
   },
   comic: {
@@ -99,17 +103,17 @@ export const loginWords: Record<LoginLook, { title: Tri; text: Tri }> = {
       'От идеи до первого продукта',
     ],
     text: [
-      'O‘rganganlaringni o‘z loyihangda sinab ko‘r.',
+      'O‘rganganlaringizni o‘z loyihangizda sinab ko‘ring.',
       'Try what you learn in your own project.',
-      'Примени новые знания в своём проекте.',
+      'Примените новые знания в своём проекте.',
     ],
   },
   campus: {
     title: ['Bugun nimani o‘rganamiz?', 'What will we learn today?', 'Что изучим сегодня?'],
     text: [
-      'Unistay.uz bilan darslaringni davom ettir.',
+      'Unistay.uz bilan darslaringizni davom ettiring.',
       'Continue learning with Unistay.uz.',
-      'Продолжай учиться с Unistay.uz.',
+      'Продолжайте учиться с Unistay.uz.',
     ],
   },
 };
