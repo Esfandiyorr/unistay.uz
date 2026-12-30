@@ -163,6 +163,28 @@ test('an order-only person sees the overdue order first, each row has one button
   await expect(page.locator('.app-main')).not.toContainText('Mening kurslarim');
 });
 
+test('a dropped refresh does not leave the old card: the home page asks again by itself', async ({
+  page,
+}) => {
+  await open(page, { platform: alone });
+  const card = page.getByTestId('today');
+  await expect(card.locator('.td-start')).toBeVisible();
+  // odam boshqa bo'limda buyurtma berdi; bosh sahifaga qaytganda birinchi so'rov uziladi
+  const feed = empty();
+  feed.orders = ok([{ id: 'o1', title: 'Yangi afisha', stage: 'seen', active: true, at: 2 }]);
+  let asked = 0;
+  await page.route(
+    (u) => u.pathname === '/api/cabinet',
+    (route) => (++asked === 1 ? route.abort('connectionreset') : route.fulfill({ json: feed })),
+  );
+  await page.goto('/#library');
+  await expect(card).toHaveCount(0);
+  await page.waitForTimeout(1100);
+  await page.goto('/#home');
+  await expect(card).toContainText('Yangi afisha');
+  expect(asked).toBe(2);
+});
+
 test('a learner without a group: due today and the last lesson are one card; ranking stays shut', async ({
   page,
 }) => {

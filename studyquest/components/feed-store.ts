@@ -4,13 +4,19 @@ import { useApp } from './provider';
 
 /* 📥 Kirgan odamning shaxsiy ma'lumoti (masalan, GET /api/learn): bir sahifada bir necha joy ishlatadi — bitta so'rov
    va qisqa kesh. Xato bo'lsa oldingi holat qoladi va failed = true (chaqiruvchi «Ma'lumot olinmadi» deydi). Boshqa
-   hisobga o'tilganda eski odamning ma'lumoti ko'rinmaydi. */
+   hisobga o'tilganda eski odamning ma'lumoti ko'rinmaydi.
+   Yangilash uzilib, ekranda eski holat qolsa — sahifa buni bildirmaydi, shuning uchun so'rov o'zi yana yuboriladi (ko'pi
+   bilan uch marta). Eski holat bo'lmasa takrorlanmaydi: u yerda «Ma'lumot olinmadi» va «Qayta urinish» turadi. */
+const AGAIN = [1_500, 5_000, 15_000];
 export function feedStore<T>(url: string, ttl: number) {
   type Cache = { uid: string; at: number; v: T };
   let cache: Cache | null = null;
   let pending: { uid: string; job: Promise<void> } | null = null;
   const listeners = new Set<(v: T) => void>();
   const troubles = new Set<(failed: boolean) => void>();
+  let tries = 0;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let again: (() => Promise<void>) | undefined;
 
   /** enabled = false — so'rov yuborilmaydi (bo'lim yopiq). */
   function useFeed(enabled = true) {
@@ -26,9 +32,12 @@ export function feedStore<T>(url: string, ttl: number) {
           const mine = { uid, job: Promise.resolve() };
           pending = mine;
           mine.job = (async () => {
-            let ok = false;
+            let ok = false,
+              refused = false;
             try {
               const r = await request(url);
+              // ruxsat yo'q yoki bo'lim yopiq — takrorlashdan foyda yo'q
+              refused = r.status >= 400 && r.status < 500 && r.status !== 429;
               if (!r.ok) return;
               const v = (await r.json()) as T;
               // shu orada boshqa hisobga kirilgan bo'lsa — kechikkan javob tashlab yuboriladi
@@ -41,6 +50,12 @@ export function feedStore<T>(url: string, ttl: number) {
             } finally {
               if (pending === mine) {
                 pending = null;
+                clearTimeout(timer);
+                if (ok) tries = 0;
+                else if (!refused && cache?.uid === uid && tries < AGAIN.length)
+                  timer = setTimeout(() => {
+                    if (listeners.size && cache?.uid === uid) void again?.();
+                  }, AGAIN[tries++]);
                 for (const f of troubles) f(!ok);
               }
             }
@@ -53,6 +68,8 @@ export function feedStore<T>(url: string, ttl: number) {
     useEffect(() => {
       listeners.add(setFeed);
       troubles.add(setFailed);
+      again = reload;
+      tries = 0;
       void reload(false);
       return () => {
         listeners.delete(setFeed);
