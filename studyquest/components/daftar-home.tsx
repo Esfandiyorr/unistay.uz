@@ -2,7 +2,9 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { useApp } from './provider';
-import { useSkin } from './skin';
+import { isIllustrated } from '@/lib/skins';
+import { useSiteContent } from './site-content';
+import { useShownSkin, useSkin } from './skin';
 import { useNews, type NewsItem } from './announcements';
 import { Guard } from './part';
 import { NewsItemReader } from './parts';
@@ -50,6 +52,7 @@ export function DaftarHome({
 }) {
   const { data, lang } = useApp();
   const order = useArrangement();
+  const skin = useShownSkin();
   const [enter] = useState(() => !entered);
   useEffect(() => {
     entered = true;
@@ -154,63 +157,136 @@ export function DaftarHome({
   // 🗂 12: «Bugun» — eng muhim navbatdagi ish (modul yopiq yoki xodim bo'lsa — null, sahifa avvalgidek)
   const mine = useToday();
   const memo = items.filter((x) => x.kind === 'note');
-  const hello = (
-    <div className="dh-hero-text">
-      <p className="dh-date">{todayLabel(lang, n)}</p>
-      <h1 id="dh-hello" className="dh-hello">
-        {L('Salom', 'Hello', 'Привет', 'home.hello.title')},{' '}
-        <span className="dh-name">{first}</span>!
-      </h1>
-      <p className="dh-lead">
-        {mine ? (
-          todayLead(mine, lang)
-        ) : (
-          <>
-            {lead} {near && <span className="dh-near">{near}</span>}
-          </>
-        )}
-      </p>
-      <div className="dh-actions">
-        <a
-          className="dh-primary"
-          href="#bugungi-ishlar"
-          onClick={(e) => scrollTo(e, 'bugungi-ishlar')}
-        >
-          {mine?.fresh
-            ? L('Boshlash', 'Start', 'Начать', 'home.start.label')
-            : L(
-                'Bugungi ishlar',
-                'Today’s tasks',
-                'Задачи на сегодня',
-                'home.todays-tasks.label',
-              )}{' '}
-          <ArrowRight size={18} aria-hidden="true" />
-        </a>
-        {mine ? (
-          <a className="dh-link" href="#profile">
-            {L('Kabinet', 'Account', 'Кабинет', 'home.account.label')}
-          </a>
-        ) : spot ? (
-          <a className="dh-link" href={'#' + lessonHref(spot.lesson, spot.slide)}>
-            {L('Davom etish', 'Continue', 'Продолжить', 'home.continue.label')}
-          </a>
-        ) : resume ? (
-          <button type="button" className="dh-link" onClick={() => open(resume)}>
-            {L(
-              'Darsga qaytish',
-              'Back to the lesson',
-              'Вернуться к уроку',
-              'home.back-lesson.button',
+  const illustrated = isIllustrated(skin);
+  const next = spot ? lessons.find((l) => l.id === spot.lesson) : resume;
+  const activeCourse = d.courses.find((c) => c.id === next?.courseId) || course;
+  const courseLessons = lessons.filter((l) => l.courseId === activeCourse?.id && !l.draft);
+  const read = courseLessons.filter((l) => u.readingHistory?.[l.id]?.status === 'read').length;
+  const learning = !!activeCourse && !shut.includes('lessons');
+  const hello =
+    illustrated && !order ? (
+      <div className="dh-hero-text">
+        <p className="dh-date">{todayLabel(lang, n)}</p>
+        <h1 className="dh-hello" id="dh-hello">
+          {L('Salom', 'Hello', 'Привет', 'home.hello.title')}, <span>{first}</span>!
+        </h1>
+        {learning ? (
+          <div className="study-next">
+            <a href={'#course/' + activeCourse.id}>{activeCourse.title}</a>
+            {next && <strong>{next.title}</strong>}
+            {courseLessons.length > 0 && (
+              <div className="study-progress">
+                <progress
+                  max={courseLessons.length}
+                  value={read}
+                  aria-label={L(
+                    'O‘qilgan mavzular',
+                    'Topics read',
+                    'Темы прочитаны',
+                    'home.topics-read.aria',
+                  )}
+                />
+                <span>
+                  {read} / {courseLessons.length}
+                </span>
+              </div>
             )}
-          </button>
+          </div>
         ) : (
-          <a className="dh-link" href={course ? '#course/' + course.id : '#courses'}>
-            {L('Kurslar', 'Courses', 'Курсы', 'home.courses-3.label')}
-          </a>
+          <p>{lead}</p>
         )}
+        <div className="dh-actions">
+          {learning &&
+            (next || spot ? (
+              <button
+                className="dh-primary"
+                type="button"
+                onClick={() => {
+                  if (spot) navigate(lessonHref(spot.lesson, spot.slide));
+                  else if (next) open(next);
+                }}
+              >
+                {L(
+                  'Darsni davom ettirish',
+                  'Continue lesson',
+                  'Продолжить урок',
+                  'home.continue-lesson.button',
+                )}{' '}
+                <ArrowRight size={18} />
+              </button>
+            ) : (
+              <a className="dh-primary" href={'#course/' + activeCourse.id}>
+                {L('Kursga o‘tish', 'Open course', 'Открыть курс', 'home.open-course.label')}{' '}
+                <ArrowRight size={18} />
+              </a>
+            ))}
+          <a
+            className="study-tasks"
+            href="#study-today"
+            onClick={(e) => scrollTo(e, 'study-today')}
+          >
+            {L('Bugungi ishlar', 'Today’s tasks', 'Задачи на сегодня', 'home.todays-tasks.title')}{' '}
+            <ArrowUpRight size={16} />
+          </a>
+        </div>
       </div>
-    </div>
-  );
+    ) : (
+      <div className="dh-hero-text">
+        <p className="dh-date">{todayLabel(lang, n)}</p>
+        <h1 id="dh-hello" className="dh-hello">
+          {L('Salom', 'Hello', 'Привет', 'home.hello.title')},{' '}
+          <span className="dh-name">{first}</span>!
+        </h1>
+        <p className="dh-lead">
+          {mine ? (
+            todayLead(mine, lang)
+          ) : (
+            <>
+              {lead} {near && <span className="dh-near">{near}</span>}
+            </>
+          )}
+        </p>
+        <div className="dh-actions">
+          <a
+            className="dh-primary"
+            href="#bugungi-ishlar"
+            onClick={(e) => scrollTo(e, 'bugungi-ishlar')}
+          >
+            {mine?.fresh
+              ? L('Boshlash', 'Start', 'Начать', 'home.start.label')
+              : L(
+                  'Bugungi ishlar',
+                  'Today’s tasks',
+                  'Задачи на сегодня',
+                  'home.todays-tasks.label',
+                )}{' '}
+            <ArrowRight size={18} aria-hidden="true" />
+          </a>
+          {mine ? (
+            <a className="dh-link" href="#profile">
+              {L('Kabinet', 'Account', 'Кабинет', 'home.account.label')}
+            </a>
+          ) : spot ? (
+            <a className="dh-link" href={'#' + lessonHref(spot.lesson, spot.slide)}>
+              {L('Davom etish', 'Continue', 'Продолжить', 'home.continue.label')}
+            </a>
+          ) : resume ? (
+            <button type="button" className="dh-link" onClick={() => open(resume)}>
+              {L(
+                'Darsga qaytish',
+                'Back to the lesson',
+                'Вернуться к уроку',
+                'home.back-lesson.button',
+              )}
+            </button>
+          ) : (
+            <a className="dh-link" href={course ? '#course/' + course.id : '#courses'}>
+              {L('Kurslar', 'Courses', 'Курсы', 'home.courses-3.label')}
+            </a>
+          )}
+        </div>
+      </div>
+    );
   const numbers = <DaftarFacts board={board} ranking={ranking} />;
   const today = (list: ReminderCard[]) => (
     <section className="dh-card" id="bugungi-ishlar" aria-labelledby="dh-tasks-title" tabIndex={-1}>
@@ -358,7 +434,9 @@ export function DaftarHome({
     );
   }
   return (
-    <div className={'daftar-home' + (enter ? ' dh-enter' : '')}>
+    <div
+      className={'daftar-home' + (illustrated ? ' study-home' : '') + (enter ? ' dh-enter' : '')}
+    >
       <Guard quiet>
         <HomeTop />
       </Guard>
@@ -367,9 +445,10 @@ export function DaftarHome({
         <Guard quiet>
           <DaftarHero />
         </Guard>
-        <Guard quiet>{numbers}</Guard>
+        {!illustrated && <Guard quiet>{numbers}</Guard>}
       </section>
-      <div className="dh-grid">
+      {illustrated && <Guard quiet>{numbers}</Guard>}
+      <div className="dh-grid" id="study-today" tabIndex={-1}>
         {mine ? (
           <Guard quiet>
             <TodayCard mine={mine} className="dh-card" notes={memo} link={false} />
@@ -380,7 +459,7 @@ export function DaftarHome({
         {announcements}
       </div>
       {/* yangi hisobda shu bo'limlar «Bugun» kartasining o'zida — ikkinchi marta chiqmaydi */}
-      {!mine?.fresh && (
+      {(illustrated || !mine?.fresh) && (
         <Guard quiet>
           <DaftarLinks />
         </Guard>
@@ -553,11 +632,27 @@ function DaftarLinks({ only }: { only?: string }) {
 /** Bo'lim rasmi (kutubxonadan). Yuklanmasa yoki yashirilgan bo'lsa — joy bo'sh qoladi, havola ishlaydi. */
 function LinkPicture({ slot, item }: { slot: string; item: ReturnType<typeof sectionArt> }) {
   const [broken, setBroken] = useState(false);
-  const key = visualSlot('/visuals/daftar/' + slot);
+  const skin = useShownSkin();
+  const path = '/visuals/' + (isIllustrated(skin) ? 'home' : 'daftar') + '/' + slot;
+  const key = visualSlot(path);
+  const src = useSiteContent().images[path];
+  const fallback: Record<string, string> = {
+    library: '📖',
+    courses: '📚',
+    arena: '🎮',
+    team: '👥',
+    services: '💼',
+  };
   return (
-    <span className="dh-link-img" data-cms-slot={key}>
+    <span className="dh-link-img" data-se-visual={path} data-cms-slot={key}>
       <CmsSlot slot={key} sizes="88px">
-        {item && !broken && <ArtPicture item={item} sizes="88px" onError={() => setBroken(true)} />}
+        {broken || (!item && !src) ? (
+          <span aria-hidden>{fallback[slot]}</span>
+        ) : src ? (
+          <img alt="" src={src} onError={() => setBroken(true)} />
+        ) : (
+          item && <ArtPicture item={item} sizes="88px" onError={() => setBroken(true)} />
+        )}
       </CmsSlot>
     </span>
   );

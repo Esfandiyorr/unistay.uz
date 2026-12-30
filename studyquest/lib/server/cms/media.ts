@@ -40,7 +40,11 @@ export async function placeImage(a: Actor, v: ImageValue): Promise<ImageValue> {
   };
   if (!MEDIA_ID.test(v.media)) {
     // saytning o'z (tayyor) rasmi — qirqish uchun avval kutubxonaga olinadi
-    check(BUILTIN.test(v.media) && !v.media.includes('..'), 400, 'Rasm topilmadi.');
+    check(
+      BUILTIN.test(v.media) && !v.media.includes('..') && !v.media.includes('//'),
+      400,
+      'Rasm topilmadi.',
+    );
     check(!v.crop && !v.turn, 400, 'Tayyor rasmni qirqish uchun avval kutubxonaga oling.');
     return { media: v.media, src: v.media, ...extra };
   }

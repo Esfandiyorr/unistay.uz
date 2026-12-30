@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useApp } from './provider';
+import { iconPath, iconFor } from '@/lib/skin-icons';
 import { emojiArt } from '@/lib/emoji-art';
 import { daftarIcon } from '@/lib/daftar-icons';
 import { DEFAULT_SKIN } from '@/lib/skins';
@@ -308,11 +309,13 @@ export function SiteVisual({
   const items = useSkinArt();
   const slot = visualSlot(imageKey);
   const placed = useCmsImage(slot);
+  const [failed, fail] = useState('');
   const src = placed?.src || content.images[imageKey];
   const fallback = content.texts[icon] || icon;
   const styled = skin !== DEFAULT_SKIN && !src;
   // premium dizayn: katta bo'limda — dizayn rasmi, kichik bezakda — bir xil chiziqli ikonka (asl dizayn o'zgarmaydi)
   const drawn = styled && section ? sectionArt(items, skin, section) : undefined;
+  const sticker = styled && !drawn ? iconPath(skin, iconFor(fallback, imageKey)) : '';
   const line = styled && !drawn && children === undefined && !!daftarIcon(fallback);
   // yuklangan rasm bo'lmasa — emoji o'rniga sayt uchun chizilgan rasm (lib/emoji-art.ts); ichki belgi (children) bo'lsa — o'sha
   const art = !src && !line && children === undefined ? emojiArt(fallback, imageKey) : undefined;
@@ -324,13 +327,38 @@ export function SiteVisual({
       data-cms-slot={slot || undefined}
       aria-hidden="true"
     >
-      {placed ? (
-        <CmsImg img={placed} className="se-visual-image" sizes="160px" />
+      {failed && failed === (src || drawn?.src || sticker) ? (
+        (children ?? fallback)
+      ) : placed ? (
+        <CmsImg
+          img={placed}
+          className="se-visual-image"
+          sizes="160px"
+          onError={() => fail(placed.src)}
+        />
       ) : src ? (
-        <img decoding="async" className="se-visual-image" src={src} alt="" loading="lazy" />
+        <img
+          decoding="async"
+          className="se-visual-image"
+          src={src}
+          alt=""
+          loading="lazy"
+          onError={() => fail(src)}
+        />
+      ) : sticker ? (
+        <img
+          alt=""
+          className="se-art se-skin-art"
+          width={160}
+          height={160}
+          src={sticker}
+          loading="lazy"
+          onError={() => fail(sticker)}
+        />
       ) : drawn ? (
         <img
           className="se-art se-skin-art"
+          onError={() => fail(drawn.src)}
           src={drawn.src}
           width={drawn.w}
           height={drawn.h}

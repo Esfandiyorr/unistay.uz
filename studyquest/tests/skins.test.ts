@@ -4,7 +4,9 @@ import { afterEach, beforeAll, beforeEach, expect, it } from 'vitest';
 import type { Actor } from '../lib/types';
 import { managePremium, subscribe } from '../lib/server/premium';
 import { resetSiteMemory, siteGet } from '../lib/server/site-content';
-import { setSkin, setSkinConfig, skinView, skinsKilled } from '../lib/server/skins';
+import { iconFor, iconPath, icons } from '../lib/skin-icons';
+import sharp from 'sharp';
+import { setHomeArt, setSkin, setSkinConfig, skinView, skinsKilled } from '../lib/server/skins';
 import { DEFAULT_SKIN, SKINS, heroIndex, isSkin, skinOf } from '../lib/skins';
 import { builtinIllustrations } from '../lib/illustrations';
 import { MODULES, enabledModules } from '../lib/unistay/modules';
@@ -42,7 +44,14 @@ const grant = (a: Actor, days: number, at = now) =>
 const openAll = () => setSkinConfig(admin, { mode: 'all' }, now);
 
 it('the registry is versioned and every Daftar file exists', () => {
-  expect(SKINS.map((s) => s.key)).toEqual(['asl', 'daftar']);
+  expect(SKINS.map((s) => s.key)).toEqual([
+    'asl',
+    'daftar',
+    'voxel',
+    'notebook',
+    'comic',
+    'campus',
+  ]);
   expect(DEFAULT_SKIN).toBe('asl');
   expect(skinOf('asl')).toMatchObject({ access: 'free', status: 'active' });
   const d = skinOf('daftar')!;
@@ -301,4 +310,41 @@ it('Daftar colours meet WCAG contrast in light and dark mode', () => {
     // qalam chizig'i — bezak (yirik grafik element): 3:1
     expect(ratio(p.pen, p.page), mode + ' pen').toBeGreaterThanOrEqual(2.9);
   }
+});
+
+it.each(['voxel', 'notebook', 'comic', 'campus'])(
+  '%s: mahalliy muqovalar, kichik nusxalar va 64 ta shaffof belgi',
+  async (skin) => {
+    const s = skinOf(skin)!;
+    expect(s.access).toBe(skinOf('daftar')?.access);
+    const list = builtinIllustrations(s);
+    expect(list).toHaveLength(23);
+    const file = (src: string) => join(__dirname, '..', 'public', src);
+    expect(existsSync(file(s.preview))).toBe(true);
+    for (const a of list) {
+      for (const path of [a.src, a.small, a.thumb, a.avif, a.avifSmall])
+        if (path) expect(existsSync(file(path)), path).toBe(true);
+      expect(await sharp(file(a.src)).metadata()).toMatchObject({ width: a.w, height: a.h });
+    }
+    expect(new Set(icons.map((i) => i.id)).size).toBe(64);
+    for (const i of icons)
+      expect((await sharp(file(iconPath(skin, i.id))).metadata()).hasAlpha, i.id).toBe(true);
+    expect(iconFor('📚', '/visuals/home/library')).toBe('library');
+  },
+);
+it('Dizaynlar o‘z bosh rasmini saqlaydi, eski versiyadagi administrator yozuvi rad etiladi', async () => {
+  await setSkinConfig(admin, { mode: 'all', access: 'all', expect: 0 }, now);
+  await expect(setSkinConfig(admin, { mode: 'off', expect: 0 }, now + 1)).rejects.toMatchObject({
+    status: 409,
+  });
+  await setSkin(ali, { skin: 'daftar', hero: 'girl' }, now + 2);
+  await setSkin(ali, { skin: 'comic' }, now + 3);
+  await setHomeArt(ali, { hero: 'neutral' }, now + 4);
+  await setSkin(ali, { skin: 'campus', hero: 'boy' }, now + 5);
+  for (const [skin, hero] of [
+    ['daftar', 'girl'],
+    ['comic', 'neutral'],
+    ['campus', 'boy'],
+  ])
+    expect(await setSkin(ali, { skin }, now + 6)).toMatchObject({ skin, hero });
 });

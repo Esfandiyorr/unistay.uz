@@ -860,7 +860,14 @@ function UploadDialog({
               {L('Rasmni qirqish', 'Crop the picture', 'Обрезать картинку')}
             </label>
             {cutting ? (
-              <Cropper url={url} size={size} aspect={ASPECT[kind]} onChange={setCrop} />
+              <Cropper
+                url={url}
+                size={size}
+                aspect={
+                  kind === 'hero' && skin !== 'daftar' ? (skin === 'campus' ? 2 : 1) : ASPECT[kind]
+                }
+                onChange={setCrop}
+              />
             ) : (
               // eslint-disable-next-line @next/next/no-img-element
               <img className="ill-upload-preview" src={url} alt="" />

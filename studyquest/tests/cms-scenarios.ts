@@ -314,6 +314,39 @@ export function cmsScenarios() {
     ).rejects.toMatchObject(status(403));
   });
 
+  it.each(['voxel', 'notebook', 'comic', 'campus'])(
+    '%s: qoralama, nusxa, ziddiyat va faqat bitta rasmni tiklash',
+    async (design) => {
+      const lib = image('visual.home.library', design),
+        hero = image('home.hero.girl', design);
+      const src = '/legacy/fayllar/emoji/' + design + '/idea.webp';
+      await draft(chief, lib, { media: src });
+      await draft(chief, hero, { media: '/skins/' + design + '/hero-boy.webp' });
+      expect((await currentLive()).layers[design]?.images[lib.key]).toBeUndefined();
+      await publishAll(chief);
+      const live = await currentLive();
+      expect(live.layers[design].images[lib.key].src).toBe(src);
+      expect(live.layers[design].images['visual.nav.library']).toBeUndefined();
+      expect(live.layers['daftar']?.images[lib.key]).toBeUndefined();
+      const copy = (await manageThemes(
+        chief,
+        { op: 'theme.create', from: design, name: 'Sinov ' + design },
+        T0 + 2,
+      )) as { theme: { id: string; spec: unknown } };
+      expect(copy.theme.spec).toEqual(BASE_SPEC[design as keyof typeof BASE_SPEC]);
+      await expect(
+        manageContent(chief, {
+          op: 'draft',
+          items: [{ ...lib, expect: 0, published: 0, value: { media: src } }],
+        }),
+      ).rejects.toMatchObject(status(409));
+      const base = (await cmsState(chief)).items.find((x) => itemId(x) === itemId(lib))!.v;
+      await manageContent(chief, { op: 'reset', items: [{ ...lib, base }] }, T0 + 3);
+      const reset = await currentLive();
+      expect(reset.layers[design].images[lib.key]).toBeUndefined();
+      expect(reset.layers[design].images[hero.key].src).toBe('/skins/' + design + '/hero-boy.webp');
+    },
+  );
   it('dizayn: nusxa asl dizaynni o‘zgartirmaydi, o‘qib bo‘lmaydigan rang nashr qilinmaydi, versiya tiklanadi', async () => {
     await draft(chief, text(twin[0], 'daftar'), 'Daftardagi yozuv');
     await publishAll(chief, T0);
@@ -410,7 +443,14 @@ export function cmsScenarios() {
     expect((await currentLive()).themes).toEqual({});
     expect((await currentLive()).layers[theme.id]).toBeUndefined();
     const s = await themesState(chief);
-    expect(s.builtins.map((x) => x.id)).toEqual(['asl', 'daftar']);
+    expect(s.builtins.map((x) => x.id)).toEqual([
+      'asl',
+      'daftar',
+      'voxel',
+      'notebook',
+      'comic',
+      'campus',
+    ]);
     expect(s.builtins[1].spec).toEqual(BASE_SPEC.daftar);
   });
 

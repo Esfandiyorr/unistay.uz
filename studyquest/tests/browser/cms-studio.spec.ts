@@ -8,7 +8,7 @@ const PARTS = [
   'Logotip va brend',
   'Kurs muqovalari',
   'Sahifalarni tahrirlash',
-  'Dizaynlar kutubxonasi',
+  'Sayt dizaynlari',
   'Yangi dizayn yaratish',
   'Qoralamalar',
   'Rejalashtirilgan o‘zgarishlar',
@@ -36,7 +36,7 @@ test('the first screen shows four actions; every section opens on a computer and
       'Matnni o‘zgartirish',
       'Rasmni almashtirish',
       'Saytni tahrirlash',
-      'Dizaynlarim',
+      'Sayt dizaynlari',
     ]);
     await expect(p.locator('.st-parts')).toBeHidden();
     await p.getByText('Studiyaning hamma bo‘limlari').click();

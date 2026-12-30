@@ -465,7 +465,9 @@ describe('talaba: bosh sahifa rasmi va ko‘rsatma (hisobga yoziladi)', () => {
       now,
     );
     const items = (await skinView(ali, now)).art!.items;
-    expect(items).toHaveLength(23);
+    expect(items).toHaveLength(115);
+    for (const k of ['daftar', 'voxel', 'notebook', 'comic', 'campus'])
+      expect(items.filter((i) => i.skin === k)).toHaveLength(23);
     expect(items.every((x) => x.status === 'active')).toBe(true);
     expect(mediaUrl('il-abcdefgh')).toBe('/api/site/img/il-abcdefgh');
   });

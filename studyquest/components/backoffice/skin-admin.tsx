@@ -13,7 +13,8 @@ import { DEFAULT_SKIN, SKINS, skinName, skinNote } from '@/lib/skins';
    dizaynda, tanlovlar o'chirilmaydi. Server sozlamasi
    UNISTAY_MODULES=-skins bo'lsa — bu yerdan ochib bo'lmaydi. Dizayn rasmlari — «Rasmlar kutubxonasi»da
    (illustration-admin.tsx) yoki «Ko'rib chiqish» + «Tahrirlashni boshlash» bilan sahifaning o'zida. */
-export function SkinAdmin() {
+export function SkinAdmin({ compact = false }: { compact?: boolean }) {
+  const [previewKey, setPreviewKey] = useState('daftar');
   const { request, toast, lang } = useApp();
   const L = useL();
   const { view, setPreview, reload } = useSkin();
@@ -29,6 +30,17 @@ export function SkinAdmin() {
   const who = access ?? config.access;
   const std = standard ?? config.default;
   const submit = async () => {
+    if (
+      std !== config.default &&
+      !window.confirm(
+        L(
+          'Standartni o‘zgartirish avvalgi shaxsiy tanlovlardan ustun turadi. Tasdiqlaysizmi?',
+          'This default overrides earlier selections. Continue?',
+          'Новый вид заменит прошлый выбор. Продолжить?',
+        ),
+      )
+    )
+      return;
     setBusy(true);
     try {
       const r = await request('/api/skin', {
@@ -36,6 +48,7 @@ export function SkinAdmin() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           mode: m,
+          expect: config.at,
           groups:
             m === 'pilot'
               ? g
@@ -48,6 +61,7 @@ export function SkinAdmin() {
         }),
       });
       const v = (await r.json().catch(() => null)) as { error?: string } | null;
+      if (r.status === 409) reload();
       if (!r.ok) throw new Error(v?.error || L('Saqlanmadi', 'Not saved', 'Не сохранено'));
       reload();
       setMode(null);
@@ -193,20 +207,46 @@ export function SkinAdmin() {
           />
         </label>
       )}
+      {(mode !== null || groups !== null || access !== null || standard !== null) && (
+        <p role="status">
+          {L('Saqlanmagan o‘zgarishlar', 'Unsaved changes', 'Несохранённые изменения')} ·{' '}
+          {m === 'pilot' ? g : options.find((o) => o[0] === m)?.[1]}{' '}
+          {m !== 'off' && accessOptions.find((o) => o[0] === who)?.[1]}
+        </p>
+      )}
       <div className="row-actions">
         <Button size="sm" disabled={busy} onClick={() => void submit()}>
           <Save size={15} /> {L('Saqlash', 'Save', 'Сохранить')}
         </Button>
-        <Button size="sm" variant="outline" onClick={() => setPreview('daftar')}>
-          <Eye size={15} />{' '}
-          {L('«Daftar»ni ko‘rib chiqish', 'Preview “Notebook”', 'Просмотр «Тетради»')}
-        </Button>
+        {!compact && (
+          <label className="ad-field">
+            {L('Namuna', 'Sample', 'Образец')}
+            <select value={previewKey} onChange={(e) => setPreviewKey(e.target.value)}>
+              {SKINS.map((x) => (
+                <option key={x.key} value={x.key}>
+                  {skinName(x, lang)}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+        {!compact && (
+          <Button size="sm" variant="outline" onClick={() => setPreview(previewKey)}>
+            <Eye size={15} />
+            {L('Ko‘rib chiqish', 'Preview', 'Просмотр')}
+          </Button>
+        )}
       </div>
+      {config.at > 0 && (
+        <small className="bo-hint">
+          {config.by} · {new Date(config.at).toLocaleString()}
+        </small>
+      )}
       <p className="bo-hint">
         {L(
-          '«Daftar» rasmlari pastdagi «Rasmlar kutubxonasi»da boshqariladi. «Ko‘rib chiqish»ni bosib, «Tahrirlashni boshlash» bilan sahifaning o‘zida rasm ustiga bosib ham almashtirish mumkin — u ham kutubxonaga yangi versiya bo‘lib yoziladi. Asl dizayn rasmlari o‘zgarmaydi.',
-          'Notebook pictures are managed in the “Picture library” below. You can also press “Preview”, then “Start editing” and click a picture on the page — it is saved to the library as a new version. Original design pictures stay the same.',
-          'Картинки «Тетради» управляются в «Библиотеке картинок» ниже. Можно и через «Просмотр» → «Начать правку», нажав на картинку на странице — она сохранится в библиотеку новой версией. Картинки исходного дизайна не меняются.',
+          'Rasmlar kutubxonasida har bir dizayn uchun bosh rasm, bo‘lim va mavzu muqovalarini almashtiring.',
+          'Change home, section and topic images in the picture library.',
+          'Меняйте иллюстрации и обложки тем в библиотеке картинок.',
         )}
       </p>
     </section>

@@ -4,7 +4,11 @@ import { History, Images, Monitor, RotateCcw, Save, Send, Smartphone, Upload } f
 import { useApp } from '../../provider';
 import { Button } from '../../ui/button';
 import { Sheet, timeText, useSend } from '../../admin/kit';
-import { slotOf } from '@/lib/cms/slots';
+import { iconPath, iconUses, placementTitle, visualIcons, symbolLabel } from '@/lib/skin-icons';
+import { isIllustrated } from '@/lib/skins';
+import { SymbolPicker } from './symbol-picker';
+import { PreviewPanel, type LocalChange } from './preview';
+import { visualSlot, slotOf } from '@/lib/cms/slots';
 import {
   ANY,
   MEDIA_ID,
@@ -96,6 +100,25 @@ export function ImageSheet({
   const { toast } = useApp();
   const slot = slotOf(key)!;
   const [design, setDesign] = useState(design0);
+  const [scope, setScope] = useState<'one' | 'related' | 'all'>('one');
+  const [sample, setSample] = useState<LocalChange | null>(null);
+  const skin = desk.themes?.themes.find((t) => t.id === design)?.spec.base || design;
+  const path = '/visuals/' + key.split('.').slice(1).join('/');
+  const semantic = visualIcons[path] || (key.startsWith('visual.symbol.') ? key.slice(14) : '');
+  const related = semantic
+    ? [...new Set([key, ...iconUses(semantic).map(visualSlot), 'visual.symbol.' + semantic])]
+    : [key];
+  const designs = [
+    ...(desk.themes?.builtins || []),
+    ...(desk.themes?.themes.filter((t) => t.status !== 'archived') || []),
+  ];
+  const targeted =
+    design !== ANY &&
+    !onApply &&
+    (key.startsWith('visual.') ||
+      key.startsWith('course.') ||
+      key.startsWith('home.hero.') ||
+      key.startsWith('cover.'));
   const [m, setM] = useState<Picked | null>(null);
   const [fit, setFit] = useState<Fit>(WHOLE);
   const [alt, setAlt] = useState<NonNullable<ImageValue['alt']>>({});
@@ -116,10 +139,41 @@ export function ImageSheet({
         : s.live;
   const pic = PREVIEW[slot.cat] || ICON;
   const base = slot.src || fallback;
+  const targets: ItemRef[] =
+    !targeted || scope === 'one'
+      ? [r]
+      : scope === 'related'
+        ? related.map((key) => ({ ...r, key }))
+        : designs.map((t) => ({ ...r, design: t.id }));
+  const placement = (target: ItemRef) => {
+    const parts = target.key.split('.'),
+      source = '/visuals/' + parts.slice(1).join('/');
+    return (
+      desk.designName(target.design) +
+      ' · ' +
+      refTitle(target).section +
+      ' · ' +
+      (parts[1] === 'symbol'
+        ? symbolLabel(parts[2])
+        : visualIcons[source]
+          ? placementTitle(source)
+          : refTitle(target).name)
+    );
+  };
+  const close = () => {
+    if (!touched || window.confirm('Saqlanmagan o‘zgarishni bekor qilasizmi?')) onClose();
+  };
+  useEffect(
+    () => () => {
+      if (sample?.shown?.src.startsWith('blob:')) URL.revokeObjectURL(sample.shown.src);
+    },
+    [sample],
+  );
   useEffect(() => {
     // joydagi rasm: kutubxonadagi aslini topib, qirqilgan holatini tiklaymiz
     let on = true;
     setTouched(false);
+    setScope('one');
     setConflicts([]);
     setFit({
       crop: from?.crop || null,
@@ -186,7 +240,7 @@ export function ImageSheet({
     ...(fit.focus.x !== 50 || fit.focus.y !== 50 ? { focus: fit.focus } : {}),
     alt: Object.fromEntries(Object.entries(alt).filter(([, v]) => v?.trim())),
   });
-  const apply = async () => {
+  const apply = async (preview = false) => {
     if (!m) return;
     setBusy('apply');
     try {
@@ -200,7 +254,7 @@ export function ImageSheet({
         w = 1600;
         h = Math.round(1600 / a);
       }
-      onApply!({
+      const change: ImageChange = {
         ref: r,
         value: v,
         shown: {
@@ -209,7 +263,12 @@ export function ImageSheet({
           ...(v.focus ? { focus: `${v.focus.x}% ${v.focus.y}%` } : {}),
           ...(v.alt ? { alt: v.alt } : {}),
         },
-      });
+      };
+      if (preview) {
+        setSample({ ...r, value: v, shown: change.shown });
+        return;
+      }
+      onApply!(change);
       onClose();
     } catch (e) {
       toast((e as Error).message);
@@ -218,24 +277,66 @@ export function ImageSheet({
     }
   };
   const save = async (then: 'draft' | 'publish', force = false) => {
+    if (targets.length > 200) return toast('200 tadan ko‘p joy tanlandi. Kamroq joyni tanlang.');
+    if (
+      targets.length > 1 &&
+      !window.confirm(
+        targets.length + ' ta joy o‘zgaradi. Tasdiqlaysizmi?\n' + targets.map(placement).join('\n'),
+      )
+    )
+      return;
+    const changes = targets.map((t) => {
+      const v = value();
+      const targetSkin = designs.find((d) => d.id === t.design)?.spec.base;
+      if (targetSkin && v.media.startsWith('/legacy/fayllar/emoji/')) {
+        v.media = iconPath(targetSkin, v.media.split('/').pop()?.replace('.webp', '')) || v.media;
+      }
+      const item = desk.items.get(itemId(t));
+      return {
+        ...t,
+        value: v,
+        published: item?.v || 0,
+        ...(force
+          ? {
+              expect:
+                conflicts.find((c) => c.id === itemId(t))?.draft?.v ??
+                desk.drafts.get(itemId(t))?.v ??
+                0,
+            }
+          : {}),
+      };
+    });
     const out = await desk.saveDrafts(
       then,
-      [{ ...r, value: value(), ...(force ? { expect: conflicts[0]?.draft?.v ?? 0 } : {}) }],
+      changes,
       then === 'draft' ? 'Qoralama saqlandi' : undefined,
     );
     if (!out) return;
     setConflicts(out.conflicts);
     if (out.conflicts.length) return void desk.reload();
-    if (then === 'publish' && !(await desk.publish(then, [itemId(r)]))) return;
+    if (then === 'publish' && !(await desk.publish(then, targets.map(itemId)))) return;
     onClose();
   };
   const where = refTitle(r);
   const wait = !!busy || !!desk.busy;
   return (
-    <Sheet title={title || slot.name} onClose={onClose} wide>
+    <Sheet title={title || slot.name} onClose={close} wide>
       <p className="st-where">
-        <b>{where.page}</b> → {where.section} · tavsiya: {slot.size}, {slot.ratio}
+        <b>Qayerda ishlatiladi</b> · {desk.designName(design)} → {where.page} → {where.section} ·{' '}
+        {key.startsWith('home.hero.') && isIllustrated(skin)
+          ? skin === 'campus'
+            ? '1248 × 624 px'
+            : '880 × 880 px'
+          : slot.size + ', ' + slot.ratio}
       </p>
+      {(s.live?.src || base) && (
+        <div className="st-preview-current">
+          <img src={s.live?.small || s.live?.src || base} alt="Hozirgi rasm" />
+          <b>Hozirgi rasm</b>
+          {touched && <small role="status">Saqlanmagan o‘zgarish</small>}
+        </div>
+      )}
+      {desk.can('image') && <SymbolPicker skin={skin} select={take} />}
       {slot.note && <p className="bo-hint">{slot.note}</p>}
       {desk.can('image') && (
         <div className="ad-actions">
@@ -334,12 +435,69 @@ export function ImageSheet({
           <CatInfo cat={slot.cat} />
         </div>
       )}
-      <DesignSelect value={design} onChange={setDesign} />
-      <p className="bo-hint">
-        Faqat shu joydagi rasm almashadi — kutubxonadagi rasm va u turgan boshqa joylar o‘zgarmaydi.
-        Rasm yoki PDF ichiga yozilgan matnni bu yerda o‘zgartirib bo‘lmaydi: tayyor yangi faylni
-        yuklang.
-      </p>
+      {design0 === ANY ? <DesignSelect value={design} onChange={setDesign} /> : null}
+      {targeted && (
+        <fieldset className="st-scope">
+          <legend>O‘zgarish doirasi</legend>
+          <label>
+            <input type="radio" checked={scope === 'one'} onChange={() => setScope('one')} />
+            Faqat shu joy
+          </label>
+          {related.length > 1 && (
+            <label>
+              <input
+                type="radio"
+                checked={scope === 'related'}
+                onChange={() => setScope('related')}
+              />
+              Ushbu dizayndagi barcha mos joylar
+            </label>
+          )}
+          <label>
+            <input type="radio" checked={scope === 'all'} onChange={() => setScope('all')} />
+            Barcha dizaynlar · shu element
+          </label>
+          {targets.length > 1 && (
+            <>
+              <b>{targets.length} ta joy o‘zgaradi</b>
+              <ul>
+                {targets.map((t) => (
+                  <li key={itemId(t)}>{placement(t)}</li>
+                ))}
+              </ul>
+            </>
+          )}
+          <small>Kirish oynasi va kutubxonadagi asl fayl saqlanadi.</small>
+        </fieldset>
+      )}
+      {m && targeted && (
+        <Button disabled={wait} variant="outline" onClick={() => void apply(true)}>
+          Oldindan ko‘rish
+        </Button>
+      )}
+      {sample && (
+        <Sheet wide title="Oldindan ko‘rish" onClose={() => setSample(null)}>
+          <PreviewPanel
+            fixedDesign
+            design={design}
+            initialHero={key.startsWith('home.hero.') ? key.split('.')[2] : undefined}
+            hash={
+              key.startsWith('cover.')
+                ? '#course/' + key.split('.')[1]
+                : key.startsWith('visual.quiz.')
+                  ? '#quiz/entrepreneurship-check'
+                  : key.startsWith('visual.cabinet.')
+                    ? '#profile'
+                    : key.startsWith('course.')
+                      ? '#course/' + key.split('.')[1]
+                      : key.startsWith('visual.courses.')
+                        ? '#courses'
+                        : '#home'
+            }
+            changes={[sample]}
+          />
+        </Sheet>
+      )}
       {s.draft && !onApply && (
         <p className="st-note">
           Qoralama bor: {s.draft.n || 'administrator'}, {timeText(s.draft.at)}. Hali saytda

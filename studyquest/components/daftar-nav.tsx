@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowUpRight, ChevronDown } from 'lucide-react';
+import { NavSymbol } from './skin-icon';
 import { Wordmark } from './cms/brand';
 import { TravelLink } from './travel-link';
 import type { TravelStyle } from '@/lib/travel-link';
@@ -80,6 +81,7 @@ export function DaftarNav({
       className={active === l.id ? 'active' : ''}
       aria-current={active === l.id ? 'page' : undefined}
     >
+      <NavSymbol id={l.id}>{null}</NavSymbol>
       {l.label}
     </a>
   );
@@ -91,7 +93,10 @@ export function DaftarNav({
       <nav className="daftar-nav" aria-label="Menyu" ref={nav}>
         <div className="daftar-ruler" aria-hidden="true" ref={ruler}>
           {links.map((l) => (
-            <span key={l.id}>{l.label}</span>
+            <span key={l.id}>
+              <NavSymbol id={l.id}>{null}</NavSymbol>
+              {l.label}
+            </span>
           ))}
           <span>
             {more} <ChevronDown size={16} />

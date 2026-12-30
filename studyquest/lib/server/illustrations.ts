@@ -90,11 +90,17 @@ export async function artFor(skins: string[]) {
 
 /** Qaysi foydalanuvchilar qaysi bosh sahifa rasmini tanlagan (o'chirishdan oldin ko'rsatiladi). */
 async function heroUsage() {
-  const choices = (await siteGet<Record<string, { hero?: unknown } | null>>('skinChoice')) || {};
+  const choices =
+    (await siteGet<Record<string, { hero?: unknown; heroes?: Record<string, unknown> } | null>>(
+      'skinChoice',
+    )) || {};
   const count: Record<string, number> = {};
   for (const c of Object.values(choices)) {
-    const k = normalizeHero(c?.hero);
-    if (k) count[k] = (count[k] || 0) + 1;
+    for (const [skin, value] of Object.entries({ ...c?.heroes, daftar: c?.hero })) {
+      const k = normalizeHero(value);
+      const id = skin + '/' + k;
+      if (k) count[id] = (count[id] || 0) + 1;
+    }
   }
   return count;
 }
@@ -105,7 +111,7 @@ function usageOf(
 ) {
   const where: string[] = [];
   if (x.kind === 'hero') {
-    const n = heroes[heroKey(x)] || 0;
+    const n = heroes[x.skin + '/' + heroKey(x)] || 0;
     if (n) where.push(`${n} ta foydalanuvchi bosh sahifasida tanlagan`);
     if (defaults[x.skin] === heroKey(x)) where.push('Dizaynning standart bosh sahifa rasmi');
     if (x.rotate && x.status === 'active') where.push(ROTATION_USE);

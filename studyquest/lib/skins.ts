@@ -7,7 +7,8 @@
    Ma’lumotlar bazasidan yoki yuklangan fayllardan HTML/CSS/JS bajarilmaydi: rasmlar faqat <img> orqali chiqadi. */
 import type { Lang } from './types';
 
-export const SKINS_VERSION = 1;
+import { BASE_SPEC, type ThemeBase, type Palette as ThemePalette } from './cms/theme';
+export const SKINS_VERSION = 2;
 export const DEFAULT_SKIN = 'asl';
 
 type Tri = [string, string, string];
@@ -46,6 +47,42 @@ export type SkinDef = {
   sections: Record<'courses' | 'library' | 'arena' | 'services' | 'team', string>;
 };
 
+export type IllustratedSkin = Exclude<ThemeBase, 'asl' | 'daftar'>;
+export const isIllustrated = (key: string): key is IllustratedSkin =>
+  key !== 'asl' && key !== 'daftar' && Object.hasOwn(BASE_SPEC, key);
+function illustrated(key: IllustratedSkin, name: Tri, note: Tri): SkinDef {
+  const spec = BASE_SPEC[key],
+    dir = '/skins/' + key + '/';
+  const file = (s: string) => dir + s + '.webp';
+  const palette = (p: ThemePalette): Palette => ({
+    ...p,
+    line: p.border,
+    name: p.link,
+    date: p.accent,
+    pen: p.progress,
+  });
+  return {
+    key,
+    name,
+    note,
+    status: 'active',
+    access: 'premium',
+    preview: file('preview'),
+    colors: { light: palette(spec.colors.light), dark: palette(spec.colors.dark) },
+    fonts: { title: spec.fonts.h1.font, text: spec.fonts.body.font, hand: spec.fonts.deco.font },
+    heroes: ['boy', 'girl', 'neutral'].map((x) => file('hero-' + x)),
+    covers: Object.fromEntries(
+      Array.from({ length: 15 }, (_, i) => ['tad-asoslari/m' + (i + 1), file('cover-m' + (i + 1))]),
+    ),
+    sections: {
+      courses: file('courses'),
+      library: file('library'),
+      arena: file('arena'),
+      services: file('services'),
+      team: file('team'),
+    },
+  };
+}
 const D = '/skins/daftar/';
 export const SKINS: SkinDef[] = [
   {
@@ -131,6 +168,42 @@ export const SKINS: SkinDef[] = [
       team: D + 'cover-team.webp',
     },
   },
+  illustrated(
+    'voxel',
+    ['Biznes kubiklari', 'Business blocks', 'Бизнес-кубики'],
+    [
+      'Rangli kublar va bosqichma-bosqich o‘qish.',
+      'Colourful blocks and step-by-step progress.',
+      'Яркие кубики и пошаговое обучение.',
+    ],
+  ),
+  illustrated(
+    'notebook',
+    ['G‘oyalar daftari', 'Idea journal', 'Блокнот идей'],
+    [
+      'Qog‘oz varaqlar, eskizlar va rangli yorliqlar.',
+      'Paper sheets, sketches and colourful tabs.',
+      'Бумажные листы, эскизы и цветные вкладки.',
+    ],
+  ),
+  illustrated(
+    'comic',
+    ['Startap komiksi', 'Startup comic', 'Комикс о стартапе'],
+    [
+      'Komiks kadrlari va yorqin nishonlar.',
+      'Comic panels and bold badges.',
+      'Кадры комикса и яркие значки.',
+    ],
+  ),
+  illustrated(
+    'campus',
+    ['Tungi kampus', 'Night campus', 'Ночной кампус'],
+    [
+      'Kampus manzarasi va sokin moviy ranglar.',
+      'Campus views in calm blue tones.',
+      'Вид на кампус в спокойных синих тонах.',
+    ],
+  ),
 ];
 
 export const skinOf = (key: unknown) => SKINS.find((s) => s.key === key);

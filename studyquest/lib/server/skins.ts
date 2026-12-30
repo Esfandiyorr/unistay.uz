@@ -3,7 +3,8 @@ import { z } from 'zod';
 import type { Actor } from '../types';
 import { administrator, check } from './auth';
 import { premiumKey, premiumPeriod } from './premium';
-import { siteGet, siteUpdate } from './site-content';
+import { isIllustrated } from '../skins';
+import { siteGet, siteUpdate, siteTransaction } from './site-content';
 import { artFor, illustrations } from './illustrations';
 import { ModuleDisabled } from './unistay/mode';
 import { DEFAULT_SKIN, SKINS, SKINS_VERSION, isSkin, skinOf } from '../skins';
@@ -41,6 +42,7 @@ export type SkinChoice = {
   since?: number;
   at?: number;
   hero?: string;
+  heroes?: Record<string, string>;
   heroAt?: number;
   heroBy?: 'manual';
   hint?: number;
@@ -262,7 +264,7 @@ export async function skinView(a: Actor, now = Date.now()): Promise<SkinView> {
     choice,
     skin,
     // asl dizaynga qaytganda ham rasm tanlovi saqlanadi (Daftar qayta yoqilsa — o'sha rasm)
-    hero: normalizeHero(stored?.hero),
+    hero: normalizeHero(isIllustrated(skin) ? stored?.heroes?.[skin] : stored?.hero),
     hint: !staff && skin !== DEFAULT_SKIN && !stored?.hint,
     art: await artFor(visible),
     ...(renew ? { renew: true as const, renewId: renewOwn ? own!.id : def!.key } : {}),
@@ -324,7 +326,15 @@ export async function setSkin(a: Actor, raw: unknown, now = Date.now()) {
     skin: def.key,
     since: period.active ? period.since : 0,
     at: now,
-    ...(hero ? { hero, heroAt: now, heroBy: 'manual' as const } : {}),
+    ...(hero
+      ? {
+          ...(isIllustrated(def.key)
+            ? { heroes: { ...stored?.heroes, [def.key]: hero } }
+            : { hero }),
+          heroAt: now,
+          heroBy: 'manual' as const,
+        }
+      : {}),
   };
   await siteUpdate({ [key]: { ...next, ...(await seasonOff(a, period, now)) } });
   return skinView(a, now);
@@ -391,13 +401,13 @@ export async function setHomeArt(a: Actor, raw: unknown, now = Date.now()) {
   check(
     (p.hero === undefined && !p.hint) || view.skin !== DEFAULT_SKIN,
     403,
-    'Bosh sahifa rasmi Daftar dizayni yoqilganda tanlanadi.',
+    'Bosh sahifa rasmi rasmli dizayn yoqilganda tanlanadi.',
   );
   if (p.hero !== undefined) {
     const hero = await heroAllowed(view.skin, p.hero);
     check(hero, 400, 'Bu rasmni tanlab bo‘lmaydi.');
     Object.assign(patch, {
-      [key + '/hero']: hero,
+      [key + (isIllustrated(view.skin) ? '/heroes/' + view.skin : '/hero')]: hero,
       [key + '/heroAt']: now,
       [key + '/heroBy']: 'manual',
     });
@@ -413,6 +423,7 @@ const configInput = z
     groups: z.array(z.string().max(60)).max(30).default([]),
     access: z.enum(['premium', 'all']).optional(),
     default: z.string().max(40).optional(),
+    expect: z.number().int().nonnegative().optional(),
   })
   .strict();
 /** Administrator: modulni yopish, sinov guruhlariga yoki hammaga ochish; Premiumsiz ham ochish; standart dizayn. */
@@ -433,6 +444,13 @@ export async function setSkinConfig(a: Actor, raw: unknown, now = Date.now()) {
     at: now,
     by: a.name.slice(0, 60),
   };
-  await siteUpdate({ skinConfig: cfg });
+  await siteTransaction<SkinConfig>('skinConfig', (old) => {
+    check(
+      (old?.at || 0) === (p.expect ?? prev.at),
+      409,
+      'Boshqa administrator sozlamani o‘zgartirdi. Yangilab, qayta tekshiring.',
+    );
+    return { ...cfg, at: Math.max(now, (old?.at || 0) + 1) };
+  });
   return skinView(a, now);
 }

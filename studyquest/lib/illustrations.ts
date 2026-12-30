@@ -86,7 +86,16 @@ export function builtinIllustrations(skin: SkinDef): Illustration[] {
   const out: Illustration[] = [];
   const add = (kind: IllusKind, slot: string, path: string, name: string, order: number) => {
     const b = base(path);
-    const [w, h] = DIMS[nameOf(path)] || (kind === 'cover' ? [621, 412] : [320, 332]);
+    const modern = skin.key !== 'daftar';
+    const [w, h] = modern
+      ? kind === 'hero'
+        ? skin.key === 'campus'
+          ? [1248, 624]
+          : [880, 880]
+        : kind === 'cover'
+          ? [720, 480]
+          : [320, 320]
+      : DIMS[nameOf(path)] || (kind === 'cover' ? [621, 412] : [320, 332]);
     out.push({
       id: builtinId(skin.key, kind, slot),
       skin: skin.key,
@@ -95,11 +104,17 @@ export function builtinIllustrations(skin: SkinDef): Illustration[] {
       name,
       src: path,
       origin: path,
-      ...(kind === 'hero'
-        ? { small: b + '-560.webp', smallW: 560, avif: b + '.avif', avifSmall: b + '-560.avif' }
-        : kind === 'cover'
-          ? { small: b + '-360.webp', smallW: 360, avif: b + '.avif', avifSmall: b + '-360.avif' }
-          : { small: b + '-160.webp', smallW: 160 }),
+      ...(modern
+        ? kind === 'hero'
+          ? { small: b + '-560.webp', smallW: 560 }
+          : kind === 'cover'
+            ? { small: b + '-360.webp', smallW: 360 }
+            : { small: b + '-160.webp', smallW: 160 }
+        : kind === 'hero'
+          ? { small: b + '-560.webp', smallW: 560, avif: b + '.avif', avifSmall: b + '-560.avif' }
+          : kind === 'cover'
+            ? { small: b + '-360.webp', smallW: 360, avif: b + '.avif', avifSmall: b + '-360.avif' }
+            : { small: b + '-160.webp', smallW: 160 }),
       thumb: b + '-160.webp',
       w,
       h,

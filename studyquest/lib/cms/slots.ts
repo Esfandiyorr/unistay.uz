@@ -151,6 +151,11 @@ export const pathSlot = (path: string) =>
 
 const AREA: Record<string, [string, string, MediaCat]> = {
   home: ['home', 'Bosh sahifa belgilari', 'icon'],
+  quiz: ['exam', 'Test oynasi', 'icon'],
+  nav: ['menu', 'Menyu belgilari', 'icon'],
+  topics: ['topics', 'Mavzu belgilari', 'icon'],
+  courses: ['courses', 'Kurs belgilari', 'icon'],
+  symbol: ['common', 'Interfeys belgilari', 'icon'],
   guest: ['guest', 'Mehmon sahifasi rasmlari', 'home'],
   daftar: ['home', 'Tezkor havolalar rasmlari', 'home'],
   services: ['services', 'Xizmat rasmlari', 'services'],
