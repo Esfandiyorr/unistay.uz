@@ -980,6 +980,7 @@ details.fn-ops:not([open]) {
   gap: 6px;
   margin: 0;
   padding: 12px 14px 12px 30px;
+  list-style: disc;
   border-radius: 12px;
   background: var(--surface-soft);
   font-size: 14px;

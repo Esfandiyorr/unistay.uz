@@ -102,12 +102,15 @@ test('an order shows its stage, reaches the administrator as a chat and gets the
     .setInputFiles({ name: 'talablar.pdf', mimeType: 'application/pdf', buffer: PDF });
   await expect(form).toContainText('talablar.pdf');
   await post.click();
-  await expect(student.getByText(/Buyurtma yuborildi\. Ko‘rib chiqib/).first()).toBeVisible();
+  // narxi kelishiladigan xizmat: xabar keyingi qadamni aytadi
+  await expect(
+    student.getByText(/So‘rov yuborildi\. Narx va muddatni aytamiz/).first(),
+  ).toBeVisible();
   await expect.poll(() => new URL(student.url()).hash).toBe('#services/mine');
   const order = student.locator('.svc-order').filter({ hasText: 'Kichik biznesda marketing' });
   await expect(order.locator('.os-badge')).toHaveText('Yangi');
   await expect(order.locator('.os-track li')).toHaveCount(7);
-  await expect(order.locator('.os-now')).toContainText('Ko‘rib chiqib, javob yozamiz');
+  await expect(order.locator('.os-now')).toContainText('Ishni ko‘rib, narx va muddatni aytamiz');
   // 💳 to'lov ish bajarilgach ochiladi — hozircha faqat eslatma
   await expect(order.locator('.svc-note')).toContainText('Hozir to‘lov kerak emas');
   await expect(order.locator('.svc-pay')).toHaveCount(0);

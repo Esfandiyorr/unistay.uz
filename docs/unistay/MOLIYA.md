@@ -16,6 +16,13 @@ Bo‘lim avval yopiq. Ochish uchun serverdagi `.env` da `UNISTAY_MODULES` ga `+f
 - Vakolatni bosh administrator beradi: Moliya → Sozlamalar → «Moliyaviy vakolat».
 - O‘qituvchi, ijrochi va boshqa xodim pul ma’lumotini, chekni va to‘lovchi ismini ko‘rmaydi.
 
+## Xaridor nimani ko‘radi
+
+- To‘lovdan oldin: jami summa, buyurtma raqami (nusxalash tugmasi bilan), qadamlar, qaytarish shartlari va «ikki marta to‘lamang» ogohlantirishi.
+- Tekshirish muddatini Moliya → Sozlamalar → «To‘lov necha soatda tekshiriladi» da yozasiz. Yozilmasa, xaridorga muddat aytilmaydi.
+- Siz tasdiqlaganingizdan keyin xaridorda sahifa o‘zi yangilanadi va «Kursni boshlash» tugmasi chiqadi. Uning boshqa ochiq oynalarida ham shunday.
+- «Bugungi ishlar» tepasida «Tasdiq kutayotgan to‘lovlar» soni turadi.
+
 ## Ko‘p uchraydigan holatlar
 
 | Holat | Nima qilinadi |
@@ -42,14 +49,16 @@ Qaytarish faqat shu xaridga tegishli: boshqa kurs, bepul ruxsat, hisob va ballar
 
 - «Davr tushumi», «Bugungi tushum», kunlik grafik, taqsimot jadvali va operatsiyalar bitta yozuvdan olinadi, shuning uchun jami har doim teng.
 - Kutilayotgan va rad etilgan so‘rovlar hamda bepul berilgan ruxsat daromad emas.
-- «UniStay platforma ulushi» sof foyda emas: soliq va boshqa xarajatlar alohida yoziladi («Boshqa xarajat»).
+- «UniStay platforma ulushi» sof foyda emas. «Tushumdan foydagacha» jadvali uni alohida ko‘rsatadi: tushumdan qaytarilgan pul, o‘qituvchi va ijrochilar ulushi hamda to‘lov tizimi haqi ayrilib platforma ulushi, undan reklama va boshqa xarajatlar ayrilib **soliqdan oldingi foyda** chiqadi. Soliq alohida qatorda turadi.
+- Xarajatni «Xarajat yozish» orqali kiritasiz: turi (reklama, soliq, boshqa) va xohlasangiz qaysi kurs yoki xizmat uchunligi. Shunda har mahsulotning foydasi «Eng daromadli kurslar va xizmatlar»da to‘g‘ri chiqadi.
+- Hisobot kunlik, haftalik va oylik ko‘rinadi. Yozilmagan xarajat hisobga kirmaydi: tizim uni o‘zi taxmin qilmaydi.
 - Ulush qoidasi keyingi sotuvlarga ishlaydi. Eski sotuv o‘z kelishuvida qoladi.
 
 ## Ulushlar (kim qancha oladi)
 
-Moliya → **Ulushlar**. Avval kursning o‘z sharti qidiriladi, keyin odamniki (o‘qituvchi yoki ijrochi), oxirida platformaning umumiy qoidasi. Hech biri bo‘lmasa sotuv boshlanmaydi va «Bugungi ishlar»da sizga aytiladi.
+Moliya → **Ulushlar**. Avval kurs yoki xizmatning o‘z sharti qidiriladi, keyin odamniki (o‘qituvchi yoki ijrochi), oxirida platformaning umumiy qoidasi. Hech biri bo‘lmasa sotuv boshlanmaydi va «Bugungi ishlar»da sizga aytiladi.
 
-1. «Ulush belgilash» → kimga yoki qaysi kursga → foiz. Pastda namunaviy sotuvda kim qancha olishi ko‘rinadi.
+1. «Ulush belgilash» → kimga, qaysi kursga yoki xizmatga → foiz. Pastda namunaviy sotuvda kim qancha olishi ko‘rinadi.
 2. Kuchga kirish sanasi va sababini yozing, parol va kod bilan tasdiqlang.
 
 - 0% va 100% ham haqiqiy qiymat. Jami doim 100%.
@@ -65,6 +74,7 @@ Moliya → **Promokodlar** → «Yangi promokod». Kod, foiz, boshlanish va tuga
 - To‘xtatilgan kod yangi xaridda ishlamaydi. To‘lov uchun ochilgan buyurtmaning narxi saqlanadi.
 - Kech kelgan to‘lovda chegirmani saqlash yoki saqlamaslikni o‘zingiz tanlaysiz. Odamdan avtomatik ravishda yana pul so‘ralmaydi.
 - Bitta xaridga bitta chegirma ishlaydi.
+- Saqlashdan oldin chegirma UniStay ulushiga qanday ta’sir qilishi ko‘rinadi. Umumiy ulush belgilanmagan bo‘lsa, taxminiy son o‘rniga shuni aytadi.
 
 ## Do‘stni taklif qilish
 

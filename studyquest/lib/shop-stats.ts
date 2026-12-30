@@ -34,14 +34,15 @@ export function shopFunnel(
     rows
       .filter((r) => r.path === 'shop' && r.step === step && r.kind === 'step')
       .reduce((s, r) => s + Number(r.n), 0);
-  const all = n('visit');
+  // mahsulot ko'rilgan bo'lsa, tashrif ham bo'lgan: tashrif yozuvi yetib kelmagan yoki kecha sanalgan bo'lishi mumkin
+  const all = Math.max(n('visit'), n('view'), n('join'), n('buy'));
   const cut = (v: number, max: number) => Math.min(v, max);
-  const view = cut(n('view'), all);
+  const view = n('view');
   const guest = cut(n('guest'), view);
   // har bosqich oldingisining ichida sanaladi: tasdiqlangan xarid to'langan ham hisoblanadi
   const confirmed = deals.filter((d) => d.confirmed);
   return {
-    visits: all ? { all, view, guest, join: cut(n('join'), all), buy: cut(n('buy'), all) } : null,
+    visits: all ? { all, view, guest, join: n('join'), buy: n('buy') } : null,
     joined,
     deals: {
       started: deals.length,

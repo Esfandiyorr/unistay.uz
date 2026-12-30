@@ -735,15 +735,16 @@ export const hasTrialDebt = (order: { trialChargedAt?: number; payOk?: number })
 export const BUDGET_MIN = 5000;
 export const BUDGET_MAX = 50_000_000;
 /** 150000 → «150 000 so'm». */
-export const formatSum = (n: number) =>
+export const formatSum = (n: number, lang = 'uz') =>
   Math.round(n)
     .toString()
-    .replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' so‘m';
+    .replace(/\B(?=(\d{3})+(?!\d))/g, ' ') +
+  (lang === 'ru' ? ' сум' : lang === 'en' ? ' UZS' : ' so‘m');
 
 /** Narx matni: «150 000 so'm», «50 000 so'mdan», «sahifasi 5 000 so'm», «Narxi kelishiladi». */
 export function priceText(p: ServicePrice | undefined, lang = 'uz') {
   const t = (uz: string, en: string, ru: string) => (lang === 'en' ? en : lang === 'ru' ? ru : uz);
-  const sum = p?.amount ? formatSum(p.amount) : '';
+  const sum = p?.amount ? formatSum(p.amount, lang) : '';
   if (!p || p.mode === 'agree' || !sum)
     return t('Narxi kelishiladi', 'Price by agreement', 'Цена по договорённости');
   if (p.mode === 'from') return t(sum + 'dan', 'from ' + sum, 'от ' + sum);

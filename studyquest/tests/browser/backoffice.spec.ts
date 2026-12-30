@@ -421,7 +421,7 @@ test('catalog pictures and home stickers can be changed in the shared image edit
       const row = page.locator('.sc-list li').filter({ hasText: 'Taqdimot' }).first();
       await expect(row.locator('img')).toBeVisible();
       await row.getByRole('button', { name: 'Tahrirlash: Taqdimot' }).click();
-      await page.getByRole('button', { name: 'Rasmni almashtirish' }).click();
+      await page.getByRole('button', { name: 'Asosiy rasm' }).click();
       return row;
     };
     await service();
@@ -432,7 +432,7 @@ test('catalog pictures and home stickers can be changed in the shared image edit
     const studio = await openStudio(page, 'Rasmlar kutubxonasi');
     const slots = await unfold(studio, 'Saytdagi rasm joylari');
     await slots.getByLabel('Guruh').selectOption({ label: 'Bosh sahifa stikerlari' });
-    await slots.getByRole('button', { name: /Kurslar/ }).click();
+    await slots.getByRole('button', { name: /^Kurslar/ }).click();
     const sheet = page.getByRole('dialog').last();
     await sheet.locator('input[type=file]').setInputFiles('tests/fixtures/white-bg.png');
     await sheet.getByRole('button', { name: 'Nashr qilish' }).click();

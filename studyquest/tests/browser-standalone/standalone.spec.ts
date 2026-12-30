@@ -5436,6 +5436,10 @@ test('mehmon: pullik kurs va xizmatdan ro‘yxatdan o‘tsa — aynan o‘sha jo
     return login;
   };
 
+  const purchases = async () =>
+    (await owner((c) => c.query('select count(*)::int as n from purchases'))).rows[0].n as number;
+  const sold = await purchases();
+
   // ── pullik kurs → «Ro'yxatdan o'tish» to'g'ridan-to'g'ri shu formani ochadi → o'sha kursga qaytadi ──
   await page.goto('/#course/' + PAID_COURSE);
   await page.locator('.course-gate').getByRole('button', { name: 'Ro‘yxatdan o‘tish' }).click();
@@ -5444,8 +5448,7 @@ test('mehmon: pullik kurs va xizmatdan ro‘yxatdan o‘tsa — aynan o‘sha jo
   await fill(page, 'Birinchi');
   await expect(page).toHaveURL(new RegExp('#course/' + PAID_COURSE + '$'));
   await expect(page.locator('.course-gate-picked')).toBeVisible();
-  const bought = await owner((c) => c.query('select count(*)::int as n from purchases'));
-  expect(bought.rows[0].n).toBe(0);
+  expect(await purchases()).toBe(sold);
   // «Orqaga» kirish oynasini qayta ko'rsatmaydi
   await page.goto('/#login');
   await expect(page).toHaveURL(/#home$/);
@@ -5662,15 +5665,29 @@ test('savdo boshqaruvi: «Sotuvga tayyor emas» → narx → mehmon ko‘radi, r
   await expect(win.locator('.pw-rules')).toContainText(/qaytar/i);
   await win.getByRole('button', { name: /To‘lashga o‘tish/ }).click();
   await claimInUi(b, 'Bosqich Sinovov');
+  // administratorning birinchi sahifasida kutayotgan to'lov alohida kartada turadi, tasdiqlangach kamayadi
+  const waiting = async () =>
+    (
+      (await call(page, '/api/admin/tasks')).json.tasks as { tag?: string; doneAt?: number }[]
+    ).filter((t) => t.tag === 'payment' && !t.doneAt).length;
+  const pays = await waiting();
+  expect(pays).toBeGreaterThan(0);
+  await page.goto('/#ishlar');
+  await expect(page.locator('[data-tile="payments"] strong')).toHaveText(String(pays));
   await approveInUi(page, 'Bosqich', 'BOSQICH-1');
+  await expect.poll(waiting).toBe(pays - 1);
   await expect(b.getByRole('button', { name: 'Kursni boshlash' }).first()).toBeVisible({
     timeout: 40_000,
   });
 
   // ── xarid bosqichlari: tashrif va ko'rish mehmondan, qolgani haqiqiy xariddan ──
-  await expect.poll(async () => (await steps()).visits?.buy || 0, { timeout: 20_000 }).toBe(1);
+  const visits = async () => {
+    const v = (await steps()).visits;
+    return ['view', 'guest', 'join', 'buy'].map((k) => (v?.[k] || 0) - (before.visits?.[k] || 0));
+  };
+  await expect.poll(visits, { timeout: 20_000 }).toEqual([1, 1, 1, 1]);
   const now = await steps();
-  expect(now.visits).toEqual({ all: 1, view: 1, guest: 1, join: 1, buy: 1 });
+  expect(now.visits!.all).toBeGreaterThan(before.visits?.all || 0);
   const grew = (k: string) => now.deals[k] - before.deals[k];
   expect(['started', 'paid', 'confirmed', 'result'].map(grew)).toEqual([1, 1, 1, 0]);
   await page.goto('/#admin/usage');
@@ -5739,7 +5756,7 @@ test('savdo boshqaruvi: «Sotuvga tayyor emas» → narx → mehmon ko‘radi, r
 });
 
 /* 15: hamma asosiy sahifa 320 dan 1920 px gacha, olti dizayn, uch til, kunduzgi va tungi rejimda sig'adi; oynalar
-   telefonga sig'adi, pastki menyu tugmani berkitmaydi. Sahifa bir marta ochiladi, kenglik keyin almashadi. */
+   telefonga sig'adi. Sahifa bir marta ochiladi, kenglik keyin almashadi. */
 const WIDTHS = [320, 360, 375, 390, 414, 768, 1024, 1366, 1440, 1920];
 async function wideOf(page: Page, name: string, widths = WIDTHS) {
   const bad: string[] = [];
@@ -5759,52 +5776,57 @@ async function wideOf(page: Page, name: string, widths = WIDTHS) {
   }
   return bad;
 }
-test('15: 320 dan 1920 px gacha — asosiy sahifalar, olti dizayn, uch til, tungi rejim va to‘lov oynasi sig‘adi', async ({
-  browser,
-  page,
-}) => {
-  test.setTimeout(420_000);
-  await openShop(page, 'savdo.kenglik');
+/** Sahifa ochiladi va tinchiydi (saytda doimiy so'rovlar bor — tarmoq bo'shashi kutilmaydi). */
+async function openAt(page: Page, hash: string) {
+  await page.goto('about:blank');
+  await page.goto('/#' + hash);
+  await expect(page.locator('main h1, main h2, .la-page').first()).toBeVisible();
+  await page.evaluate(() => document.fonts.ready.then(() => 0));
+  await page.waitForTimeout(700);
+}
+async function wideShop(page: Page, login: string) {
+  await openShop(page, login);
   extraEnv = {
     ...extraEnv,
     UNISTAY_MODULES: extraEnv.UNISTAY_MODULES + ',+skins,+life-ai,+passport,+grant-ai,+marketplace',
   };
   await stopServer();
   await startServer();
-  const shop = {
-    op: 'shop',
-    course: PAID_COURSE,
-    price: '150 000',
-    how: '',
-    paid: true,
-    groups: [],
+  const ok = async (url: string, body: object) => {
+    const r = await call(page, url, 'POST', body);
+    expect(r.status, r.text).toBe(200);
   };
-  const admin = (url: string, body: object) => call(page, url, 'POST', body);
-  expect((await admin('/api/platform', { action: 'courseAccessAdmin', input: shop })).status).toBe(
-    200,
-  );
-  for (const input of [
+  const input = { op: 'shop', course: PAID_COURSE, price: '150 000', how: '', paid: true };
+  await ok('/api/platform', { action: 'courseAccessAdmin', input: { ...input, groups: [] } });
+  for (const x of [
     { op: 'show', shown: true },
     { op: 'launch', open: true, trial: false },
   ])
-    expect((await admin('/api/services', { scope: 'admin', input })).status).toBe(200);
-  expect((await admin('/api/skin', { mode: 'all', access: 'all' })).status).toBe(200);
-  const bad: string[] = [];
-  const settle = (p: Page) => p.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {});
+    await ok('/api/services', { scope: 'admin', input: x });
+  await ok('/api/skin', { mode: 'all', access: 'all' });
+}
+const look = (page: Page, lang: string, theme: string) =>
+  page.evaluate(
+    ([l, t]) => (localStorage.setItem('sq-lang', l), localStorage.setItem('sq-theme', t)),
+    [lang, theme],
+  );
 
-  // ── mehmon: uch til, kunduzgi va tungi ──
-  const guest = await browser.newContext({ viewport: { width: 390, height: 844 } });
-  const g = await guest.newPage();
+test('15: 320–1920 px — mehmon sahifalari uch tilda, kunduzgi va tungi rejimda sig‘adi', async ({
+  browser,
+  page,
+}) => {
+  test.setTimeout(240_000);
+  await wideShop(page, 'savdo.keng1');
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const g = await ctx.newPage();
+  const bad: string[] = [];
   for (const [lang, theme] of [
     ['uz', 'light'],
     ['ru', 'dark'],
     ['en', 'light'],
   ]) {
     await g.goto('/');
-    await g.evaluate(
-      ([l, t]) => (localStorage.setItem('sq-lang', l), localStorage.setItem('sq-theme', t)),
-      [lang, theme],
-    );
+    await look(g, lang, theme);
     for (const hash of [
       'home',
       'courses',
@@ -5813,69 +5835,90 @@ test('15: 320 dan 1920 px gacha — asosiy sahifalar, olti dizayn, uch til, tung
       'royxat',
       'kirish',
     ]) {
-      await g.goto('about:blank');
-      await g.goto('/#' + hash);
-      await settle(g);
-      bad.push(...(await wideOf(g, `mehmon ${lang}/${theme} #${hash}`)));
+      await openAt(g, hash);
+      bad.push(...(await wideOf(g, `${lang}/${theme} #${hash}`)));
     }
   }
-  await guest.close();
+  await ctx.close();
+  expect(bad).toEqual([]);
+});
 
-  // ── kirgan odam: olti dizaynda bosh sahifa, kurs, xizmatlar va kabinet ──
+test('15: 320–1920 px — olti dizaynda bosh sahifa, kurs, xizmat va kabinet; to‘lov va buyurtma oynasi klaviatura ochiqda ham sig‘adi', async ({
+  browser,
+  page,
+}) => {
+  test.setTimeout(240_000);
+  await wideShop(page, 'savdo.keng2');
+  const bad: string[] = [];
   const { page: u, ctx } = await newcomer(browser, 'Kenglik');
   const skins = ['asl', 'daftar', 'voxel', 'notebook', 'comic', 'campus'];
   for (const [i, skin] of skins.entries()) {
     const set = await call(u, '/api/skin', 'PUT', { skin });
     expect(set.status, skin + set.text).toBe(200);
-    await u.evaluate((t) => localStorage.setItem('sq-theme', t), i % 2 ? 'dark' : 'light');
+    await look(u, 'uz', i % 2 ? 'dark' : 'light');
     for (const hash of ['home', 'courses', 'services', 'profile', 'course/' + PAID_COURSE]) {
-      await u.goto('about:blank');
-      await u.goto('/#' + hash);
-      await settle(u);
+      await openAt(u, hash);
       bad.push(...(await wideOf(u, `${skin} #${hash}`, i ? [320, 390, 768, 1366] : WIDTHS)));
     }
   }
-
-  // ── to'lov oynasi va buyurtma shakli: eng kichik telefonda ham sig'adi, tugmasi ko'rinadi ──
-  const inside = async (box: ReturnType<Page['locator']>, name: string) => {
+  // oyna ekrandan chiqmaydi, ichi suriladi va asosiy tugmaga yetib bosish mumkin (ustini hech narsa yopmaydi)
+  const inside = async (box: ReturnType<Page['locator']>, main: RegExp, name: string) => {
     for (const [width, height] of [
       [320, 568],
       [390, 420], // klaviatura ochilgan holat
       [1366, 768],
     ]) {
       await u.setViewportSize({ width, height });
+      await u.waitForTimeout(300);
       const r = (await box.boundingBox())!;
       if (r.x < -1 || r.x + r.width > width + 1 || r.y < -1 || r.y + r.height > height + 1)
         bad.push(`${name} @${width}×${height}: ${JSON.stringify(r)}`);
+      const go = box.getByRole('button', { name: main }).first();
+      await go.scrollIntoViewIfNeeded();
+      await u.waitForTimeout(200);
+      const open = await go.evaluate((e) => {
+        const b = e.getBoundingClientRect();
+        const top = document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2);
+        return !!top && (e === top || e.contains(top));
+      });
+      if (!open) bad.push(`${name} @${width}×${height}: tugma berkilgan`);
     }
   };
   await u.setViewportSize({ width: 390, height: 844 });
-  await u.goto('/#course/' + PAID_COURSE);
+  await openAt(u, 'course/' + PAID_COURSE);
   await u.locator('.pw-panel button').first().click();
-  await expect(u.locator('.pw')).toBeVisible();
-  await inside(u.locator('.pw'), 'to‘lov oynasi');
-  await u.keyboard.press('Escape');
-  await u.goto('/#services');
-  await u.locator('.svc-card').first().click();
-  const form = u.getByRole('dialog').first();
-  await expect(form).toBeVisible();
-  await inside(form, 'buyurtma shakli');
+  const pay = u.getByRole('dialog').filter({ has: u.locator('.pw') });
+  await expect(pay).toBeVisible();
+  await inside(pay, /To‘lashga o‘tish/, 'to‘lov oynasi');
+  await u.setViewportSize({ width: 390, height: 844 });
+  await openAt(u, 'services');
+  await u.locator('button.svc-card').filter({ hasText: 'Taqdimot' }).first().click();
+  const form = u.getByRole('dialog', { name: /Taqdimot/ });
+  await form.getByLabel('Mavzu yoki ish nomi').fill('Namuna mavzu');
+  await form.getByLabel(/Nima kerak/).fill('Sinov uchun yozilgan namuna matn, 12 ta slayd');
+  await inside(form, /Taklif so‘rash|yuborish|Buyurtma berish/i, 'buyurtma shakli');
   await ctx.close();
+  expect(bad).toEqual([]);
+});
 
-  // ── administrator: yangi va o'zgargan sahifalar ──
+test('15: 320–1920 px — administratorning savdo, moliya va statistika sahifalari sig‘adi', async ({
+  page,
+}) => {
+  test.setTimeout(240_000);
+  await wideShop(page, 'savdo.keng3');
+  const bad: string[] = [];
   for (const hash of [
     'admin',
     'admin/usage',
     'admin/moliya/report',
     'admin/moliya/settings',
     'admin/moliya/shares',
+    'admin/moliya/promo',
     'admin/services',
     'admin/courseAccess',
   ]) {
-    await page.goto('about:blank');
-    await page.goto('/#' + hash);
-    await settle(page);
-    bad.push(...(await wideOf(page, 'admin #' + hash)));
+    await openAt(page, hash);
+    bad.push(...(await wideOf(page, '#' + hash)));
   }
   expect(bad).toEqual([]);
 });

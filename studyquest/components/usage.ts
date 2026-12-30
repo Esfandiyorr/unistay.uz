@@ -14,6 +14,8 @@ import {
    uriniladi; sayt ishiga hech qachon xalaqit bermaydi. */
 const KEY = 'sq-usage';
 const DELAY = 1500;
+/** yangi tashrif: odam tez chiqib ketsa ham sanalib qolsin (yopilayotgan sahifaning so'rovi uzilishi mumkin) */
+const FIRST = 250;
 type Saved = { v: Visit | null; q: UsageEvent[] };
 
 /** null — hali ma'lum emas (hisob yuklanmagan): hodisalar shu yerda kutadi */
@@ -40,10 +42,14 @@ const write = (x: Saved) => {
   } catch {}
 };
 const later = () => {
-  timer ??= setTimeout(() => {
-    timer = null;
-    void flush();
-  }, DELAY);
+  const first = read().q.some((e) => e[0] === 'shop' && e[1] === 'visit');
+  timer ??= setTimeout(
+    () => {
+      timer = null;
+      void flush();
+    },
+    first ? FIRST : DELAY,
+  );
 };
 
 /** Yuborishdan OLDIN navbatdan olinadi: javob kelguncha sahifa yopilsa, yangi sahifa uni ikkinchi marta sanamaydi. */
@@ -91,15 +97,15 @@ function add(e: UsageEvent) {
   }
   write({ v: visit, q: [...saved.q, ...send].slice(-40) });
   if (send.length) later();
+  // mahsulotni mehmon ko'rdi — alohida ham sanaladi («nechtasi ro'yxatdan o'tdi» uchun). Shu yerda: sahifa hisobdan
+  // oldin chizilsa, hodisa kutib turadi va mehmon ekani keyin ma'lum bo'ladi
+  if (guest && e[1] === 'view' && e[2] === 'step') add(['shop', 'guest', 'step']);
 }
 
 /** Bosqichga yetdi. */
 export const reached = (path: UsagePath, step: UsageStep) => add([path, step, 'step']);
-/** 🛒 Xarid yo'li: mahsulotni mehmon ko'rsa, bu alohida ham sanaladi («nechtasi ro'yxatdan o'tdi» uchun). */
-export const shopped = (step: ShopStep) => {
-  add(['shop', step, 'step']);
-  if (step === 'view' && guest) add(['shop', 'guest', 'step']);
-};
+/** 🛒 Xarid yo'li bosqichi (mahsulot nomi yozilmaydi). */
+export const shopped = (step: ShopStep) => add(['shop', step, 'step']);
 /** Shu bosqichda texnik xato chiqdi (ruxsat yo'qligi yoki noto'g'ri to'ldirish — xato emas). */
 export const broke = (path: UsagePath, step: UsageStep) => add([path, step, 'error']);
 /** Server yoki tarmoq xatosimi (rad javobi — 4xx — emas). */

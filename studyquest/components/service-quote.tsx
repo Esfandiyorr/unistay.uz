@@ -10,7 +10,7 @@ import type { Vars } from '@/lib/cms/runtime';
 
 /* 🧮 14: narx hisoblagichi va tasdiq oynasi. Bu yerdagi raqam — taxminiy: yakuniy jami va kunni server hisoblaydi,
    buyurtmachi tasdiqlashdan oldin aynan serverdan kelganini ko'radi (components/services.tsx → op 'quote'). */
-const plusSum = (sum: number) => '+' + formatSum(sum);
+const plusSum = (sum: number, lang: string) => '+' + formatSum(sum, lang);
 
 export function QuotePick({
   tariff: t,
@@ -81,7 +81,7 @@ export function QuotePick({
               '{min} to {max} · {sum} each',
               'от {min} до {max} · {sum} за единицу',
               'services.volume-range.text',
-              { min: t.min, max: t.max, sum: formatSum(t.base) },
+              { min: t.min, max: t.max, sum: formatSum(t.base, lang) },
             )}
           </small>
         </div>
@@ -106,7 +106,7 @@ export function QuotePick({
               <span>{tr(lang, ...x.name)}</span>
               <em>
                 {x.price
-                  ? plusSum(x.price) +
+                  ? plusSum(x.price, lang) +
                     (x.unit
                       ? L(' / har biri', ' / each', ' / за ед.', 'services.extra-each.text')
                       : '')
@@ -152,7 +152,7 @@ export function QuotePick({
                   'Цена договорная',
                   'services.price-by-agreement.text',
                 )
-              : formatSum(q.total)}
+              : formatSum(q.total, lang)}
           </b>
         </span>
         <span>
@@ -216,7 +216,7 @@ export function QuoteConfirm({
               {q.lines.map((l, i) => (
                 <li key={i}>
                   <span>{line(l)}</span>
-                  <b>{l.sum === null ? '—' : formatSum(l.sum)}</b>
+                  <b>{l.sum === null ? '—' : formatSum(l.sum, lang)}</b>
                 </li>
               ))}
             </ul>
@@ -259,7 +259,7 @@ export function QuoteConfirm({
         <div className="is-total">
           <dt>{L('Jami', 'Total', 'Итого', 'services.total.label')}</dt>
           <dd>
-            <b>{formatSum(q.total || 0)}</b>
+            <b>{formatSum(q.total || 0, lang)}</b>
           </dd>
         </div>
       </dl>

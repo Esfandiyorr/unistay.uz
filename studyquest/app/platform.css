@@ -1477,6 +1477,46 @@ a.stat-card {
   transform: translateY(-2px);
   border-color: var(--violet);
 }
+/* keng ekranda beshtasi bir qatorda: belgi tepada — uzun (ruscha) nomlar bo'linmaydi */
+@media (min-width: 761px) {
+  .guest-way {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .guest-way > span:nth-child(2) {
+    align-content: start;
+    width: 100%;
+  }
+  .guest-way > svg {
+    display: none;
+  }
+}
+/* planshet (yon menyu ochiq): rasm yozuvi bo'linmaydi, beshinchi yo'nalish yolg'iz qolmaydi */
+@media (min-width: 761px) and (max-width: 1080px) {
+  .guest-hero > .course-hero-art .course-hero-title {
+    max-width: none;
+    font-size: 20px;
+    line-height: 1.25;
+  }
+  .guest-ways {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .guest-way:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+@media (min-width: 761px) and (max-width: 1080px) {
+  .guest-hero > .course-hero-art .e3 {
+    display: none;
+  }
+}
+/* past bo'yli telefon: bezak rasm o'rniga yo'nalishlar birinchi ekranga chiqadi */
+@media (max-width: 760px) and (max-height: 760px) {
+  .guest-hero > .course-hero-art {
+    display: none;
+  }
+}
 .guest-way > span:first-child {
   flex: none;
   font-size: 30px;
@@ -4007,8 +4047,18 @@ a.stat-card {
     gap: 12px;
   }
   .guest-hero > .course-hero-art {
-    min-height: 96px;
+    min-height: 104px;
+    padding: 14px 16px;
+    justify-content: flex-end;
     order: -1;
+  }
+  .guest-hero > .course-hero-art .course-hero-logo {
+    display: none;
+  }
+  .guest-hero > .course-hero-art .course-hero-title {
+    max-width: 58%;
+    font-size: 18px;
+    line-height: 1.2;
   }
   .guest-badge {
     display: none;
@@ -4072,6 +4122,21 @@ a.stat-card {
   }
   .profile-quick button {
     min-height: 60px;
+  }
+}
+/* tor telefon: belgi tepada — uzun so'zlar kartadan chiqmaydi va bo'linmaydi */
+@media (max-width: 380px) {
+  .guest-way:not(:last-child:nth-child(odd)) {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+  }
+  .guest-way:not(:last-child:nth-child(odd)) > span:nth-child(2) {
+    align-content: start;
+    width: 100%;
+  }
+  .guest-way:not(:last-child:nth-child(odd)) > span:first-child {
+    font-size: 22px;
   }
 }
 @media (max-width: 359px) {

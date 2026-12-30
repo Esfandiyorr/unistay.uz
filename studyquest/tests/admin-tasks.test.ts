@@ -119,10 +119,12 @@ it('kartadagi son — bosilganda ochiladigan ro‘yxat uzunligi; olinmagan manba
     task({ key: 'd', tag: 'review', section: 'library' }),
     task({ key: 'e', due: NOW - H }),
     task({ key: 'f', urgent: 'x' }),
+    task({ key: 'g', tag: 'payment', section: 'payments' }),
   ];
   for (const t of TILES)
     expect(countOf(tasks, t, NOW)).toBe(pickTasks(tasks, { list: t }, '', NOW).length);
   expect(countOf(tasks, 'unanswered', NOW)).toBe(2);
+  expect(countOf(tasks, 'payments', NOW)).toBe(1);
   expect(tileValue(tasks, 'files', [], NOW)).toEqual({ n: 0, partial: false });
   expect(tileValue(tasks, 'files', ['files'], NOW)).toEqual({ n: null, partial: false });
   expect(tileValue(tasks, 'overdue', ['orders'], NOW)).toEqual({ n: 1, partial: true });

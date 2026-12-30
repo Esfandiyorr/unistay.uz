@@ -249,7 +249,7 @@ export function CourseCard({ course: c }: { course: Course }) {
           </>
         )}
         <span className="cc-actions">
-          <Button size="sm" className="lesson-link" onClick={open}>
+          <Button size="sm" onClick={open}>
             {action.state === 'buy' || action.state === 'owing' ? (
               <CreditCard size={16} aria-hidden="true" />
             ) : (

@@ -131,6 +131,7 @@ export function CourseOverview({
   useEffect(() => {
     if (fresh) reached('lesson', 'pick');
   }, [fresh]);
+  const examOn = !data.enabledModules || data.enabledModules.includes('exam');
   useEffect(() => {
     shopped('view');
   }, [course.id]);
@@ -354,7 +355,7 @@ export function CourseOverview({
                 )}
               </h3>
               <p>{cert}</p>
-              {main && !(data.exam && !data.exam.ready && !data.exam.total) && (
+              {main && examOn && !(data.exam && !data.exam.ready && !data.exam.total) && (
                 <a className="co-link" href={'#course/' + course.id + '/exam'}>
                   {L(
                     'Yakuniy testga o‘tish',

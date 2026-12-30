@@ -214,6 +214,7 @@ async function payments({ a, now }: Ctx): Promise<Draft[]> {
       detail: who(p.name, p.group),
       at: p.at,
       status: 'To‘lov tasdig‘ini kutmoqda',
+      tag: 'payment' as const,
       next: 'approve' as const,
       href: '#admin/payments',
       assignable: true,
@@ -504,6 +505,7 @@ async function gather(a: Actor, now: number) {
           ...(base.section === 'orders'
             ? { detail: pay.detail, status: 'To‘lov: ' + pay.status.toLowerCase() }
             : { title: pay.title, status: pay.status }),
+          ...(pay.tag ? { tag: pay.tag } : {}),
           next: pay.next,
           href: pay.href,
           urgent: pay.urgent || base.urgent,

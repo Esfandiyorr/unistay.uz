@@ -70,7 +70,7 @@ test('course catalog contains one entrepreneurship course with 15 ordered topics
   const course = page.locator('.course-card').filter({ hasText: 'Tadbirkorlik asoslari' });
   await expect(course).toHaveCount(1);
   await expect(page.locator('.course-card')).toHaveCount(1);
-  await expect(course.getByText('15 ta mavzu', { exact: true })).toBeVisible();
+  await expect(course.locator('.cc-facts')).toContainText('15 ta dars');
   await expect(page.locator('.lesson-card')).toHaveCount(0);
   await page.screenshot({ path: 'tests/artifacts/course-catalog.png', fullPage: true });
   await course.click();

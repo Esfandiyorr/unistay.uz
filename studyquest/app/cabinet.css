@@ -688,6 +688,23 @@
   grid-column: 2;
   gap: 18px;
 }
+/* hali hech qanday bo'limi yo'q odam: chapda bo'sh joy qolmasin — yon ustun kurslar ostiga yonma-yon tushadi */
+.cb-cols:has(> .cb-tiles:empty) > .cb-side {
+  flex-flow: row wrap;
+  align-items: stretch;
+  grid-row: 2;
+  grid-column: 1 / -1;
+}
+.cb-cols:has(> .cb-tiles:empty) > .cb-side > * {
+  flex: 1 1 300px;
+  min-width: 0;
+}
+.cb-cols:has(> .cb-tiles:empty) > :first-child {
+  grid-column: 1 / -1;
+}
+.cb-cols > .cb-tiles:empty {
+  display: none;
+}
 /* oxirgi karta (so'nggi faollik) ustun oxirigacha cho'ziladi */
 .cb-side > [data-box='activity'] {
   flex: 1 1 auto;

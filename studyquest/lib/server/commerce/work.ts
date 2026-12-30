@@ -40,7 +40,7 @@ export async function financeWork(a: Actor, now: number): Promise<Draft[]> {
       next: c.state === 'question' ? 'check' : 'approve',
       href: '#ishlar/tolov/' + c.id,
       assignable: true,
-      ...(c.state === 'checking' ? { urgent: late(c.upd, now) } : {}),
+      ...(c.state === 'checking' ? { tag: 'payment' as const, urgent: late(c.upd, now) } : {}),
     })),
     ...refunds.map((r): Draft => ({
       key: 'r:' + r.id,

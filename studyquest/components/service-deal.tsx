@@ -47,7 +47,7 @@ export function DealBoxes({
               'Предложенная цена',
               'services.proposed-price.text',
             )}
-            : {formatSum(offer.total)}
+            : {formatSum(offer.total, lang)}
           </b>
           {/* narx, muddat va natija — bittasi ham yo'qolib qolmasin: aytilmagani «Kelishiladi» */}
           <dl className="sd-facts">
@@ -92,7 +92,7 @@ export function DealBoxes({
             </div>
             <div>
               <dt>{L('Jami', 'Total', 'Итого', 'services.total.label')}</dt>
-              <dd>{formatSum(offer.total)}</dd>
+              <dd>{formatSum(offer.total, lang)}</dd>
             </div>
           </dl>
           <p>
@@ -102,7 +102,7 @@ export function DealBoxes({
                   'Until you agree, the earlier agreement stays in force: {sum}.',
                   'Пока вы не согласились, действует прежняя договорённость: {sum}.',
                   'services.until-agree-earlier.text',
-                  { sum: formatSum(o.total || 0) },
+                  { sum: formatSum(o.total || 0, lang) },
                 )
               : L(
                   'Rozi bo‘lsangiz tasdiqlang — keyin ish boshlanadi. Savol bo‘lsa, yozishmada so‘rang.',
@@ -141,7 +141,7 @@ export function DealBoxes({
           <b>
             <ReceiptText size={18} aria-hidden="true" />{' '}
             {L('Qo‘shimcha xarajat', 'Extra cost', 'Доплата', 'services.extra-cost.title')}: +
-            {formatSum(o.extra.sum)}
+            {formatSum(o.extra.sum, lang)}
           </b>
           <p>{o.extra.why}</p>
           <p className="muted">
@@ -150,7 +150,7 @@ export function DealBoxes({
               'If you agree, the new total is {sum}.',
               'Если согласны, новая сумма: {sum}.',
               'services.if-agree-new-total.text',
-              { sum: formatSum((o.total || 0) + o.extra.sum) },
+              { sum: formatSum((o.total || 0) + o.extra.sum, lang) },
             )}{' '}
             {o.extra.ready &&
               L(

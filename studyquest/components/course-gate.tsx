@@ -20,7 +20,8 @@ import {
   type CourseEntry,
   type CourseShop,
 } from '@/lib/course-access';
-import { formatSum, priceAmount } from '@/lib/services';
+import { priceAmount } from '@/lib/services';
+import { money, toTiyin } from '@/lib/commerce/money';
 import { EmoText } from './emo';
 import type { Vars } from '@/lib/cms/runtime';
 
@@ -37,11 +38,12 @@ function useCoursePayments() {
 }
 
 function CoursePrice({ shop }: { shop?: CourseShop }) {
+  const { lang } = useApp();
   if (!shop?.price && !shop?.how) return null;
   const amount = priceAmount(shop.price);
   return (
     <div className="paid-gate-price">
-      {shop.price && <b>{amount === undefined ? shop.price : formatSum(amount)}</b>}
+      {shop.price && <b>{amount === undefined ? shop.price : money(toTiyin(amount), lang)}</b>}
       {shop.how && <p>{shop.how}</p>}
     </div>
   );

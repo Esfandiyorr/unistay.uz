@@ -284,6 +284,8 @@ export function Services({ sub = '', order = '' }: { sub?: string; order?: strin
     view?.catalog.some((k) => k.group === g),
   );
   const needle = q.trim().toLowerCase();
+  // imtihon bo'limi yopiq bo'lsa, unga olib boradigan karta ham ko'rsatilmaydi
+  const examOn = !data?.enabledModules || data.enabledModules.includes('exam');
   const list = (view?.catalog || [])
     .filter(
       (k) =>
@@ -341,35 +343,40 @@ export function Services({ sub = '', order = '' }: { sub?: string; order?: strin
               <b>{view ? view.catalog.length : '…'}</b>
               <span>{L('xizmat turi', 'services', 'видов услуг', 'services.services.text')}</span>
             </li>
-            <li>
-              <b>{view ? (view.open ? view.people : view.fans) : '…'}</b>
-              <span>
-                {soonMode
-                  ? L(
-                      'kishi kutmoqda',
-                      'people waiting',
-                      'ждут запуска',
-                      'services.people-waiting.text',
-                    )
-                  : L(
-                      'kishi foydalandi',
-                      'people used it',
-                      'воспользовались',
-                      'services.people-used-it.text',
-                    )}
-              </span>
-            </li>
-            <li>
-              <b>{view ? view.done : '…'}</b>
-              <span>
-                {L(
-                  'bajarilgan buyurtma',
-                  'orders done',
-                  'выполнено заказов',
-                  'services.orders-done.text',
-                )}
-              </span>
-            </li>
+            {/* hali hech kim foydalanmagan bo'lsa «0» ko'rsatilmaydi */}
+            {!!(view && (view.open ? view.people : view.fans)) && (
+              <li>
+                <b>{view.open ? view.people : view.fans}</b>
+                <span>
+                  {soonMode
+                    ? L(
+                        'kishi kutmoqda',
+                        'people waiting',
+                        'ждут запуска',
+                        'services.people-waiting.text',
+                      )
+                    : L(
+                        'kishi foydalandi',
+                        'people used it',
+                        'воспользовались',
+                        'services.people-used-it.text',
+                      )}
+                </span>
+              </li>
+            )}
+            {!!view?.done && (
+              <li>
+                <b>{view.done}</b>
+                <span>
+                  {L(
+                    'bajarilgan buyurtma',
+                    'orders done',
+                    'выполнено заказов',
+                    'services.orders-done.text',
+                  )}
+                </span>
+              </li>
+            )}
           </ul>
           <div className="page-heading-side">
             <Button onClick={() => (waiting ? setSoon([]) : go('order'))}>
@@ -505,7 +512,7 @@ export function Services({ sub = '', order = '' }: { sub?: string; order?: strin
                 'Личный счёт',
                 'services.account-balance.text',
               )}{' '}
-              · {formatSum(balance)}
+              · {formatSum(balance, lang)}
             </b>
             {blocked && (
               <p>
@@ -733,11 +740,13 @@ export function Services({ sub = '', order = '' }: { sub?: string; order?: strin
                   <h3>
                     <img loading="lazy" decoding="async" src={artSrc(GROUP_ART.study)} alt="" />
                     {tr(lang, ...SERVICE_GROUPS.study)}
-                    <small>{list.filter((x) => x.group === 'study').length + 1}</small>
+                    <small>
+                      {list.filter((x) => x.group === 'study').length + (examOn ? 1 : 0)}
+                    </small>
                   </h3>
                 </li>
               )}
-              {(!group || group === 'study') && !needle && (
+              {examOn && (!group || group === 'study') && !needle && (
                 // 🎯 yakuniy testga tayyorgarlik: 08 dan hamma uchun bepul — karta kurs ichidagi bo'limga olib boradi
                 <li>
                   <a
@@ -852,7 +861,7 @@ export function Services({ sub = '', order = '' }: { sub?: string; order?: strin
                       </span>
                     )}
                     <span className="svc-card-meta">
-                      <em>{trial ? formatSum(TRIAL_PRICE) : cardPrice(k, lang)}</em>
+                      <em>{trial ? formatSum(TRIAL_PRICE, lang) : cardPrice(k, lang)}</em>
                       {!trial && asksOffer(k) && !!k.reply && (
                         <small>
                           {L(
@@ -1156,7 +1165,7 @@ function HowItWorks({ trial }: { trial: boolean }) {
                       'Trial tariff: pay {sum} and upload a receipt screenshot — once accepted, you download the files.',
                       'Пробный тариф: оплатите {sum} и загрузите скриншот чека — после подтверждения скачаете файлы.',
                       'services.trial-tariff-pay-upload.text',
-                      { sum: formatSum(TRIAL_PRICE) },
+                      { sum: formatSum(TRIAL_PRICE, lang) },
                     )
                   : tr(lang, ...text)}
             </small>
@@ -1775,7 +1784,7 @@ function OrderForm({
               'Trial tariff: {sum} is added to your balance when the service is delivered.',
               'Пробный тариф: после выполнения на счёт записывается долг {sum}.',
               'services.trial-tariff-added-balance.text',
-              { sum: formatSum(TRIAL_PRICE) },
+              { sum: formatSum(TRIAL_PRICE, lang) },
             )}
           </p>
         )}
@@ -2035,7 +2044,7 @@ function OrderCard({
         {o.budget > 0 && (
           <span>
             💰 {L('To‘langan', 'Paid', 'Оплачено', 'services.paid.text')}:{' '}
-            <b>{formatSum(o.budget)}</b>
+            <b>{formatSum(o.budget, lang)}</b>
           </span>
         )}
         {o.ready ? (
@@ -2109,7 +2118,7 @@ function OrderCard({
                 'Trial tariff: once the work is done, {sum} is due and payment opens.',
                 'Пробный тариф: после выполнения начисляется {sum} и открывается оплата.',
                 'services.trial-tariff-once-work.text',
-                { sum: formatSum(TRIAL_PRICE) },
+                { sum: formatSum(TRIAL_PRICE, lang) },
               )
             : L(
                 'Hozir to‘lov kerak emas. Natija tayyor bo‘lgach shu yerda ochiladi.',
@@ -2130,7 +2139,7 @@ function OrderCard({
                 'Оплата принята',
                 'services.payment-accepted.text',
               )}
-              {o.budget ? ': ' + formatSum(o.budget) : ''}
+              {o.budget ? ': ' + formatSum(o.budget, lang) : ''}
             </b>
           ) : o.paidAt ? (
             <>
@@ -2142,7 +2151,7 @@ function OrderCard({
                   'Чек отправлен',
                   'services.receipt-was-sent.text',
                 )}
-                : {formatSum(o.budget)}
+                : {formatSum(o.budget, lang)}
               </b>
               <small className="muted">
                 {L(
@@ -2166,7 +2175,7 @@ function OrderCard({
                       'services.trial-tariff.text',
                     ) +
                     ': ' +
-                    formatSum(TRIAL_PRICE) +
+                    formatSum(TRIAL_PRICE, lang) +
                     L(' — to‘lang', ' — please pay', ' — оплатите', 'services.please-pay.text')
                   : o.total
                     ? L(
@@ -2174,7 +2183,7 @@ function OrderCard({
                         'The work is ready. To pay: ',
                         'Работа готова. К оплате: ',
                         'services.work-ready-pay.text',
-                      ) + formatSum(o.total)
+                      ) + formatSum(o.total, lang)
                     : L(
                         'Ish tayyor — endi to‘lov qiling (istalgan summa)',
                         'The work is ready — now pay (any amount)',
@@ -2700,18 +2709,18 @@ function DealCopy({ order: o }: { order: ServiceOrder }) {
                   ? L('Shoshilinch', 'Urgent', 'Срочно', 'services.urgent-line.text')
                   : tr(lang, ...l.name!)}
             </span>
-            <span>{formatSum(l.sum || 0)}</span>
+            <span>{formatSum(l.sum || 0, lang)}</span>
           </li>
         ))}
         {d.extras?.map((x) => (
           <li key={x.at + x.why}>
             <span>+ {x.why}</span>
-            <span>{formatSum(x.sum)}</span>
+            <span>{formatSum(x.sum, lang)}</span>
           </li>
         ))}
         <li>
           <b>{L('Jami', 'Total', 'Итого', 'services.total.label')}</b>
-          <b>{formatSum(d.total)}</b>
+          <b>{formatSum(d.total, lang)}</b>
         </li>
       </ul>
       <small className="muted">

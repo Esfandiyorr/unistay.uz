@@ -26,7 +26,7 @@ export const NEXT_LABEL = {
 export type NextAct = keyof typeof NEXT_LABEL;
 
 /** Ko'rsatkich kartalari uchun belgi: ish nima haqida. */
-export type TaskTag = 'unanswered' | 'order-new' | 'review' | 'file' | 'error';
+export type TaskTag = 'unanswered' | 'order-new' | 'payment' | 'review' | 'file' | 'error';
 
 export type Task = {
   /** hodisa kaliti: bitta hodisa — bitta ish (q:<savol>, o:<buyurtma>, c:<kurs>:<talaba>, …) */
@@ -92,6 +92,7 @@ export const TILES = [
   'overdue',
   'unanswered',
   'orders',
+  'payments',
   'submissions',
   'review',
   'files',
@@ -106,6 +107,7 @@ export const TILE_INFO: Record<Tile, { title: string; sections: Section[] | 'all
     sections: ['questions', 'messages', 'reports', 'accounts', 'market-reports'],
   },
   orders: { title: 'Yangi buyurtmalar', sections: ['orders'] },
+  payments: { title: 'Tasdiq kutayotgan to‘lovlar', sections: ['payments'] },
   submissions: { title: 'Tekshirilmagan topshiriqlar', sections: [] },
   review: { title: 'Tasdiq kutayotgan materiallar', sections: ['library', 'courses', 'market'] },
   files: { title: 'Muammoli fayllar', sections: ['files'] },
@@ -114,6 +116,7 @@ export const TILE_INFO: Record<Tile, { title: string; sections: Section[] | 'all
 const TILE_TAG: Partial<Record<Tile, TaskTag>> = {
   unanswered: 'unanswered',
   orders: 'order-new',
+  payments: 'payment',
   review: 'review',
   files: 'file',
   errors: 'error',

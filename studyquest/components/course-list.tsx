@@ -279,7 +279,7 @@ export function CourseList({
             {t(lang, 'ranking', 'courses.leaderboard.button')}
           </button>
         )}
-        {!course.extra && (
+        {!course.extra && (!d.enabledModules || d.enabledModules.includes('exam')) && (
           // 🎯 yakuniy testga tayyorgarlik (pullik xizmat) — asosiy fanning 15 mavzusi bo'yicha
           <button
             role="tab"

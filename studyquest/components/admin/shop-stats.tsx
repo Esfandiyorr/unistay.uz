@@ -28,19 +28,22 @@ export function ShopSteps({ shop: s }: { shop: ShopFunnel }) {
   };
   const visits = L('tashrif', 'visits', 'визитов'),
     deals = L('xarid', 'purchases', 'покупок');
-  const left = (n: number) =>
-    n > 0
-      ? L('{n} tasi shu yerda to‘xtagan', '{n} stopped here', 'Остановились здесь: {n}', {
-          n: num(n),
-        })
-      : '';
+  const left = (n: number, uz: string, en: string, ru: string) =>
+    n > 0 ? L(uz, en, ru, { n: num(n) }) : '';
   const steps: (Step & { unit: string })[] = [
     {
       id: 'visit',
       name: L('Tashrif', 'Visit', 'Визит'),
       n: v && v.all,
       unit: visits,
-      left: v ? left(v.all - v.view) : '',
+      left: v
+        ? left(
+            v.all - v.view,
+            '{n} tashrifda mahsulot ochilmagan',
+            '{n} visits opened no product',
+            'Визитов без просмотра товара: {n}',
+          )
+        : '',
     },
     {
       id: 'view',
@@ -48,7 +51,14 @@ export function ShopSteps({ shop: s }: { shop: ShopFunnel }) {
       n: v && v.view,
       of: v?.all,
       unit: visits,
-      left: v ? left(v.view - v.buy) : '',
+      left: v
+        ? left(
+            v.view - v.buy,
+            '{n} tashrifda ko‘rib, xarid boshlanmagan',
+            '{n} visits viewed but started no purchase',
+            'Визитов с просмотром, но без покупки: {n}',
+          )
+        : '',
     },
     {
       id: 'join',
@@ -69,7 +79,7 @@ export function ShopSteps({ shop: s }: { shop: ShopFunnel }) {
       name: L('Xaridni boshlash', 'Started a purchase', 'Начало покупки'),
       n: d.started,
       unit: deals,
-      left: left(d.started - d.paid),
+      left: left(d.started - d.paid, '{n} tasi to‘lanmagan', '{n} not paid', 'Не оплачено: {n}'),
       note: s.dropped
         ? L(
             '{n} tasi to‘lanmasdan bekor qilingan.',
@@ -85,7 +95,12 @@ export function ShopSteps({ shop: s }: { shop: ShopFunnel }) {
       n: d.paid,
       of: d.started,
       unit: deals,
-      left: left(d.paid - d.confirmed),
+      left: left(
+        d.paid - d.confirmed,
+        '{n} tasi tasdiqlanmagan',
+        '{n} not confirmed',
+        'Не подтверждено: {n}',
+      ),
     },
     {
       id: 'confirm',
@@ -93,7 +108,12 @@ export function ShopSteps({ shop: s }: { shop: ShopFunnel }) {
       n: d.confirmed,
       of: d.started,
       unit: deals,
-      left: left(d.confirmed - d.result),
+      left: left(
+        d.confirmed - d.result,
+        '{n} tasi hali natija olmagan',
+        '{n} have no result yet',
+        'Ещё без результата: {n}',
+      ),
     },
     {
       id: 'result',

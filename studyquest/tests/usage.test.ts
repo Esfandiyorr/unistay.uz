@@ -146,7 +146,8 @@ describe('xarid bosqichlari', () => {
       ],
       { bought: 1, again: 0 },
     );
-    expect(f.visits).toEqual({ all: 10, view: 10, guest: 4, join: 0, buy: 2 });
+    // ko'rish tashrifdan ko'p: tashrif yozuvi yetib kelmagan — tashriflar ham kamida shuncha
+    expect(f.visits).toEqual({ all: 12, view: 12, guest: 4, join: 0, buy: 2 });
     expect(f.deals).toEqual({ started: 5, paid: 2, confirmed: 1, result: 1 });
     expect(f.dropped).toBe(1);
   });

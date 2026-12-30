@@ -91,7 +91,7 @@ export function ProductBuy({ product }: { product: ProductId }) {
             'Чек отправлен',
             'services.receipt-was-sent-2.text',
           )}
-          : {formatSum(order.budget)}
+          : {formatSum(order.budget, lang)}
         </b>
         <small>
           {L(

@@ -1227,6 +1227,7 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
   gap: 12px;
+  align-items: start;
 }
 .sc-arts label {
   position: relative;
@@ -2080,6 +2081,9 @@
   min-width: 2px;
   border-radius: inherit;
   background: var(--violet);
+}
+.us-bar i[style*='width: 0%'] {
+  display: none;
 }
 .us-steps small {
   color: var(--muted);

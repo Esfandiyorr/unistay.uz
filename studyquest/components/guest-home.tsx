@@ -55,7 +55,7 @@ export function GuestHome() {
       name: L(
         'Professional xizmatlar',
         'Professional services',
-        'Профессиональные услуги',
+        'Услуги специалистов',
         'guest.professional-services.button',
       ),
       text: L(
@@ -240,10 +240,10 @@ export function GuestHome() {
         <CourseArt
           slot="visual.guest.hero"
           title={L(
-            'Tadbirkorlik asoslari',
-            'Entrepreneurship',
-            'Предпринимательство',
-            'guest.entrepreneurship.aria',
+            'O‘qish, xizmatlar va natijalar — bitta joyda',
+            'Learning, services and results in one place',
+            'Учёба, услуги и результаты — в одном месте',
+            'guest.all-in-one-place.title',
           )}
         />
       </section>
