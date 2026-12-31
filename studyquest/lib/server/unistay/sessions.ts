@@ -176,7 +176,7 @@ export async function login(loginName: string, password: string, ip: string, dev
     await audit('auth.login_failed');
     throw new ApiError(401, loginFailedMessage, 'LOGIN_FAILED');
   }
-  check(user.status === 'active', 403, 'Hisob bloklangan. Administratorga murojaat qiling.');
+  check(user.status === 'active', 403, 'Hisob yopilgan. Administratorga murojaat qiling.');
   clearLimit('login', name);
   const session = await createSession(user.id, device);
   await audit(session.mfa ? 'auth.login_mfa_pending' : 'auth.login', user.id);
@@ -216,7 +216,7 @@ async function sessionRow(req: NextRequest) {
     [digest(token!)],
   );
   check(row, 401, 'Seans tugagan. Qayta kiring.');
-  check(row!.status === 'active', 403, 'Hisob bloklangan');
+  check(row!.status === 'active', 403, 'Hisob yopilgan');
   return row!;
 }
 

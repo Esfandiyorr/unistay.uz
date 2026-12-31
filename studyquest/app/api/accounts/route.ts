@@ -9,6 +9,7 @@ import {
   createAccount,
   decideDeletion,
   deletionRequests,
+  eraseUser,
   issueLink,
   listStudents,
   studentGrades,
@@ -33,7 +34,7 @@ export const dynamic = 'force-dynamic';
      GET ?view=deletion — o'chirish so'rovlari (admin);
      GET ?view=groupRequests — guruhga qo'shilish so'rovlari (o'qituvchi — o'z guruhlari, admin — hammasi);
      GET ?view=courseGroups  — kursda tanlanadigan guruhlar (admin);
-     POST { action }    — create | link | group | role | status | assign | score | deletion |
+     POST { action }    — create | link | group | role | status | erase | assign | score | deletion |
                           groupRequest (so'rovni tasdiqlash/rad etish) | courseGroup (admin). */
 
 export const GET = route(async (req: NextRequest) => {
@@ -66,6 +67,7 @@ const input = z.discriminatedUnion('action', [
     status: z.enum(['active', 'blocked']),
     reason,
   }),
+  z.object({ action: z.literal('erase'), userId: id, confirm: z.string().max(200) }),
   z.object({
     action: z.literal('assign'),
     userId: id,
@@ -110,6 +112,9 @@ export const POST = route(async (req: NextRequest) => {
       break;
     case 'status':
       await changeStatus(a, p.userId, p.status, p.reason);
+      break;
+    case 'erase':
+      await eraseUser(a, p.userId, p.confirm);
       break;
     case 'assign':
       await assignStaff(a, p.userId, p.group, p.on);

@@ -14,6 +14,7 @@ import { mfaStatus } from './mfa';
 import { revokeUserSessions } from './sessions';
 import { conflict } from './mode';
 import { requireChief } from '../admin/duties';
+import { journal } from '../admin/journal';
 import { forgetGrantUser } from '../grants';
 import { forgetLifeUser } from '../life';
 import { forgetOfflineUser } from '../offline';
@@ -363,7 +364,9 @@ export async function changeStatus(
 ) {
   checkReason(reason);
   const u = await requireUser(a, userId, 'students', 'update');
-  check(userId !== a.id, 400, 'O‘z hisobingizni bloklab bo‘lmaydi.');
+  check(userId !== a.id, 400, 'O‘z hisobingizni yopib bo‘lmaydi.');
+  // administrator hisobini yopish yoki ochish — faqat bosh administrator
+  if (u.role === 'admin') await requireChief(a);
   await transaction(async (c) => {
     await c.query(
       `update users set status = $2, data = data || jsonb_build_object('blocked', $3::boolean), updated_at = now()
@@ -381,6 +384,34 @@ export async function changeStatus(
   });
   if (status === 'blocked') await revokeUserSessions(userId, a.id);
   await audit('account.status_changed', a.id, userId, { status });
+  await journal(a, 'accounts', status === 'blocked' ? 'account:close' : 'account:open', userId);
+}
+
+/** 🗑 Administrator hisobni o'zi o'chiradi (qaytarib bo'lmaydi). Faqat oddiy hisob; adashmaslik uchun `confirm` — shu
+    odamning logini (logini yo'q bo'lsa — ismi). Nima o'chishi — anonymize: so'rov bilan o'chirishdagi bilan bir xil. */
+export async function eraseUser(a: Actor, userId: string, confirm: string) {
+  permit(a, 'deletion', 'update');
+  const u = await requireUser(a, userId, 'students', 'update');
+  check(userId !== a.id, 400, 'O‘z hisobingizni bu yerdan o‘chirib bo‘lmaydi.');
+  check(
+    ['student', 'independent'].includes(u.role),
+    409,
+    'Bu xodim hisobi. Avval uni «Xodimlar va vakolatlar»da xodimlikdan oling.',
+  );
+  const same = (s: string) => s.trim().toLowerCase();
+  check(
+    same(confirm) === same(u.login || u.display_name),
+    400,
+    'Yozganingiz shu hisobning loginiga mos emas. Hech narsa o‘chirilmadi.',
+  );
+  await anonymize(userId);
+  await query(
+    `update deletion_requests set status = 'done', decided_at = now(), decided_by = $2
+      where user_id = $1 and status = 'open'`,
+    [userId, a.id],
+  );
+  await audit('account.deleted', a.id, userId, { by: 'admin' });
+  await journal(a, 'accounts', 'account:erase', userId);
 }
 
 /** Xodimni guruhga biriktirish yoki olib tashlash (faqat admin). Ruxsat keyingi so'rovdan kuchga kiradi. */
@@ -498,7 +529,43 @@ export async function decideDeletion(a: Actor, requestId: number, approve: boole
   await audit('account.deleted', a.id, r.user_id);
 }
 
+/** Umumiy yozuvdagi (site/*) shaxsiy ma'lumot: «Adminga xabar» yozishmasi, dars savollari, xizmat buyurtmalari va
+    fayllari, imtihon natijalari, eslatmalardagi ismi. Pul yozuvlari alohida jadvalda, ular ismsiz qoladi. */
+async function forgetInSite(userId: string) {
+  const [{ sitePatchOf }, { siteGet, siteUpdate }] = await Promise.all([
+    import('../app-store'),
+    import('../site-content'),
+  ]);
+  const key = userId.replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 120);
+  type Order = { status?: string; bill?: { received?: number; returned?: number } };
+  const orders = (await siteGet<Record<string, Order>>('serviceOrders/' + key)) || {};
+  check(
+    !Object.values(orders).some(
+      (o) => (o?.bill?.received || 0) > (o?.bill?.returned || 0) && o.status !== 'done',
+    ),
+    409,
+    'Bu odamning puli to‘langan, hali tugamagan buyurtmasi bor. Avval buyurtmani yakunlang yoki pulini qaytaring.',
+  );
+  const patch: Record<string, unknown> = {
+    ...(await sitePatchOf(userId)),
+    ['support/' + key]: null,
+    ['skinChoice/' + key]: null,
+  };
+  type Note = { users?: { id?: string }[]; groups?: string[] };
+  const notes = (await siteGet<Record<string, Note>>('reminders/items')) || {};
+  for (const [id, n] of Object.entries(notes)) {
+    if (!Array.isArray(n?.users) || !n.users.some((x) => x?.id === userId)) continue;
+    const users = n.users.filter((x) => x?.id !== userId);
+    // faqat shu odamga yozilgan eslatma hammaga ochilib ketmasin — butunlay olinadi
+    patch['reminders/items/' + id + (users.length || n.groups?.length ? '/users' : '')] =
+      users.length ? users : null;
+  }
+  await siteUpdate(patch);
+}
+
 export async function anonymize(userId: string) {
+  // avval umumiy yozuv: shu yerda to'xtasa, hisob turibdi va amalni qayta bajarsa bo'ladi
+  await forgetInSite(userId);
   const files = await query<{ id: string }>(
     'select id from files where owner_id = $1 and deleted_at is null',
     [userId],
@@ -527,6 +594,7 @@ export async function anonymize(userId: string) {
     await c.query('delete from group_requests where user_id = $1', [userId]);
     // 🏟 Arena: o'z blankalari (kutubxonadagisi ham) va o'yinlaridagi ismi; rasmlari yuqorida o'chirildi
     await c.query('delete from arena_sets where owner_id = $1', [userId]);
+    await c.query('update arena_players set nick = $2 where user_id = $1', [userId, 'O‘chirilgan']);
     await c.query(
       `update arena_rooms set data = jsonb_set(data, '{ownerName}', '""') where owner_id = $1`,
       [userId],

@@ -133,11 +133,12 @@ type Update = (patch: Record<string, unknown>) => Promise<unknown>;
 const readDefault: Read = async (path) => (await legacyDb().ref(path).get()).val();
 const updateDefault: Update = async (patch) => legacyDb().ref().update(patch);
 
-/** Talabaning hisobi va shaxsiy ma'lumotlarini butunlay o'chirish (nusxa saqlanmaydi; jurnalda faqat id va vaqt). */
-async function eraseAccount(by: Actor, r: DeleteRequest, read: Read, update: Update, now: number) {
-  const key = keyOf(r.uid);
+/** Umumiy yozuvdagi (site/*) shu odamga tegishli hamma joy: savollar, xizmat buyurtmalari, imtihon va h.k.
+    Ikkala rejimda ham shu ro'yxat ishlatiladi (mustaqil rejimda — unistay/accounts.ts, forgetInSite). */
+export async function sitePatchOf(uid: string) {
+  const key = keyOf(uid);
   const site: Record<string, unknown> = {
-    ['push/preferences/' + pushPreferenceKey(r.uid)]: null,
+    ['push/preferences/' + pushPreferenceKey(uid)]: null,
     ['deleteRequests/' + key]: null,
     ['newsSeen/' + key]: null,
     ['slides/' + key]: null,
@@ -159,20 +160,20 @@ async function eraseAccount(by: Actor, r: DeleteRequest, read: Read, update: Upd
     site['serviceInterest/' + k.id + '/' + key] = null;
   }
   // 💼 avvalgi (ijrochilar bozori davridagi) ijrochi profili
-  Object.assign(site, await forgetServiceUser(key, r.uid));
+  Object.assign(site, await forgetServiceUser(key, uid));
   // 🎯 yakuniy test: bo'lim huquqi, natijalar, sinovlar va sertifikatlar
   Object.assign(site, await forgetExamUser(key));
   // 💬 dars ichidan berilgan savollar va javob kutish yozuvlari
   Object.assign(site, await forgetLessonQuestions(key), forgetDuties(key));
-  Object.assign(site, await forgetTasks(r.uid, key));
+  Object.assign(site, await forgetTasks(uid, key));
   // ▶️ oxirgi o'qilgan joy («Davom etish»)
   Object.assign(site, forgetPlaces(key), forgetMistakes(key), forgetCabinet(key));
   // 🔗 Google hisobi bilan bog'lanish
-  if (r.uid.startsWith('legacy_')) Object.assign(site, await forgetGoogleLink(r.uid.slice(7)));
+  if (uid.startsWith('legacy_')) Object.assign(site, await forgetGoogleLink(uid.slice(7)));
   // 💎 obuna bezagi
   site['premiumLook/' + key] = null;
   // 🏅 o'z Premium belgisi (rasmi bilan)
-  Object.assign(site, forgetPremiumMark(r.uid));
+  Object.assign(site, forgetPremiumMark(uid));
   // 💳 pullik kurslar bo'yicha ruxsat va so'rovlar
   for (const c of extraCourses) {
     site['courseAccess_' + c.id + '/' + key] = null;
@@ -180,7 +181,14 @@ async function eraseAccount(by: Actor, r: DeleteRequest, read: Read, update: Upd
     site['courseReceipts/' + c.id + '/' + key] = null;
   }
   const subs = (await siteGet<Record<string, { uid?: string }>>('push/subs')) || {};
-  for (const [k, s] of Object.entries(subs)) if (s?.uid === r.uid) site['push/subs/' + k] = null;
+  for (const [k, s] of Object.entries(subs)) if (s?.uid === uid) site['push/subs/' + k] = null;
+  return site;
+}
+
+/** Hisob va shaxsiy ma'lumotlarni butunlay o'chirish (nusxa saqlanmaydi; jurnalda faqat id va vaqt). */
+async function eraseAccount(by: Actor, r: DeleteRequest, read: Read, update: Update, now: number) {
+  const key = keyOf(r.uid);
+  const site = await sitePatchOf(r.uid);
   // sinovda (read/update berilganda) ham ishlaydi; demo muhitda jonli bazaga tegilmaydi
   const real = !demo() || read !== readDefault;
   if (r.uid.startsWith('legacy_') && real) {

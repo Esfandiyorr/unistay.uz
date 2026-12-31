@@ -2912,6 +2912,49 @@ async function staffIn(page: Page, login: string, name: string, role: string) {
   return userId(who.login);
 }
 
+test('Hisoblar: administrator hisobni yopadi, qayta ochadi va butunlay o‘chiradi', async ({
+  browser,
+}) => {
+  extraEnv = {};
+  await stopServer();
+  await startServer();
+  const ctx = await browser.newContext();
+  const admin = await ctx.newPage();
+  await staffIn(admin, 'hisob.admin.' + hex(), 'Hisob Admini', 'admin');
+  const one = await newcomer(browser, 'Yopilovchi'),
+    two = await newcomer(browser, 'Qoluvchi');
+  await admin.goto('/#hisoblar');
+  await admin.reload();
+  const row = admin.locator(`[data-student="${one.login}"]`),
+    card = admin.locator('[data-card="end-account"]');
+
+  await row.getByRole('button', { name: /^Hisobni yopish/ }).click();
+  await card.getByRole('button', { name: 'Hisobni yopish' }).click();
+  await expect(row).toContainText('Yopilgan');
+  expect((await call(one.page, '/api/account')).status).toBe(401);
+  expect((await call(two.page, '/api/account')).status).toBe(200);
+
+  await row.getByRole('button', { name: /^Hisobni qayta ochish/ }).click();
+  await expect(row).toContainText('Faol');
+  await one.page.goto('/#home');
+  await one.page.reload();
+  await signInAs(one.page, one);
+  await expect.poll(async () => (await call(one.page, '/api/account')).status).toBe(200);
+
+  // o'chirish faqat o'sha odamning logini yozilganda ishlaydi
+  await row.getByRole('button', { name: /^Hisobni o‘chirish/ }).click();
+  const go = card.getByRole('button', { name: 'Butunlay o‘chirish' });
+  await expect(go).toBeDisabled();
+  await card.locator('input').fill(two.login);
+  await expect(go).toBeDisabled();
+  await card.locator('input').fill(one.login);
+  await go.click();
+  await expect(row).toHaveCount(0);
+  await expect(admin.locator(`[data-student="${two.login}"]`)).toHaveCount(1);
+  expect((await call(one.page, '/api/account')).status).toBe(401);
+  for (const x of [ctx, one.ctx, two.ctx]) await x.close();
+});
+
 test('17: grantlar — kirituvchi yozadi → admin manbani tekshirib chiqaradi → mehmon topadi → odam moslik, hujjat va eslatmani ko‘radi → modul yopilsa yopiq', async ({
   browser,
 }) => {
