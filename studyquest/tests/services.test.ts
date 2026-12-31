@@ -119,7 +119,10 @@ it('a guest sees the catalog and figures; the administrator sets the timing and 
   expect(guest).toMatchObject({ signedIn: false, done: 0, people: 0 });
   expect(guest.orders).toBeUndefined();
   expect(guest.how).toBeUndefined();
-  expect(guest.catalog.map((k) => k.id)).toEqual(SERVICE_KINDS.map((k) => k.id));
+  // [74] moduli yopiq xizmat mehmonga ko'rinmaydi
+  expect(guest.catalog.map((k) => k.id)).toEqual(
+    SERVICE_KINDS.filter((k) => !k.module).map((k) => k.id),
+  );
   await saveCard('dizayn', { days: '2–3 kun', price: { mode: 'from', amount: 50000 } });
   await adminServices(admin, { op: 'serviceState', id: 'video', v: 0, state: 'archived' });
   await adminServices(admin, { op: 'info', how: 'Click orqali 8600 … kartaga o‘tkazing' });

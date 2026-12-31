@@ -2,6 +2,7 @@ import 'server-only';
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import type { Actor } from '../types';
+import { moduleOpened } from './admin/gate';
 import type { CabinetOrder } from '../cabinet';
 import { payState } from '../commerce/pay-state';
 import {
@@ -338,6 +339,9 @@ function tallyOrders(flat: { uk: string; s: Stored }[]): Counts {
   }
   return out;
 }
+/** 🔒 [74] moduli yopiq yoki narxi hali belgilanmagan xizmat: administrator sozlaydi, buyurtmachi ko'rmaydi. */
+const held = (module?: string, s?: ServiceSetting) =>
+  !!module && (!moduleOpened(module) || !(s?.price?.amount || s?.tariff?.ok));
 /** all — administratorga: arxivlangan, ijrochi va versiya bilan. Talabaga arxivlangani va xodim nomi berilmaydi. */
 async function readCatalog(all: boolean, used?: Counts, replyDays?: number) {
   const [set, wants] = await Promise.all([
@@ -356,7 +360,7 @@ async function readCatalog(all: boolean, used?: Counts, replyDays?: number) {
       used?.per[id]?.done.size || 0,
       wants.per[id] || 0,
     );
-    if (!card || (!all && card.state === 'archived')) return [];
+    if (!card || (!all && (card.state === 'archived' || held(card.module, set[id])))) return [];
     if (all) return [card];
     // tasdiqlanmagan tarif foydalanuvchiga umuman yuborilmaydi
     // qoralama turgan «oldin — keyin» misoli ham
@@ -1582,7 +1586,14 @@ export const orderInfo = readInfo;
 /** Shu xizmatga hozir buyurtma berish mumkinmi (yopiq va to'xtatilgani — xato). */
 async function openKind(id: string): Promise<ServiceCard> {
   const kind = (await readCatalog(true)).catalog.find((k) => k.id === id);
-  check(kind && kind.state !== 'archived', 400, 'Bu xizmat hozir yopiq. Boshqasini tanlang.');
+  const closed =
+    kind?.module &&
+    held(kind.module, (await siteGet<ServiceSetting>('serviceCatalog/' + id)) || {});
+  check(
+    kind && kind.state !== 'archived' && !closed,
+    400,
+    'Bu xizmat hozir yopiq. Boshqasini tanlang.',
+  );
   check(
     kind!.state !== 'paused',
     409,

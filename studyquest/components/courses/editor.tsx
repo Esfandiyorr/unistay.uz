@@ -21,6 +21,8 @@ import { navigate } from '../nav';
 import { Button } from '../ui/button';
 import { LoadFail, Sheet, isStale, useAdminData, useSend } from '../admin/kit';
 import { DraftView } from './draft-view';
+import { CourseChecklist } from './checklist';
+import { useCourseTemplate } from './template';
 import { FilePick, LessonEditor, Order, moved, type Upload } from './lesson-editor';
 import { LANG_NAME, useL, useLevels } from './parts';
 import { Stars } from './page';
@@ -103,8 +105,10 @@ function WorkList() {
   const { data, error, busy, load, send } = useAdminData<{ works: WorkCard[] }>(API);
   const [making, setMaking] = useState(false),
     [title, setTitle] = useState(''),
+    [from, setFrom] = useState<'empty' | 'template'>('template'),
     [failed, setFailed] = useState(''),
     [sending, setSending] = useState(false);
+  const template = useCourseTemplate();
   const works = data?.works || [];
   const waiting = works.filter((w) => w.state === 'review' || w.state === 'approved').length;
   return (
@@ -200,7 +204,11 @@ function WorkList() {
               setSending(true);
               setFailed('');
               try {
-                const r = await send<{ id: string }>(API, { op: 'create', title });
+                const r = await send<{ id: string }>(API, {
+                  op: 'create',
+                  title,
+                  ...(from === 'template' ? { draft: template(title.trim()) } : {}),
+                });
                 navigate('muharrir/' + r.id);
               } catch (x) {
                 setFailed((x as Error).message);
@@ -220,6 +228,58 @@ function WorkList() {
                 onChange={(e) => setTitle(e.target.value)}
               />
             </label>
+            <fieldset className="cx-start">
+              <legend>
+                {L(
+                  'Nimadan boshlaysiz?',
+                  'Start from',
+                  'С чего начать?',
+                  'editor.start-from.title',
+                )}
+              </legend>
+              {(['template', 'empty'] as const).map((k) => (
+                <label key={k}>
+                  <input
+                    type="radio"
+                    name="course-start"
+                    checked={from === k}
+                    onChange={() => setFrom(k)}
+                  />
+                  <span>
+                    <b>
+                      {k === 'template'
+                        ? L(
+                            'Uch darsli andoza',
+                            'Three-lesson template',
+                            'Шаблон на три урока',
+                            'editor.three-lesson-template.label',
+                          )
+                        : L(
+                            'Bo‘sh kurs',
+                            'Blank course',
+                            'Пустой курс',
+                            'editor.blank-course.label',
+                          )}
+                    </b>
+                    <small>
+                      {k === 'template'
+                        ? L(
+                            'Ochiq namuna, amaliy mashq, baholash mezoni va test joyi tayyor. Hammasini o‘zgartirasiz.',
+                            'Open sample, practice, assessment criteria and a quiz are laid out. You can change everything.',
+                            'Готовы места для открытого урока, задания, критериев и теста. Всё можно изменить.',
+                            'editor.three-lesson-template.text',
+                          )
+                        : L(
+                            'Darslarni noldan o‘zingiz qo‘shasiz.',
+                            'You add the lessons from scratch.',
+                            'Уроки добавляете с нуля.',
+                            'editor.blank-course.text',
+                          )}
+                    </small>
+                  </span>
+                </label>
+              ))}
+            </fieldset>
             {failed && (
               <p className="form-error" role="alert">
                 {failed}
@@ -397,6 +457,12 @@ function useProblems() {
         'Not every lesson can be free: keep at least one paid.',
         'Не все уроки могут быть бесплатными: оставьте хотя бы один платный.',
         'editor.not-every-lesson-can.text',
+      ),
+      blanks: L(
+        '«[✍ …]» belgili joylarni o‘z matningiz bilan almashtiring.',
+        'replace the “[✍ …]” places with your own text.',
+        'замените места «[✍ …]» своим текстом.',
+        'editor.fill-template.text',
       ),
     };
     return where + text[p.code];
@@ -578,6 +644,7 @@ function WorkPage({ id }: { id: string }) {
         </div>
       </header>
       <Notice work={work} admin={admin} />
+      {editable && <CourseChecklist id={id} draft={draft} />}
       {w.saving === 'failed' && (
         <p className="form-error" role="alert">
           {w.reason}

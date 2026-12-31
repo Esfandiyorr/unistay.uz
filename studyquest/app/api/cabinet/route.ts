@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { actor, sameOrigin } from '@/lib/server/auth';
 import { cabinetFeed, cabinetOn, markSeen, SEEN } from '@/lib/server/cabinet';
 import { failure } from '@/lib/server/http';
+import { teacherDesk } from '@/lib/server/teacher-desk';
 import { ModuleDisabled } from '@/lib/server/unistay/mode';
 import { jsonBody } from '@/lib/server/unistay/route';
 
@@ -11,6 +12,7 @@ export const dynamic = 'force-dynamic';
 
 /* 🗂 12: shaxsiy kabinet va «Bugun» (modul «my-cabinet», avval yopiq — lib/server/cabinet.ts).
      GET  — o'z buyurtmalari, savollari, suhbati, kitoblari va sertifikatlari; har manba holati bilan
+     GET ?teacher=1 — ustozning birinchi ekrani: o'z guruhlari, kurslari, javob kutayotganlar va sotuvi (sonlar)
      POST {seen: 'chat' | 'orders'} — «Adminga xabar» yoki «Buyurtmalarim» ochildi (undagi javoblar o'qildi)
    Kimning ma'lumoti ekani faqat seansdan olinadi; so'rovda boshqa odam ko'rsatib bo'lmaydi. */
 const headers = { 'Cache-Control': 'private, no-store', Vary: 'Cookie, Authorization' };
@@ -22,7 +24,9 @@ const open = () => {
 export async function GET(req: NextRequest) {
   try {
     open();
-    return NextResponse.json(await cabinetFeed(await actor(req, true)), { headers });
+    const a = await actor(req, true);
+    const teacher = req.nextUrl.searchParams.has('teacher');
+    return NextResponse.json(teacher ? await teacherDesk(a) : await cabinetFeed(a), { headers });
   } catch (e) {
     return failure(e, req);
   }

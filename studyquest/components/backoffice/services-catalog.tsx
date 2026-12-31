@@ -158,6 +158,11 @@ export function ServicesCatalog({
                   {view.tally[k.id]?.paid || 0} · yakunlangan ish: {view.tally[k.id]?.done || 0} ·
                   ochiq buyurtma: {openOrders[k.id] || 0}
                 </small>
+                {k.module && (
+                  <small className="sc-lack">
+                    Sinovda: «{k.module}» moduli yoqilib, narx saqlanmaguncha saytda ko‘rinmaydi
+                  </small>
+                )}
                 {st === 'on' && !!serviceLacks(k, view.replyDays).length && (
                   <small className="sc-lack">
                     Yetishmaydi: {serviceLacks(k, view.replyDays).join(', ')}

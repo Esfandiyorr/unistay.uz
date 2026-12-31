@@ -116,6 +116,7 @@ export async function myApplication(a: Actor): Promise<ApplyView> {
   const already = STAFF.includes(a.role);
   const view: ApplyView = {
     docDays: settings.docDays,
+    terms: { hold: settings.holdDays, min: settings.payoutMin },
     already,
     mfa: already && mfaReady(a),
     app: r ? appOf(r) : null,

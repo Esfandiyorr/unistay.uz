@@ -6,6 +6,7 @@ import { useSkin } from '../skin';
 import { StageBadge } from '../order-stage';
 import { useNews, type NewsItem } from '../announcements';
 import { Guard } from '../part';
+import { TeacherDeskPanel } from '../teacher-desk';
 import { NewsItemReader } from '../parts';
 import { newsCards } from '../home-reminders';
 import { tr } from '@/lib/points';
@@ -165,6 +166,7 @@ export function HomeTop() {
     <>
       <SeasonBanner />
       <HomeBannerArt />
+      <TeacherDeskPanel />
     </>
   );
 }

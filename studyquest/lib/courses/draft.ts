@@ -104,7 +104,8 @@ export type Problem = {
     | 'question-options'
     | 'question-answer'
     | 'trials'
-    | 'all-trial';
+    | 'all-trial'
+    | 'blanks';
   lesson?: string;
   /** savol tartib raqami (1 dan) */
   question?: number;
@@ -132,13 +133,34 @@ export function questionProblem(q: Question): Problem['code'] | null {
     return 'question-options';
   return pairs.every((k) => options.includes(answer[k])) ? null : 'question-answer';
 }
+/** 🧩 [55] andozadagi to'ldirilmagan joy belgisi: uch tilda bir xil belgi bilan boshlanadi. */
+export const BLANK = '[✍';
+const lessonText = (l: WorkLesson) =>
+  [
+    l.title,
+    l.about,
+    ...l.pages.flatMap((p) => [p.title, p.body]),
+    ...(l.quiz?.questions || []).flatMap((q) => [
+      q.prompt,
+      q.explanation || '',
+      ...(q.options || []),
+    ]),
+  ].join('\n');
+/** Ko'rikka yuborishdan oldingi o'z-o'zini tekshirish ro'yxati (narx — administrator bilan, shuning uchun alohida). */
+export const courseChecks = (d: WorkDraft) => ({
+  practice: d.lessons.length > 0 && d.lessons.some((l) => !!l.quiz?.questions.length),
+  filled: ![d.about, ...d.lessons.map(lessonText)].some((x) => x.includes(BLANK)),
+  sample: d.lessons.some((l) => l.trial) && !d.lessons.every((l) => l.trial),
+});
 export function draftProblems(d: WorkDraft): Problem[] {
   const out: Problem[] = [];
   if (d.title.trim().length < 3) out.push({ code: 'title' });
   if (d.about.trim().length < 20) out.push({ code: 'about' });
   if (!d.lessons.length) out.push({ code: 'lessons' });
+  if (d.about.includes(BLANK)) out.push({ code: 'blanks' });
   for (const l of d.lessons) {
     const at = { lesson: l.id };
+    if (lessonText(l).includes(BLANK)) out.push({ code: 'blanks', ...at });
     if (!filled(l.title)) out.push({ code: 'lesson-title', ...at });
     const text = l.pages.some((p) => filled(p.body) || p.image);
     if (!text && !l.video?.youtube && !l.video?.file && !l.files.length)

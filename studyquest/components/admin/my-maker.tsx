@@ -91,7 +91,7 @@ export function MyMakerPage() {
         </label>
         <fieldset className="sc-dirs">
           <legend>Yo‘nalishlarim</legend>
-          {SERVICE_KINDS.map((k) => (
+          {SERVICE_KINDS.filter((k) => !k.module).map((k) => (
             <label key={k.id}>
               <input
                 type="checkbox"

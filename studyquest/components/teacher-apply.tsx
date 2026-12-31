@@ -6,6 +6,7 @@ import { Button } from './ui/button';
 import { Confirm } from './admin/kit';
 import { BackToCabinet } from './cabinet-back';
 import { useL } from './courses/parts';
+import { TeacherTerms } from './courses/terms';
 import { stamp } from '@/lib/commerce/time';
 import { responseError } from '@/lib/outcome';
 import {
@@ -147,6 +148,7 @@ export function TeacherApplyPage() {
           'apply.become-teacher.title',
         )}
       </h1>
+      {v && <TeacherTerms terms={v.terms} open={!v.already && !v.app} />}
       {page()}
     </div>
   );

@@ -94,6 +94,8 @@ export type ApplyView = {
   docDays: number | null;
   /** already — o'qituvchi yoki administrator: ariza kerak emas */
   already: boolean;
+  /** 🤝 [54] tasdiqlangan daromad shartlari; null — hali belgilanmagan */
+  terms: { hold: number | null; min: number | null };
   /** ikki bosqichli kirish yoqilganmi (tasdiqdan keyingi birinchi qadam) */
   mfa: boolean;
   app: Application | null;

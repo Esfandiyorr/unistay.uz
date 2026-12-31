@@ -302,3 +302,113 @@
     flex: 1 1 100%;
   }
 }
+
+/* ---------- 🤝 [54] daromad va mualliflik shartlari ---------- */
+.ta-terms summary {
+  min-height: 32px;
+  align-content: center;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ta-terms dl {
+  display: grid;
+  gap: 12px;
+  margin: 12px 0;
+}
+.ta-terms dt {
+  font-size: 14px;
+  font-weight: 700;
+}
+.ta-terms dd {
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.ta-example {
+  padding: 12px 14px;
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+  font-size: 14px;
+}
+.ta-example p {
+  margin: 4px 0 8px;
+}
+.ta-example ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ta-example li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+
+/* ---------- 👩‍🏫 [53] ustozning birinchi ekrani ---------- */
+.teacher-desk {
+  margin-bottom: 20px;
+}
+.teacher-desk h2 {
+  margin: 0 0 12px;
+}
+.td-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.td-cards > li {
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.td-cards h3 {
+  margin: 0 0 4px;
+  font-size: 15px;
+}
+.td-cards h3 a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+}
+.td-cards h3 a svg:last-child {
+  margin-left: auto;
+}
+.td-cards ul {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.td-cards p {
+  margin: 0;
+}
+.td-cards small {
+  display: block;
+  color: var(--muted);
+}
+.td-cards li li a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.td-mfa {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.td-mfa p {
+  margin: 0;
+}

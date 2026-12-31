@@ -540,6 +540,16 @@ export const MODULES: UnistayModule[] = [
     features: ['services'],
   },
   {
+    // [74]: 9-mavzu oxiridagi ixtiyoriy pullik fikr-mulohaza. Narx va shartni egasi tasdiqlamaguncha yopiq: xizmat
+    // katalogda ham, darsda ham ko'rinmaydi. Bepul tekshiruv ro'yxati bu modulga bog'liq emas.
+    code: 'idea-review',
+    title: 'Biznes g‘oyasi bo‘yicha pullik fikr-mulohaza',
+    roles: ['student', 'executor', 'admin'],
+    standalone: 'off',
+    source: 'postgres',
+    prompt: '74',
+  },
+  {
     code: 'payments',
     title: 'To‘lovlar, obuna va pullik kurslar (Click, Payme)',
     roles: ['student', 'admin'],

@@ -4,6 +4,7 @@ import { useApp } from '../provider';
 import { navigate, settingsPath } from '../nav';
 import { Button } from '../ui/button';
 import { api, type ApiFailure } from '../standalone-account';
+import { GroupReportBox } from './group-report';
 import { useL } from './parts';
 import { stamp } from '@/lib/commerce/time';
 import type { CourseJournal } from '@/lib/courses/draft';
@@ -94,54 +95,65 @@ export function CourseJournalPage({ course, chooser }: { course: string; chooser
                 )}
               </p>
             ) : (
-              <div className="academic-table cx-journal">
-                <table>
-                  <thead>
-                    <tr>
-                      <th scope="col">{L('Ism', 'Name', 'Имя', 'editor.name.label')}</th>
-                      <th scope="col">{L('Guruh', 'Group', 'Группа', 'editor.group-2.label')}</th>
-                      <th scope="col">
-                        {L(
-                          'O‘qigan darsi',
-                          'Lessons read',
-                          'Прочитано',
-                          'editor.lessons-read.label',
-                        )}
-                      </th>
-                      {v.lessons
-                        .map((l, i) => ({ ...l, n: i + 1 }))
-                        .filter((l) => l.quiz)
-                        .map((l) => (
-                          <th scope="col" key={l.id} title={l.title}>
-                            {L('{n}-test, %', 'Quiz {n}, %', 'Тест {n}, %', 'editor.quiz.label', {
-                              n: l.n,
-                            })}
-                          </th>
-                        ))}
-                      <th scope="col">
-                        {L('Oxirgi kirgani', 'Last seen', 'Был в курсе', 'editor.last-seen.label')}
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {rows.map((r) => (
-                      <tr key={r.id}>
-                        <td>{r.name}</td>
-                        <td>{r.group || '—'}</td>
-                        <td>
-                          {r.read} / {v.lessons.length}
-                        </td>
+              <>
+                <div className="academic-table cx-journal">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th scope="col">{L('Ism', 'Name', 'Имя', 'editor.name.label')}</th>
+                        <th scope="col">{L('Guruh', 'Group', 'Группа', 'editor.group-2.label')}</th>
+                        <th scope="col">
+                          {L(
+                            'O‘qigan darsi',
+                            'Lessons read',
+                            'Прочитано',
+                            'editor.lessons-read.label',
+                          )}
+                        </th>
                         {v.lessons
+                          .map((l, i) => ({ ...l, n: i + 1 }))
                           .filter((l) => l.quiz)
                           .map((l) => (
-                            <td key={l.id}>{r.scores[l.id] ?? '—'}</td>
+                            <th scope="col" key={l.id} title={l.title}>
+                              {L('{n}-test, %', 'Quiz {n}, %', 'Тест {n}, %', 'editor.quiz.label', {
+                                n: l.n,
+                              })}
+                            </th>
                           ))}
-                        <td>{r.at ? stamp(r.at) : '—'}</td>
+                        <th scope="col">
+                          {L(
+                            'Oxirgi kirgani',
+                            'Last seen',
+                            'Был в курсе',
+                            'editor.last-seen.label',
+                          )}
+                        </th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                    </thead>
+                    <tbody>
+                      {rows.map((r) => (
+                        <tr key={r.id}>
+                          <td>{r.name}</td>
+                          <td>{r.group || '—'}</td>
+                          <td>
+                            {r.read} / {v.lessons.length}
+                          </td>
+                          {v.lessons
+                            .filter((l) => l.quiz)
+                            .map((l) => (
+                              <td key={l.id}>{r.scores[l.id] ?? '—'}</td>
+                            ))}
+                          <td>{r.at ? stamp(r.at) : '—'}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <GroupReportBox
+                  journal={v}
+                  group={group || (v.groups.length === 1 ? v.groups[0] : '')}
+                />
+              </>
             )}
           </>
         )}

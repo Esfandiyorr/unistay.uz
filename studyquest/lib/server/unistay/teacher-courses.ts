@@ -269,8 +269,10 @@ const own = (a: Actor, w: Row) => {
   if (w.owner_id !== a.id) throw notFound();
 };
 
-export async function createWork(a: Actor, title: string) {
+/** Yangi kurs har doim qoralama: bo'sh yoki [55] andozadan. Ko'rik va nashr tartibi bir xil. */
+export async function createWork(a: Actor, title: string, from?: WorkDraft) {
   requireAuthor(a);
+  check(!from || !filesIn(from).size, 400, 'Andozada fayl bo‘lmaydi. Uni kursga keyin yuklang.');
   const id = 'k' + randomBytes(8).toString('hex').slice(0, 11);
   await transaction(async (c) => {
     const { rows } = await c.query<{ n: string }>(
@@ -282,7 +284,7 @@ export async function createWork(a: Actor, title: string) {
       id,
       a.id,
       title.trim(),
-      JSON.stringify(emptyDraft(title.trim())),
+      JSON.stringify(from ? { ...from, title: title.trim() } : emptyDraft(title.trim())),
     ]);
   });
   await audit('course.created', a.id, id);

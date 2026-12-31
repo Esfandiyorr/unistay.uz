@@ -63,7 +63,11 @@ export type ServiceKind = {
   /** buyurtmachi nima oladi (buyurtmadan oldin ko'rinadi) */
   result?: Tri;
   dirs?: ServiceDir[];
+  /** faqat shu modul ochilgach va administrator narxini belgilagach buyurtmachiga ko'rinadi */
+  module?: string;
 };
+/** 💡 [74] biznes g'oyasi bo'yicha fikr-mulohaza (modul «idea-review», avval yopiq) */
+export const IDEA_SERVICE = 'goya-fikr';
 
 export const SERVICE_KINDS: ServiceKind[] = [
   {
@@ -235,6 +239,30 @@ export const SERVICE_KINDS: ServiceKind[] = [
       'Hisob-kitobli biznes-reja (Word va Excel)',
       'A business plan with numbers (Word and Excel)',
       'Бизнес-план с расчётами (Word и Excel)',
+    ],
+  },
+  {
+    id: IDEA_SERVICE,
+    icon: '💡',
+    art: '💼',
+    group: 'business',
+    tone: ['#0f766e', '#2dd4bf'],
+    module: 'idea-review',
+    name: ['Biznes g‘oyasi bo‘yicha fikr', 'Business idea feedback', 'Отзыв о бизнес-идее'],
+    text: [
+      'G‘oyangizni o‘qib, kuchli va zaif joylarini yozma aytamiz. Kursdagi ball va bahoga ta’sir qilmaydi.',
+      'We read your idea and describe its strong and weak points in writing. It does not affect course points or grades.',
+      'Прочитаем идею и письменно отметим сильные и слабые места. На баллы и оценку курса это не влияет.',
+    ],
+    hint: [
+      'Mijoz kim, muammosi nima, yechimingiz, asosiy xarajatlar va birinchi sotuv rejasi',
+      'Who the customer is, their problem, your solution, main costs and the plan for the first sale',
+      'Кто клиент, какая у него проблема, ваше решение, основные расходы и план первой продажи',
+    ],
+    result: [
+      'Yozma fikr: nimasi yaxshi, nimani tekshirish kerak, keyingi qadam',
+      'Written feedback: what works, what to test, the next step',
+      'Письменный отзыв: что хорошо, что проверить, следующий шаг',
     ],
   },
   {

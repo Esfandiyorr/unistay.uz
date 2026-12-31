@@ -42,6 +42,7 @@ import { NativeSurface } from './native-surface';
 import { ReadingTools } from './reading-tools';
 import { TopicVideoButton } from './topic-video';
 import { AskButton } from './lesson-ask';
+import { IdeaCheck, IDEA_TOPIC } from './idea-check';
 import { OfflineButton } from './offline/save';
 import { usePlaceSaver } from './resume';
 import { useMistakeRecorder } from './mistake-recorder';
@@ -808,6 +809,7 @@ function OriginalLessonView({ id, at }: { id: string; at?: number }) {
       )}
       <SwipeHint show={!!detail && !error && index === 0 && meta.slideCount > 1} />
       <ReaderControls index={index} count={meta.slideCount} ready={!!detail && !error} go={go} />
+      {id === IDEA_TOPIC && !!detail && !error && index === meta.slideCount - 1 && <IdeaCheck />}
       {details && (
         <aside className="reader-details panel">
           {extraCourse ? (

@@ -41,7 +41,14 @@ const id = z.string().regex(/^[a-z0-9][a-z0-9-]{2,39}$/, 'Kurs topilmadi.');
 const rev = z.number().int().min(1);
 const version = z.number().int().min(1);
 const input = z.discriminatedUnion('op', [
-  z.object({ op: z.literal('create'), title: z.string().trim().min(3).max(LIMITS.title) }).strict(),
+  z
+    .object({
+      op: z.literal('create'),
+      title: z.string().trim().min(3).max(LIMITS.title),
+      // 🧩 [55] andozadan boshlash: matni brauzerdagi tilda, fayl bo'lmaydi
+      draft: draftInput.optional(),
+    })
+    .strict(),
   z.object({ op: z.literal('save'), id, rev, draft: draftInput }).strict(),
   z.object({ op: z.literal('submit'), id, rev }).strict(),
   z.object({ op: z.literal('withdraw'), id }).strict(),
@@ -107,7 +114,7 @@ export const POST = route(async (req: NextRequest) => {
   const v = input.parse(JSON.parse(text || '{}'));
   switch (v.op) {
     case 'create':
-      return ok(await createWork(a, v.title));
+      return ok(await createWork(a, v.title, v.draft));
     case 'save':
       return ok(await saveWork(a, v.id, v.rev, v.draft));
     case 'submit':
