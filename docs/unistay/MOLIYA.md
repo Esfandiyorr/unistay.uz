@@ -37,6 +37,30 @@ Bo‘lim avval yopiq. Ochish uchun serverdagi `.env` da `UNISTAY_MODULES` ga `+f
 
 Bitta bank operatsiyasi raqami faqat bitta buyurtmaga yoziladi. Ikkinchi marta yozilsa, baza rad etadi.
 
+## To‘lov holatlari
+
+| Holat | Qachon |
+|---|---|
+| To‘lanmagan | Bankda tasdiqlangan pul yo‘q. «To‘lov qildim» xabari ham tushum emas |
+| Qisman to‘langan | Tasdiqlangan pul narxdan kam. Qoldiq ko‘rinadi |
+| To‘liq to‘langan | Tasdiqlangan pul narxga yetgan. Ortiqchasi alohida turadi |
+| Qisman qaytarilgan | To‘langan puldan bir qismi qaytarilgan |
+| To‘liq qaytarilgan | Hamma pul qaytarilgan, sof tushum 0 |
+
+Holat hisob daftaridagi yozuvlardan chiqadi, qo‘lda o‘zgartirilmaydi. Qaytarilganda ham oldingi tasdiqlar tarixda qoladi. Sinovdagi misol: 100 000 so‘mlik xaridga 40 000 → qisman, qoldiq 60 000; yana 60 000 → to‘liq; 20 000 qaytarildi → sof 80 000; 80 000 qaytarildi → sof 0 (`tests/pay-states-postgres.test.ts`).
+
+Buyurtmachi kelishilgan narx, tasdiqlangan pul, qaytarilgan summa, qoldiq va keyingi amalni buyurtma kartasida bir joyda ko‘radi va shu yerdan xaridga o‘tadi.
+
+**Kechikkanlar.** «Bugungi ishlar» tepasida uch filtr bor: «Javob muddati o‘tgan», «Topshirish muddati o‘tgan», «To‘liq to‘langan, kurs ochilmagan». Oxirgisiga qisman to‘langan, bekor qilingan va to‘liq qaytarilgan xarid kirmaydi.
+
+## Marketplace savdosi
+
+1. «Bugungi ishlar» → Marketplace → e’lon → «Savdoni ochish»: xaridor, sotuv narxi va tannarxni yozing. Bu hali tushum emas.
+2. Tovar berilgach «Topshirildi»: pul naqd yoki bankda olinganini belgilang, bank bo‘lsa operatsiya raqamini yozing. Tannarx yozilmagan bo‘lsa, avval uni so‘raydi. Shunda hisob daftariga **bitta** tushum tushadi, takror bosilsa yangi yozuv ochilmaydi.
+3. «Bekor qilindi»: topshirilgan savdo bekor qilinsa, qaytarish yozuvi qo‘shiladi, asl tushum tarixda qoladi.
+
+Tannarx faqat administratorga ko‘rinadi va foydadan ayriladi.
+
 ## Pul qaytarish
 
 1. Moliya → Qaytarish → buyurtma raqami yoki ism bilan toping → «Pul qaytarish». Kimning ulushidan qancha ayrilishi va kurs yopilish-yopilmasligi oldindan ko‘rinadi. «Qaytarishni tasdiqlash» — hali pul ketmagan.

@@ -78,7 +78,7 @@ test('an order shows its stage, reaches the administrator as a chat and gets the
   );
   const cards = student.locator('.svc-card');
   await expect(cards.filter({ hasText: 'Kurs ishi' })).toContainText('Yordam');
-  const slides = cards.filter({ has: student.getByText('Taqdimot', { exact: true }) });
+  const slides = student.locator('#xizmat-taqdimot');
   // buyurtmadan oldin: muddat, narx va natija ko'rinadi
   await expect(slides).toContainText('2–3 kun');
   await expect(slides).toContainText('Narxi kelishiladi');
@@ -91,7 +91,7 @@ test('an order shows its stage, reaches the administrator as a chat and gets the
   await form.getByLabel('Mavzu yoki ish nomi').fill('Kichik biznesda marketing');
   await form.getByLabel(/Nima kerak/).fill('12 slayd, o‘zbek tilida, oxirida 3 ta savol bo‘lsin');
   await expect(form.locator('.os-terms')).toContainText('Narxi kelishiladi');
-  await form.getByRole('radio', { name: 'Tekshirish' }).check();
+  await form.getByRole('radio', { name: 'Taqdimotni tekshirish' }).check();
   await expect(form).toContainText('Siz tasdiqlamaguningizcha ish boshlanmaydi');
   await expect(form.getByLabel(/Qancha to‘lay olasiz/)).toHaveCount(0);
   await form.locator('.svc-more > summary').click();
@@ -368,9 +368,7 @@ test('before the launch a student sees «Launching soon» and sends a suggestion
   await expect(soon).toHaveCount(0);
   await expect(student.locator('.svc-soon')).toContainText('yetib bordi');
   // kartada — nechta odam shu xizmatni kutayotgani
-  await expect(
-    student.locator('.svc-card').filter({ has: student.getByText('Taqdimot', { exact: true }) }),
-  ).toContainText(/\d+ kishi kutmoqda/);
+  await expect(student.locator('#xizmat-taqdimot')).toContainText(/\d+ kishi kutmoqda/);
   await expect(student.locator('.svc-hero-stats')).toContainText('kishi kutmoqda');
   // taklif «Adminga xabar»ga 💡 bilan tushdi
   const mine = await (await student.request.get('/api/support')).json();
@@ -496,9 +494,7 @@ test('trial orders show their fixed charge and block new full-mode requests unti
     await as(student, 'demo-student');
     await student.goto('/#services', { waitUntil: 'domcontentloaded' });
     await expect(student.getByRole('region', { name: 'Sinov rejimi' })).toContainText('2 000 so‘m');
-    const presentation = student
-      .locator('button.svc-card')
-      .filter({ has: student.getByText('Taqdimot', { exact: true }) });
+    const presentation = student.locator('#xizmat-taqdimot');
     await presentation.click();
     const form = student.getByRole('dialog', { name: /Taqdimot/ });
     await expect(form.getByLabel(/Qancha to‘lay olasiz/)).toHaveCount(0);

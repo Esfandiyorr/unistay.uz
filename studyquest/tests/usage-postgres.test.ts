@@ -210,7 +210,7 @@ describe.skipIf(!APP_URL || !OWNER_URL)('foydalanish statistikasi (PostgreSQL)',
     const { json } = await see(admin);
     expect(json.shop).toMatchObject({
       visits: { all: 2, view: 1, guest: 1, join: 0, buy: 0 },
-      deals: { started: 3, paid: 2, confirmed: 2, result: 1 },
+      deals: { started: 3, claimed: 2, confirmed: 2, full: 2, result: 1 },
       dropped: 1,
       people: { bought: 1, again: 1 },
     });

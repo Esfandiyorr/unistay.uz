@@ -110,6 +110,8 @@ Vakolat — asosiy rolga qo‘shimcha beriladigan aniq vazifa. Hech bir vakolat 
 - `GET /api/admin/usage` — faqat administrator (ikki bosqichli kirish bilan). O‘qituvchi, xodim va foydalanuvchiga `403`.
 - `POST /api/usage` — kirgan foydalanuvchining brauzeri bosqich nomini yuboradi. Kim yuborgani yozilmaydi. Administrator, o‘qituvchi va boshqa xodim rollaridan kelgan hodisa sanalmaydi.
 - Modul yopiq bo‘lsa ikkalasi ham `404`, brauzer hech narsa yubormaydi.
+- Xarid bosqichlari (`shop`) mehmonda ham sanaladi. Saqlanadigan maydonlar: kun, yo‘l, bosqich, turi va son. Ism, manzil, qurilma va mahsulot nomi yo‘q. Boshqa yo‘llar faqat kirgan odamda sanaladi.
+- Xaridlar puli hisobotda faqat moliyaviy vakolati bor administratorga chiqadi, boshqa administrator sonlarni ko‘radi.
 
 ## To‘lov va moliya (15-topshiriq)
 
@@ -125,6 +127,8 @@ Vakolat — asosiy rolga qo‘shimcha beriladigan aniq vazifa. Hech bir vakolat 
 - `GET`, `POST /api/teacher-courses` — o‘qituvchi faqat o‘z kurslari: yaratish, tahrirlash, ko‘rikka yuborish. Begona kursga `404`. Tasdiqlash, qaytarish, nashr va arxiv — faqat administrator.
 - `GET /api/course-file` — har so‘rovda kursga kirish huquqi tekshiriladi, pullik kursda xarid yoki ruxsat ham.
 - Kurs jurnali: o‘qituvchi faqat o‘ziga biriktirilgan guruhni ko‘radi. Kurs muallifligi begona guruhni ochmaydi.
+- `GET /api/cabinet?teacher=1` (o‘qituvchining birinchi ekrani) — faqat o‘qituvchi roli. O‘z guruhlari, javob kutayotgan ishlar, o‘z kurslari va o‘z sotuvi. Xaridor ismi va to‘lovi yo‘q, boshqa ustoz ishi yo‘q. Ikki bosqichli kirish yoqilmagan bo‘lsa, faqat uni yoqish taklif qilinadi.
+- Rahbar uchun ismsiz hisobot kurs jurnalidan yasaladi: 5 kishidan kam topshirgan test raqami chiqmaydi.
 - `GET /api/trial-lesson` — mehmonga ham ochiq, lekin faqat administrator nashrda tasdiqlagan dars va ilova. Test, qolgan darslar va fayllarga `404`.
 
 ## Buyurtma yordami, daromad, promokod, taklif va ariza (16.1-topshiriq)
@@ -203,6 +207,8 @@ Modul `offline`. Kirgan odam o‘ziga ochiq, bepul va ruxsat berilgan darsni tel
 | Bosh administrator | Yuqoridagilar va Marketplace qoidalarini tasdiqlash |
 
 - Sotuvchi alohida rol emas. `market-sellers` yoqilganda ham e’lon berish xodim vakolatini bermaydi, «Bugungi ishlar» ochilmaydi. O‘qituvchi, mentor va moderator ham hozircha e’lon bera olmaydi.
+- Savdo («Kelishildi», «Topshirildi», «Bekor qilindi») — faqat moliyaviy vakolati bor administrator, ikki bosqichli kirish bilan. Moderatorga va vakolatsiz administratorga `403`. Tannarx xaridorga hech qaysi javobda yuborilmaydi.
+- Savdo shartlarini (yetkazish, nuqsonli tovar, shikoyat, qaytarish) bosh administrator tasdiqlaydi. `[egasi to‘ldiradi]` joyi qolsa, tasdiqlab bo‘lmaydi va xaridorga matn chiqmaydi.
 - Suhbatni faqat ikki tomoni o‘qiydi. Moderator va administrator uni faqat shikoyat orqali va shikoyatgacha bo‘lgan qismini ochadi, har ochish jurnalda.
 - Xodim ishi: `#ishlar/bozor` (e’lonlar, qoidalar) va `#ishlar/bozor-shikoyat` (shikoyat va e’tirozlar).
 - E’tirozni qaror chiqargan moderator emas, boshqasi hal qiladi.

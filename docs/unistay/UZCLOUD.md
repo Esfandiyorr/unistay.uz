@@ -225,6 +225,8 @@ bash /root/yangilash.sh --orqaga
 
 Skript oldingi obrazni qaytaradi. Baza yangi ko‘chirma olgan bo‘lsa, u to‘xtaydi va hech narsani o‘zgartirmaydi.
 
+**`0025` (Marketplace savdolari) va `0026` (grant xabarnomasi).** Ikkalasi ham eski yozuvni o‘zgartirmaydi va o‘chirmaydi. `0026` faqat yangi jadval. `0025` ikki yangi jadval ochadi, `ledger` ga ikki ustun qo‘shadi va tekshiruvlarini kengaytiradi. Eski kod yangi ustunsiz yozaveradi, shuning uchun pastdagi yo‘l bilan qaytish mumkin. Birinchi Marketplace tushumi yozilgandan keyin qaytilsa, eski versiya hisobotida o‘sha savdo ko‘rinmasligi mumkin, lekin yozuv bazada qoladi. Qaytishdan oldin zaxira oling.
+
 Agar yangi versiya bazaga yangi migratsiya qo‘llagan bo‘lsa, eski kod uni tanimaydi va migratsiya bosqichi to‘xtaydi. Migratsiya faqat **yangi jadval** qo‘shgan bo‘lsa (`0021`, `0022` shunday; `0024` ham shu yo‘l bilan qaytadi — u faqat indeks va bo‘sh ustun qo‘shadi), ma’lumot yo‘qotmasdan qaytish mumkin: eski kodga yangi migratsiya fayllari qo‘shiladi.
 
 ```sh
@@ -524,6 +526,7 @@ Panelda faqat yoqilgan modullarning kartochkalari ko‘rinadi. Hali yopiq: `paym
 - `life-ai` — «Rejam», shaxsiy haftalik reja (23-topshiriq), kirgan odamga; kurs, guruh va Premium so‘ralmaydi. Tayyor shablonlar bilan ishlaydi, AI va tashqi xizmat yo‘q. Eslatmani odam o‘zi yoqadi, `/api/health` tekshiruvi 10 daqiqada bir yuboradi. Rejani faqat egasi ko‘radi. Ko‘chirma: `0021_life_plans.sql`. Darhol yopish: ro‘yxatdan `+life-ai` ni oling, ma’lumot o‘chmaydi.
 - `roadmaps` — «Yo‘l xaritasi»: odam talabini yozadi va xohlasa CV biriktiradi, administrator yoki «Yo‘l xaritasi tuzuvchi» vakolati bor xodim (`admin-tasks`, `staff-duties`) reja tuzib yuboradi. `life-ai` bilan birga yoqiladi, CV biriktirish uchun `passport` ham kerak. 0023-ko‘chirma;
 - `offline` — «Telefondagi darslar» (24-topshiriq): ochiq va bepul darsni telefonga saqlash, internetsiz o‘qish va mashq. Yoqilgandan keyin ham hech bir dars saqlanmaydi: administrator yoki kurs egasi «Telefondagi darslar → Saqlashga ruxsat»da kursni belgilaydi. Pullik kurs va imtihon onlayn qoladi. Oxirgi joy telefonlar orasida ko‘chishi uchun `lesson-resume` ham yoqilgan bo‘lsin. Ko‘chirma: `0022_offline_lessons.sql`. Darhol yopish: ro‘yxatdan `+offline` ni oling, natijalar o‘chmaydi.
+- `idea-review` — 9-mavzu oxirida «Biznes g‘oyasi bo‘yicha fikr» pullik taklifi. Modul yoqilgan **va** `#admin/services` → Katalog → «Biznes g‘oyasi bo‘yicha fikr» da narx saqlangan bo‘lmasa, xizmat hech kimga ko‘rinmaydi va buyurtma olinmaydi. Bepul tekshiruv ro‘yxati modulsiz ham ishlaydi, ball va bahoga ta’sir qilmaydi;
 - `market-sellers` — Marketplace’da foydalanuvchilar ham e’lon beradi (`marketplace` ham yoqilgan bo‘lsin). **Hozir yoqilmaydi:** egasining qarori bilan mahsulotni faqat administrator qo‘yadi. Yoqilsa yoki yopilsa, qoidalar matni almashadi va bosh administrator uni qayta tasdiqlashi kerak. Yopilsa, foydalanuvchilarning e’lonlari saytdan yashirinadi, lekin bazada qoladi.
 
 14–16.1 ni birga sinash uchun qo‘shiladigan qism: `+files,+finance,+teacher-courses,+trial-lessons,+teacher-apply,+order-care,+earnings,+promo-codes,+referral`. Qabul sinovi shu to‘plam bilan o‘tgan. Beshta yangi ko‘chirma bor (`0010`–`0014`): yangilashdan oldin zaxira olish shart, chunki oldingi kod yangi bazada ishlamaydi. Ortga qaytish — o‘sha zaxirani tiklash (7-bo‘lim).

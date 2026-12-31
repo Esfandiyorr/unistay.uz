@@ -241,9 +241,9 @@ export const EXTRA_TEXTS: TextDef[] = [
   // 🏷 sayt nomi va qisqa tavsifi: brauzer yorlig'i, telefonga o'rnatiladigan ilova nomi
   three('brand.name', 'brand', 'Sayt nomi', 'title', ['Unistay', 'Unistay', 'Unistay']),
   three('brand.description', 'brand', 'Sayt nomi', 'text', [
-    'Unistay — o‘quv va xizmatlar platformasi: kurslar, jonli test va o‘yinlar, foydalanuvchilar bir-biriga xizmat ko‘rsatib pul ishlaydigan bozor.',
-    'Unistay is a learning and services platform: courses, live quizzes and a marketplace where people earn by helping each other.',
-    'Unistay — платформа для учёбы и услуг: курсы, живые тесты и биржа, где пользователи зарабатывают, помогая друг другу.',
+    'Unistay — shaxsiy yordamchingiz: kurslar, jonli test, xizmatlar va foydali materiallar bitta joyda.',
+    'Unistay is your personal assistant: courses, live quizzes, services and useful materials in one place.',
+    'Unistay — ваш личный помощник: курсы, живые тесты, услуги и полезные материалы в одном месте.',
   ]),
   ...FEATURES.map((f) =>
     three('status.feature-' + f + '.title', 'status', 'Bo‘lim yopilganda', 'title', [
