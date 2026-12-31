@@ -5,7 +5,9 @@ import { Button } from '../ui/button';
 import { StageNow, StageTrack, Terms } from '../order-stage';
 import { MoveAsk } from '../service-deal';
 import { timeText } from '../admin/kit';
-import { UNITS } from '@/lib/service-tariff';
+import { PlanFacts, ReadyAt, volText } from '../service-facts';
+import { PlanFields, canonPlan, planDraft, planInput, whole } from './plan-fields';
+import { UNITS, UNIT_IDS, type UnitId } from '@/lib/service-tariff';
 import {
   BUDGET_MAX,
   PAY_MIN,
@@ -13,6 +15,7 @@ import {
   type AdminOrder,
   type OrderStage,
   type ServicesAdminView,
+  type WorkOrder,
 } from '@/lib/services';
 
 /* 🧭 10: administratorda buyurtmaning boshqaruvi — bosqich, narx, ijrochi va ichki izohlar.
@@ -40,6 +43,7 @@ export function OrderDesk({
     ready: o.offer?.ready || o.ready || '',
     fixes: String(o.offer?.fixes ?? o.fixes ?? ''),
     result: o.offer?.result || '',
+    ...planDraft(o),
   });
   const sum = Number(digits(total)) || 0;
   const badSum = !!total && (sum < PAY_MIN || sum > BUDGET_MAX);
@@ -51,7 +55,8 @@ export function OrderDesk({
     sum === (o.offer?.total ?? o.total ?? 0) &&
     offer.ready === (o.offer?.ready || o.ready || '') &&
     offer.fixes === String(o.offer?.fixes ?? o.fixes ?? '') &&
-    offer.result === (o.offer?.result || '');
+    offer.result === (o.offer?.result || '') &&
+    canonPlan(offer) === canonPlan(planDraft(o));
   const go = (to: OrderStage, done: string) =>
     void act(
       {
@@ -83,6 +88,7 @@ export function OrderDesk({
           dir={o.terms.dir}
         />
       )}
+      <WorkFacts order={o} />
       {canPrice && (
         <form
           className="od-price"
@@ -96,6 +102,7 @@ export function OrderDesk({
                 ...(sum && offer.ready ? { ready: offer.ready } : {}),
                 ...(sum && offer.fixes !== '' ? { fixes: Number(offer.fixes) } : {}),
                 ...(sum && offer.result.trim().length > 2 ? { result: offer.result.trim() } : {}),
+                ...(sum ? planInput(offer) : {}),
               },
               'total',
               sum ? 'Narx buyurtmachiga yuborildi.' : 'Narx olib tashlandi.',
@@ -117,7 +124,29 @@ export function OrderDesk({
             Narxni saqlash
           </Button>
           <details className="od-more" open={!!(o.offer?.ready || o.offer?.result) || undefined}>
-            <summary>Muddat, tuzatish va natija</summary>
+            <summary>Hajm, muddat, tuzatish, natija va bosqichlar</summary>
+            <div className="sf-vol">
+              <label htmlFor={'od-qty-' + o.id}>Ish hajmi</label>
+              <input
+                id={'od-qty-' + o.id}
+                className="input"
+                inputMode="numeric"
+                value={offer.qty}
+                onChange={(e) => setOffer({ ...offer, qty: whole(e.target.value) })}
+              />
+              <select
+                className="input"
+                aria-label="Hajm birligi"
+                value={offer.unit}
+                onChange={(e) => setOffer({ ...offer, unit: e.target.value as UnitId })}
+              >
+                {UNIT_IDS.map((u) => (
+                  <option key={u} value={u}>
+                    {UNITS[u][0]}
+                  </option>
+                ))}
+              </select>
+            </div>
             <label className="ad-field">
               Tayyor bo‘ladigan kun
               <input
@@ -127,6 +156,19 @@ export function OrderDesk({
                 value={offer.ready}
                 onChange={(e) => setOffer({ ...offer, ready: e.target.value })}
               />
+            </label>
+            <label className="ad-field">
+              Soati (Toshkent vaqti)
+              <input
+                className="input"
+                type="time"
+                value={offer.time}
+                disabled={!offer.ready}
+                onChange={(e) => setOffer({ ...offer, time: e.target.value })}
+              />
+              <small>
+                Kelishilgan bo‘lsagina yozing. Bo‘sh qolsa «aniq soat kelishilmagan» chiqadi.
+              </small>
             </label>
             <label className="ad-field">
               Bepul tuzatishlar soni
@@ -148,6 +190,8 @@ export function OrderDesk({
                 onChange={(e) => setOffer({ ...offer, result: e.target.value })}
               />
             </label>
+            <b className="svc-sub">Katta ish uchun (ixtiyoriy)</b>
+            <PlanFields d={offer} set={(x) => setOffer({ ...offer, ...x })} />
           </details>
         </form>
       )}
@@ -234,6 +278,35 @@ export function OrderDesk({
       )}
       <Notes notes={o.notes} act={act} busy={busy} />
     </section>
+  );
+}
+
+/** Hajm, soat, reja, fayl talabi va rozilik — administrator va ijrochiga bir xil. */
+export function WorkFacts({ order: o }: { order: WorkOrder }) {
+  const lacks =
+    o.status === 'work' && o.terms?.need === 'must' && !o.files.some((f) => f.side === 'in');
+  if (!o.vol && !o.time && !o.plan && !o.consentAt && !lacks) return null;
+  return (
+    <div className="sf-facts">
+      {o.vol && (
+        <p>
+          Ish hajmi: <b>{volText(o.vol, 'uz')}</b>
+        </p>
+      )}
+      {o.ready && o.time && (
+        <p>
+          Tayyor bo‘ladi: <ReadyAt ready={o.ready} time={o.time} />
+        </p>
+      )}
+      <PlanFacts plan={o.plan} vol={o.vol} />
+      {o.consentAt && (
+        <p>
+          {o.doc === 'cv' ? 'CV' : 'Grant hujjati'} tahriri: egasi shu faylni yuborishga{' '}
+          {timeText(o.consentAt)} da rozi bo‘lgan. Boshqa ma’lumot yuborilmagan.
+        </p>
+      )}
+      {lacks && <p className="sf-file is-must">Asl nusxa hali biriktirilmagan.</p>}
+    </div>
   );
 }
 

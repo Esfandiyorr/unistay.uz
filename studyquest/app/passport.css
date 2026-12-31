@@ -1219,3 +1219,13 @@ label.pq-agree.fn-check:has(input:checked) {
     margin-left: auto;
   }
 }
+
+/* ✉️ tayyor CV'ni tahrirga berish */
+.pp-edit {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+.pp-edit p {
+  margin: 0;
+}

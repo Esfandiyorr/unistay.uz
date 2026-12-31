@@ -467,3 +467,206 @@
     max-width: 220px;
   }
 }
+
+/* 📐 hajm, sana va soat, ish rejasi, fayl talabi, «oldin — keyin» va hujjatni tahrirga yuborish */
+.sf-ready,
+.sf-facts,
+.sf-plan {
+  display: grid;
+  gap: 4px;
+}
+.sf-ready small {
+  color: var(--muted);
+  font-weight: 400;
+}
+.sf-facts {
+  gap: 8px;
+}
+.sf-facts p,
+.sf-demo p {
+  margin: 0;
+}
+.sf-plan {
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.sf-plan > b {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+}
+.sf-plan dl,
+.sf-demo dl {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+.sf-plan dt,
+.sf-demo dt {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.sf-plan dd,
+.sf-demo dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.sf-plan ol {
+  margin: 0;
+  list-style: decimal;
+  padding-left: 20px;
+}
+.sf-file {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.sf-file svg {
+  flex: none;
+  margin-top: 1px;
+}
+.sf-file.is-must {
+  border-color: var(--ad-amber);
+  background: var(--ad-amber-soft);
+}
+.svc-form .sf-later {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 32px;
+  font-weight: 500;
+}
+.sf-later input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 1px 0 0;
+}
+.sf-vol {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 6px 8px;
+}
+.sf-vol label {
+  grid-column: 1 / -1;
+}
+.sf-send {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+.sf-send legend {
+  padding: 0 6px;
+  font-weight: 700;
+}
+.sf-send p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.svc-card-limit {
+  padding: 0 4px;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+.sf-demo {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.sf-demo header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.sf-tag {
+  padding: 2px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 650;
+}
+.sf-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.sf-pair figure {
+  min-width: 0;
+  margin: 0;
+}
+.sf-pair img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.sf-pair figcaption {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.sf-sides {
+  display: none;
+}
+@media (max-width: 640px) {
+  .sf-sides {
+    display: flex;
+    gap: 8px;
+  }
+  .sf-sides button {
+    flex: 1;
+    min-height: 44px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+    color: var(--text);
+    font-weight: 650;
+  }
+  .sf-sides button[aria-pressed='true'] {
+    border-color: var(--primary);
+    box-shadow: inset 0 0 0 1px var(--primary);
+  }
+  .sf-pair {
+    grid-template-columns: 1fr;
+  }
+  .sf-demo[data-side='before'] [data-is='after'],
+  .sf-demo[data-side='after'] [data-is='before'] {
+    display: none;
+  }
+}
+.sf-demo-form {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+}
+.sf-demo-form > :is(.ad-field, .sf-demo),
+.sf-demo-form .input {
+  width: 100%;
+}
+.sf-demo-form .st-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.sf-demo-form .st-check input {
+  flex: none;
+  margin-top: 3px;
+}
+.sf-demo-form .st-check small {
+  display: block;
+}

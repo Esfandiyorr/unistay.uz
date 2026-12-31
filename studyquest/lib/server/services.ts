@@ -8,6 +8,7 @@ import {
   ACTIVE_MAX,
   DEFAULT_PRICE,
   DIR_IDS,
+  DOC_KINDS,
   PRICE_MODES,
   SERVICE_ARTS,
   SERVICE_GROUPS,
@@ -34,6 +35,7 @@ import {
   type ProductId,
   type AdminOrder,
   type CaseBrief,
+  type DocKind,
   type FileExt,
   type FixMark,
   type OrderFile,
@@ -55,8 +57,10 @@ import {
   type ServicesView,
 } from '../services';
 import {
+  PLAN_MAX,
   TARIFF_MAX,
   UNIT_IDS,
+  onDay,
   readyDay,
   WORKDAYS,
   tashkentDay,
@@ -66,7 +70,9 @@ import {
   type Offer,
   type Tariff,
   type UnitId,
+  type Vol,
 } from '../service-tariff';
+import { DEMO_BASE, FILE_NEEDS, fileNeed, workName } from '../service-work';
 import {
   agree,
   answerExtra,
@@ -197,6 +203,11 @@ export type Stored = {
   /** 🤝 14: kelishuv nusxasi, amaldagi muddat, tuzatishlar va javob kutayotgan so'rovlar (service-deal.ts) */
   deal?: Deal;
   ready?: string;
+  /** ish hajmi: buyurtmachi yozgan yoki kelishilgan */
+  vol?: Vol;
+  /** saytdagi hujjatni tahrirga berish va fayl egasining roziligi */
+  doc?: DocKind;
+  consentAt?: number;
   /** taklif aytiladigan oxirgi kun (narx kelishiladigan buyurtma) */
   replyBy?: string;
   fixes?: number;
@@ -348,10 +359,16 @@ async function readCatalog(all: boolean, used?: Counts, replyDays?: number) {
     if (!card || (!all && card.state === 'archived')) return [];
     if (all) return [card];
     // tasdiqlanmagan tarif foydalanuvchiga umuman yuborilmaydi
-    const { exec: _, v: __, tariff, ...open } = card;
+    // qoralama turgan «oldin — keyin» misoli ham
+    const { exec: _, v: __, tariff, demo, ...open } = card;
     const reply = open.reply || replyDays;
     return [
-      { ...open, ...(tariff?.ok ? { tariff } : {}), ...(reply ? { reply } : {}) } as ServiceCard,
+      {
+        ...open,
+        ...(tariff?.ok ? { tariff } : {}),
+        ...(demo?.on ? { demo } : {}),
+        ...(reply ? { reply } : {}),
+      } as ServiceCard,
     ];
   });
   return { catalog, fans: wants.total };
@@ -476,6 +493,11 @@ function toOrder(uk: string, id: string, s: Stored): ServiceOrder {
     ...(s.agreedAt ? { agreedAt: s.agreedAt } : {}),
     ...(s.deal ? { deal: s.deal } : {}),
     ...(s.ready ? { ready: s.ready } : {}),
+    ...(s.vol ? { vol: s.vol } : {}),
+    ...(s.deal?.time ? { time: s.deal.time } : {}),
+    ...(s.deal?.plan ? { plan: s.deal.plan } : {}),
+    ...(s.doc ? { doc: s.doc } : {}),
+    ...(s.consentAt ? { consentAt: s.consentAt } : {}),
     ...(s.replyBy && !s.total && isActive(statusOf(s)) ? { replyBy: s.replyBy } : {}),
     ...(s.fixes !== undefined ? { fixes: s.fixes } : {}),
     ...(s.fixUsed ? { fixUsed: s.fixUsed } : {}),
@@ -1009,6 +1031,18 @@ const pickField = z
     rush: z.boolean(),
   })
   .strict();
+const timeField = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
+const volField = z
+  .object({
+    qty: z.number().int().min(1).max(TARIFF_MAX.qty),
+    unit: z.enum(UNIT_IDS as [UnitId, ...UnitId[]]),
+  })
+  .strict();
+const planShape = {
+  first: z.number().int().min(1).max(TARIFF_MAX.qty).optional(),
+  steps: z.array(text(2, PLAN_MAX.step)).min(1).max(PLAN_MAX.steps).optional(),
+  accept: text(3, PLAN_MAX.accept).optional(),
+};
 const moveAsk = { to: day, why: text(3, 300) };
 const moveAnswer = { to: day, ok: z.boolean() };
 const userInput = z.discriminatedUnion('op', [
@@ -1041,6 +1075,13 @@ const userInput = z.discriminatedUnion('op', [
       budget: z.number().int().min(0).max(BUDGET_MAX).optional(),
       due: day.optional(),
       contact: z.string().trim().max(80).optional(),
+      /** buyurtmachi ko'rgan tarif tasdig'i: shartlar orada o'zgargan bo'lsa buyurtma olinmaydi */
+      seen: z.number().int().positive().optional(),
+      /** tarifsiz xizmatda ish hajmi (ixtiyoriy) */
+      vol: volField.optional(),
+      /** ✉️ CV yoki grant hujjatini tahrirga berish: roziliksiz olinmaydi */
+      doc: z.enum(DOC_KINDS).optional(),
+      consent: z.literal(true).optional(),
     })
     .strict(),
   z.object({ op: z.literal('buy'), product: z.string().max(40) }).strict(),
@@ -1203,7 +1244,7 @@ export async function manageServices(a: Actor, raw: unknown, now = Date.now()) {
     // 🧮 tasdiqdan oldingi yakuniy taklif: faqat server hisobi, hech narsa yozilmaydi
     const [info, kind] = await Promise.all([readInfo(), openKind(v.kind)]);
     check(kind.tariff?.ok, 409, 'Bu xizmatda narx kelishiladi. Taklif so‘rang.');
-    return serverQuote(kind.tariff!, v.pick, now, info.workdays);
+    return { ...serverQuote(kind.tariff!, v.pick, now, info.workdays), seen: kind.tariff!.ok!.at };
   }
   if (v.op === 'order') {
     const info = await readInfo();
@@ -1221,6 +1262,7 @@ export async function manageServices(a: Actor, raw: unknown, now = Date.now()) {
         ([, s]) => s?.rid === v.rid,
       );
     if (again) return { id: again[0], ...(await done()) };
+    check(!v.doc || v.consent, 400, 'Faylni yuborish uchun rozilik belgisini qo‘ying.');
     const kind = await openKind(v.kind);
     const price: ServicePrice = trial ? { mode: 'fixed', amount: TRIAL_PRICE } : kind!.price;
     if (v.price && !trial && (v.price.mode !== price.mode || v.price.amount !== price.amount))
@@ -1233,7 +1275,12 @@ export async function manageServices(a: Actor, raw: unknown, now = Date.now()) {
     const tariff = !trial && kind.tariff?.ok ? kind.tariff : undefined;
     const quoted = tariff && v.pick && serverQuote(tariff, v.pick, now, info.workdays);
     const sure = quoted && quoted.quote.total !== null ? quoted : undefined;
-    if (sure && (v.total !== sure.quote.total || (v.ready && v.ready !== sure.ready)))
+    if (
+      sure &&
+      (v.total !== sure.quote.total ||
+        (v.ready && v.ready !== sure.ready) ||
+        (v.seen && v.seen !== tariff!.ok!.at))
+    )
       throw new ApiError(
         409,
         `Hisob yangilandi: ${formatSum(sure.quote.total!)}. Ko‘rib chiqib, qayta tasdiqlang.`,
@@ -1256,13 +1303,15 @@ export async function manageServices(a: Actor, raw: unknown, now = Date.now()) {
     // odatdagi ijrochi hali ham shu ishga vakolatli bo'lsagina biriktiriladi
     const exec = kind.exec && (await execOf(kind.exec.id).catch(() => undefined));
     let id = newId(now);
+    const vol = tariff && v.pick ? { qty: v.pick.qty, unit: tariff.unit } : v.vol;
     const terms = plain({
-      name: kind.name,
+      name: workName(kind, dir),
       price: sure ? { mode: 'fixed' as const, amount: total } : price,
       days: kind.days,
       result: kind.result,
       dir,
       fixes: sure ? sure.quote.fixes : kind.fixes,
+      need: fileNeed(kind, dir) === 'must' ? ('must' as const) : undefined,
       at: now,
     }) as ServiceTerms;
     // narx kelishiladi: taklif qaysi kungacha aytilishi buyurtmaning o'zida saqlanadi (keyin o'zgarmaydi)
@@ -1285,7 +1334,9 @@ export async function manageServices(a: Actor, raw: unknown, now = Date.now()) {
       // shartlar nusxasi: katalogdagi narx yoki muddat keyin o'zgarsa ham bu buyurtmada shu qoladi
       terms,
       // qat'iy narx yoki tasdiqlangan hisob: buyurtmachi uni ko'rib buyurtma berdi — alohida rozilik so'ralmaydi
-      ...(total ? { total, agreedAt: now, deal: dealOf(total, terms, now, sure) } : {}),
+      ...(total ? { total, agreedAt: now, deal: dealOf(total, terms, now, { ...sure, vol }) } : {}),
+      ...(vol ? { vol } : {}),
+      ...(v.doc ? { doc: v.doc, consentAt: now } : {}),
       ...(sure
         ? { ready: sure.ready, fixes: sure.quote.fixes }
         : kind.fixes !== undefined
@@ -1331,7 +1382,7 @@ export async function manageServices(a: Actor, raw: unknown, now = Date.now()) {
       await siteUpdate({ ['serviceStats/' + kind.id + '/' + me]: now }).catch(() => {});
     // buyurtma administratorga keladi: qaysi xizmat va nima yozilgan
     await notifyTeam(
-      (total ? 'Yangi buyurtma · ' : 'Taklif so‘raldi · ') + kind.name[0],
+      (total ? 'Yangi buyurtma · ' : 'Taklif so‘raldi · ') + terms.name[0],
       order.name +
         ': ' +
         v.title +
@@ -1525,7 +1576,7 @@ export function fixDue(
 ): Stored {
   const day = readyDay(now, info.fixDays, info.workdays);
   if (s.ready && s.ready >= day) return s;
-  return { ...s, ready: day, ...(s.deal ? { deal: { ...s.deal, ready: day } } : {}) };
+  return { ...s, ready: day, ...(s.deal ? { deal: onDay(s.deal, day) } : {}) };
 }
 export const orderInfo = readInfo;
 /** Shu xizmatga hozir buyurtma berish mumkinmi (yopiq va to'xtatilgani — xato). */
@@ -1627,6 +1678,11 @@ const tariffField = z
     days: z.number().int().min(1).max(TARIFF_MAX.days),
     per: z.number().int().min(0).max(TARIFF_MAX.qty),
     fixes: z.number().int().min(0).max(TARIFF_MAX.fixes),
+    time: timeField.optional(),
+    plan: z
+      .object({ from: z.number().int().min(1).max(TARIFF_MAX.qty), ...planShape })
+      .strict()
+      .optional(),
     /** administrator «Tarifni tasdiqlayman» belgisini qo'ydi */
     approve: z.boolean(),
   })
@@ -1669,6 +1725,9 @@ const adminInput = z.discriminatedUnion('op', [
       ready: day.optional(),
       fixes: z.number().int().min(0).max(TARIFF_MAX.fixes).optional(),
       result: text(3, 240).optional(),
+      time: timeField.optional(),
+      vol: volField.optional(),
+      plan: z.object(planShape).strict().optional(),
     })
     .strict(),
   z
@@ -1732,6 +1791,19 @@ const adminInput = z.discriminatedUnion('op', [
       tariff: tariffField.nullable().optional(),
       group: z.enum(Object.keys(SERVICE_GROUPS) as [ServiceGroup, ...ServiceGroup[]]).optional(),
       art: z.enum(SERVICE_ARTS).optional(),
+      // 📎 yo'q — o'zgarmaydi, null — odatdagi qoida
+      file: z.enum(FILE_NEEDS).nullable().optional(),
+      // 🖼 «oldin — keyin» misoli; sure — mijoz ishi bo'lsa muallif ruxsati va tozalangani tasdig'i
+      demo: z
+        .object({
+          on: z.boolean(),
+          from: z.enum(['own', 'client']),
+          vol: z.string().trim().max(120),
+          did: z.string().trim().max(500),
+          sure: z.boolean(),
+        })
+        .strict()
+        .optional(),
     })
     .strict(),
   z
@@ -1936,6 +2008,36 @@ const canon = (x: unknown): string =>
       : JSON.stringify(x);
 type ServiceInput = Extract<z.infer<typeof adminInput>, { op: 'service' }>;
 /** Katalogdagi xizmatni saqlash yoki yangisini qo'shish. Eski buyurtmalar o'z shartlari (terms) bilan qoladi. */
+/** 🖼 «Oldin — keyin» misoli: mijoz ishi muallif ruxsatisiz ochilmaydi; asosiy matn o'zgarmagan bo'lsa saqlanmaydi. */
+function demoSetting(
+  id: string,
+  v: NonNullable<ServiceInput['demo']>,
+  old: ServiceSetting['demo'],
+  a: Actor,
+  now: number,
+): ServiceSetting['demo'] {
+  const base = DEMO_BASE[id];
+  if (v.on) {
+    check(v.vol && v.did, 400, 'Namuna uchun ish hajmi va nima yaxshilanganini yozing.');
+    check(
+      v.from === 'own' || v.sure,
+      400,
+      'Mijoz ishini ko‘rsatish uchun muallif ruxsati va shaxsiy ma’lumot olib tashlanganini tasdiqlang.',
+    );
+  }
+  const kept = v.from === 'client' && old?.from === 'client' && old.okAt;
+  return plain({
+    on: v.on ? (true as const) : undefined,
+    from: v.from,
+    vol: v.vol && v.vol !== base?.vol[0] ? v.vol : undefined,
+    did: v.did && v.did !== base?.did[0] ? v.did : undefined,
+    ...(v.from === 'client' && v.sure
+      ? kept
+        ? { okAt: old.okAt, okBy: old.okBy }
+        : { okAt: now, okBy: a.id }
+      : {}),
+  }) as ServiceSetting['demo'];
+}
 async function saveService(a: Actor, v: ServiceInput, now: number) {
   const base = v.id ? SERVICE_KINDS.find((k) => k.id === v.id) : undefined;
   check(!v.id || base || OWN_ID.test(v.id), 404, 'Xizmat topilmadi.');
@@ -1972,6 +2074,8 @@ async function saveService(a: Actor, v: ServiceInput, now: number) {
       exec,
       dirs: group === 'study' ? v.dirs : undefined,
       ...(v.tariff === undefined ? {} : { tariff: tariffOf(v.tariff, cur?.tariff, a, now) }),
+      ...(v.file === undefined ? {} : { file: v.file || undefined }),
+      ...(v.demo ? { demo: demoSetting(id, v.demo, cur?.demo, a, now) } : {}),
       ...(base ? {} : { own: true as const, group, art: v.art || cur?.art || '🚀' }),
       at: cur?.at || now,
       by: a.id,

@@ -11,6 +11,7 @@ import {
   type UnitId,
 } from '@/lib/service-tariff';
 import { BUDGET_MAX, formatSum } from '@/lib/services';
+import { PlanFields, planOf, planText, type PlanDraft } from './plan-fields';
 
 /* 🧮 14: tarif muharriri — birlik, asosiy narx, hajm, qo'shimchalar, shoshilinchlik, ish kunlari va tuzatishlar.
    «Tarifni tasdiqlayman» belgilanmasa tarif saqlanadi, lekin buyurtmachiga ko'rinmaydi (u «Taklif so'rash» bosadi). */
@@ -43,6 +44,10 @@ export type TariffDraft = {
   days: string;
   per: string;
   fixes: string;
+  /** tayyor bo'ladigan soat; katta hajm uchun reja va u qaysi hajmdan boshlanishi */
+  time: string;
+  from: string;
+  plan: PlanDraft;
   approve: boolean;
 };
 export const draftOf = (t?: Tariff): TariffDraft => ({
@@ -66,6 +71,9 @@ export const draftOf = (t?: Tariff): TariffDraft => ({
   days: String(t?.days ?? 3),
   per: String(t?.per ?? 0),
   fixes: String(t?.fixes ?? 1),
+  time: t?.time || '',
+  from: t?.plan ? String(t.plan.from) : '',
+  plan: planText(t?.plan),
   approve: !!t?.ok,
 });
 /** Serverga yuboriladigan tarif (approve alohida). */
@@ -89,6 +97,8 @@ export const tariffInput = (d: TariffDraft) => ({
   days: num(d.days),
   per: num(d.per),
   fixes: num(d.fixes),
+  ...(d.time ? { time: d.time } : {}),
+  ...(num(d.from) && planOf(d.plan) ? { plan: { from: num(d.from), ...planOf(d.plan) } } : {}),
 });
 export function tariffProblem(d: TariffDraft): string {
   if (!d.on) return '';
@@ -100,6 +110,9 @@ export function tariffProblem(d: TariffDraft): string {
   if (t.fixes > TARIFF_MAX.fixes) return `Tarif: bepul tuzatish ${TARIFF_MAX.fixes} dan oshmasin.`;
   if (t.rush && (t.rush.pct < 1 || t.rush.pct > TARIFF_MAX.pct))
     return `Tarif: shoshilinch ustama 1–${TARIFF_MAX.pct}% bo‘lsin.`;
+  if (planOf(d.plan) && !num(d.from)) return 'Tarif: reja qaysi hajmdan boshlanishini yozing.';
+  if (t.plan?.first && t.plan.first >= num(d.from))
+    return 'Tarif: namuna hajmi butun ishdan kichik bo‘lsin.';
   if (t.extras?.some((x) => x.name[0].length < 2)) return 'Tarif: qo‘shimcha nomini yozing.';
   return '';
 }
@@ -171,7 +184,30 @@ export function TariffForm({ d, set }: { d: TariffDraft; set: (d: TariffDraft) =
             {field('days', 'Ish kunlari (eng kam hajmda)')}
             {field('per', 'Har shuncha birlikka +1 kun', '0 — muddat hajmga bog‘liq emas.')}
             {field('fixes', 'Bepul tuzatishlar soni')}
+            <label className="ad-field">
+              Tayyor bo‘ladigan soat (Toshkent vaqti)
+              <input
+                className="input"
+                type="time"
+                value={d.time}
+                onChange={(e) => set({ ...d, time: e.target.value })}
+              />
+              <small>Bo‘sh — buyurtmachiga «aniq soat kelishilmagan» deb ko‘rinadi.</small>
+            </label>
           </div>
+          <details className="od-more" open={!!d.from || undefined}>
+            <summary>Katta buyurtma uchun reja (ixtiyoriy)</summary>
+            <label className="ad-field">
+              Shu hajmdan boshlab
+              <input
+                className="input"
+                inputMode="numeric"
+                value={d.from}
+                onChange={(e) => set({ ...d, from: digits(e.target.value, 5) })}
+              />
+            </label>
+            <PlanFields d={d.plan} set={(x) => set({ ...d, plan: { ...d.plan, ...x } })} />
+          </details>
           <b className="svc-sub">Qo‘shimchalar</b>
           {d.extras.map((x, i) => (
             <div key={x.id} className="st-extra">

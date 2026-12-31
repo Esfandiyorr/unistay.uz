@@ -6,7 +6,7 @@ import { Button } from '../ui/button';
 import { Chat, FileList } from '../services';
 import { sendOrderFile, servicesAct } from '../service-files';
 import { StageBadge, StageNow, StageTrack, Terms, orderKind } from '../order-stage';
-import { MoveState, Notes } from '../backoffice/order-desk';
+import { MoveState, Notes, WorkFacts } from '../backoffice/order-desk';
 import { PartyCases, usePartyCases } from '../care/party-cases';
 import { StaffWorks } from '../care/staff-works';
 import { MyMakerPage } from './my-maker';
@@ -186,6 +186,7 @@ function WorkPane({
           dir={o.terms.dir}
         />
       )}
+      <WorkFacts order={o} />
       {o.care && <OrderCases product={key} />}
       <MoveState order={o} act={act} busy={!!busy} />
       <Chat

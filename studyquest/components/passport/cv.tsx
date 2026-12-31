@@ -3,6 +3,7 @@ import { useRef, useState } from 'react';
 import { Download, Eye, FileText, Plus, Save, Trash2 } from 'lucide-react';
 import { useApp } from '../provider';
 import { Button } from '../ui/button';
+import { DocEdit, useServicesOn } from '../doc-edit';
 import { Confirm } from '../admin/kit';
 import { Oops, PASSPORT_API, useAct, useWords, type Mine } from './common';
 import { PdfPages } from './pdf';
@@ -37,6 +38,7 @@ export function CvTab({
 }) {
   const { lang, request, toast } = useApp();
   const { L } = useWords();
+  const servicesOn = useServicesOn();
   const purposes = purposeWords(L);
   const { view } = mine;
   const act = useAct(mine);
@@ -303,6 +305,34 @@ export function CvTab({
                 'passport.cv-appears-here.text',
               )}
             </p>
+          </div>
+        )}
+        {servicesOn && (
+          <div className="pp-edit">
+            <p>
+              {L(
+                'Xohlasangiz, tayyor CV matnini tahrirchi ko‘rib beradi. Bu alohida pullik buyurtma, majburiy emas.',
+                'If you like, an editor can review the finished CV. It is a separate paid order and is optional.',
+                'При желании готовое CV посмотрит редактор. Это отдельный платный заказ, он необязателен.',
+                'passport.edit-offer.text',
+              )}
+            </p>
+            <DocEdit
+              doc="cv"
+              title={L('CV tahriri', 'CV editing', 'Редактура CV', 'passport.edit-order.title')}
+              label={L(
+                'CVni tahrirlatish',
+                'Have the CV edited',
+                'Отдать CV на редактуру',
+                'passport.edit-cv.button',
+              )}
+              disabled={making || !ready}
+              file={async () => {
+                const b = await make();
+                // fayl nomiga ism yozilmaydi
+                return b && new File([b.file], 'CV.pdf', { type: 'application/pdf' });
+              }}
+            />
           </div>
         )}
         <p className="pp-note">

@@ -11,8 +11,11 @@ import {
   type ExtraCost,
   type Move,
   type Offer,
+  type Plan,
   type Tariff,
+  type Vol,
 } from './service-tariff';
+import { DEMO_BASE, type Demo, type FileNeed } from './service-work';
 
 export type Tri = [string, string, string];
 
@@ -475,6 +478,17 @@ export type ServiceSetting = {
   own?: true;
   group?: ServiceGroup;
   art?: string;
+  /** 📎 fayl talabi (yo'q — odatdagi qoida: lib/service-work.ts) */
+  file?: FileNeed;
+  /** 🖼 «oldin — keyin» misoli; matni yo'q bo'lsa — koddagi asosiysi */
+  demo?: {
+    on?: true;
+    from?: Demo['from'];
+    vol?: string;
+    did?: string;
+    okBy?: string;
+    okAt?: number;
+  };
   /** eski yozuv: yopiq yo'nalish (= archived) */
   off?: boolean;
   at?: number;
@@ -511,6 +525,8 @@ export type ServiceCard = ServiceKind & {
   /** taklif necha ish kunida aytiladi; bepul tuzatishlar soni */
   reply?: number;
   fixes?: number;
+  file?: FileNeed;
+  demo?: Demo;
   state?: ServiceState;
   own?: true;
   /** faqat administratorga: odatdagi ijrochi va versiya */
@@ -522,6 +538,16 @@ export type ServiceCard = ServiceKind & {
   wants: number;
 };
 const same = (v: string): Tri => [v, v, v];
+function demoOf(id: string, s: ServiceSetting['demo']): Demo | undefined {
+  const base = DEMO_BASE[id];
+  if (!base && !s) return;
+  return {
+    ...(s?.on ? { on: true as const } : {}),
+    from: s?.from || base?.from || 'own',
+    vol: s?.vol ? same(s.vol) : base?.vol || same(''),
+    did: s?.did ? same(s.did) : base?.did || same(''),
+  };
+}
 /** Asosiy yo'nalish (yoki administrator qo'shgan xizmat) + sozlama → karta. */
 export function cardOf(
   id: string,
@@ -548,6 +574,7 @@ export function cardOf(
     ...(group === 'study' ? { help: true } : {}),
   };
   const state = s.state || (s.off ? 'archived' : undefined);
+  const demo = demoOf(id, s.demo);
   const dirs = kind.help ? (s.dirs?.length ? s.dirs : kind.dirs || ['consult']) : undefined;
   return {
     ...kind,
@@ -560,6 +587,8 @@ export function cardOf(
     ...(s.tariff ? { tariff: s.tariff } : {}),
     ...(s.reply ? { reply: s.reply } : {}),
     ...(s.fixes !== undefined ? { fixes: s.fixes } : {}),
+    ...(s.file ? { file: s.file } : {}),
+    ...(demo ? { demo } : {}),
     ...(state ? { state } : {}),
     ...(s.own ? { own: true as const } : {}),
     ...(s.exec ? { exec: s.exec } : {}),
@@ -578,6 +607,8 @@ export type ServiceTerms = {
   dir?: ServiceDir;
   /** va'da qilingan bepul tuzatishlar soni */
   fixes?: number;
+  /** 📎 shu ish uchun asl nusxa kerak */
+  need?: 'must';
   at: number;
 };
 
@@ -886,6 +917,12 @@ export type OrderMsg = {
   at: number;
 };
 
+/** Saytdagi CV yoki grant hujjatini tahrirga berish: faqat tanlangan bitta fayl, alohida rozilik bilan. */
+export const DOC_KINDS = ['cv', 'grant'] as const;
+export type DocKind = (typeof DOC_KINDS)[number];
+/** Shu ishlar qaysi xizmatga tushadi. */
+export const DOC_SERVICE = 'hujjat';
+
 export type ServiceOrder = {
   id: string;
   /** buyurtmachi (foydalanuvchi kaliti) */
@@ -912,6 +949,13 @@ export type ServiceOrder = {
   /** 🤝 14: rozi bo'lingan shartlar nusxasi; ready — amaldagi tayyor bo'lish kuni (YYYY-MM-DD) */
   deal?: Deal;
   ready?: string;
+  /** ish hajmi; tayyor bo'ladigan soat va kelishilgan reja (ijrochi ham ko'radi, narxsiz) */
+  vol?: Vol;
+  time?: string;
+  plan?: Plan;
+  /** ✉️ tayyor hujjat tahriri: egasi shu faylni yuborishga rozi bo'lgan vaqt */
+  doc?: DocKind;
+  consentAt?: number;
   /** narx hali aytilmagan buyurtmada: taklif shu kungacha aytiladi (YYYY-MM-DD) */
   replyBy?: string;
   /** bepul tuzatishlar soni va ishlatilgani (fixes yo'q — cheklanmagan, eski buyurtma) */

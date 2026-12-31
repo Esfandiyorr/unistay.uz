@@ -8,6 +8,8 @@ import { servicesAct } from '../service-files';
 import { Confirm, Sheet, isStale } from '../admin/kit';
 import { TariffForm, draftOf, tariffInput, tariffProblem } from './service-tariff';
 import { visualPath } from '@/lib/site-visuals';
+import { BeforeAfter } from '../service-facts';
+import { DEMO_BASE, DEMO_KEYS, type FileNeed } from '@/lib/service-work';
 import {
   BUDGET_MAX,
   DIR_IDS,
@@ -270,6 +272,14 @@ function CardForm({
     dirs: (card?.dirs || []) as ServiceDir[],
     group: (card?.group || 'create') as ServiceGroup,
     art: (card?.art || '🚀') as string,
+    file: (card?.file || '') as FileNeed | '',
+  }));
+  const [demo, setDemo] = useState(() => ({
+    on: !!card?.demo?.on,
+    from: card?.demo?.from || ('own' as const),
+    vol: card?.demo?.vol[0] || '',
+    did: card?.demo?.did[0] || '',
+    sure: !!card?.demo?.on && card.demo.from === 'client',
   }));
   const [tariff, setTariff] = useState(() => draftOf(card?.tariff));
   const amount = Number(digits(f.amount)) || 0;
@@ -287,9 +297,20 @@ function CardForm({
               ? `Taklif muddati ${REPLY_MAX} ish kunidan oshmasin.`
               : study && !f.dirs.length
                 ? 'Kamida bitta yordam turini tanlang.'
-                : tariffProblem(tariff);
+                : demo.on && (!demo.vol.trim() || !demo.did.trim())
+                  ? '«Oldin — keyin» misoli uchun hajm va nima yaxshilanganini yozing.'
+                  : demo.on && demo.from === 'client' && !demo.sure
+                    ? 'Mijoz ishi uchun muallif ruxsatini tasdiqlang.'
+                    : tariffProblem(tariff);
   const { images } = useSiteContent();
   /** 0 — kartadagi rasm, 1–3 — ish namunalari */
+  function side(s: 'before' | 'after') {
+    onClose();
+    openSiteImageEditor(DEMO_KEYS(card!.id)[s], {
+      icon: '🖼️',
+      label: card!.name[0] + (s === 'before' ? ' — oldin' : ' — keyin'),
+    });
+  }
   function picture(n: number) {
     onClose();
     openSiteImageEditor(n ? SAMPLE_KEYS(card!.id)[n - 1] : visualPath('services', card!.id), {
@@ -314,6 +335,8 @@ function CardForm({
       fixes: f.fixes === '' ? null : Number(f.fixes),
       exec: f.exec,
       dirs: study ? f.dirs : [],
+      file: f.file || null,
+      ...(card ? { demo: { ...demo, vol: demo.vol.trim(), did: demo.did.trim() } } : {}),
       ...(tariff.on || card?.tariff
         ? { tariff: tariff.on ? { ...tariffInput(tariff), approve: tariff.approve } : null }
         : {}),
@@ -433,6 +456,22 @@ function CardForm({
             </select>
           </label>
         </div>
+        <label className="ad-field">
+          Asl nusxa (fayl) talabi
+          <select
+            className="input"
+            value={f.file}
+            onChange={(e) => setF({ ...f, file: e.target.value as FileNeed | '' })}
+          >
+            <option value="">Odatdagi qoida</option>
+            {!study && <option value="must">Asl nusxa kerak</option>}
+            <option value="free">Fayl ixtiyoriy</option>
+          </select>
+          <small>
+            Odatdagi qoida: tarjima, tahrirlash, rasmiylashtirish va tekshirishda asl nusxa kerak,
+            maslahatda ixtiyoriy.
+          </small>
+        </label>
         <TariffForm d={tariff} set={setTariff} />
         {!card && (
           <>
@@ -517,6 +556,78 @@ function CardForm({
               Namunalar hammaga ko‘rinadi. Mijozning ishi yoki shaxsiy ma’lumoti bo‘lsa, avval uning
               roziligini oling. Oldin shakldagi o‘zgarishlarni saqlang.
             </small>
+          </fieldset>
+        )}
+        {card && (
+          <fieldset className="sc-pics sf-demo-form">
+            <legend>Oldin — keyin misoli</legend>
+            {(['before', 'after'] as const).map((s) => (
+              <Button key={s} type="button" size="sm" variant="outline" onClick={() => side(s)}>
+                <ImagePlus size={15} aria-hidden="true" /> {s === 'before' ? 'Oldin' : 'Keyin'}{' '}
+                rasmi
+              </Button>
+            ))}
+            <label className="ad-field">
+              Ish hajmi
+              <input
+                className="input"
+                maxLength={120}
+                value={demo.vol}
+                onChange={(e) => setDemo({ ...demo, vol: e.target.value })}
+                placeholder="1 slayd"
+              />
+            </label>
+            <label className="ad-field">
+              Nima yaxshilandi
+              <textarea
+                className="input"
+                rows={3}
+                maxLength={500}
+                value={demo.did}
+                onChange={(e) => setDemo({ ...demo, did: e.target.value })}
+              />
+            </label>
+            <label className="ad-field">
+              Material kimniki
+              <select
+                className="input"
+                value={demo.from}
+                onChange={(e) =>
+                  setDemo({ ...demo, from: e.target.value as 'own' | 'client', sure: false })
+                }
+              >
+                <option value="own">O‘zimiz yasagan misol («Namuna» deb belgilanadi)</option>
+                <option value="client">Mijoz ishi</option>
+              </select>
+            </label>
+            {demo.from === 'client' && (
+              <label className="st-check">
+                <input
+                  type="checkbox"
+                  checked={demo.sure}
+                  onChange={(e) => setDemo({ ...demo, sure: e.target.checked })}
+                />
+                <span>
+                  Muallif yozma ruxsat bergan. Ism, guruh, telefon va boshqa shaxsiy ma’lumot
+                  rasmdan olib tashlangan.
+                </span>
+              </label>
+            )}
+            <label className="st-check is-approve">
+              <input
+                type="checkbox"
+                checked={demo.on}
+                onChange={(e) => setDemo({ ...demo, on: e.target.checked })}
+              />
+              <span>
+                Saytda ko‘rsatish
+                <small>
+                  Belgilanmasa qoralama: faqat shu yerda ko‘rinadi.{' '}
+                  {!DEMO_BASE[card.id] && 'Ikkala rasm ham yuklangan bo‘lishi kerak.'}
+                </small>
+              </span>
+            </label>
+            {card.demo && <BeforeAfter id={card.id} demo={card.demo} />}
           </fieldset>
         )}
         {card && (

@@ -626,6 +626,24 @@
   color: var(--muted);
   line-height: 1.55;
 }
+.gr-advice,
+.gr-advice details[open] {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+.gr-advice p {
+  margin: 0;
+}
+.gr-advice summary {
+  min-height: 32px;
+  color: var(--text);
+  font-weight: 600;
+  cursor: pointer;
+}
+.gr-advice input[type='file'] {
+  max-width: 100%;
+}
 .gr-advice a {
   color: var(--text);
   font-weight: 600;

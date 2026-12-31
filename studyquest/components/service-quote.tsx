@@ -6,6 +6,7 @@ import { Button } from './ui/button';
 import { dayText, tr } from '@/lib/points';
 import { UNITS, quoteOf, readyDay, type Pick, type Quote, type Tariff } from '@/lib/service-tariff';
 import { formatSum, type Tri } from '@/lib/services';
+import { PlanFacts, ReadyAt, VolFact } from './service-facts';
 import type { Vars } from '@/lib/cms/runtime';
 
 /* 🧮 14: narx hisoblagichi va tasdiq oynasi. Bu yerdagi raqam — taxminiy: yakuniy jami va kunni server hisoblaydi,
@@ -239,6 +240,12 @@ export function QuoteConfirm({
           </dd>
         </div>
         <div>
+          <dt>{L('Ish hajmi', 'Volume', 'Объём', 'services.work-volume.label')}</dt>
+          <dd>
+            <VolFact vol={{ qty: q.qty, unit: q.unit }} />
+          </dd>
+        </div>
+        <div>
           <dt>
             {L(
               'Qachon tayyor?',
@@ -248,7 +255,7 @@ export function QuoteConfirm({
             )}
           </dt>
           <dd>
-            <b>{dayText(ready, lang)}</b>
+            <ReadyAt ready={ready} time={q.time} />
             <small>
               {L('{n} ish kuni', '{n} working days', '{n} раб. дн.', 'services.working-days.text', {
                 n: q.days,
@@ -263,6 +270,7 @@ export function QuoteConfirm({
           </dd>
         </div>
       </dl>
+      <PlanFacts plan={q.plan} vol={{ qty: q.qty, unit: q.unit }} />
       <p className="muted">
         {L(
           'Shu narx, muddat va shartlar buyurtmangizga yozib qo‘yiladi. Qo‘shimcha xarajat faqat roziligingiz bilan qo‘shiladi.',

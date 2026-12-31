@@ -4,6 +4,7 @@ import { CalendarClock, CalendarPlus, ImageIcon, ReceiptText } from 'lucide-reac
 import { useApp } from './provider';
 import { Button } from './ui/button';
 import { orderKind } from './order-stage';
+import { PlanFacts, ReadyAt, VolFact } from './service-facts';
 import { dayText, tr } from '@/lib/points';
 import { formatSum, isProduct, type ServiceOrder } from '@/lib/services';
 import type { Vars } from '@/lib/cms/runtime';
@@ -70,6 +71,12 @@ export function DealBoxes({
               </dd>
             </div>
             <div>
+              <dt>{L('Ish hajmi', 'Volume', 'Объём', 'services.work-volume.label')}</dt>
+              <dd>
+                <VolFact vol={offer.vol || o.vol} />
+              </dd>
+            </div>
+            <div>
               <dt>
                 {L(
                   'Qachon tayyor?',
@@ -79,15 +86,19 @@ export function DealBoxes({
                 )}
               </dt>
               <dd>
-                {offer.ready
-                  ? dayText(offer.ready, lang)
-                  : o.terms?.days ||
-                    L(
-                      'Kelishiladi',
-                      'By agreement',
-                      'По договорённости',
-                      'services.by-agreement.text',
+                {offer.ready ? (
+                  <ReadyAt ready={offer.ready} time={offer.time} />
+                ) : (
+                  <>
+                    {o.terms?.days && o.terms.days + ' · '}
+                    {L(
+                      'aniq sana kelishilmagan',
+                      'no exact date agreed',
+                      'точная дата не согласована',
+                      'services.no-date-agreed.text',
                     )}
+                  </>
+                )}
               </dd>
             </div>
             <div>
@@ -95,6 +106,7 @@ export function DealBoxes({
               <dd>{formatSum(offer.total, lang)}</dd>
             </div>
           </dl>
+          <PlanFacts plan={offer.plan} vol={offer.vol || o.vol} />
           <p>
             {o.agreedAt
               ? L(

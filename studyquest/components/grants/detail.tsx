@@ -14,6 +14,8 @@ import {
 } from 'lucide-react';
 import { useApp } from '../provider';
 import { Button } from '../ui/button';
+import { DocEdit, useServicesOn } from '../doc-edit';
+import { FILE_ACCEPT, FILE_MAX } from '@/lib/services';
 import { Confirm } from '../admin/kit';
 import {
   GRANTS_API,
@@ -1149,23 +1151,76 @@ function Remind({ g, save, act, now }: { g: GrantData; save: GrantSave; act: Act
 
 /** Maslahat: xizmatlar bo'limi ochiq bo'lsagina (Play ilovasida pullik xizmat yo'q). */
 function Advice() {
-  const { data } = useApp();
   const { L } = useNames();
-  const [play, setPlay] = useState(false);
-  useEffect(() => setPlay(isPlayApp()), []);
-  if (play || !data?.servicesShown || data.user?.closed?.includes('services')) return null;
+  const on = useServicesOn();
+  const [file, setFile] = useState<File | null>(null);
+  if (!on) return null;
   const line: ReactNode = L(
     'Hujjatlar bo‘yicha savolingiz bo‘lsa, xizmatlar bo‘limida maslahat olishingiz mumkin. Arizani baribir o‘zingiz yozasiz va yuborasiz.',
     'If you have questions about documents, you can ask for advice in Services. You still write and send the application yourself.',
     'Если есть вопросы по документам, в разделе услуг можно получить консультацию. Заявку вы всё равно пишете и отправляете сами.',
     'grants.advice-in-services.text',
   );
+  const tooBig = !!file && file.size > FILE_MAX.in;
   return (
-    <p className="gr-advice">
-      {line}{' '}
-      <a href="#services">
-        {L('Maslahat olish', 'Get advice', 'Получить консультацию', 'grants.get-advice.link')}
-      </a>
-    </p>
+    <div className="gr-advice">
+      <p>
+        {line}{' '}
+        <a href="#services">
+          {L('Maslahat olish', 'Get advice', 'Получить консультацию', 'grants.get-advice.link')}
+        </a>
+      </p>
+      <details>
+        <summary>
+          {L(
+            'Tayyor hujjatni tahrirlatish (ixtiyoriy)',
+            'Have a finished document edited (optional)',
+            'Отдать готовый документ на редактуру (необязательно)',
+            'grants.edit-document.button',
+          )}
+        </summary>
+        <p>
+          {L(
+            'Bitta faylni tanlang. Bu alohida pullik buyurtma. Fayl faqat keyingi oynada rozilik berganingizdan so‘ng yuboriladi.',
+            'Choose one file. This is a separate paid order. The file is sent only after you agree in the next window.',
+            'Выберите один файл. Это отдельный платный заказ. Файл отправится только после вашего согласия в следующем окне.',
+            'grants.edit-document.text',
+          )}
+        </p>
+        <input
+          type="file"
+          accept={FILE_ACCEPT}
+          aria-label={L(
+            'Hujjat fayli',
+            'Document file',
+            'Файл документа',
+            'grants.document-file.aria',
+          )}
+          onChange={(e) => setFile(e.target.files?.[0] || null)}
+        />
+        {tooBig && (
+          <p role="alert">
+            {L(
+              'Fayl 10 MB dan oshmasin.',
+              'The file must be 10 MB or less.',
+              'Файл не больше 10 МБ.',
+              'grants.file-too-big.error',
+            )}
+          </p>
+        )}
+        <DocEdit
+          doc="grant"
+          title={L(
+            'Grant hujjati tahriri',
+            'Grant document editing',
+            'Редактура документа для гранта',
+            'grants.edit-order.title',
+          )}
+          label={L('Davom etish', 'Continue', 'Продолжить', 'grants.edit-continue.button')}
+          disabled={!file || tooBig}
+          file={async () => file}
+        />
+      </details>
+    </div>
   );
 }

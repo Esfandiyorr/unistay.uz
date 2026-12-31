@@ -27,6 +27,12 @@ export type TariffExtra = {
   /** qo'shiladigan ish kunlari */
   days?: number;
 };
+/** Ish hajmi: son va birligi. */
+export type Vol = { qty: number; unit: UnitId };
+/** Kelishiladigan ish rejasi: first — avval ko'rsatiladigan namuna (hajm birligida), steps — bosqichlar,
+    accept — qabul mezoni. Hech biri majburiy emas: qaysi ishga kerakligini administrator hal qiladi. */
+export type Plan = { first?: number; steps?: string[]; accept?: string };
+export const PLAN_MAX = { steps: 6, step: 120, accept: 300 } as const;
 export type Tariff = {
   unit: UnitId;
   /** bitta birlik narxi, so'm */
@@ -41,6 +47,10 @@ export type Tariff = {
   per: number;
   /** bepul tuzatishlar soni */
   fixes: number;
+  /** tayyor bo'ladigan soat (Toshkent vaqti); yo'q — aniq soat kelishilmagan */
+  time?: string;
+  /** katta hajmda (from va undan ko'p) avval ko'rsatiladigan namuna, bosqichlar va qabul mezoni */
+  plan?: Plan & { from: number };
   /** tasdiqlangan: shundan keyingina foydalanuvchiga ko'rinadi */
   ok?: { at: number; by: string };
 };
@@ -55,6 +65,8 @@ export type Quote = Pick & {
   total: number | null;
   days: number;
   fixes: number;
+  time?: string;
+  plan?: Plan;
 };
 
 /** Miqdorni tarif chegarasiga keltirish (yarim birlik yo'q). */
@@ -81,6 +93,7 @@ export function quoteOf(t: Tariff, pick: Pick): Quote {
     t.days +
     (t.per > 0 ? Math.ceil((qty - t.min) / t.per) : 0) +
     chosen.reduce((n, x) => n + (x.days || 0), 0);
+  const plan = planFor(t, qty);
   return {
     unit: t.unit,
     qty,
@@ -90,7 +103,15 @@ export function quoteOf(t: Tariff, pick: Pick): Quote {
     total: known ? lines.reduce((n, l) => n + (l.sum || 0), 0) : null,
     days: Math.max(1, rush ? slow - t.rush!.cut : slow),
     fixes: t.fixes,
+    ...(t.time ? { time: t.time } : {}),
+    ...(plan && Object.keys(plan).length ? { plan } : {}),
   };
+}
+/** Hajm chegaradan kichik bo'lsa reja yo'q; namuna butun ishdan kichik bo'ladi. */
+function planFor(t: Tariff, qty: number): Plan | undefined {
+  if (!t.plan || qty < t.plan.from) return;
+  const { from: _, first, ...rest } = t.plan;
+  return { ...(first && first < qty ? { first } : {}), ...rest };
 }
 
 /* ---------- 📅 ish kunlari (Toshkent vaqti) ---------- */
@@ -129,6 +150,10 @@ export type Deal = {
   /** bepul tuzatishlar soni */
   fixes?: number;
   result?: Tri;
+  /** hajm, tayyor bo'ladigan soat (faqat kelishilgan bo'lsa) va ish rejasi */
+  vol?: Vol;
+  time?: string;
+  plan?: Plan;
   /** tarifdan hisoblangan bo'lsa — hisobning o'zi */
   quote?: Quote;
   at: number;
@@ -136,7 +161,23 @@ export type Deal = {
   extras?: { sum: number; why: string; at: number }[];
 };
 /** Jamoa taklifi: buyurtmachi hali rozi bo'lmagan. */
-export type Offer = { total: number; ready?: string; fixes?: number; result?: string; at: number };
+export type Offer = {
+  total: number;
+  ready?: string;
+  /** HH:MM, Toshkent vaqti */
+  time?: string;
+  fixes?: number;
+  result?: string;
+  vol?: Vol;
+  plan?: Plan;
+  at: number;
+};
+/** Kun o'zgarsa, avval kelishilgan soat yangi kunga o'tmaydi: u qaytadan kelishiladi. */
+export function onDay<T extends { ready?: string; time?: string }>(x: T, ready?: string): T {
+  if (x.ready === ready) return x;
+  const { time: _, ...rest } = x;
+  return { ...rest, ready } as T;
+}
 /** Qo'shimcha xarajat: buyurtmachi alohida rozi bo'lmaguncha jamiga qo'shilmaydi. */
 export type ExtraCost = {
   id: string;

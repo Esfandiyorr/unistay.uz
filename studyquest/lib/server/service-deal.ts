@@ -2,6 +2,7 @@ import 'server-only';
 import { randomUUID } from 'node:crypto';
 import {
   dueState,
+  onDay,
   quoteOf,
   readyDay,
   realDay,
@@ -10,7 +11,9 @@ import {
   type ExtraCost,
   type Offer,
   type Pick,
+  type Plan,
   type Tariff,
+  type Vol,
 } from '../service-tariff';
 import { formatSum, isActive, type ServiceTerms, type Tri } from '../services';
 import { ApiError, check } from './auth';
@@ -48,10 +51,13 @@ export const dealOf = (
     ready: more.ready,
     fixes: more.quote?.fixes,
     result: terms.result,
+    vol: more.vol,
+    time: more.quote?.time,
+    plan: more.quote?.plan,
     quote: more.quote,
     at: now,
   }) as Deal;
-type Pick2 = { ready: string; quote: Deal['quote'] };
+type Pick2 = { ready: string; quote: Deal['quote']; vol: Vol };
 
 /** Rozilik kutayotgan taklif. Eski yozuvda (14 dan oldin) offer yo'q — jami va agreedAt bo'yicha aniqlanadi. */
 export const pending = (s: Stored): Offer | undefined =>
@@ -65,7 +71,15 @@ const futureDay = (day: string, now: number) => {
 /** Jamoa taklifi. Avval kelishilgan bo'lsa eski kelishuv kuchda turadi, yangisi rozilikni kutadi. */
 export function propose(
   s: Stored,
-  v: { total: number | null; ready?: string; fixes?: number; result?: string },
+  v: {
+    total: number | null;
+    ready?: string;
+    time?: string;
+    fixes?: number;
+    result?: string;
+    vol?: Vol;
+    plan?: Plan;
+  },
   now: number,
 ): Stored {
   check(!s.trial, 409, 'Sinov tarifida narx belgilanmaydi.');
@@ -81,11 +95,22 @@ export function propose(
     return { ...free, upd: now };
   }
   if (v.ready) futureDay(v.ready, now);
+  check(!v.time || v.ready, 400, 'Soatni kun bilan birga belgilang.');
+  // hajm aytilmagan bo'lsa buyurtmachi yozgani (yoki avval kelishilgani) ko'rsatiladi — taxmin qilinmaydi
+  const vol = v.vol || s.deal?.vol || s.vol;
+  check(
+    !v.plan?.first || (vol && v.plan.first < vol.qty),
+    400,
+    'Namuna hajmi butun ish hajmidan kichik bo‘lsin. Avval ish hajmini yozing.',
+  );
   const offer = plain({
     total: v.total,
     ready: v.ready || undefined,
+    time: v.time || undefined,
     fixes: v.fixes,
     result: v.result || undefined,
+    vol,
+    plan: v.plan && Object.keys(v.plan).length ? v.plan : undefined,
     at: now,
   }) as Offer;
   return { ...rest, ...(s.agreedAt ? {} : { total: v.total }), offer, upd: now };
@@ -110,10 +135,23 @@ export function agree(s: Stored, v: { total: number; at?: number }, now: number)
     ready,
     fixes,
     result: offer.result ? same3(offer.result) : s.terms?.result,
+    vol: offer.vol,
+    // yangi kun aytilmagan bo'lsa avval kelishilgan kun va soat o'z kuchida
+    time: offer.ready ? offer.time : s.deal?.time,
+    plan: offer.plan,
     at: now,
     extras: s.deal?.extras,
   }) as Deal;
-  return plain({ ...rest, total: offer.total, agreedAt: now, ready, fixes, deal, upd: now });
+  return plain({
+    ...rest,
+    total: offer.total,
+    agreedAt: now,
+    ready,
+    fixes,
+    vol: offer.vol || s.vol,
+    deal,
+    upd: now,
+  });
 }
 
 /* ---------- ➕ qo'shimcha xarajat ---------- */
@@ -170,7 +208,7 @@ export function answerExtra(s: Stored, v: { eid: string; ok: boolean }, now: num
     ...rest,
     total,
     ready,
-    deal: { ...deal, ready },
+    deal: onDay(deal, ready),
     // haq evaziga so'ralgan tuzatish: rozilikdan keyin ish yana boshlanadi
     ...(fixAsk
       ? { status: 'work' as const, stage: 'work' as const, fixUsed: (s.fixUsed || 0) + 1 }
@@ -229,7 +267,7 @@ export function answerMove(
   return plain({
     ...rest,
     ready: m!.to,
-    ...(s.deal ? { deal: { ...s.deal, ready: m!.to } } : {}),
+    ...(s.deal ? { deal: onDay(s.deal, m!.to) } : {}),
     moves: [...(s.moves || []), { from: s.ready, to: m!.to, by: m!.by, at: now }].slice(-HISTORY),
     upd: now,
   });

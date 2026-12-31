@@ -25,6 +25,7 @@ import {
   Paperclip,
   PencilLine,
   Plus,
+  RotateCcw,
   Search,
   Send,
   Settings2,
@@ -56,7 +57,18 @@ import { MakerList, MakerSheet } from './service-maker';
 import { QuoteConfirm, QuotePick } from './service-quote';
 import { StageBadge, StageNow, StageTrack, Terms, orderKind } from './order-stage';
 import { dayText, dueText, tr } from '@/lib/points';
-import { quoteOf, type Pick as TariffPick, type Quote } from '@/lib/service-tariff';
+import {
+  UNITS,
+  UNIT_IDS,
+  fitQty,
+  quoteOf,
+  type Pick as TariffPick,
+  type Quote,
+  type UnitId,
+  type Vol,
+} from '@/lib/service-tariff';
+import { fileNeed, workName, workNames } from '@/lib/service-work';
+import { BeforeAfter, FileRule, PlanFacts, ReadyAt, VolFact } from './service-facts';
 import {
   BUDGET_MAX,
   PAY_MIN,
@@ -69,7 +81,6 @@ import {
   KEEP_DAYS,
   SERVICE_GROUPS,
   STAGE_LABEL,
-  SERVICE_DIRS,
   SAMPLE_KEYS,
   asksOffer,
   cardPrice,
@@ -79,9 +90,11 @@ import {
   isActive,
   isProduct,
   serviceKind,
+  type DocKind,
   type OrderFile,
   type ProductId,
   type ServiceCard,
+  type ServiceDir,
   type ServiceGroup,
   type ServiceOrder,
   type ServicesView,
@@ -190,7 +203,7 @@ function Stars({ n }: { n: number | null | undefined }) {
 }
 
 export function Services({ sub = '', order = '' }: { sub?: string; order?: string }) {
-  const { data, lang, request, setLogin } = useApp();
+  const { data, lang, request, setLogin, toast } = useApp();
   const enter = useEnter();
   const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
     tr(lang, uz, en, ru, key, vars);
@@ -198,6 +211,7 @@ export function Services({ sub = '', order = '' }: { sub?: string; order?: strin
   const [view, setView] = useState<ServicesView | null>(null);
   const [error, setError] = useState('');
   const [pick, setPick] = useState<ServiceCard | null>(null);
+  const [start, setStart] = useState<{ dir?: ServiceDir; vol?: Vol }>();
   const [maker, setMaker] = useState('');
   // «tez orada» oynasi: null — yopiq, massiv — oldindan belgilangan yo'nalishlar
   const [soon, setSoon] = useState<string[] | null>(null);
@@ -280,11 +294,42 @@ export function Services({ sub = '', order = '' }: { sub?: string; order?: strin
   useEffect(() => {
     if (counted) reached('service', 'look');
   }, [counted]);
+  const openCard = (k: ServiceCard | null, from?: { dir?: ServiceDir; vol?: Vol }) => {
+    setStart(from);
+    setPick(k);
+  };
+  /** 🔁 Yakunlangan buyurtmadan yangi qoralama: faqat xizmat turi va hajmi. Narx va muddat qaytadan kelishiladi. */
+  function again(o: ServiceOrder) {
+    const k = view?.catalog.find((x) => x.id === o.kind);
+    if (!k)
+      return toast(
+        L(
+          'Bu xizmat endi yo‘q. Katalogdan o‘xshashini tanlang.',
+          'This service is no longer offered. Pick a similar one from the catalogue.',
+          'Этой услуги больше нет. Выберите похожую в каталоге.',
+          'services.reorder-gone.message',
+        ),
+      );
+    if (k.state === 'paused' || waiting || view?.banned)
+      return toast(
+        L(
+          'Bu xizmatga hozir buyurtma olinmayapti. Keyinroq urinib ko‘ring.',
+          'This service is not taking orders right now. Try again later.',
+          'Сейчас эта услуга не принимает заказы. Попробуйте позже.',
+          'services.reorder-paused.message',
+        ),
+      );
+    const q = o.deal?.quote;
+    const vol = o.vol || (q && { qty: q.qty, unit: q.unit });
+    openCard(k, { dir: o.terms?.dir, ...(vol ? { vol } : {}) });
+  }
   const go = (t: Tab) => navigate('services' + (t === 'order' ? '' : '/' + t));
   const groups = (Object.keys(SERVICE_GROUPS) as ServiceGroup[]).filter((g) =>
     view?.catalog.some((k) => k.group === g),
   );
-  const needle = q.trim().toLowerCase();
+  // tutuq belgisi har xil yozilsa ham topiladi (bo‘yicha, bo'yicha)
+  const plainText = (v: string) => v.toLowerCase().replace(/[‘’ʻʼ`´]/g, "'");
+  const needle = plainText(q.trim());
   // imtihon bo'limi yopiq bo'lsa, unga olib boradigan karta ham ko'rsatilmaydi
   const examOn = !data?.enabledModules || data.enabledModules.includes('exam');
   const list = (view?.catalog || [])
@@ -292,7 +337,9 @@ export function Services({ sub = '', order = '' }: { sub?: string; order?: strin
       (k) =>
         (!group || k.group === group) &&
         (!needle ||
-          (tr(lang, ...k.name) + ' ' + tr(lang, ...k.text)).toLowerCase().includes(needle)),
+          plainText([...workNames(k), k.text].map((x) => tr(lang, ...x)).join(' ')).includes(
+            needle,
+          )),
     )
     // guruhlar tartibida (sarlavhalar ostida), guruh ichida — katalogdagi tartib
     .map((k, i) => ({ k, i }))
@@ -831,7 +878,7 @@ export function Services({ sub = '', order = '' }: { sub?: string; order?: strin
                     onClick={() => {
                       shopped('view');
                       if (waiting) setSoon([k.id]);
-                      else if (view.signedIn) setPick(k);
+                      else if (view.signedIn) openCard(k);
                       else enter('signup', 'services/xizmat/' + k.id);
                     }}
                   >
@@ -848,11 +895,21 @@ export function Services({ sub = '', order = '' }: { sub?: string; order?: strin
                       </span>
                       {k.days && <span className="svc-card-time">⏱ {k.days}</span>}
                     </span>
-                    <b className="svc-card-name">{tr(lang, ...k.name)}</b>
+                    <b className="svc-card-name">{tr(lang, ...workName(k))}</b>
                     <span className="svc-card-text">{tr(lang, ...k.text)}</span>
                     {waiting && (
                       <span className="svc-card-users">
                         <UserCount card={k} soon />
+                      </span>
+                    )}
+                    {k.help && (
+                      <span className="svc-card-limit">
+                        {L(
+                          'Ishni o‘zingiz yozasiz, biz yozib bermaymiz.',
+                          'You write the work; we do not write it for you.',
+                          'Работу пишете вы сами, мы за вас не пишем.',
+                          'services.you-write-it.text',
+                        )}
                       </span>
                     )}
                     {k.result && (
@@ -986,7 +1043,13 @@ export function Services({ sub = '', order = '' }: { sub?: string; order?: strin
                   tabIndex={-1}
                   className={o.id === target ? 'is-target' : undefined}
                 >
-                  <OrderCard order={o} how={view.how || ''} onView={setView} onMaker={setMaker} />
+                  <OrderCard
+                    order={o}
+                    how={view.how || ''}
+                    onAgain={() => again(o)}
+                    onView={setView}
+                    onMaker={setMaker}
+                  />
                 </li>
               ))}
             </ul>
@@ -1012,13 +1075,14 @@ export function Services({ sub = '', order = '' }: { sub?: string; order?: strin
       {pick && (
         <OrderForm
           card={pick}
+          start={start}
           trial={trial}
           workdays={view?.workdays || []}
           reload={load}
-          onClose={() => setPick(null)}
+          onClose={() => openCard(null)}
           onDone={(v) => {
             setView(v);
-            setPick(null);
+            openCard(null);
             go('mine');
           }}
         />
@@ -1482,13 +1546,15 @@ function SoonModal({
 }
 
 /* ---------- 📝 buyurtma berish ---------- */
-function OrderForm({
+export function OrderForm({
   card,
   trial,
   workdays,
   reload,
   onClose,
   onDone,
+  start,
+  send,
 }: {
   card: ServiceCard;
   trial: boolean;
@@ -1497,23 +1563,43 @@ function OrderForm({
   reload: () => Promise<void>;
   onClose: () => void;
   onDone: (v: ServicesView) => void;
+  /** 🔁 qayta buyurtma: faqat xizmat turi va hajmi ko'chadi */
+  start?: { dir?: ServiceDir; vol?: Vol };
+  /** ✉️ saytdagi tayyor hujjatni tahrirga berish: aynan shu bitta fayl, alohida rozilik bilan */
+  send?: { doc: DocKind; file: File; title: string };
 }) {
   const { lang, request, toast } = useApp();
   const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
     tr(lang, uz, en, ru, key, vars);
-  const [f, setF] = useState({ title: '', text: '', due: '', contact: '' });
-  const [dir, setDir] = useState(card.dirs?.[0]);
-  const [files, setFiles] = useState<File[]>([]);
+  const [f, setF] = useState({ title: send?.title || '', text: '', due: '', contact: '' });
+  const [dir, setDir] = useState(
+    start?.dir && card.dirs?.includes(start.dir) ? start.dir : card.dirs?.[0],
+  );
+  const [files, setFiles] = useState<File[]>(send ? [send.file] : []);
+  // tarifsiz xizmatda hajm ixtiyoriy: bo'sh qolsa «kelishilmagan» bo'lib turadi
+  const [vol, setVol] = useState({
+    qty: start?.vol ? String(start.vol.qty) : '',
+    unit: start?.vol?.unit || ('bet' as UnitId),
+  });
+  const [fileLater, setLater] = useState(false);
+  const [consent, setConsent] = useState(false);
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
   // 🧮 14: hisoblagich faqat tasdiqlangan tarifda; sinov tarifida narx qat'iy
   const tariff = trial ? undefined : card.tariff;
   const [pick, setPick] = useState<TariffPick>(() => ({
-    qty: card.tariff?.min || 1,
+    qty: card.tariff
+      ? start?.vol?.unit === card.tariff.unit
+        ? fitQty(card.tariff, start.vol.qty)
+        : card.tariff.min
+      : 1,
     extras: [],
     rush: false,
   }));
-  const [offer, setOffer] = useState<{ quote: Quote; ready: string } | null>(null);
+  const [offer, setOffer] = useState<{ quote: Quote; ready: string; seen?: number } | null>(null);
+  const need = fileNeed(card, dir);
+  const lacksFile = need === 'must' && !files.length && !fileLater;
+  const blocked = lacksFile || (!!send && !consent);
   // takroriy bosish yoki javobsiz qolgan so'rov ikkinchi buyurtma ochmaydi
   const [rid] = useState(() =>
     Array.from(crypto.getRandomValues(new Uint8Array(8)), (n) => (n % 36).toString(36)).join(''),
@@ -1556,7 +1642,7 @@ function OrderForm({
     setBusy(L('Hisoblanmoqda…', 'Calculating…', 'Считаем…', 'services.calculating.text'));
     try {
       setOffer(
-        await servicesAct<{ quote: Quote; ready: string }>(request, 'me', {
+        await servicesAct<{ quote: Quote; ready: string; seen?: number }>(request, 'me', {
           op: 'quote',
           kind: card.id,
           pick,
@@ -1572,6 +1658,7 @@ function OrderForm({
   }
   async function submit(e?: FormEvent) {
     e?.preventDefault();
+    if (blocked) return;
     if (known && !offer) return quote();
     setError('');
     setBusy(L('Yuborilmoqda…', 'Sending…', 'Отправка…', 'services.sending.text'));
@@ -1585,7 +1672,15 @@ function OrderForm({
         price: card.price,
         rid,
         ...(tariff ? { pick } : {}),
-        ...(offer ? { total: offer.quote.total, ready: offer.ready } : {}),
+        ...(offer
+          ? {
+              total: offer.quote.total,
+              ready: offer.ready,
+              ...(offer.seen ? { seen: offer.seen } : {}),
+            }
+          : {}),
+        ...(!tariff && Number(vol.qty) ? { vol: { qty: Number(vol.qty), unit: vol.unit } } : {}),
+        ...(send ? { doc: send.doc, consent: true } : {}),
         ...(f.due ? { due: f.due } : {}),
         ...(f.contact.trim() ? { contact: f.contact.trim() } : {}),
       });
@@ -1656,7 +1751,7 @@ function OrderForm({
           aria-labelledby="sq-confirm-h"
         >
           <QuoteConfirm
-            name={tr(lang, ...card.name)}
+            name={tr(lang, ...workName(card, dir))}
             result={card.result}
             quote={offer.quote}
             ready={offer.ready}
@@ -1690,8 +1785,25 @@ function OrderForm({
         >
           <X size={20} />
         </button>
-        <h2 id="svc-form-h">{tr(lang, ...card.name)}</h2>
+        <h2 id="svc-form-h">{tr(lang, ...workName(card, dir))}</h2>
         <p className="muted">{tr(lang, ...card.text)}</p>
+        {start && (
+          <p className="svc-note" role="status">
+            {start.vol
+              ? L(
+                  'Xizmat turi va hajmi ko‘chirildi. Fayllar, yozishma, eski narx va muddat ko‘chmaydi: faylni qaytadan biriktiring, yangi narx va muddatni tasdiqlaysiz.',
+                  'The service and volume are copied. Files, messages, the old price and date are not: attach the file again and confirm the new price and date.',
+                  'Скопированы вид услуги и объём. Файлы, переписка, прежние цена и срок не переносятся: приложите файл заново и подтвердите новые цену и срок.',
+                  'services.reorder-copied.text',
+                )
+              : L(
+                  'Xizmat turi ko‘chirildi. Eski buyurtmada hajm yozilmagan. Fayllar, yozishma, eski narx va muddat ko‘chmaydi.',
+                  'The service is copied. The old order had no volume. Files, messages, the old price and date are not copied.',
+                  'Скопирован вид услуги. В прежнем заказе объём не указан. Файлы, переписка, цена и срок не переносятся.',
+                  'services.reorder-no-volume.text',
+                )}
+          </p>
+        )}
         {!tariff && (
           <Terms
             price={trial ? { mode: 'fixed', amount: TRIAL_PRICE } : card.price}
@@ -1701,6 +1813,7 @@ function OrderForm({
             fixes={trial ? undefined : card.fixes}
           />
         )}
+        {card.demo && <BeforeAfter id={card.id} demo={card.demo} />}
         <WorkSamples id={card.id} />
         {tariff && (
           <QuotePick
@@ -1737,10 +1850,44 @@ function OrderForm({
             {card.dirs.map((d) => (
               <label key={d} className={dir === d ? 'is-on' : ''}>
                 <input type="radio" name="dir" checked={dir === d} onChange={() => setDir(d)} />
-                {tr(lang, ...SERVICE_DIRS[d])}
+                {tr(lang, ...workName(card, d))}
               </label>
             ))}
           </fieldset>
+        )}
+        {!tariff && !trial && (
+          <div className="sf-vol">
+            <label htmlFor="sf-qty">
+              {L(
+                'Ish hajmi (bilsangiz)',
+                'Volume (if you know it)',
+                'Объём (если знаете)',
+                'services.volume-if-known.label',
+              )}
+            </label>
+            <input
+              id="sf-qty"
+              className="input"
+              inputMode="numeric"
+              maxLength={5}
+              value={vol.qty}
+              onChange={(e) =>
+                setVol({ ...vol, qty: e.target.value.replace(/\D/g, '').replace(/^0+/, '') })
+              }
+            />
+            <select
+              className="input"
+              aria-label={L('Hajm birligi', 'Unit', 'Единица', 'services.volume-unit.aria')}
+              value={vol.unit}
+              onChange={(e) => setVol({ ...vol, unit: e.target.value as UnitId })}
+            >
+              {UNIT_IDS.map((u) => (
+                <option key={u} value={u}>
+                  {tr(lang, ...UNITS[u])}
+                </option>
+              ))}
+            </select>
+          </div>
         )}
         <label>
           {L(
@@ -1789,56 +1936,78 @@ function OrderForm({
             )}
           </p>
         )}
-        <div className="svc-attach">
-          <label className="svc-attach-btn">
-            <Paperclip size={16} />
-            {L(
-              'Fayl biriktirish',
-              'Attach files',
-              'Прикрепить файлы',
-              'services.attach-files.label',
+        {send ? (
+          <SendConsent file={send.file} doc={send.doc} on={consent} set={setConsent} />
+        ) : (
+          <div className="svc-attach">
+            <FileRule need={need} />
+            <label className="svc-attach-btn">
+              <Paperclip size={16} />
+              {L(
+                'Fayl biriktirish',
+                'Attach files',
+                'Прикрепить файлы',
+                'services.attach-files.label',
+              )}
+              <input
+                type="file"
+                multiple
+                accept={FILE_ACCEPT}
+                disabled={files.length >= FILES_PER_ORDER.in || !!busy}
+                onChange={(e) => {
+                  addFiles(e.target.files);
+                  e.target.value = '';
+                }}
+              />
+            </label>
+            <small className="muted">
+              {L(
+                '3 tagacha, har biri 10 MB gacha. Faqat administrator va ijrochi ko‘radi.',
+                'Up to 3 files, 10 MB each. Only the administrator and the specialist see them.',
+                'До 3 файлов по 10 МБ. Их видят администратор и исполнитель.',
+                'services.up-3-files.text',
+              )}
+            </small>
+            {!!files.length && (
+              <ul>
+                {files.map((x, i) => (
+                  <li key={i}>
+                    <span>
+                      📎 {x.name} · {fileSize(x.size)}
+                    </span>
+                    <button
+                      type="button"
+                      aria-label={
+                        L('Olib tashlash', 'Remove', 'Убрать', 'services.remove.aria') +
+                        ': ' +
+                        x.name
+                      }
+                      onClick={() => setFiles(files.filter((_, j) => j !== i))}
+                      disabled={!!busy}
+                    >
+                      <X size={14} />
+                    </button>
+                  </li>
+                ))}
+              </ul>
             )}
-            <input
-              type="file"
-              multiple
-              accept={FILE_ACCEPT}
-              disabled={files.length >= FILES_PER_ORDER.in || !!busy}
-              onChange={(e) => {
-                addFiles(e.target.files);
-                e.target.value = '';
-              }}
-            />
-          </label>
-          <small className="muted">
-            {L(
-              'Ixtiyoriy: 3 tagacha, har biri 10 MB gacha. Faqat administrator va ijrochi ko‘radi.',
-              'Optional: up to 3 files, 10 MB each. Only the administrator and the specialist see them.',
-              'Необязательно: до 3 файлов по 10 МБ. Их видят администратор и исполнитель.',
-              'services.optional-up-3-files.text',
+            {need === 'must' && !files.length && (
+              <label className="sf-later">
+                <input
+                  type="checkbox"
+                  checked={fileLater}
+                  onChange={(e) => setLater(e.target.checked)}
+                />
+                {L(
+                  'Faylni keyin buyurtma kartasidan qo‘shaman',
+                  'I will add the file later from the order card',
+                  'Добавлю файл позже в карточке заказа',
+                  'services.file-later.label',
+                )}
+              </label>
             )}
-          </small>
-          {!!files.length && (
-            <ul>
-              {files.map((x, i) => (
-                <li key={i}>
-                  <span>
-                    📎 {x.name} · {fileSize(x.size)}
-                  </span>
-                  <button
-                    type="button"
-                    aria-label={
-                      L('Olib tashlash', 'Remove', 'Убрать', 'services.remove.aria') + ': ' + x.name
-                    }
-                    onClick={() => setFiles(files.filter((_, j) => j !== i))}
-                    disabled={!!busy}
-                  >
-                    <X size={14} />
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
+          </div>
+        )}
         {/* kerak bo'lsagina ochiladi: buyurtma uchun ikki maydon yetarli */}
         <details className="svc-more">
           <summary>
@@ -1881,7 +2050,7 @@ function OrderForm({
         <div className="svc-form-actions">
           <Button
             type="submit"
-            disabled={!!busy || f.title.trim().length < 3 || f.text.trim().length < 10}
+            disabled={!!busy || blocked || f.title.trim().length < 3 || f.text.trim().length < 10}
           >
             <Send size={16} />{' '}
             {busy ||
@@ -1936,15 +2105,93 @@ function OrderForm({
   );
 }
 
+/** ✉️ Qaysi fayl ketishi va rozilik: belgi qo'yilmaguncha hech narsa yuborilmaydi. */
+function SendConsent({
+  file,
+  doc,
+  on,
+  set,
+}: {
+  file: File;
+  doc: DocKind;
+  on: boolean;
+  set: (on: boolean) => void;
+}) {
+  const { lang } = useApp();
+  const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
+    tr(lang, uz, en, ru, key, vars);
+  const [url, setUrl] = useState('');
+  useEffect(() => {
+    const u = URL.createObjectURL(file);
+    setUrl(u);
+    return () => URL.revokeObjectURL(u);
+  }, [file]);
+  return (
+    <fieldset className="sf-send">
+      <legend>
+        {L(
+          'Yuboriladigan fayl',
+          'File to be sent',
+          'Отправляемый файл',
+          'services.file-to-send.title',
+        )}
+      </legend>
+      <p>
+        📎 <b>{file.name}</b> · {fileSize(file.size)}{' '}
+        {url && (
+          <a href={url} target="_blank" rel="noreferrer">
+            {L('Ochib ko‘rish', 'Open and check', 'Открыть и проверить', 'services.open-file.link')}
+          </a>
+        )}
+      </p>
+      <p className="muted">
+        {L(
+          'Faqat shu fayl ketadi. Anketa javoblaringiz, boshqa hujjatlar va profil maydonlari qo‘shilmaydi. Faylning ichida nima yozilganini o‘zingiz tekshirib oling.',
+          'Only this file is sent. Your questionnaire answers, other documents and profile fields are not added. Check what the file itself contains.',
+          'Отправится только этот файл. Ответы анкеты, другие документы и поля профиля не добавляются. Проверьте, что написано в самом файле.',
+          'services.only-this-file.text',
+        )}
+      </p>
+      <label className="sf-later">
+        <input type="checkbox" checked={on} onChange={(e) => set(e.target.checked)} />
+        {L(
+          'Shu faylni tahrir uchun administrator va ijrochiga yuborishga roziman',
+          'I agree to send this file to the administrator and the specialist for editing',
+          'Согласен(на) отправить этот файл администратору и исполнителю для редактуры',
+          'services.send-consent.label',
+        )}
+      </label>
+      <small className="muted">
+        {doc === 'cv'
+          ? L(
+              'Tahrir matn va ko‘rinishni yaxshilaydi. Ishga kirishni kafolatlamaydi.',
+              'Editing improves the text and layout. It does not guarantee a job.',
+              'Редактура улучшает текст и вид. Она не гарантирует трудоустройство.',
+              'services.no-job-promise.text',
+            )
+          : L(
+              'Tahrir matn va ko‘rinishni yaxshilaydi. Grant yutishni kafolatlamaydi.',
+              'Editing improves the text and layout. It does not guarantee a grant.',
+              'Редактура улучшает текст и вид. Она не гарантирует получение гранта.',
+              'services.no-grant-promise.text',
+            )}
+      </small>
+    </fieldset>
+  );
+}
+
 /* ---------- 📦 buyurtmachining buyurtmasi ---------- */
 function OrderCard({
   order: o,
   how,
+  onAgain,
   onView,
   onMaker,
 }: {
   order: ServiceOrder;
   how: string;
+  /** 🔁 shu xizmatdan yangi qoralama */
+  onAgain: () => void;
   onView: (v: ServicesView) => void;
   onMaker: (id: string) => void;
 }) {
@@ -2051,7 +2298,10 @@ function OrderCard({
         {o.ready ? (
           <span>
             📅 {L('Tayyor bo‘ladi', 'Ready on', 'Будет готово', 'services.will-be-ready.text')}:{' '}
-            <b>{dayText(o.ready, lang)}</b>
+            <b>
+              {dayText(o.ready, lang)}
+              {o.time ? ', ' + o.time : ''}
+            </b>
             {o.status === 'work' && ' · ' + daysLeft(o.ready, lang)}
           </span>
         ) : (
@@ -2094,6 +2344,9 @@ function OrderCard({
         </p>
       )}
       <DealBoxes order={o} act={act} busy={busy} />
+      {o.status === 'work' && !product && !ins.length && o.terms?.need === 'must' && (
+        <FileRule need="must" late />
+      )}
       {product && o.status === 'work' && (
         // 🛍 yakuniy test yoki Premium: karta, summa va chek — administrator qabul qilgach o'zi ochiladi
         <ProductBuy product={o.kind as ProductId} />
@@ -2645,6 +2898,12 @@ function OrderCard({
         <MoveAsk ready={o.ready} act={act} busy={busy} />
       )}
       <footer className="svc-order-actions">
+        {o.status === 'done' && !product && (
+          <Button size="sm" variant="outline" onClick={onAgain}>
+            <RotateCcw size={14} aria-hidden="true" />{' '}
+            {L('Qayta buyurtma', 'Order again', 'Заказать снова', 'services.order-again.button')}
+          </Button>
+        )}
         {canCancel && (
           <Button
             size="sm"
@@ -2735,6 +2994,25 @@ function DealCopy({ order: o }: { order: ServiceOrder }) {
           <b>{formatSum(d.total, lang)}</b>
         </li>
       </ul>
+      <dl className="sd-facts">
+        <div>
+          <dt>{L('Ish hajmi', 'Volume', 'Объём', 'services.work-volume.label')}</dt>
+          <dd>
+            <VolFact vol={d.vol || o.vol} />
+          </dd>
+        </div>
+        {d.ready && (
+          <div>
+            <dt>
+              {L('Tayyor bo‘ladi', 'Ready on', 'Будет готово', 'services.will-be-ready.text')}
+            </dt>
+            <dd>
+              <ReadyAt ready={d.ready} time={d.time} />
+            </dd>
+          </div>
+        )}
+      </dl>
+      <PlanFacts plan={d.plan} vol={d.vol} />
       <small className="muted">
         {d.fixes !== undefined &&
           L(

@@ -10,6 +10,7 @@ import type { SearchKind, SearchState, SearchWhy } from '../search';
 import { foldText, type SearchPart } from '../search-match';
 import { course as mainCourse } from '../seed';
 import { priceText } from '../services';
+import { workName, workNames } from '../service-work';
 import type { Actor, Course, Lang, Lesson, LessonAccess, Quiz, ReadingHistory } from '../types';
 import { myAnnouncements } from './announce';
 import { moduleOff, moduleOpened } from './admin/gate';
@@ -385,8 +386,9 @@ const serviceSource: SearchSource = {
     return ((await listedServices()) || []).map((x, i): SearchDoc => ({
       id: 'service:' + x.id,
       kind: 'service',
-      title: x.name[at],
-      names: [...x.name],
+      title: workName(x)[at],
+      // aniq nomlar ham: «kurs ishini tahrirlash», «BMI bo'yicha maslahat»
+      names: [...new Set(workNames(x).flat())],
       state: 'open',
       price: priceText(x.price, c.ui),
       href: '#services/xizmat/' + x.id,
