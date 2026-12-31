@@ -49,6 +49,15 @@ export type Task = {
   tag?: TaskTag;
   /** shoshilinchlik sababi */
   urgent?: string;
+  /** ⏳ [57] mijoz shu vaqtdan beri bizdan javob kutmoqda (navbat bizda bo'lganda) */
+  wait?: number;
+  /** javob shu vaqtgacha berilishi kerak; norm — va'da emas, ichki me'yor (LATE_MS) */
+  replyBy?: number;
+  norm?: boolean;
+  /** kelishilgan topshirish muddati (o'sha kunning oxiri, Toshkent) */
+  handBy?: number;
+  /** to'liq to'langan, lekin kurs ochilmagan */
+  stuck?: boolean;
   /** shu vaqtgacha rejalashtirilgan */
   snooze?: number;
   doneAt?: number;
@@ -121,14 +130,48 @@ const TILE_TAG: Partial<Record<Tile, TaskTag>> = {
   files: 'file',
   errors: 'error',
 };
-/** Ro'yxat turi: ko'rsatkich kartasi yoki toifa. */
-export type ListId = Bucket | Tile | 'open';
+/* ⏳ [57] Kechikkan ishlar uchun alohida filtrlar. «Muddati o'tgan» toifasidan farqi — sababi bo'yicha ajratiladi. */
+export const LATES = ['reply-late', 'hand-late', 'stuck'] as const;
+export type Late = (typeof LATES)[number];
+export const LATE_TITLE: Record<Late, string> = {
+  'reply-late': 'Javob muddati o‘tgan',
+  'hand-late': 'Topshirish muddati o‘tgan',
+  stuck: 'To‘liq to‘langan, kurs ochilmagan',
+};
+const isLate: Record<Late, (t: Task, now: number) => boolean> = {
+  'reply-late': (t, now) => !!t.wait && !!t.replyBy && t.replyBy < now,
+  'hand-late': (t, now) => !!t.handBy && t.handBy < now,
+  stuck: (t) => !!t.stuck,
+};
+/** Mijoz kutgan vaqt va belgilangan muddatdan o'tgan vaqt — ikki xil son, aralashtirilmaydi. */
+export function lateFacts(t: Task, now: number) {
+  const past = (by?: number) => (by && by < now ? now - by : undefined);
+  return {
+    waited: t.wait && t.wait < now ? now - t.wait : undefined,
+    reply: t.wait ? past(t.replyBy) : undefined,
+    hand: past(t.handBy),
+  };
+}
+/** 100 daqiqa → «1 soat 40 daqiqa»; ikki xonadan ortiq yozilmaydi. */
+export function spanText(ms: number) {
+  const min = Math.max(1, Math.floor(ms / 60_000));
+  const d = Math.floor(min / 1440),
+    h = Math.floor((min % 1440) / 60),
+    m = min % 60;
+  if (d) return `${d} kun` + (h ? ` ${h} soat` : '');
+  if (h) return `${h} soat` + (m ? ` ${m} daqiqa` : '');
+  return `${m} daqiqa`;
+}
+/** Ro'yxat turi: ko'rsatkich kartasi, toifa yoki kechikkanlar filtri. */
+export type ListId = Bucket | Tile | Late | 'open';
 
 /** Ish shu ro'yxatga kiradimi. Kartadagi son ham, ro'yxat ham faqat shu shart bilan. */
 export function matches(t: Task, list: ListId, now: number): boolean {
   const b = bucketOf(t, now);
   if (list === 'open') return b !== 'done';
   if ((BUCKETS as readonly string[]).includes(list)) return b === list;
+  if ((LATES as readonly string[]).includes(list))
+    return b !== 'done' && isLate[list as Late](t, now);
   // rejalashtirilgan murojaat ham javobsiz — ko'rsatkich uni yashirmaydi
   return b !== 'done' && !!t.tag && t.tag === TILE_TAG[list as Tile];
 }

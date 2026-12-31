@@ -5,6 +5,7 @@ import { useApp } from '../provider';
 import { Button } from '../ui/button';
 import { FileList } from '../services';
 import { PayPanel } from '../pay/panel';
+import { OrderMoney } from '../pay/order-money';
 import { useL } from '../courses/parts';
 import { sendOrderFile, servicesAct } from '../service-files';
 import { HelpButton } from './help';
@@ -47,7 +48,6 @@ export function WorkBox({
   const key = o.uk + '/' + o.id;
   const total = o.bill ? o.bill.amount : o.total && o.agreedAt ? toTiyin(o.total) : 0;
   const paid = o.bill ? o.bill.received - o.bill.returned : o.payOk ? toTiyin(o.budget || 0) : 0;
-  const rest = Math.max(0, total - paid);
   const outs = o.files.filter((f) => f.side === 'out');
   const now = outs.filter((f) => !w?.n || f.ver === w.n),
     before = outs.filter((f) => w?.n && f.ver !== w.n);
@@ -153,38 +153,7 @@ export function WorkBox({
               </dd>
             </div>
           )}
-          <div>
-            <dt>
-              {L(
-                'Kelishilgan narx',
-                'Agreed price',
-                'Согласованная цена',
-                'services.agreed-price.label',
-              )}
-            </dt>
-            <dd>
-              {total
-                ? money(total, lang)
-                : L(
-                    'Hali kelishilmagan',
-                    'Not agreed yet',
-                    'Ещё не согласована',
-                    'services.not-agreed-yet.text',
-                  )}
-            </dd>
-          </div>
-          {!!total && (
-            <>
-              <div>
-                <dt>{L('To‘langan', 'Paid', 'Оплачено', 'services.paid.label')}</dt>
-                <dd>{money(paid, lang)}</dd>
-              </div>
-              <div className={rest && !o.dl ? 'is-rest' : ''}>
-                <dt>{L('Qoldi', 'Left to pay', 'Осталось', 'services.left-pay.label')}</dt>
-                <dd>{money(o.dl && !paid ? 0 : rest, lang)}</dd>
-              </div>
-            </>
-          )}
+          <OrderMoney order={o} link={pays} />
         </dl>
         {w?.note && <p className="cr-note">{w.note}</p>}
         {asked && (

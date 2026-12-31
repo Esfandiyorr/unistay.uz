@@ -3,6 +3,8 @@ import type { Actor } from '../lib/types';
 import {
   TILES,
   bucketOf,
+  lateFacts,
+  spanText,
   countOf,
   dateDue,
   dayStart,
@@ -95,6 +97,26 @@ const add = (a: Actor, p: object = {}, at = NOW) =>
     at,
   );
 
+it('[57] kechikkanlar filtri: javob, topshirish va ochilmagan kurs alohida; kutgan vaqt muddatdan farq qiladi', () => {
+  const late = task({ wait: NOW - 3 * DAY, replyBy: NOW - DAY });
+  const calm = task({ wait: NOW - 3 * DAY, replyBy: NOW + DAY });
+  const hand = task({ handBy: NOW - 2 * H });
+  const stuck = task({ stuck: true, wait: NOW - H });
+  const all = [late, calm, hand, stuck, task({ handBy: NOW - H, doneAt: NOW })];
+  expect(countOf(all, 'reply-late', NOW)).toBe(1);
+  expect(countOf(all, 'hand-late', NOW)).toBe(1);
+  expect(countOf(all, 'stuck', NOW)).toBe(1);
+  // 3 kun kutgan, lekin muddatdan faqat 1 kun o'tgan
+  expect(lateFacts(late, NOW)).toEqual({ waited: 3 * DAY, reply: DAY, hand: undefined });
+  expect(lateFacts(calm, NOW)).toEqual({ waited: 3 * DAY, reply: undefined, hand: undefined });
+  // muddat — o'sha kunning oxiri (Toshkent): kun tugamaguncha kechikkan emas
+  const night = Date.UTC(2026, 11, 22, 18, 59);
+  expect(countOf([task({ handBy: dateDue('2026-12-22') })], 'hand-late', night)).toBe(0);
+  expect(countOf([task({ handBy: dateDue('2026-12-22') })], 'hand-late', night + 120_000)).toBe(1);
+  expect(spanText(DAY + 2 * H)).toBe('1 kun 2 soat');
+  expect(spanText(95 * 60_000)).toBe('1 soat 35 daqiqa');
+  expect(spanText(10)).toBe('1 daqiqa');
+});
 it('har bir ish bitta toifada; muddatsiz ish hech qachon kechikkan emas; kun — Toshkent bo‘yicha', () => {
   expect(bucketOf(task({ at: NOW - 100 * DAY }), NOW)).toBe('today');
   expect(bucketOf(task({ due: NOW - 1 }), NOW)).toBe('overdue');

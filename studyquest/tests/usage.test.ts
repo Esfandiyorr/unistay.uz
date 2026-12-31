@@ -127,31 +127,56 @@ describe('bosh sahifa', () => {
 describe('xarid bosqichlari', () => {
   const row = (s: string, n: number) => ({ path: 'shop', step: s, kind: 'step', n });
   const deal = (x: Partial<Deal> = {}): Deal => ({
-    paid: false,
-    confirmed: false,
+    claimed: false,
+    pay: 'unpaid',
+    full: false,
     result: false,
     off: false,
     ...x,
   });
-  it('har bosqich oldingisining ichida; tasdiqlanmagan ishning natijasi sanalmaydi', () => {
+  const sums = (gross: number, returned: number, surplus = 0) => ({
+    gross,
+    returned,
+    net: gross - returned,
+    rest: 0,
+    surplus,
+  });
+  it('har bosqich oldingisining ichida; to‘liq to‘lanmagan ishning natijasi sanalmaydi', () => {
     const f = shopFunnel(
       [row('visit', 10), row('view', 12), row('guest', 4), row('buy', 2)],
       3,
       [
         deal(),
-        deal({ off: true }),
-        deal({ paid: true }),
-        deal({ confirmed: true, result: true }),
+        deal({ off: true, pay: 'cancelled' }),
+        deal({ claimed: true }),
+        deal({ pay: 'partial', result: true, sums: sums(40, 0) }),
+        deal({ pay: 'paid', full: true, result: true, sums: sums(120, 0, 20) }),
+        deal({ pay: 'refunded', full: true, off: true, sums: sums(100, 100) }),
         deal({ result: true }),
       ],
       { bought: 1, again: 0 },
+      true,
     );
     // ko'rish tashrifdan ko'p: tashrif yozuvi yetib kelmagan — tashriflar ham kamida shuncha
     expect(f.visits).toEqual({ all: 12, view: 12, guest: 4, join: 0, buy: 2 });
-    expect(f.deals).toEqual({ started: 5, paid: 2, confirmed: 1, result: 1 });
+    expect(f.deals).toEqual({ started: 7, claimed: 4, confirmed: 3, full: 2, result: 1 });
+    expect(f.states).toEqual({
+      unpaid: 3,
+      partial: 1,
+      paid: 1,
+      partly_refunded: 0,
+      refunded: 1,
+      cancelled: 1,
+    });
+    // holatlar yig'indisi — xaridlar soni; sof = tasdiqlangan − qaytarilgan
+    expect(Object.values(f.states).reduce((x, y) => x + y)).toBe(f.deals.started);
+    expect(f.money).toEqual({ gross: 260, returned: 100, net: 160, surplus: 20 });
     expect(f.dropped).toBe(1);
   });
   it('tashriflar hali sanalmagan bo‘lsa «0» emas, null', () => {
-    expect(shopFunnel([], 0, [], { bought: 0, again: 0 }).visits).toBeNull();
+    const f = shopFunnel([], 0, [], { bought: 0, again: 0 });
+    expect(f.visits).toBeNull();
+    // moliyaviy vakolat yo'q — summa ham yo'q
+    expect(f.money).toBeNull();
   });
 });

@@ -2,6 +2,8 @@
 import { ShoppingBag, TriangleAlert } from 'lucide-react';
 import { useApp } from '../provider';
 import { tr } from '@/lib/points';
+import { money } from '@/lib/commerce/money';
+import { PAY_STATES, type PayState } from '@/lib/commerce/pay-state';
 import type { NotReady, ShopFunnel } from '@/lib/shop-stats';
 import type { Vars } from '@/lib/cms/runtime';
 import { LoadFail, useAdminData } from './kit';
@@ -79,7 +81,12 @@ export function ShopSteps({ shop: s }: { shop: ShopFunnel }) {
       name: L('Xaridni boshlash', 'Started a purchase', 'Начало покупки'),
       n: d.started,
       unit: deals,
-      left: left(d.started - d.paid, '{n} tasi to‘lanmagan', '{n} not paid', 'Не оплачено: {n}'),
+      left: left(
+        d.started - d.claimed,
+        '{n} tasida to‘lov xabari yo‘q',
+        '{n} without a payment message',
+        'Без сообщения об оплате: {n}',
+      ),
       note: s.dropped
         ? L(
             '{n} tasi to‘lanmasdan bekor qilingan.',
@@ -91,25 +98,43 @@ export function ShopSteps({ shop: s }: { shop: ShopFunnel }) {
     },
     {
       id: 'pay',
-      name: L('To‘lov', 'Payment sent', 'Оплата'),
-      n: d.paid,
+      name: L('To‘lov haqida xabar', 'Payment message sent', 'Сообщение об оплате'),
+      n: d.claimed,
       of: d.started,
       unit: deals,
       left: left(
-        d.paid - d.confirmed,
-        '{n} tasi tasdiqlanmagan',
-        '{n} not confirmed',
-        'Не подтверждено: {n}',
+        d.claimed - d.confirmed,
+        '{n} tasida pul bankda tasdiqlanmagan',
+        '{n} not confirmed at the bank',
+        'Не подтверждено банком: {n}',
+      ),
+      note: L(
+        'Bu — foydalanuvchining «To‘lov qildim» xabari, hali tushum emas.',
+        'This is the buyer’s “I have paid” message, not income yet.',
+        'Это сообщение покупателя «Я оплатил», ещё не поступление.',
       ),
     },
     {
       id: 'confirm',
-      name: L('Tasdiqlash', 'Confirmed', 'Подтверждение'),
+      name: L('Bankda tasdiqlangan pul', 'Money confirmed', 'Деньги подтверждены'),
       n: d.confirmed,
       of: d.started,
       unit: deals,
       left: left(
-        d.confirmed - d.result,
+        d.confirmed - d.full,
+        '{n} tasi qisman to‘langan',
+        '{n} paid in part',
+        'Оплачено частично: {n}',
+      ),
+    },
+    {
+      id: 'full',
+      name: L('To‘liq to‘langan', 'Fully paid', 'Оплачено полностью'),
+      n: d.full,
+      of: d.started,
+      unit: deals,
+      left: left(
+        d.full - d.result,
         '{n} tasi hali natija olmagan',
         '{n} have no result yet',
         'Ещё без результата: {n}',
@@ -144,9 +169,10 @@ export function ShopSteps({ shop: s }: { shop: ShopFunnel }) {
   // eng ko'p yo'qotilgan joy: xarid ichida; xarid bo'lmasa — tashriflarda
   const lost: [string, number][] = d.started
     ? [
-        ['start', d.started - d.paid],
-        ['pay', d.paid - d.confirmed],
-        ['confirm', d.confirmed - d.result],
+        ['start', d.started - d.claimed],
+        ['pay', d.claimed - d.confirmed],
+        ['confirm', d.confirmed - d.full],
+        ['full', d.full - d.result],
       ]
     : v
       ? [
@@ -186,6 +212,7 @@ export function ShopSteps({ shop: s }: { shop: ShopFunnel }) {
           );
         })}
       </ol>
+      <PayStates shop={s} />
       <p className="us-note">
         {L(
           'Birinchi ikki bosqich — tashriflar (mehmonlar ham), qolgani — bazadagi haqiqiy hisob va xaridlar. Xodimlarning sinov xaridlari kirmaydi.',
@@ -194,6 +221,74 @@ export function ShopSteps({ shop: s }: { shop: ShopFunnel }) {
         )}
       </p>
     </section>
+  );
+}
+
+const STATE_NAME: Record<PayState, [string, string, string]> = {
+  unpaid: ['To‘lanmagan', 'Unpaid', 'Не оплачено'],
+  partial: ['Qisman to‘langan', 'Paid in part', 'Оплачено частично'],
+  paid: ['To‘liq to‘langan', 'Fully paid', 'Оплачено полностью'],
+  partly_refunded: ['Qisman qaytarilgan', 'Partly refunded', 'Частично возвращено'],
+  refunded: ['To‘liq qaytarilgan', 'Fully refunded', 'Возвращено полностью'],
+  cancelled: ['Bekor qilingan', 'Cancelled', 'Отменено'],
+};
+/** Shu davrda boshlangan xaridlar hozirgi to'lov holati va (vakolati bor administratorga) puli bo'yicha. */
+function PayStates({ shop: s }: { shop: ShopFunnel }) {
+  const L = useL();
+  const { lang } = useApp();
+  const m = s.money;
+  return (
+    <div className="us-pays" data-testid="pay-states">
+      <h3>
+        {L(
+          'Xaridlar to‘lov holati bo‘yicha: {n}',
+          'Purchases by payment state: {n}',
+          'Покупки по состоянию оплаты: {n}',
+          { n: num(s.deals.started) },
+        )}
+      </h3>
+      <ul>
+        {PAY_STATES.map((k) => (
+          <li key={k} data-state={k}>
+            <span>{L(...STATE_NAME[k])}</span>
+            <b>{num(s.states[k])}</b>
+          </li>
+        ))}
+      </ul>
+      {m && (
+        <dl data-testid="pay-sums">
+          {(
+            [
+              ['gross', L('Tasdiqlangan jami pul', 'Confirmed total', 'Подтверждено всего')],
+              ['returned', L('Qaytarilgan summa', 'Refunded', 'Возвращено')],
+              ['net', L('Sof tushum', 'Net income', 'Чистое поступление')],
+              [
+                'surplus',
+                L('Shundan ortiqcha tushum', 'Of which overpaid', 'Из них излишне оплачено'),
+              ],
+            ] as const
+          ).map(([k, name]) => (
+            <div key={k} data-sum={k}>
+              <dt>{name}</dt>
+              <dd>{money(m[k], lang)}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      <small>
+        {m
+          ? L(
+              'Sof tushum = tasdiqlangan pul − qaytarilgan summa. Kunlar bo‘yicha hisob «Moliya → Hisobot»da.',
+              'Net income = confirmed money − refunds. The daily report is in Finance → Report.',
+              'Чистое поступление = подтверждено − возвращено. По дням — «Финансы → Отчёт».',
+            )
+          : L(
+              'Summalarni faqat moliyaviy vakolati bor administrator ko‘radi.',
+              'Only an administrator with finance rights sees the amounts.',
+              'Суммы видит только администратор с финансовым доступом.',
+            )}
+      </small>
+    </div>
   );
 }
 

@@ -5,6 +5,7 @@ import type { DiscountBy } from '../../commerce/money';
 import type { ProductKind, PurchaseState } from '../../commerce/types';
 import { readSettings, type FinanceSettings } from '../../commerce/settings';
 import type { Actor } from '../../types';
+import { paySums } from '../../commerce/pay-state';
 import { ApiError, check } from '../auth';
 import { isChief } from '../admin/duties';
 import { mfaReady, mfaRequiredMessage } from '../unistay/access';
@@ -85,9 +86,10 @@ export async function lockPurchase(c: Db, id: string): Promise<Purchase> {
 }
 /** Hisobda turgan sof pul. */
 export const netOf = (p: Pick<Purchase, 'received' | 'returned'>) => p.received - p.returned;
-/** Hali kelmagan qism (to'langan xaridda — 0, qisman qaytarilgan bo'lsa ham). */
-export const restOf = (p: Pick<Purchase, 'received' | 'amount' | 'state'>) =>
-  p.state === 'open' ? Math.max(0, p.amount - p.received) : 0;
+/** Hali kelmagan qism (to'langan xaridda — 0, qisman qaytarilgan bo'lsa ham). To'liq to'lanmasdan qaytarilgan pul
+    yana qoldiqqa qo'shiladi: aks holda «qoldiq 0» bo'lib, xarid baribir ochilmay turardi. */
+export const restOf = (p: Pick<Purchase, 'received' | 'returned' | 'amount' | 'state'>) =>
+  paySums(p).rest;
 
 export const newKey = (prefix: string) => prefix + randomBytes(12).toString('base64url');
 // bankda va telefonda adashmaydigan belgilar (0/O, 1/I/L, U yo'q)

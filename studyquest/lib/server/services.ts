@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import type { Actor } from '../types';
 import type { CabinetOrder } from '../cabinet';
+import { payState } from '../commerce/pay-state';
 import {
   ACTIVE_MAX,
   DEFAULT_PRICE,
@@ -289,7 +290,8 @@ export async function serviceDeals() {
     .map(({ uk, id, s }) => ({
       product: uk + '/' + id,
       at: s.at || 0,
-      paid: !!s.payOk || (s.bill ? s.bill.received > 0 : false),
+      claimed: !!s.paidAt || !!s.bill?.claim,
+      paid: fullyPaid(s),
       result: !!s.deliveredAt || statusOf(s) === 'done',
       off: statusOf(s) === 'cancel',
     }));
@@ -299,6 +301,10 @@ export async function serviceNames() {
   const { catalog } = await readCatalog(true);
   return catalog.map((k) => ({ id: k.id, title: k.name[0] }));
 }
+/** To'liq to'langan va puli to'liq qaytarilmagan. Umumiy hisobdagi buyurtmada — bank tasdig'i bo'yicha: bir qismi
+    tushgan yoki hammasi qaytarilgan buyurtma «to'langan» emas; eski buyurtmada — administrator belgisi. */
+const fullyPaid = (s: Stored) =>
+  s.bill ? ['paid', 'partly_refunded'].includes(payState(s.bill)) : !!s.payOk;
 type Count = { asked: Set<string>; paid: Set<string>; done: Set<string>; orders: number };
 type Counts = { per: Record<string, Count>; all: Count };
 /** Sanoqlar buyurtmalarning o'zidan: so'rov yuborgan, to'lagan va ishi yakunlangan odamlar alohida to'plamda turadi.
@@ -309,7 +315,7 @@ function tallyOrders(flat: { uk: string; s: Stored }[]): Counts {
   for (const { uk, s } of flat) {
     // administratorning sinov buyurtmasi — mijoz emas
     if (isProduct(s.kind) || s.role === 'admin') continue;
-    const paid = !!s.payOk || (s.bill ? s.bill.received > s.bill.returned : false);
+    const paid = fullyPaid(s);
     for (const c of [(out.per[s.kind] ||= none()), out.all]) {
       c.asked.add(uk);
       if (paid) c.paid.add(uk);

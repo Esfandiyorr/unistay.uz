@@ -47,6 +47,25 @@
 .cr-facts .is-rest dd {
   color: var(--ad-amber);
 }
+/* 🧾 [62] keyingi amal va xaridga havola — butun qatorda */
+.cr-facts .om-next {
+  grid-column: 1 / -1;
+}
+.cr-facts .om-next dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  font-weight: 600;
+}
+.cr-facts .om-next a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--violet);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .cr-note {
   padding-left: 12px;
   border-left: 3px solid var(--violet);

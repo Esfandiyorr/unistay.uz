@@ -5,10 +5,12 @@ import { useApp } from '../provider';
 import { Button } from '../ui/button';
 import { BackToCabinet } from '../cabinet-back';
 import { HelpButton } from '../care/help';
+import { payStateName } from './order-money';
 import { PayPanel } from './panel';
 import { useReloadPay } from './store';
 import { tr } from '@/lib/points';
 import { money } from '@/lib/commerce/money';
+import { payState } from '@/lib/commerce/pay-state';
 import { goodsHash } from '@/lib/commerce/watch';
 import { stamp } from '@/lib/commerce/time';
 import { responseError } from '@/lib/outcome';
@@ -42,27 +44,20 @@ export function PurchasesPage({ focus = '' }: { focus?: string }) {
     if (list && focus) at.current?.scrollIntoView({ block: 'center' });
   }, [list, focus]);
   const stateText = (p: PurchaseView) =>
-    p.state === 'paid'
-      ? L('To‘langan', 'Paid', 'Оплачено', 'pay.paid.text')
-      : p.state === 'refunded'
-        ? L('Pul qaytarilgan', 'Refunded', 'Деньги возвращены', 'pay.refunded.text')
-        : p.claim?.state === 'checking'
-          ? L('Tekshirilmoqda', 'Being checked', 'Проверяется', 'pay.being-checked.text')
-          : p.claim?.state === 'question'
-            ? L(
-                'Savolga javob kerak',
-                'Needs your answer',
-                'Нужен ваш ответ',
-                'pay.needs-answer.text',
-              )
-            : p.claim?.state === 'rejected'
-              ? L('Tasdiqlanmadi', 'Not confirmed', 'Не подтверждено', 'pay.not-confirmed.text')
-              : L(
-                  'To‘lov kutilmoqda',
-                  'Awaiting payment',
-                  'Ожидает оплаты',
-                  'pay.awaiting-payment.text',
-                );
+    p.claim?.state === 'checking' && p.state === 'open'
+      ? L('Tekshirilmoqda', 'Being checked', 'Проверяется', 'pay.being-checked.text')
+      : p.claim?.state === 'question' && p.state === 'open'
+        ? L('Savolga javob kerak', 'Needs your answer', 'Нужен ваш ответ', 'pay.needs-answer.text')
+        : p.received || p.state !== 'open'
+          ? payStateName(payState(p), lang)
+          : p.claim?.state === 'rejected'
+            ? L('Tasdiqlanmadi', 'Not confirmed', 'Не подтверждено', 'pay.not-confirmed.text')
+            : L(
+                'To‘lov kutilmoqda',
+                'Awaiting payment',
+                'Ожидает оплаты',
+                'pay.awaiting-payment.text',
+              );
   return (
     <div className="px">
       {data?.cabinet && <BackToCabinet />}
@@ -154,6 +149,12 @@ export function PurchasesPage({ focus = '' }: { focus?: string }) {
                     <dd>{money(p.received, lang)}</dd>
                   </div>
                 )}
+                {p.received > 0 && p.rest > 0 && (
+                  <div>
+                    <dt>{L('Qoldiq', 'Left to pay', 'Осталось оплатить', 'pay.rest.label')}</dt>
+                    <dd>{money(p.rest, lang)}</dd>
+                  </div>
+                )}
                 {p.disc && (
                   <div>
                     <dt>{L('Chegirma', 'Discount', 'Скидка', 'pay.discount.label')}</dt>
@@ -188,8 +189,14 @@ export function PurchasesPage({ focus = '' }: { focus?: string }) {
                   ))}
               </dl>
               {p.state === 'open' && <PayPanel kind={p.kind} product={p.product} />}
-              {p.state !== 'open' && p.access && (
-                <Button asChild size="sm" className="px-go">
+              {/* xizmat buyurtmasiga hamma holatda qaytish mumkin; kurs — faqat ochilgan bo'lsa */}
+              {(p.kind === 'service' || (p.state !== 'open' && p.access)) && (
+                <Button
+                  asChild
+                  size="sm"
+                  variant={p.state === 'open' ? 'outline' : 'default'}
+                  className="px-go"
+                >
                   <a href={goodsHash(p)}>
                     {p.kind === 'course'
                       ? L(

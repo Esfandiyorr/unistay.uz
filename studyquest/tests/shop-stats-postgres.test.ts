@@ -89,7 +89,13 @@ run('sotuvga tayyorlik (PostgreSQL)', () => {
     });
     expect(o.status, o.text).toBe(200);
     const { json } = await call(usageGet, admin, '/api/admin/usage?days=30');
-    expect(json.shop.deals).toEqual({ started: 1, paid: 0, confirmed: 0, result: 0 });
+    expect(json.shop.deals).toEqual({
+      started: 1,
+      claimed: 0,
+      confirmed: 0,
+      full: 0,
+      result: 0,
+    });
     expect(json.shop.visits).toBeNull();
     expect(json.shop.people).toEqual({ bought: 0, again: 0 });
   });

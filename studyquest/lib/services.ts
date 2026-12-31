@@ -4,6 +4,7 @@
    natijadan keyin: chek yuboriladi, administrator tasdiqlaydi. Server — lib/server/services.ts.
    Brauzer va server uchun umumiy turlar, yo'nalishlar katalogi va fayl qoidalari shu yerda. Tarif, hisoblagich va
    kelishuv nusxasi (14) — lib/service-tariff.ts. */
+import { paySums } from './commerce/pay-state';
 import {
   UNITS,
   type Deal,
@@ -653,8 +654,8 @@ export function nextStep(o: ServiceOrder): NextStep | null {
   const you = (text: Tri, by?: string): NextStep => ({ who: 'you', text, ...(by ? { by } : {}) });
   const team = (text: Tri, by?: string): NextStep => ({ who: 'team', text, ...(by ? { by } : {}) });
   if (!isActive(o.status) || isProduct(o.kind)) return null;
-  const left =
-    o.bill && o.bill.state !== 'cancelled' ? o.bill.amount - o.bill.received + o.bill.returned : 0;
+  // to'liq to'langan xariddan qaytarilgan pul qarz emas — qayta to'lash so'ralmaydi
+  const left = o.bill ? paySums(o.bill).rest : 0;
   if (o.bill?.claim === 'question')
     return you([
       'To‘lov bo‘yicha savolga javob bering',

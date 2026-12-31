@@ -48,6 +48,7 @@ import { ReceiptPick, Receipts, uploadReceipt } from './receipt';
 import { ProductBuy } from './product-buy';
 import { WorkBox } from './care/work-box';
 import { PayPanel } from './pay/panel';
+import { OrderMoney } from './pay/order-money';
 import { usePayOn } from './pay/store';
 import { saveOrderFile, sendOrderFile, servicesAct } from './service-files';
 import { DealBoxes, MoveAsk } from './service-deal';
@@ -2107,7 +2108,18 @@ function OrderCard({
           onView={onView}
         />
       ) : (
-        billed && o.status !== 'cancel' && <PayPanel kind="service" product={o.uk + '/' + o.id} />
+        billed &&
+        (o.status !== 'cancel' || !!o.bill?.received) && (
+          <section
+            className="cr-box"
+            aria-label={L('To‘lov', 'Payment', 'Оплата', 'services.payment.aria')}
+          >
+            <dl className="cr-facts">
+              <OrderMoney order={o} link />
+            </dl>
+            {o.status !== 'cancel' && <PayPanel kind="service" product={o.uk + '/' + o.id} />}
+          </section>
+        )
       )}
       {!billed && !product && o.status !== 'cancel' && !delivered && !o.payOk && (
         <p className="svc-note">

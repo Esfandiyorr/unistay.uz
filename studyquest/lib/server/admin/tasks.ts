@@ -15,7 +15,7 @@ import { sendPush } from '../push';
 import { adminServices, servicesAdmin, workView } from '../services';
 import { supportList } from '../support';
 import { topicAccessList } from '../topic-access';
-import { STAGE_LABEL, isActive, isProduct, type WorkOrder } from '../../services';
+import { STAGE_LABEL, isActive, isProduct, type AdminOrder, type WorkOrder } from '../../services';
 import { LIBRARY_FLAGS } from '../../library';
 import { REPORT_LABEL } from '../../lesson-questions';
 import { SECTIONS, roleTitle, type Duty, type Section } from '../../admin/duties';
@@ -84,6 +84,12 @@ const late = (at: number, now: number) =>
   now - at > LATE_MS
     ? `${Math.floor((now - at) / 86400_000)} kundan beri javob kutmoqda`
     : undefined;
+/** ⏳ Mijoz kutayotgan ish: aniq muddat belgilangan bo'lsa — o'sha, bo'lmasa ichki me'yor (48 soat). */
+const waiting = (at: number, by?: number) => ({
+  wait: at,
+  replyBy: by || at + LATE_MS,
+  ...(by ? {} : { norm: true }),
+});
 const who = (name?: string, group?: string) =>
   [name, group && `(${group})`].filter(Boolean).join(' ').slice(0, 120);
 
@@ -113,7 +119,9 @@ async function questions({ a, now }: Ctx): Promise<Draft[]> {
         next: 'reply',
         href: '#savollar/' + i.ref,
         assignable: true,
-        ...(open ? { tag: 'unanswered' as const, urgent: late(i.upd, now) } : { doneAt: i.upd }),
+        ...(open
+          ? { tag: 'unanswered' as const, urgent: late(i.upd, now), ...waiting(i.upd) }
+          : { doneAt: i.upd }),
       },
     ];
   });
@@ -132,6 +140,7 @@ async function messages({ a, now }: Ctx): Promise<Draft[]> {
       href: '#ishlar/xabarlar/' + t.uid,
       tag: 'unanswered',
       urgent: late(t.last.at, now),
+      ...waiting(t.last.at),
       closable: true,
       assignable: true,
     }));
@@ -157,7 +166,7 @@ async function accounts({ a, now }: Ctx): Promise<Draft[]> {
         assignable: true,
         ...(r.status === 'resolved'
           ? { doneAt: r.updatedAt }
-          : { tag: 'unanswered' as const, urgent: late(r.at, now) }),
+          : { tag: 'unanswered' as const, urgent: late(r.at, now), ...waiting(r.at) }),
       })),
     ...(app?.requests || []).map((r): Draft => ({
       key: 'd:' + r.uid,
@@ -254,6 +263,21 @@ async function orders({ a, now }: Ctx): Promise<Draft[]> {
       // 📅 buyurtmachi yangi muddat so'radi yoki haqli tuzatish narxini kutyapti — javob kerak
       const move = working && o.move?.by === 'user';
       const fix = !!o.fixAsk && admin;
+      // mijozning javobsiz qolgan xabarlaridan birinchisi — qancha kutganini shu ko'rsatadi
+      const mark = o.msgs.findLastIndex((m) => m.from !== 'user');
+      // narxi hali aytilmagan buyurtma: taklifni kutyapti (sinov tarifida narx aytilmaydi)
+      const adm = o as AdminOrder;
+      const unpriced = admin && !adm.trial && !adm.total;
+      const since =
+        o.stage === 'new' || (o.stage === 'seen' && unpriced)
+          ? o.at
+          : move
+            ? o.move!.at
+            : fix
+              ? o.fixAsk!.at
+              : asked
+                ? o.msgs[mark + 1].at
+                : 0;
       return [
         {
           key: `o:${o.uk}/${o.id}`,
@@ -263,6 +287,10 @@ async function orders({ a, now }: Ctx): Promise<Draft[]> {
           at: o.upd,
           // narx aytilmagan buyurtmada — taklif aytilishi kerak bo'lgan kun
           due: working ? dateDue(o.ready || o.replyBy || o.due) : undefined,
+          // taklif aytilmaguncha buyurtmachi kutadi — xizmatda belgilangan javob kunigacha
+          ...(open && since ? waiting(since, since === o.at ? dateDue(o.replyBy) : undefined) : {}),
+          // topshirish muddati — faqat kelishilgan kun; buyurtmachi xohlagan kun muddat emas
+          ...(working && o.ready ? { handBy: dateDue(o.ready) } : {}),
           status: move
             ? 'Yangi muddat so‘raldi'
             : fix
@@ -506,6 +534,8 @@ async function gather(a: Actor, now: number) {
             ? { detail: pay.detail, status: 'To‘lov: ' + pay.status.toLowerCase() }
             : { title: pay.title, status: pay.status }),
           ...(pay.tag ? { tag: pay.tag } : {}),
+          ...(pay.wait ? { wait: pay.wait, replyBy: pay.replyBy, norm: pay.norm } : {}),
+          ...(pay.stuck ? { stuck: true } : {}),
           next: pay.next,
           href: pay.href,
           urgent: pay.urgent || base.urgent,

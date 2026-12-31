@@ -35,16 +35,21 @@ import {
   BUCKETS,
   BUCKET_TITLE,
   NEXT_LABEL,
+  LATES,
+  LATE_TITLE,
   TILES,
   TILE_INFO,
   bucketOf,
   countOf,
   dayEnd,
+  lateFacts,
   pageOf,
   pickTasks,
+  spanText,
   tileValue,
   topTask,
   type Bucket,
+  type Late,
   type ListId,
   type Task,
   type TaskFilter,
@@ -236,7 +241,9 @@ export function DeskHome({ onOff }: { onOff?: () => void }) {
         ? BUCKET_TITLE[filter.list as Bucket]
         : filter.list in TILE_INFO
           ? TILE_INFO[filter.list as Tile].title
-          : '';
+          : filter.list in LATE_TITLE
+            ? LATE_TITLE[filter.list as Late]
+            : '';
   const filtered = !!(filter.q || filter.section || filter.who);
 
   return (
@@ -409,6 +416,20 @@ export function DeskHome({ onOff }: { onOff?: () => void }) {
             >
               {b === 'open' ? 'Hammasi' : BUCKET_TITLE[b as Bucket]}
               <em>{countOf(tasks, b, now)}</em>
+            </button>
+          ))}
+        </div>
+        <div className="dk-tabs dk-lates" role="group" aria-label="Kechikkan ishlar">
+          {LATES.filter((id) => id !== 'stuck' || sections.includes('payments')).map((id) => (
+            <button
+              key={id}
+              type="button"
+              data-late={id}
+              aria-pressed={filter.list === id}
+              onClick={() => choose({ list: filter.list === id ? 'open' : id })}
+            >
+              {LATE_TITLE[id]}
+              <em>{countOf(tasks, id, now)}</em>
             </button>
           ))}
         </div>
@@ -650,6 +671,17 @@ function Activity() {
 function Chip({ b }: { b: Bucket }) {
   return <span className={'dk-chip is-' + b}>{BUCKET_TITLE[b]}</span>;
 }
+/** Mijoz qancha kutgani va belgilangan muddatdan qancha o'tgani — alohida. */
+function LateLine({ t, now }: { t: Task; now: number }) {
+  if (t.doneAt) return null;
+  const f = lateFacts(t, now);
+  const lines = [
+    f.waited && `Mijoz kutmoqda: ${spanText(f.waited)}`,
+    f.reply && `${t.norm ? 'Ichki me’yordan' : 'Javob muddatidan'} o‘tdi: ${spanText(f.reply)}`,
+    f.hand && `Topshirish muddatidan o‘tdi: ${spanText(f.hand)}`,
+  ].filter(Boolean);
+  return lines.length ? <p className="dk-late">{lines.join(' · ')}</p> : null;
+}
 function dueLine(t: Task, now: number) {
   if (t.doneAt) return `Bajarildi: ${timeText(t.doneAt)}${t.doneBy ? ' · ' + t.doneBy : ''}`;
   if (t.snooze && t.snooze > now) return `Reja: ${dayText(t.snooze)}`;
@@ -726,6 +758,7 @@ function Row({
           <span>{SECTION_TITLE[t.section]}</span>
           <span>{t.status}</span>
         </p>
+        <LateLine t={t} now={now} />
       </div>
       <dl className="dk-facts">
         <div>

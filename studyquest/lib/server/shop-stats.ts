@@ -1,12 +1,14 @@
 import 'server-only';
 import type { Actor } from '../types';
+import { everPaid, paySums, payState } from '../commerce/pay-state';
+import type { PurchaseState } from '../commerce/types';
 import { priceAmount, serviceLacks } from '../services';
 import { readyOrder, shopFunnel, type Deal, type NotReady, type ShopFunnel } from '../shop-stats';
 import { USAGE_DAYS, type UsageRow } from '../usage';
 import { check } from './auth';
 import { courseCatalog, courseRule } from './course-access';
 import { financeOn } from './commerce/on';
-import { financeSettings } from './commerce/core';
+import { financeRight, financeSettings } from './commerce/core';
 import { courseTeacher } from './commerce/products';
 import { openMethods } from './commerce/requisites';
 import { findRule } from './commerce/shares';
@@ -19,7 +21,8 @@ const TODAY = "(now() at time zone 'Asia/Tashkent')::date";
 type PurchaseRow = {
   kind: 'course' | 'service';
   product: string;
-  state: string;
+  state: PurchaseState;
+  amount: string;
   received: string;
   returned: string;
   claimed: boolean;
@@ -30,7 +33,7 @@ export async function shopView(a: Actor, days: number): Promise<ShopFunnel> {
   check(a.role === 'admin', 403, 'Bu amal uchun ruxsat yetarli emas');
   check((USAGE_DAYS as readonly number[]).includes(days), 400, 'Noto‘g‘ri davr');
   const since = `(${TODAY} - ($1::int - 1))::timestamp at time zone 'Asia/Tashkent'`;
-  const [usage, [joined], bought, orders, [people]] = await Promise.all([
+  const [usage, [joined], bought, orders, [people], right] = await Promise.all([
     query<UsageRow>(
       `select path, step, kind, sum(n)::int as n from usage_counts
         where path = 'shop' and day > ${TODAY} - $1::int group by path, step, kind`,
@@ -41,7 +44,7 @@ export async function shopView(a: Actor, days: number): Promise<ShopFunnel> {
       [days],
     ),
     query<PurchaseRow>(
-      `select p.kind, p.product, p.state, p.received, p.returned,
+      `select p.kind, p.product, p.state, p.amount, p.received, p.returned,
               exists (select 1 from pay_claims c where c.purchase_id = p.id) as claimed,
               p.kind = 'course' and exists (
                 select 1 from progress g where g.user_id = p.user_id and g.completed
@@ -57,18 +60,27 @@ export async function shopView(a: Actor, days: number): Promise<ShopFunnel> {
                  join users u on u.id = p.user_id and u.role = 'student'
                 where p.received > p.returned group by 1) x`,
     ),
+    // summalar — faqat moliyaviy vakolati bor administratorga; boshqasi sonlarni ko'radi
+    financeOn() ? financeRight(a) : false,
   ]);
   const byProduct = new Map(orders.map((o) => [o.product, o]));
   const seen = new Set<string>();
   const deals: Deal[] = bought.map((p) => {
     seen.add(p.product);
-    const confirmed = Number(p.received) > 0;
+    const facts = {
+      state: p.state,
+      amount: Number(p.amount),
+      received: Number(p.received),
+      returned: Number(p.returned),
+    };
     const o = p.kind === 'service' ? byProduct.get(p.product) : undefined;
     return {
-      paid: confirmed || p.claimed,
-      confirmed,
+      claimed: p.claimed,
+      pay: payState(facts),
+      full: everPaid(facts),
       result: p.kind === 'service' ? !!o?.result : p.learnt,
       off: p.state === 'cancelled' || p.state === 'refunded',
+      sums: paySums(facts),
     };
   });
   // narxi hali kelishilmagan buyurtmada xarid yozuvi yo'q — lekin odam xaridni boshlagan
@@ -77,12 +89,13 @@ export async function shopView(a: Actor, days: number): Promise<ShopFunnel> {
   for (const o of orders)
     if (o.at >= start && !seen.has(o.product))
       deals.push({
-        paid: o.paid,
-        confirmed: o.paid,
+        claimed: o.claimed,
+        pay: o.paid ? 'paid' : o.off ? 'cancelled' : 'unpaid',
+        full: o.paid,
         result: o.result,
         off: o.off,
       });
-  return shopFunnel(usage, joined?.n || 0, deals, people || { bought: 0, again: 0 });
+  return shopFunnel(usage, joined?.n || 0, deals, people || { bought: 0, again: 0 }, right);
 }
 
 /** Sotuvga tayyor bo'lmagan mahsulotlar va aniq sababi. Tekin kurs va o'chirilgan xizmat ro'yxatga kirmaydi. */
