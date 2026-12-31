@@ -50,9 +50,9 @@ export function ProductBuy({ product }: { product: ProductId }) {
     return (
       <p className="pb-note">
         {L(
-          'Bu imkoniyat saytda (www.tadbirkorlik-asoslari.uz) ochiladi. Ochilgach, shu hisob bilan ilovada ham ishlaydi.',
-          'This opens on the website (www.tadbirkorlik-asoslari.uz). After that it also works in the app with this account.',
-          'Открывается на сайте (www.tadbirkorlik-asoslari.uz). После этого работает и в приложении с этим аккаунтом.',
+          'Bu imkoniyat saytda (unistay.uz) ochiladi. Ochilgach, shu hisob bilan ilovada ham ishlaydi.',
+          'This opens on the website (unistay.uz). After that it also works in the app with this account.',
+          'Открывается на сайте (unistay.uz). После этого работает и в приложении с этим аккаунтом.',
           'services.this-opens-on-website.text',
         )}
       </p>

@@ -207,7 +207,7 @@ test('inside the Play Market app the offer shows no price or payment instruction
   await page.goto('/?src=play#library', { waitUntil: 'domcontentloaded' });
   await locked.click();
   await unlock.click();
-  await expect(offer).toContainText('saytda (www.tadbirkorlik-asoslari.uz) ochiladi');
+  await expect(offer).toContainText('saytda (unistay.uz) ochiladi');
   await expect(offer).not.toContainText('Click orqali');
   await expect(offer.getByRole('button', { name: /To‘lov qildim/ })).toHaveCount(0);
   await offer.locator('.premium-offer-actions').getByRole('button', { name: 'Yopish' }).click();
