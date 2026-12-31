@@ -12,7 +12,7 @@ import { course as mainCourse } from '../seed';
 import { priceText } from '../services';
 import type { Actor, Course, Lang, Lesson, LessonAccess, Quiz, ReadingHistory } from '../types';
 import { myAnnouncements } from './announce';
-import { moduleOff } from './admin/gate';
+import { moduleOff, moduleOpened } from './admin/gate';
 import { cabinetOn } from './cabinet';
 import { groupedStudent, myJoins, openCourses, paidView, withVisible } from './course-access';
 import { demoAcademic, withCourse, withLimits } from './lesson-view';
@@ -512,7 +512,14 @@ let help: HelpTexts | null = null;
 function helpTexts(): HelpTexts {
   if (help) return help;
   // operator nomi va pochtasi o'rniga sayt nomi: shaxsiy ma'lumot qidiruvga tushmaydi
-  const who = { operator: APP_NAME, email: '', own: standalone(), sellers: sellersOpen() };
+  const who = {
+    operator: APP_NAME,
+    email: '',
+    own: standalone(),
+    sellers: sellersOpen(),
+    market: marketOn(),
+    stats: moduleOpened('usage-stats'),
+  };
   const read: Record<HelpId, (l: Lang) => HelpText> = {
     about: (l) => ABOUT[l],
     contact: (l) => ({ ...CONTACT[l], cards: CONTACT[l].ways }),

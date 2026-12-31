@@ -259,7 +259,11 @@ export const gapNames = (L: Say): Record<Gap, string> => ({
    - yopiq (hozirgi tartib, egasining qarori) — faqat UniStay sotadi: shopRules;
    - yoqilsa — har kim e'lon beradi: sellerRules.
    Modul almashsa matn ham almashadi, shuning uchun bosh administrator yangisini tasdiqlamaguncha yangi e'lon chiqmaydi. */
-type Rules = { id: Rule | 'who' | 'money'; title: string; points: string[] }[];
+type Rules = {
+  id: Rule | 'who' | 'money' | 'ship' | 'defect' | 'claim' | 'return';
+  title: string;
+  points: string[];
+}[];
 /** Ikkala tartibda ham bir xil taqiqlar. */
 const bans = (L: Say) => ({
   illegal: [
@@ -594,3 +598,91 @@ const sellerRules = (L: Say): Rules => {
 /** Hozir amal qiladigan qoidalar: everyone — e'lonni har kim beradi («market-sellers» yoqilgan). */
 export const marketRules = (L: Say, everyone: boolean): Rules =>
   everyone ? sellerRules(L) : shopRules(L);
+
+/** 📦 [15] Tovar shartlari — xizmatning qabul va tuzatish qoidalaridan alohida. Bu QORALAMA: xaridor uni faqat bosh
+    administrator tasdiqlagach ko'radi. Kvadrat qavsdagi joylarni egasi to'ldiradi, to'ldirilmaguncha server
+    tasdiqlatmaydi (lib/server/market/rules.ts). */
+export const marketTerms = (L: Say): Rules => [
+  {
+    id: 'ship',
+    title: L('Yetkazib berish', 'Delivery', 'Доставка', 'market.terms-ship.title'),
+    points: [
+      L(
+        'Topshirish usuli har mahsulot sahifasida yozilgan. Vaqti va joyi xariddan oldin yozishmada kelishiladi.',
+        'The way of handing over is written on each product page. The time and place are agreed in the chat before you buy.',
+        'Способ передачи указан на странице товара. Время и место согласуют в переписке до покупки.',
+        'market.terms-ship-how.text',
+      ),
+      L(
+        'Yetkazib berish hududi, narxi va muddati: [egasi to‘ldiradi].',
+        'Delivery area, cost and time: [to be filled in by the owner].',
+        'Район, стоимость и срок доставки: [заполняет владелец].',
+        'market.terms-ship-cost.text',
+      ),
+    ],
+  },
+  {
+    id: 'defect',
+    title: L(
+      'Nuqsonli tovar',
+      'Defective goods',
+      'Товар с недостатком',
+      'market.terms-defect.title',
+    ),
+    points: [
+      L(
+        'Ma’lum kamchilik e’londa yoziladi. Mahsulotni olayotganda ko‘rib, tekshirib oling.',
+        'Known defects are written in the listing. Look the product over and check it when you receive it.',
+        'Известные недостатки указаны в объявлении. Осмотрите и проверьте товар при получении.',
+        'market.terms-defect-check.text',
+      ),
+      L(
+        'E’londa yozilmagan nuqson keyin chiqsa, rasmi bilan yozing. Xabar berish muddati va yechimi: [egasi va yurist to‘ldiradi].',
+        'If a defect that was not in the listing shows up later, write to us with a photo. The time limit and the remedy: [to be filled in by the owner and a lawyer].',
+        'Если позже обнаружится недостаток, не указанный в объявлении, напишите нам и приложите фото. Срок обращения и решение: [заполняют владелец и юрист].',
+        'market.terms-defect-later.text',
+      ),
+    ],
+  },
+  {
+    id: 'claim',
+    title: L(
+      'Shikoyat va murojaat',
+      'Complaints and contact',
+      'Жалобы и обращения',
+      'market.terms-claim.title',
+    ),
+    points: [
+      L(
+        'Savol va shikoyatni mahsulot sahifasidagi yozishmada yoki «Bog‘lanish» sahifasi orqali yuborasiz.',
+        'Send questions and complaints in the chat on the product page or through the “Contact us” page.',
+        'Вопросы и жалобы отправляйте в переписке на странице товара или через страницу «Связаться с нами».',
+        'market.terms-claim-where.text',
+      ),
+      L(
+        'Javob berish muddati: [egasi to‘ldiradi].',
+        'Time to reply: [to be filled in by the owner].',
+        'Срок ответа: [заполняет владелец].',
+        'market.terms-claim-time.text',
+      ),
+    ],
+  },
+  {
+    id: 'return',
+    title: L('Qaytarish', 'Returns', 'Возврат', 'market.terms-return.title'),
+    points: [
+      L(
+        'Ko‘rib, tekshirib olingan mahsulot qaytarib olinmaydi.',
+        'A product you have looked over, checked and taken cannot be returned.',
+        'Осмотренный, проверенный и полученный товар возврату не подлежит.',
+        'market.terms-return-none.text',
+      ),
+      L(
+        'Bu qoida qonun bergan huquqlaringizni cheklamaydi.',
+        'This rule does not limit your rights under the law.',
+        'Это правило не ограничивает ваши права по закону.',
+        'market.terms-return-law.text',
+      ),
+    ],
+  },
+];

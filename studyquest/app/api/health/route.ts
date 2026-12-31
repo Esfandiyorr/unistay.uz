@@ -9,7 +9,7 @@ import { pushLater } from '@/lib/server/commerce/notices';
 import { applyOn, sweepDocs } from '@/lib/server/teacher-apply';
 import { grantsOn, sweepGrants } from '@/lib/server/grants';
 import { lifeOn, sweepLife } from '@/lib/server/life';
-import { marketOn, sweepMarket } from '@/lib/server/market';
+import { sweepMarket } from '@/lib/server/market';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -27,8 +27,8 @@ export async function GET() {
   if (h.status === 'ok' && applyOn()) later(() => sweepDocs());
   // 🌍 grantlar: muddati tugagani arxivga, eskirgani qayta tekshirishga, so'ralgan eslatmalar egasiga (10 daqiqada bir)
   if (h.status === 'ok' && grantsOn()) later(() => sweepGrants());
-  // 🛍 bozor: 180 kun jim turgan suhbatlar o'chiriladi (soatiga bir marta)
-  if (h.status === 'ok' && marketOn()) later(() => sweepMarket());
+  // 🛍 bozor: 180 kun jim turgan suhbatlar o'chiriladi (soatiga bir marta) — bo'lim yopiq bo'lsa ham
+  if (h.status === 'ok') later(() => sweepMarket());
   // 🎯 shaxsiy reja: egasi yoqqan eslatma, kuniga bitta (10 daqiqada bir tekshiriladi)
   if (h.status === 'ok' && lifeOn()) later(() => sweepLife());
   return NextResponse.json(h, {

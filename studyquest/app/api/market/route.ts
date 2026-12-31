@@ -4,11 +4,15 @@ import { check } from '@/lib/server/auth';
 import {
   appealCase,
   chatInput,
+  DEAL_STATES,
+  dealInput,
   DESK_LISTS,
   deskCase,
   deskInput,
   listInput,
   marketChat,
+  marketDeal,
+  marketDeals,
   marketDesk,
   marketDo,
   marketItem,
@@ -23,6 +27,7 @@ import {
   reportCase,
   reportsDesk,
   rulesDesk,
+  termsPage,
 } from '@/lib/server/market';
 import { ModuleDisabled } from '@/lib/server/unistay/mode';
 import { ok, route } from '@/lib/server/unistay/route';
@@ -41,6 +46,8 @@ export const dynamic = 'force-dynamic';
      POST {op: write | submit | withdraw | sold | archive | drop | copy | appeal}      — o'z e'lonim
      POST {op: say | seen | block | unblock | report}                                  — yozishma
      POST {op: rules | approve | reject | remove | judge | answer | lift}              — moderator
+     GET ?view=deals(&id=&state=)  |  POST {op: dealOpen | dealEdit | dealHand | dealCancel} — savdo: faqat moliyaviy
+                                    vakolatli administrator (2FA bilan)
    Kimligi faqat seansdan, huquq har so'rovda bazadan. Javoblar keshlanmaydi. */
 const open = () => {
   if (!marketOn()) throw new ModuleDisabled('marketplace');
@@ -67,6 +74,16 @@ export const GET = route(async (req: NextRequest) => {
           q.get('q') || '',
         ),
       );
+    case 'deals':
+      return ok(
+        await marketDeals(
+          a,
+          id,
+          z.enum(DEAL_STATES).or(z.literal('')).catch('').parse(q.get('state')),
+        ),
+      );
+    case 'terms':
+      return ok({ terms: await termsPage() });
     case 'rules':
       return ok(await rulesDesk(a));
     case 'case':
@@ -87,7 +104,8 @@ const TEXT_MAX = 20_000;
 const ops = (s: { options: { shape: { op: { value: string } } }[] }) =>
   s.options.map((o) => o.shape.op.value);
 const MINE = ops(mineInput),
-  CHAT = ops(chatInput);
+  CHAT = ops(chatInput),
+  DEAL = ops(dealInput);
 export const POST = route(async (req: NextRequest) => {
   open();
   const a = await sessionActor(req);
@@ -100,6 +118,8 @@ export const POST = route(async (req: NextRequest) => {
       ? await marketMine(a, mineInput.parse(raw))
       : CHAT.includes(raw.op)
         ? await marketChat(a, chatInput.parse(raw))
-        : await marketDo(a, deskInput.parse(raw)),
+        : DEAL.includes(raw.op)
+          ? await marketDeal(a, dealInput.parse(raw))
+          : await marketDo(a, deskInput.parse(raw)),
   );
 });

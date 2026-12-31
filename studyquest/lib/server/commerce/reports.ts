@@ -11,7 +11,7 @@ import {
   type LedgerKind,
   type LedgerRow,
   type Method,
-  type ProductKind,
+  type SaleKind,
   type ReportProduct,
 } from '../../commerce/types';
 import { ApiError, check } from '../auth';
@@ -30,7 +30,7 @@ export const reportInput = z
   .object({
     from: z.string().regex(DAY),
     to: z.string().regex(DAY),
-    kind: z.enum(['course', 'service']).optional(),
+    kind: z.enum(['course', 'service', 'market']).optional(),
     /** kurs id si yoki xizmat turi */
     item: z.string().max(80).optional(),
     /** o'qituvchi yoki ijrochi */
@@ -62,9 +62,10 @@ type Sum = {
   day: string;
   kind: LedgerKind;
   payee_kind: 'teacher' | 'executor' | null;
-  pkind: ProductKind | null;
+  pkind: SaleKind | null;
   cat: ExpenseCat | null;
   amount: string;
+  cost: string;
   payee: string;
   platform: string;
   surplus: string;
@@ -74,6 +75,8 @@ const zero = () => ({
   income: 0,
   courses: 0,
   services: 0,
+  market: 0,
+  goods: 0,
   ads: 0,
   tax: 0,
   other: 0,
@@ -86,6 +89,7 @@ const zero = () => ({
   surplus: 0,
   expenses: 0,
 });
+const IN = { course: 'courses', service: 'services', market: 'market' } as const;
 /** Bitta qatorni jamga qo'shish. platform — provayder haqi ayrilgandan keyingi UniStay qoldig'i. */
 function put(t: ReturnType<typeof zero>, r: Sum) {
   const n = Number(r.amount);
@@ -98,27 +102,29 @@ function put(t: ReturnType<typeof zero>, r: Sum) {
   }
   if (r.kind === 'income') {
     t.income += n;
-    if (r.pkind) t[r.pkind === 'course' ? 'courses' : 'services'] += n;
+    if (r.pkind) t[IN[r.pkind]] += n;
   }
   if (r.kind === 'refund') t.refunds -= n;
   if (r.kind === 'fee' || r.kind === 'fee_back') t.fees -= n;
   if (r.payee_kind === 'teacher') t.teachers += Number(r.payee);
   if (r.payee_kind === 'executor') t.executors += Number(r.payee);
   t.platform += Number(r.platform);
-  t.profit += Number(r.platform);
+  // Marketplace: tannarx sotuvda ayriladi, savdo bekor bo'lsa qaytadi
+  t.goods += Number(r.cost);
+  t.profit += Number(r.platform) - Number(r.cost);
   t.surplus += Number(r.surplus);
 }
 
 type OpRow = {
   id: string;
   kind: LedgerKind;
-  method: Method | 'system';
+  method: Method | 'system' | 'cash';
   op_ref: string | null;
   op_at: Date;
   day: string;
   no: string | null;
   title: string | null;
-  pkind: ProductKind | null;
+  pkind: SaleKind | null;
   payee: string | null;
   payee_kind: 'teacher' | 'executor' | null;
   amount: string;
@@ -128,6 +134,7 @@ type OpRow = {
   note: string;
   cat: ExpenseCat | null;
   item: string | null;
+  cost: string;
   by_name: string | null;
 };
 export const opView = (r: OpRow): LedgerRow => ({
@@ -149,19 +156,21 @@ export const opView = (r: OpRow): LedgerRow => ({
   note: r.note,
   ...(r.cat ? { cat: r.cat } : {}),
   ...(r.item ? { item: r.item } : {}),
+  ...(Number(r.cost) ? { cost: Number(r.cost) } : {}),
   by: r.by_name || '',
 });
-const OPS = `select l.id, l.kind, l.method, l.op_ref, l.op_at, l.day::text as day, p.no, p.title,
-    coalesce(p.kind, l.item_kind) pkind, l.cat, l.item, t.display_name payee, l.payee_kind, l.amount, l.payee_share, l.platform_share, l.surplus, l.note,
+const OPS = `select l.id, l.kind, l.method, l.op_ref, l.op_at, l.day::text as day, p.no, coalesce(p.title, m.title) title,
+    coalesce(p.kind, l.item_kind) pkind, l.cat, l.item, l.cost, t.display_name payee, l.payee_kind, l.amount, l.payee_share, l.platform_share, l.surplus, l.note,
     b.display_name by_name
-  from ledger l left join purchases p on p.id = l.purchase_id left join users t on t.id = l.payee_id
+  from ledger l left join purchases p on p.id = l.purchase_id left join market_deals m on m.id = l.deal_id left join users t on t.id = l.payee_id
   left join decision_log d on d.id = l.decision_id left join users b on b.id = d.actor_id`;
 
-const SUMS = `select l.day::text as day, l.kind, l.payee_kind, p.kind pkind, l.cat, sum(l.amount) amount,
+const SUMS = `select l.day::text as day, l.kind, l.payee_kind, coalesce(p.kind, l.item_kind) pkind, l.cat, sum(l.amount) amount,
+    sum(l.cost) cost,
     sum(l.payee_share) payee, sum(l.platform_share) platform, sum(l.surplus) surplus
   from ledger l left join purchases p on p.id = l.purchase_id`;
 type ProductRow = {
-  kind: ProductKind;
+  kind: SaleKind;
   item: string;
   title: string | null;
   sales: string;
@@ -173,14 +182,14 @@ type ProductRow = {
 };
 /** Bitta mahsulot — bitta qator: sotuv va unga bog'langan xarajat o'sha shart bilan yig'iladi, ikki marta sanalmaydi. */
 const PRODUCTS = `select coalesce(p.kind, l.item_kind) kind, coalesce(p.item, l.item) item,
-    (array_agg(p.title order by l.op_at desc) filter (where p.title is not null))[1] title,
-    count(distinct l.purchase_id) filter (where l.kind = 'income') sales,
+    (array_agg(coalesce(p.title, m.title) order by l.op_at desc) filter (where coalesce(p.title, m.title) is not null))[1] title,
+    count(distinct coalesce(l.purchase_id, l.deal_id)) filter (where l.kind = 'income') sales,
     coalesce(sum(l.amount) filter (where l.kind = 'income'), 0) income,
     coalesce(-sum(l.amount) filter (where l.kind = 'refund'), 0) refunds,
     coalesce(sum(l.payee_share) filter (where l.kind <> 'expense'), 0) payee,
     coalesce(sum(l.platform_share) filter (where l.kind <> 'expense'), 0) platform,
-    coalesce(-sum(l.amount) filter (where l.kind = 'expense' and l.cat is distinct from 'tax'), 0) costs
-  from ledger l left join purchases p on p.id = l.purchase_id`;
+    coalesce(-sum(l.amount) filter (where l.kind = 'expense' and l.cat is distinct from 'tax'), 0) + sum(l.cost) costs
+  from ledger l left join purchases p on p.id = l.purchase_id left join market_deals m on m.id = l.deal_id`;
 const productView = (r: ProductRow, names: Map<string, string>): ReportProduct => {
   const platform = Number(r.platform),
     costs = Number(r.costs);
@@ -188,7 +197,7 @@ const productView = (r: ProductRow, names: Map<string, string>): ReportProduct =
     kind: r.kind,
     item: r.item,
     // xizmatda xarid nomi — mijoz yozgan mavzu, shuning uchun xizmat turining nomi olinadi
-    title: names.get(r.kind + ':' + r.item) || (r.kind === 'course' ? r.title : '') || r.item,
+    title: names.get(r.kind + ':' + r.item) || (r.kind === 'service' ? '' : r.title) || r.item,
     sales: Number(r.sales),
     income: Number(r.income),
     refunds: Number(r.refunds),
@@ -395,6 +404,7 @@ export async function reportCsv(a: Actor, q: ReportQuery): Promise<string> {
     'Ortiqcha',
     'Operatsiya',
     'Xarajat turi',
+    'Tannarx',
   ];
   const line = (l: (string | number)[]) => l.map(cell).join(';');
   return (
@@ -415,6 +425,7 @@ export async function reportCsv(a: Actor, q: ReportQuery): Promise<string> {
           r.surplus / 100,
           r.op,
           r.cat ? CAT_NAME[r.cat] : '',
+          r.cost ? r.cost / 100 : '',
         ]),
       ),
     ].join('\r\n')

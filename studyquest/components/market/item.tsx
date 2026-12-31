@@ -174,9 +174,9 @@ function Body({ x, reload }: { x: ItemPage; reload: () => Promise<void> }) {
                     )}{' '}
                 <a href="#bozor/qoidalar">
                   {L(
-                    'Marketplace qoidalari',
-                    'Marketplace rules',
-                    'Правила маркетплейса',
+                    'Qoidalar va savdo shartlari',
+                    'Rules and sale terms',
+                    'Правила и условия продажи',
                     'market.rules-more.link',
                   )}
                 </a>

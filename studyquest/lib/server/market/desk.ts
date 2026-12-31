@@ -50,7 +50,7 @@ import {
   type DecisionRow,
   type ItemRow,
 } from './common';
-import { approveRules, requireRules, rulesDesk, rulesState } from './rules';
+import { approveRules, approveTerms, requireRules, rulesDesk, rulesState } from './rules';
 
 /* 👮 Moderator bo'limi: tekshiruv, shikoyat, cheklash va e'tiroz.
    - Har qaror bitta tranzaksiyada: yozuv qulflanadi, versiya solishtiriladi, qaror tarixga va egasiga xabarga yoziladi.
@@ -344,6 +344,7 @@ const self = z.boolean().optional();
 const days = z.union(BAN_DAYS.map((d) => z.literal(d)));
 export const deskInput = z.discriminatedUnion('op', [
   z.object({ op: z.literal('rules'), hash: z.string().max(64) }).strict(),
+  z.object({ op: z.literal('terms'), hash: z.string().max(64) }).strict(),
   z
     .object({
       op: z.literal('approve'),
@@ -457,6 +458,10 @@ export async function marketDo(a: Actor, x: DeskInput) {
   const { admin } = await requireModerator(a);
   if (x.op === 'rules') {
     await approveRules(a, x.hash);
+    return rulesDesk(a);
+  }
+  if (x.op === 'terms') {
+    await approveTerms(a, x.hash);
     return rulesDesk(a);
   }
   const T = await notifyTexts();

@@ -201,6 +201,31 @@ it('keeps every information page complete in three languages and free of invente
     expect(own).not.toMatch(/Firebase|Vercel/);
     expect(JSON.stringify(privacyDoc(l, { operator: '', email: '' }))).toMatch(/Firebase/);
   }
+  // [83] umumiy hisob va xodimlar ko'radigan ma'lumot yozilgan; yopiq bozor savdo va'da qilmaydi
+  for (const l of langs) {
+    const doc = (x: object) => privacyDoc(l, { operator: '', email: '', own: true, ...x });
+    const on = doc({ market: true, stats: true }),
+      off = doc({ market: false, stats: false });
+    expect(on.sections.map((s) => Number(s.h.split('.')[0]))).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    expect(on.sections.map((s) => [s.p?.length, s.ul?.length, s.note?.length])).toEqual(
+      privacyDoc('uz', {
+        operator: '',
+        email: '',
+        own: true,
+        market: true,
+        stats: true,
+      }).sections.map((s) => [s.p?.length, s.ul?.length, s.note?.length]),
+    );
+    const market = (d: typeof on) =>
+      d.sections[1].ul!.find((x) => /^(Marketplace|Маркетплейс)/.test(x))!;
+    expect(market(on)).toMatch(/UniStay/);
+    expect(market(off)).toMatch(/yopiq|closed|закрыт/);
+    expect(market(off)).not.toMatch(/sotadi|sells|продаёт/);
+    // bir-biriga sotish faqat «market-sellers» yoqilganda
+    expect(market(on)).toMatch(/e’lon bermaydi|do not add listings|объявлений не размещают/);
+    expect(on.sections[6].ul![1]).toMatch(/besh|five|пять/);
+    expect(on.sections[6].p).not.toEqual(off.sections[6].p);
+  }
   const courses = aboutCourses();
   expect(courses.find((c) => c.id === 'tad-asoslari')?.topics).toBe(15);
   expect(courses.every((c) => c.topics > 0)).toBe(true);

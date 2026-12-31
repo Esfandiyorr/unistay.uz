@@ -359,6 +359,8 @@ export type ChatPage = {
   shut: '' | 'mine' | 'theirs' | 'removed' | 'ban';
   /** suhbatdosh oxirgi o'qigan xabar */
   seen: number;
+  /** shu suhbatdagi savdo: faqat holat va narx (tiyin) — tannarx xaridorga chiqmaydi */
+  deal?: { state: DealState; price: number };
 };
 export type RulesState = {
   /** hozirgi matn nusxasi */
@@ -371,7 +373,14 @@ export type RulesState = {
 };
 
 export type RulesText = { id: string; title: string; points: string[] }[];
-export type RulesDesk = RulesState & { texts: Record<Lang, RulesText>; chief: boolean };
+export type RulesDesk = RulesState & {
+  texts: Record<Lang, RulesText>;
+  chief: boolean;
+  /** [15] tovar shartlari: alohida matn va alohida tasdiq; blanks — hali to'ldirilmagan [joy] bor */
+  terms: RulesState & { texts: Record<Lang, RulesText>; blanks: boolean };
+};
+/** Xaridorga: oxirgi tasdiqlangan shartlar; hali tasdiqlanmagan bo'lsa — null. */
+export type TermsPage = { texts: Record<Lang, RulesText>; at: number } | null;
 
 /* 👮 moderator bo'limi */
 export type DeskItem = {
@@ -453,6 +462,31 @@ export type AppealCase = {
   admin: boolean;
   v: number;
 };
+/* 🤝 [16] savdo: faqat moliyaviy vakolatli administratorga (summalar tiyinda) */
+export type DealState = 'agreed' | 'handed' | 'cancelled';
+export type DealBuyer = { chat: string; name: string };
+export type DealView = {
+  id: string;
+  item: string | null;
+  title: string;
+  buyer: string;
+  price: number;
+  cost: number | null;
+  state: DealState;
+  at: number;
+  handed?: number;
+  log: {
+    state: DealState;
+    price: number;
+    cost: number | null;
+    note: string;
+    at: number;
+    by: string;
+  }[];
+  money: { no: number; kind: 'income' | 'refund'; method: string; op: string }[];
+  v: number;
+};
+export type MarketDeals = { list: DealView[]; buyers: DealBuyer[] };
 /** 🗂 kabinet va «Bugun». */
 export type CabinetMarket = {
   live: number;

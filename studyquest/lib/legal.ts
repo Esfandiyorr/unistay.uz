@@ -5,7 +5,7 @@
 export type LegalLang = 'uz' | 'ru' | 'en';
 export const LEGAL_LANGS: LegalLang[] = ['uz', 'ru', 'en'];
 export const legalLang = (v: unknown): LegalLang => (v === 'ru' || v === 'en' ? v : 'uz');
-export const LEGAL_UPDATED = '2026-12-27';
+export const LEGAL_UPDATED = '2026-12-31';
 export const APP_NAME = 'Unistay';
 
 /** p — ro'yxatdan oldingi matn, ul — ro'yxat, note — ro'yxatdan keyingi izoh */
@@ -19,7 +19,16 @@ export type LegalSection = {
 export type LegalDoc = { title: string; lead: string; updated: string; sections: LegalSection[] };
 /** own — sayt o'z serverida (UZCLOUD) ishlayapti: ma'lumot Firebase va Vercel'ga bormaydi.
     sellers — Marketplace'da foydalanuvchilar ham sotadi («market-sellers» moduli); yo'q bo'lsa — faqat sayt sotadi. */
-type Who = { operator: string; email: string; own?: boolean; sellers?: boolean };
+type Who = {
+  operator: string;
+  email: string;
+  own?: boolean;
+  sellers?: boolean;
+  /** «marketplace» moduli yoqilgan; yopiq bo'lsa savdo haqida va'da yozilmaydi */
+  market?: boolean;
+  /** «usage-stats» moduli yoqilgan */
+  stats?: boolean;
+};
 
 const contact = (w: Who, l: LegalLang) => {
   const chat =
@@ -38,7 +47,105 @@ const operator = (w: Who, l: LegalLang) =>
       ? 'администрация платформы «Unistay»'
       : 'the administration of the “Unistay” platform');
 
+/* 🔎 [83] Ikki bo'lim o'z serverimizdagi rejimga tegishli va kod bilan solishtirilgan: umumiy sonlar — lib/usage.ts va
+   usage_counts jadvali; kim nimani ko'radi — docs/unistay/ROLES.md, toWork() (lib/server/services.ts), access.ts. */
+const ownSections = (l: LegalLang, stats: boolean): LegalSection[] =>
+  l === 'ru'
+    ? [
+        {
+          h: 'Кто из сотрудников что видит',
+          ul: [
+            'преподаватель — прогресс, ответы и оценки только своих групп, вопросы по своим урокам; в своих продажах он видит курс и сумму, но не видит, кто купил;',
+            'исполнитель — только назначенный ему заказ: текст, файлы и переписку. Телефон, Telegram, email, оплату и чек он не видит;',
+            'помощник администратора и служба поддержки — сообщения и вопросы, адресованные администрации. Оплата и список аккаунтов им закрыты;',
+            'администратор — аккаунты, заказы, сообщения и результаты обучения;',
+            'администратор с финансовым допуском — дополнительно заявления об оплате: имя плательщика, сумму, дату, номер операции и чек. Этот допуск выдаёт только главный администратор.',
+          ],
+          note: [
+            'Сотрудники входят с двухэтапной проверкой. Решения об оплате записываются в журнал.',
+          ],
+        },
+        {
+          h: 'Общая статистика',
+          p: [
+            stats
+              ? 'Чтобы понять, где людям неудобно, сайт считает общие числа за день.'
+              : 'Сейчас этот подсчёт отключён. Если его включат, сайт будет считать только общие числа за день.',
+          ],
+          ul: [
+            'считаются: посещение сайта, просмотр товара или услуги (отдельно — без входа), регистрация в том же посещении и начало покупки; шаги в услугах, книгах и уроках — открыл раздел, выбрал, начал и дошёл до конца; ошибки на этих шагах;',
+            'хранятся только пять полей: день, раздел, шаг, вид (шаг или ошибка) и число;',
+            'имя, логин, IP-адрес, устройство, текст поиска и название курса, книги или услуги в эту таблицу не записываются, поэтому узнать по ней человека нельзя.',
+          ],
+        },
+      ]
+    : l === 'en'
+      ? [
+          {
+            h: 'What each staff role can see',
+            ul: [
+              'a teacher sees the progress, answers and grades of their own groups only, and questions about their own lessons; in their sales they see the course and the amount, but not who bought it;',
+              'a specialist sees only the order assigned to them: the text, files and conversation. They do not see your phone, Telegram, email, payment or receipt;',
+              'an administrator’s assistant and support staff see messages and questions sent to the administration. Payments and the account list are closed to them;',
+              'an administrator sees accounts, orders, messages and learning results;',
+              'an administrator with financial rights also sees payment reports: the payer’s name, amount, date, operation number and receipt. Only the chief administrator grants this right.',
+            ],
+            note: ['Staff sign in with two-step verification. Payment decisions are logged.'],
+          },
+          {
+            h: 'Overall statistics',
+            p: [
+              stats
+                ? 'To see where people have difficulty, the site counts overall numbers per day.'
+                : 'This counting is off now. If it is turned on, the site will count only overall numbers per day.',
+            ],
+            ul: [
+              'what is counted: a visit to the site, a view of a product or service (separately, without signing in), a registration during the same visit and the start of a purchase; steps in services, books and lessons — opened the section, chose, started and finished; errors at these steps;',
+              'only five fields are stored: the day, section, step, kind (step or error) and the number;',
+              'your name, login, IP address, device, search text and the title of a course, book or service are not written to this table, so it cannot be used to identify a person.',
+            ],
+          },
+        ]
+      : [
+          {
+            h: 'Xodimlardan kim nimani ko‘radi',
+            ul: [
+              'o‘qituvchi — faqat o‘z guruhlarining o‘zlashtirishi, javoblari va baholarini, o‘z darslari bo‘yicha savollarni; o‘z sotuvlarida kurs va summani ko‘radi, kim sotib olganini ko‘rmaydi;',
+              'ijrochi — faqat o‘ziga biriktirilgan buyurtmaning matni, fayllari va yozishmasini. Telefon, Telegram, email, to‘lov va chek unga ko‘rinmaydi;',
+              'administrator yordamchisi va yordam xodimi — ma’muriyatga yozilgan xabar va savollarni. To‘lovlar va hisoblar ro‘yxati ularga yopiq;',
+              'administrator — hisoblar, buyurtmalar, xabarlar va o‘qish natijalarini;',
+              'moliyaviy vakolatli administrator — bularga qo‘shimcha to‘lov xabarlarini: to‘lovchi ismi, summa, sana, operatsiya raqami va chek. Bu vakolatni faqat bosh administrator beradi.',
+            ],
+            note: [
+              'Xodimlar ikki bosqichli himoya bilan kiradi. To‘lov bo‘yicha qarorlar jurnalga yoziladi.',
+            ],
+          },
+          {
+            h: 'Umumiy statistika',
+            p: [
+              stats
+                ? 'Odamlar qayerda qiynalayotganini bilish uchun sayt kunlik umumiy sonlarni hisoblaydi.'
+                : 'Hozir bu hisob o‘chirilgan. Yoqilsa, sayt faqat kunlik umumiy sonlarni hisoblaydi.',
+            ],
+            ul: [
+              'nimalar sanaladi: saytga tashrif, mahsulot yoki xizmatni ko‘rish (kirmasdan ko‘rilgani alohida), shu tashrifda ro‘yxatdan o‘tish va xaridni boshlash; xizmat, kitob va darsda bo‘limni ochish, tanlash, boshlash va oxiriga yetish; shu bosqichlardagi xatolar;',
+              'faqat beshta maydon saqlanadi: kun, bo‘lim, bosqich, turi (bosqich yoki xato) va soni;',
+              'ism, login, IP manzil, qurilma, qidiruv matni hamda kurs, kitob yoki xizmat nomi bu jadvalga yozilmaydi, shuning uchun undan odamni aniqlab bo‘lmaydi.',
+            ],
+          },
+        ];
+/** O'z serverimizda «5. Himoya»dan keyin ikki bo'lim qo'shiladi va raqamlar qayta qo'yiladi. */
 export function privacyDoc(l: LegalLang, w: Who): LegalDoc {
+  const doc = privacyBase(l, w);
+  if (!w.own) return doc;
+  const s = [...doc.sections];
+  s.splice(5, 0, ...ownSections(l, !!w.stats));
+  return {
+    ...doc,
+    sections: s.map((x, i) => ({ ...x, h: `${i + 1}. ${x.h.replace(/^\d+\. /, '')}` })),
+  };
+}
+function privacyBase(l: LegalLang, w: Who): LegalDoc {
   const op = operator(w, l),
     c = contact(w, l);
   if (l === 'ru')
@@ -68,13 +175,15 @@ export function privacyDoc(l: LegalLang, w: Who): LegalDoc {
               : []),
             'Личные заметки и закладки: сохраняются в вашем аккаунте; локальные черновики и настройки чтения — в браузере. Категории уведомлений сохраняются для аккаунта. Запрос помощи со входом содержит указанные вами имя, группу, контакт и сообщение; их видят преподаватели и администратор.',
             'Игры и живой тест: участие, ответы и результаты.',
-            'Платные услуги и подписка: текст заказа, желаемый срок, телефон или Telegram (если указали), приложенные файлы и готовый результат, переписка по заказу, оплаченная сумма, ваш комментарий и скриншот чека (если чек поддельный — запись о блокировке с именем и датой), ваша оценка и отзыв, а также срок действия подписки. Заказ, файлы и переписку видит только администратор; при подготовке результата текст заказа и ваши файлы могут обрабатываться инструментами искусственного интеллекта. Файлы удаляются через 90 дней после сдачи работы или сразу при отмене; заказ можно удалить самому.',
+            'Платные услуги и подписка: текст заказа, желаемый срок, телефон или Telegram (если указали), приложенные файлы и готовый результат, переписка по заказу, оплаченная сумма, ваш комментарий и скриншот чека (если чек поддельный — запись о блокировке с именем и датой), ваша оценка и отзыв, а также срок действия подписки. Заказ, файлы и переписку видят администратор и назначенный вам исполнитель; исполнителю не показывают телефон, Telegram, email, оплату и чек; при подготовке результата текст заказа и ваши файлы могут обрабатываться инструментами искусственного интеллекта. Файлы удаляются через 90 дней после сдачи работы или сразу при отмене; заказ можно удалить самому.',
             'Подготовка к итоговому тесту: когда открыт раздел, верно или неверно вы ответили на каждый вопрос и результаты итоговых тестов. При успешной сдаче выдаётся сертификат. По ссылке или QR-коду для проверки подлинности видны только ваше имя, название курса, дата и текущее состояние сертификата; балл и группу видите только вы и администратор.',
             ...(w.own
               ? [
-                  w.sellers
-                    ? 'Маркетплейс: объявления, которые вы размещаете (текст, фото, цена, область), после проверки видят все вошедшие пользователи вместе с вашим именем и первой буквой фамилии. Телефон, логин и адрес не показываются. Данные съёмки и место удаляются из фото. Переписку по объявлению читаете только вы и второй участник; модератор открывает её, только если один из вас подал жалобу, и это записывается в журнал. Переписка удаляется через 180 дней после последнего сообщения. Продавцу не сообщают, кто пожаловался. Оплату сайт не принимает. Всё это удаляется вместе с аккаунтом.'
-                    : 'Маркетплейс: товары пока продаёт только UniStay, пользователи объявлений не размещают. Если вы пишете о товаре, администратор, который его разместил, видит ваше имя, первую букву фамилии и ваши сообщения. Телефон, логин и адрес не показываются. Переписку читаете только вы и этот администратор; модератор открывает её, только если один из вас подал жалобу, и это записывается в журнал. Собеседнику не сообщают, кто пожаловался. Переписка удаляется через 180 дней после последнего сообщения или вместе с аккаунтом. Онлайн-оплаты в маркетплейсе нет.',
+                  !w.market
+                    ? 'Маркетплейс сейчас закрыт: товары не показываются, написать о них нельзя. Прежняя переписка удаляется через 180 дней после последнего сообщения или вместе с аккаунтом.'
+                    : w.sellers
+                      ? 'Маркетплейс: объявления, которые вы размещаете (текст, фото, цена, область), после проверки видят все вошедшие пользователи вместе с вашим именем и первой буквой фамилии. Телефон, логин и адрес не показываются. Данные съёмки и место удаляются из фото. Переписку по объявлению читаете только вы и второй участник; модератор открывает её, только если один из вас подал жалобу, и это записывается в журнал. Переписка удаляется через 180 дней после последнего сообщения. Продавцу не сообщают, кто пожаловался. Оплату сайт не принимает. Всё это удаляется вместе с аккаунтом.'
+                      : 'Маркетплейс: товары пока продаёт только UniStay, пользователи объявлений не размещают. Если вы пишете о товаре, администратор, который его разместил, видит ваше имя, первую букву фамилии и ваши сообщения. Телефон, логин и адрес не показываются. Переписку читаете только вы и этот администратор; модератор открывает её, только если один из вас подал жалобу, и это записывается в журнал. Собеседнику не сообщают, кто пожаловался. Переписка удаляется через 180 дней после последнего сообщения или вместе с аккаунтом. Онлайн-оплаты в маркетплейсе нет.',
                 ]
               : []),
             'Гранты: если вы сохраните грант или заполните данные для сравнения (уровень, направление, средний балл, языки), их видите только вы; данные для сравнения хранятся с вашего согласия и удаляются одной кнопкой. Заявку сайт никуда не отправляет.',
@@ -118,7 +227,7 @@ export function privacyDoc(l: LegalLang, w: Who): LegalDoc {
         {
           h: '5. Защита и срок хранения',
           p: [
-            'Данные передаются по защищённому соединению (HTTPS). Доступ к ним имеют только администратор и преподаватели платформы.',
+            'Данные передаются по защищённому соединению (HTTPS). Доступ зависит от роли и проверяется на сервере при каждом запросе.',
             'Данные хранятся, пока существует ваш аккаунт. Сообщения администратору удаляются автоматически через 7 дней. После удаления аккаунта личные данные удаляются в течение 30 дней. Итоговые оценки студентов университета могут сохраняться у преподавателя как учебная документация.',
           ],
         },
@@ -166,13 +275,15 @@ export function privacyDoc(l: LegalLang, w: Who): LegalDoc {
               : []),
             'Private notes and bookmarks are saved to your account; local drafts and reading preferences stay in your browser. Notification category choices are stored for your account. Sign-in help requests include the name, group, contact and message you submit; teachers and administrators can see these requests.',
             'Games and the live quiz: participation, answers and results.',
-            'Paid services and Premium: the order text, the wanted date, a phone number or Telegram (if you add one), files you attach and the delivered result, the order conversation, the amount you paid, your note and the receipt screenshot (if the receipt is fake — a block record with your name and date), your rating and review, and the period of your Premium. Only the administrator sees the order, its files and the conversation; to prepare the result, the order text and your files may be processed with artificial intelligence tools. Files are deleted 90 days after delivery or at once if the order is cancelled; you can delete an order yourself.',
+            'Paid services and Premium: the order text, the wanted date, a phone number or Telegram (if you add one), files you attach and the delivered result, the order conversation, the amount you paid, your note and the receipt screenshot (if the receipt is fake — a block record with your name and date), your rating and review, and the period of your Premium. The administrator and the specialist assigned to your order see the order, its files and the conversation; the specialist does not see your phone, Telegram, email, payment or receipt; to prepare the result, the order text and your files may be processed with artificial intelligence tools. Files are deleted 90 days after delivery or at once if the order is cancelled; you can delete an order yourself.',
             'Final exam preparation: when the section was opened for you, whether each of your answers was right or wrong, and your final exam results. If you pass, you get a certificate. Anyone with its link or QR code can check that it is genuine and sees only your name, the course, the date and the current status; only you and the administrator see the score and group.',
             ...(w.own
               ? [
-                  w.sellers
-                    ? 'Marketplace: once checked, your listings (text, pictures, price, region) are visible to every signed-in user together with your first name and the first letter of your surname. Your phone, login and address are not shown. Camera details and location are removed from the pictures. Only you and the other person read the conversation about a listing; a moderator opens it only if one of you complains, and this is logged. A conversation is deleted 180 days after its last message. The seller is not told who complained. The site does not take payments. All of this is deleted with your account.'
-                    : 'Marketplace: for now only UniStay sells products and users do not add listings. If you write about a product, the administrator who added it sees your first name, the first letter of your surname and what you write. Your phone, login and address are not shown. Only you and that administrator read the conversation; a moderator opens it only if one of you complains, and this is logged. The other person is not told who complained. A conversation is deleted 180 days after its last message, or together with your account. There is no online payment in the marketplace.',
+                  !w.market
+                    ? 'Marketplace: it is closed now, so products are not shown and you cannot write about them. Earlier conversations are deleted 180 days after the last message, or together with your account.'
+                    : w.sellers
+                      ? 'Marketplace: once checked, your listings (text, pictures, price, region) are visible to every signed-in user together with your first name and the first letter of your surname. Your phone, login and address are not shown. Camera details and location are removed from the pictures. Only you and the other person read the conversation about a listing; a moderator opens it only if one of you complains, and this is logged. A conversation is deleted 180 days after its last message. The seller is not told who complained. The site does not take payments. All of this is deleted with your account.'
+                      : 'Marketplace: for now only UniStay sells products and users do not add listings. If you write about a product, the administrator who added it sees your first name, the first letter of your surname and what you write. Your phone, login and address are not shown. Only you and that administrator read the conversation; a moderator opens it only if one of you complains, and this is logged. The other person is not told who complained. A conversation is deleted 180 days after its last message, or together with your account. There is no online payment in the marketplace.',
                 ]
               : []),
             'Grants: if you save a grant or fill in the details for matching (level, field, grade average, languages), only you can see them; the matching details are kept with your consent and can be deleted with one button. The site never sends an application anywhere.',
@@ -216,7 +327,7 @@ export function privacyDoc(l: LegalLang, w: Who): LegalDoc {
         {
           h: '5. Security and retention',
           p: [
-            'Data is transferred over an encrypted connection (HTTPS). Only the platform administrator and teachers have access to it.',
+            'Data is transferred over an encrypted connection (HTTPS). Access depends on the role and is checked on the server with every request.',
             'Data is kept while your account exists. Messages to the administrator are deleted automatically after 7 days. After account deletion, personal data is removed within 30 days. Final grades of university students may be kept by the teacher as academic records.',
           ],
         },
@@ -263,13 +374,15 @@ export function privacyDoc(l: LegalLang, w: Who): LegalDoc {
             : []),
           'Shaxsiy qaydlar va belgilangan slaydlar hisobingizga saqlanadi; mahalliy qoralama va o‘qish sozlamalari brauzerda qoladi. Bildirishnoma bo‘yicha tanlovlar hisobga saqlanadi. Kirish bo‘yicha yordam so‘rovida siz yozgan ism, guruh, aloqa va xabar bo‘ladi; ularni o‘qituvchi va administrator ko‘radi.',
           'O‘yinlar va jonli test: ishtirok, javoblar va natijalar.',
-          'Pullik xizmatlar va obuna: buyurtma matni, kerakli sana, telefon yoki Telegram (yozsangiz), siz biriktirgan fayllar va tayyor natija, buyurtma bo‘yicha yozishma, to‘lagan summangiz, izohingiz va chek skrinshoti (chek soxta bo‘lsa — blok haqida yozuv: ism va sana), bahoyingiz va fikringiz hamda obunangiz muddati. Buyurtma, fayllar va yozishmani faqat administrator ko‘radi; natijani tayyorlashda buyurtma matni va fayllaringiz sun’iy intellekt vositalarida qayta ishlanishi mumkin. Fayllar ish topshirilgandan 90 kun keyin yoki bekor qilinganda darhol o‘chiriladi; buyurtmani o‘zingiz ham o‘chira olasiz.',
+          'Pullik xizmatlar va obuna: buyurtma matni, kerakli sana, telefon yoki Telegram (yozsangiz), siz biriktirgan fayllar va tayyor natija, buyurtma bo‘yicha yozishma, to‘lagan summangiz, izohingiz va chek skrinshoti (chek soxta bo‘lsa — blok haqida yozuv: ism va sana), bahoyingiz va fikringiz hamda obunangiz muddati. Buyurtma, fayllar va yozishmani administrator hamda shu ishga biriktirilgan ijrochi ko‘radi; ijrochiga telefon, Telegram, email, to‘lov va chek ko‘rinmaydi; natijani tayyorlashda buyurtma matni va fayllaringiz sun’iy intellekt vositalarida qayta ishlanishi mumkin. Fayllar ish topshirilgandan 90 kun keyin yoki bekor qilinganda darhol o‘chiriladi; buyurtmani o‘zingiz ham o‘chira olasiz.',
           'Yakuniy testga tayyorgarlik: bo‘lim ochilgan vaqt, har savolga javobingiz to‘g‘ri yoki xato bo‘lgani, yakuniy sinovlar natijasi. Yakuniy sinovdan o‘tsangiz, sertifikat beriladi. Havolasi yoki QR-kodi bor odam haqiqiyligini tekshirish uchun faqat ismingiz, kurs nomi, sana va sertifikatning hozirgi holatini ko‘radi; ball va guruhingizni faqat o‘zingiz va administrator ko‘radi.',
           ...(w.own
             ? [
-                w.sellers
-                  ? 'Marketplace: siz joylagan e’lonlar (matn, rasm, narx, viloyat) tekshiruvdan keyin ismingiz va familiyangizning bosh harfi bilan saytga kirgan hamma odamga ko‘rinadi. Telefon, login va manzil ko‘rsatilmaydi. Rasm ichidagi suratga olish ma’lumotlari va joylashuv olib tashlanadi. E’lon bo‘yicha yozishmani faqat siz va suhbatdoshingiz o‘qiydi; moderator uni faqat ikkingizdan biri shikoyat qilsa ochadi va bu jurnalga yoziladi. Yozishma oxirgi xabardan 180 kun keyin o‘chiriladi. Kim shikoyat qilgani sotuvchiga aytilmaydi. Sayt to‘lov qabul qilmaydi. Hisob o‘chirilsa, bularning hammasi o‘chadi.'
-                  : 'Marketplace: mahsulotlarni hozircha faqat UniStay sotadi, foydalanuvchilar e’lon bermaydi. Mahsulot haqida yozsangiz, uni qo‘ygan administrator ismingizni, familiyangizning bosh harfini va yozganlaringizni ko‘radi. Telefon, login va manzilingiz ko‘rsatilmaydi. Yozishmani faqat siz va shu administrator o‘qiydi; moderator uni faqat ikkingizdan biri shikoyat qilsa ochadi va bu jurnalga yoziladi. Kim shikoyat qilgani suhbatdoshga aytilmaydi. Yozishma oxirgi xabardan 180 kun keyin, hisob o‘chirilsa esa hisob bilan birga o‘chadi. Marketplace’da onlayn to‘lov yo‘q.',
+                !w.market
+                  ? 'Marketplace hozir yopiq: mahsulotlar ko‘rsatilmaydi va ular haqida yozib bo‘lmaydi. Avvalgi yozishmalar oxirgi xabardan 180 kun keyin yoki hisob bilan birga o‘chadi.'
+                  : w.sellers
+                    ? 'Marketplace: siz joylagan e’lonlar (matn, rasm, narx, viloyat) tekshiruvdan keyin ismingiz va familiyangizning bosh harfi bilan saytga kirgan hamma odamga ko‘rinadi. Telefon, login va manzil ko‘rsatilmaydi. Rasm ichidagi suratga olish ma’lumotlari va joylashuv olib tashlanadi. E’lon bo‘yicha yozishmani faqat siz va suhbatdoshingiz o‘qiydi; moderator uni faqat ikkingizdan biri shikoyat qilsa ochadi va bu jurnalga yoziladi. Yozishma oxirgi xabardan 180 kun keyin o‘chiriladi. Kim shikoyat qilgani sotuvchiga aytilmaydi. Sayt to‘lov qabul qilmaydi. Hisob o‘chirilsa, bularning hammasi o‘chadi.'
+                    : 'Marketplace: mahsulotlarni hozircha faqat UniStay sotadi, foydalanuvchilar e’lon bermaydi. Mahsulot haqida yozsangiz, uni qo‘ygan administrator ismingizni, familiyangizning bosh harfini va yozganlaringizni ko‘radi. Telefon, login va manzilingiz ko‘rsatilmaydi. Yozishmani faqat siz va shu administrator o‘qiydi; moderator uni faqat ikkingizdan biri shikoyat qilsa ochadi va bu jurnalga yoziladi. Kim shikoyat qilgani suhbatdoshga aytilmaydi. Yozishma oxirgi xabardan 180 kun keyin, hisob o‘chirilsa esa hisob bilan birga o‘chadi. Marketplace’da onlayn to‘lov yo‘q.',
               ]
             : []),
           'Grantlar: grantni saqlasangiz yoki moslik uchun ma’lumot kiritsangiz (bosqich, yo‘nalish, o‘rtacha baho, tillar), ularni faqat siz ko‘rasiz; moslik ma’lumotlari roziligingiz bilan saqlanadi va bitta tugma bilan o‘chiriladi. Sayt arizani hech qayerga yubormaydi.',
@@ -315,7 +428,7 @@ export function privacyDoc(l: LegalLang, w: Who): LegalDoc {
       {
         h: '5. Himoya va saqlash muddati',
         p: [
-          'Ma’lumotlar himoyalangan aloqa (HTTPS) orqali uzatiladi. Ularni faqat platforma administratori va o‘qituvchilari ko‘ra oladi.',
+          'Ma’lumotlar himoyalangan aloqa (HTTPS) orqali uzatiladi. Kim nimani ko‘rishi roliga bog‘liq va har so‘rovda serverda tekshiriladi.',
           'Ma’lumotlar hisobingiz mavjud bo‘lgan davrda saqlanadi. Administratorga yozilgan xabarlar 7 kundan keyin avtomatik o‘chadi. Hisob o‘chirilgach, shaxsiy ma’lumotlar 30 kun ichida o‘chiriladi. Universitet talabalarining yakuniy baholari o‘quv hujjati sifatida o‘qituvchida saqlanishi mumkin.',
         ],
       },

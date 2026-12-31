@@ -1,10 +1,12 @@
 'use client';
 import { useState, type FormEvent } from 'react';
-import { ArrowLeft, ScrollText } from 'lucide-react';
+import { ArrowLeft, Handshake, ScrollText } from 'lucide-react';
+import { useApp } from '../provider';
 import { Button } from '../ui/button';
 import { Pic, priceOf, useSellers } from '../market/common';
 import { RulesList } from '../market/rules';
 import { actionText, Fault, nameActions, useDo } from './finance/common';
+import { DealBox, DealsPage } from './market-deals';
 import { Confirm, LoadFail, Sheet, timeText, useAdminData } from './kit';
 import { marketNames, reasonNames } from '@/lib/market-text';
 import type { Say } from '@/lib/passport-text';
@@ -41,6 +43,11 @@ nameActions({
   'market.removed': 'Saytdan olindi',
   'market.sold': 'Sotildi',
   'market.archived': 'Arxivga olindi',
+  'market.terms': 'Savdo shartlari tasdiqlandi',
+  'market.deal_agreed': 'Savdo kelishildi',
+  'market.deal_edited': 'Savdo narxi yoki tannarxi o‘zgardi',
+  'market.deal_handed': 'Topshirildi, tushum yozildi',
+  'market.deal_cancelled': 'Savdo bekor qilindi',
   'market.appealed': 'E’tiroz bildirildi',
   'market.appeal_granted': 'E’tiroz qabul qilindi',
   'market.appeal_denied': 'E’tiroz rad etildi',
@@ -92,6 +99,7 @@ const Back = ({ to, children }: { to: string; children: string }) => (
 
 /* ---------- 📋 e'lonlar ---------- */
 export function MarketDesk({ initial = '' }: { initial?: string }) {
+  if (initial === 'savdolar') return <DealsPage />;
   if (initial === 'qoidalar') return <RulesPage />;
   return initial ? <CasePage id={initial} /> : <Desk />;
 }
@@ -102,6 +110,7 @@ const LISTS = [
 ] as const;
 function Desk() {
   const { all } = useSellers();
+  const { data: me } = useApp();
   const [list, setList] = useState<(typeof LISTS)[number][0]>('review');
   const [q, setQ] = useState('');
   const [find, setFind] = useState('');
@@ -116,6 +125,13 @@ function Desk() {
             ? 'E’lon saytga faqat moderator tasdiqlagach chiqadi. Pul, komissiya va yetkazib berish bu bo‘limda yo‘q.'
             : 'Mahsulotni faqat administrator qo‘yadi va sayt sotadi. Har bir e’lon saytga chiqishidan oldin shu yerda tekshiriladi.'}
         </small>
+        {me?.finance && (
+          <Button asChild variant="outline">
+            <a href="#ishlar/bozor/savdolar">
+              <Handshake size={17} aria-hidden="true" /> Savdolar
+            </a>
+          </Button>
+        )}
         <Button asChild variant="outline">
           <a href="#ishlar/bozor/qoidalar">
             <ScrollText size={17} aria-hidden="true" /> Marketplace qoidalari
@@ -224,6 +240,7 @@ function CasePage({ id }: { id: string }) {
 }
 type Mode = '' | 'approve' | 'reject' | 'remove' | 'lift';
 function Case({ c, reload }: { c: DeskCase; reload: () => Promise<void> }) {
+  const { data: me } = useApp();
   const [mode, setMode] = useState<Mode>('');
   const act = useDo(async () => {
     setMode('');
@@ -292,6 +309,7 @@ function Case({ c, reload }: { c: DeskCase; reload: () => Promise<void> }) {
           )}
         </div>
       )}
+      {me?.finance && r.place !== 'none' && <DealBox c={c} onDone={reload} />}
       <Log rows={c.log} />
       {mode === 'approve' && (
         <ApproveSheet
@@ -638,8 +656,10 @@ function RulesPage() {
   const { all } = useSellers();
   const [lang, setLang] = useState<Lang>('uz');
   const [ask, setAsk] = useState(false);
+  const [askTerms, setAskTerms] = useState(false);
   const act = useDo(async () => {
     setAsk(false);
+    setAskTerms(false);
     await load();
   });
   if (!data)
@@ -682,6 +702,52 @@ function RulesPage() {
           </Button>
           {!data.chief && <small className="muted">Faqat bosh administrator tasdiqlaydi.</small>}
         </div>
+      )}
+      {!all && (
+        <section className="fn-split" aria-labelledby="mk-terms-desk">
+          <h3 id="mk-terms-desk">Savdo shartlari: yetkazib berish, nuqson, murojaat, qaytarish</h3>
+          <p className={data.terms.ok ? 'ta-term' : 'fn-warn'} role="status">
+            {data.terms.ok
+              ? `Shartlar tasdiqlangan: ${timeText(data.terms.at!)}. Xaridor shu matnni ko‘radi.`
+              : data.terms.changed
+                ? 'Matn o‘zgargan. Yangisi tasdiqlanmaguncha xaridor avvalgi tasdiqlangan nusxani ko‘radi.'
+                : 'Bu — qoralama, xaridorga ko‘rinmaydi. Avval o‘qing, yuristga ko‘rsating, keyin tasdiqlang.'}
+          </p>
+          {data.terms.blanks && (
+            <p className="muted">
+              Kvadrat qavsdagi joylar to‘ldirilmagan. «Dizayn va kontent» → «Marketplace» → «Savdo
+              shartlari»da uchala tilda yozing. Unga qadar tasdiqlab bo‘lmaydi.
+            </p>
+          )}
+          <div lang={lang}>
+            <RulesList list={data.terms.texts[lang]} />
+          </div>
+          {!data.terms.ok && (
+            <div className="ad-actions">
+              <Button
+                disabled={!data.chief || data.terms.blanks || act.busy}
+                onClick={() => setAskTerms(true)}
+              >
+                Shartlarni tasdiqlash
+              </Button>
+              {!data.chief && (
+                <small className="muted">Faqat bosh administrator tasdiqlaydi.</small>
+              )}
+            </div>
+          )}
+        </section>
+      )}
+      {askTerms && (
+        <Confirm
+          title="Savdo shartlari tasdiqlansinmi?"
+          text="Shundan keyin xaridor shu matnni «Qoidalar» sahifasida, xariddan oldin ko‘radi."
+          yes="Tasdiqlash"
+          busy={act.busy}
+          onClose={() => setAskTerms(false)}
+          onYes={() =>
+            void act.run({ op: 'terms', hash: data.terms.hash }, 'Shartlar tasdiqlandi', API)
+          }
+        />
       )}
       {ask && (
         <Confirm

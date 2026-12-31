@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Ban, Check, CheckCheck, Flag, MessageCircle, Send } from 'lucide-react';
 import { useApp } from '../provider';
+import { money } from '@/lib/commerce/money';
 import { Button } from '../ui/button';
 import { Confirm } from '../admin/kit';
 import { Lost, useGrantData, Wait } from '../grants/common';
@@ -176,7 +177,7 @@ function Chat({
   const [block, setBlock] = useState(false);
   const log = useRef<HTMLDivElement>(null);
   const stick = useRef(true);
-  const { chat, messages, shut } = c;
+  const { chat, messages, shut, deal } = c;
   const last = messages.at(-1)?.id || 0;
   // yangi xabar kelsa pastga tushadi (foydalanuvchi yuqorini o'qiyotgan bo'lsa — joyida qoladi)
   useEffect(() => {
@@ -212,6 +213,11 @@ function Chat({
       'market.shut-ban.text',
     ),
   };
+  const DEAL = {
+    agreed: L('kelishildi', 'agreed', 'согласована', 'market.deal-agreed.text'),
+    handed: L('topshirildi', 'handed over', 'передано', 'market.deal-handed.text'),
+    cancelled: L('bekor qilindi', 'cancelled', 'отменена', 'market.deal-cancelled.text'),
+  };
   return (
     <section className="tg-chat mk-chat panel" aria-label={chat.item.title}>
       <header className="tg-head">
@@ -229,6 +235,12 @@ function Chat({
             {chat.item.place === 'sold' &&
               ' · ' + L('sotilgan', 'sold', 'продано', 'market.chat-sold.text')}
           </small>
+          {deal && (
+            <small data-testid="chat-deal">
+              {L('Savdo', 'Deal', 'Сделка', 'market.chat-deal.label')}: {DEAL[deal.state]} ·{' '}
+              {money(deal.price, lang)}
+            </small>
+          )}
         </span>
         <span className="mk-small">
           <button type="button" onClick={() => setReport(true)}>

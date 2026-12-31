@@ -33,10 +33,14 @@ import './passport.css';
 import './life.css';
 import './offline.css';
 import './robot.css';
+const ABOUT =
+  'Unistay — shaxsiy yordamchingiz: kurslar, jonli test, xizmatlar va foydali materiallar bitta joyda.';
 export const metadata: Metadata = {
   title: 'Unistay',
-  description:
-    'Unistay — o‘quv va xizmatlar platformasi: kurslar, jonli test va o‘yinlar, foydalanuvchilar bir-biriga xizmat ko‘rsatib pul ishlaydigan bozor.',
+  description: ABOUT,
+  // ulashish kartasi: savdo va'dasi yo'q — Marketplace yopiq bo'lsa ham matn to'g'ri qoladi
+  openGraph: { title: 'Unistay', description: ABOUT, siteName: 'Unistay', type: 'website' },
+  twitter: { card: 'summary', title: 'Unistay', description: ABOUT },
   manifest: '/manifest.webmanifest',
   appleWebApp: { capable: true, statusBarStyle: 'default', title: 'Unistay' },
   // ?v — belgi almashganda oshiriladi: brauzer eski nusxani ko'rsatib turmasin

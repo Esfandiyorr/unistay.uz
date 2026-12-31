@@ -134,15 +134,17 @@ export type ClaimRow = {
   share?: { payee: string; amount: number };
 };
 export type LedgerKind = 'income' | 'refund' | 'adjust' | 'fee' | 'fee_back' | 'expense';
+/** Pul nimadan tushgani: xarid (kurs, xizmat) yoki Marketplace savdosi. */
+export type SaleKind = ProductKind | 'market';
 export type LedgerRow = {
   id: number;
   kind: LedgerKind;
-  method: Method | 'system';
+  method: Method | 'system' | 'cash';
   at: number;
   day: string;
   no: string;
   title: string;
-  productKind?: ProductKind;
+  productKind?: SaleKind;
   payee: string;
   payeeKind?: 'teacher' | 'executor';
   amount: number;
@@ -154,6 +156,8 @@ export type LedgerRow = {
   /** xarajat turi va (bo'lsa) qaysi mahsulotga tegishli */
   cat?: ExpenseCat;
   item?: string;
+  /** Marketplace: tannarx (qaytarishda manfiy) */
+  cost?: number;
   by: string;
 };
 export type ShareRule = {
@@ -181,12 +185,15 @@ export type Decision = {
 export const EXPENSE_CATS = ['ads', 'tax', 'other'] as const;
 export type ExpenseCat = (typeof EXPENSE_CATS)[number];
 /** Hisobot jamlari (tiyin). platform — provayder haqi ayrilgandan keyingi UniStay qoldig'i (sof foyda emas).
-    profit — soliqdan oldingi foyda: platform − reklama − boshqa xarajatlar; soliq (tax) alohida. */
+    profit — soliqdan oldingi foyda: platform − tannarx (goods) − reklama − boshqa xarajatlar; soliq (tax) alohida. */
 export type ReportSums = {
   income: number;
   /** tushumning kurs va xizmat qismi */
   courses: number;
   services: number;
+  /** Marketplace savdosi va shu savdolarning tannarxi */
+  market: number;
+  goods: number;
   ads: number;
   tax: number;
   other: number;
@@ -200,7 +207,7 @@ export type ReportSums = {
   expenses: number;
 };
 export type ReportProduct = {
-  kind: ProductKind;
+  kind: SaleKind;
   item: string;
   title: string;
   /** tushum tushgan xaridlar soni */
@@ -209,7 +216,7 @@ export type ReportProduct = {
   refunds: number;
   payee: number;
   platform: number;
-  /** shu mahsulotga bog'lab yozilgan xarajat (reklama va boshqa) */
+  /** shu mahsulotga bog'lab yozilgan xarajat (reklama va boshqa), Marketplace'da — tannarx */
   costs: number;
   profit: number;
 };

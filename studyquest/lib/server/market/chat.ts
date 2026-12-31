@@ -33,6 +33,7 @@ import {
   sellerOf,
   type ItemRow,
 } from './common';
+import { dealForChat } from './deals';
 
 /* 💬 Yozishma. Har e'lon va har xaridor uchun alohida suhbat (bazada takrorlanmaydi): ikki xaridorning yozishmasi
    aralashmaydi. Suhbatni faqat sotuvchi va shu xaridor o'qiydi; begona odamga — 404. Moderator suhbatni faqat shikoyat
@@ -100,7 +101,7 @@ export async function myChat(a: Actor, id: string): Promise<ChatPage> {
   if (!r) throw notFound('Suhbat topilmadi.');
   const seller = r.seller_id === a.id;
   const other = seller ? r.buyer_id : r.seller_id;
-  const [messages, blocks, ban] = await Promise.all([
+  const [messages, blocks, ban, deal] = await Promise.all([
     query<{ id: string; by_id: string; body: string; at: Date }>(
       `select * from (select id, by_id, body, at from market_messages where chat_id = $1 order by id desc limit 300) m
         order by id`,
@@ -111,6 +112,7 @@ export async function myChat(a: Actor, id: string): Promise<ChatPage> {
       [a.id, other],
     ),
     banOf(a.id),
+    dealForChat(id),
   ]);
   return {
     chat: rowOf(r, a.id),
@@ -130,6 +132,7 @@ export async function myChat(a: Actor, id: string): Promise<ChatPage> {
             ? 'ban'
             : '',
     seen: Number(seller ? r.buyer_seen : r.seller_seen),
+    ...(deal ? { deal } : {}),
   };
 }
 

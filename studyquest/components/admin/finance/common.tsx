@@ -107,11 +107,14 @@ export function BankFacts({
   onChange,
   amountText = 'Bankda ko‘ringan summa (so‘m)',
   checkText = 'Bankda tushumni tekshirdim',
+  cash = false,
 }: {
   value: Facts;
   onChange: (f: Facts) => void;
   amountText?: string;
   checkText?: string;
+  /** naqd pul: bank operatsiyasi raqami yo'q */
+  cash?: boolean;
 }) {
   const set = (v: Partial<Facts>) => onChange({ ...f, ...v });
   return (
@@ -126,17 +129,19 @@ export function BankFacts({
             onChange={(e) => set({ amount: sumInput(e.target.value) })}
           />
         </label>
-        <label className="ad-field">
-          Bank operatsiyasi raqami
-          <input
-            required
-            maxLength={60}
-            autoComplete="off"
-            value={f.opRef}
-            onChange={(e) => set({ opRef: e.target.value })}
-          />
-          <small>Bank ko‘chirmasidagi takrorlanmas raqam. Karta raqami emas.</small>
-        </label>
+        {!cash && (
+          <label className="ad-field">
+            Bank operatsiyasi raqami
+            <input
+              required
+              maxLength={60}
+              autoComplete="off"
+              value={f.opRef}
+              onChange={(e) => set({ opRef: e.target.value })}
+            />
+            <small>Bank ko‘chirmasidagi takrorlanmas raqam. Karta raqami emas.</small>
+          </label>
+        )}
         <label className="ad-field">
           Sana
           <input

@@ -14,6 +14,7 @@ export {
   myCase,
   myMarket,
 } from './items';
+export { DEAL_STATES, dealInput, marketDeal, marketDeals } from './deals';
 export { chatInput, marketChat, myChat, myChats, sweepMarket } from './chat';
 export {
   appealCase,
@@ -27,5 +28,5 @@ export {
   reportCase,
   reportsDesk,
 } from './desk';
-export { rulesDesk, rulesState } from './rules';
+export { rulesDesk, rulesState, termsPage } from './rules';
 export { PIC_BYTES, putPics, readPic } from './pics';

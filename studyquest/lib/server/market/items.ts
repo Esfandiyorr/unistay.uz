@@ -25,7 +25,7 @@ import { ApiError, check } from '../auth';
 import { clean } from '../clean-text';
 import { notifyTexts } from '../cms/notify';
 import { decide, newKey, rowsOf, type Db } from '../commerce/core';
-import { notice, pushLater } from '../commerce/notices';
+import { pushLater } from '../commerce/notices';
 import { query, transaction } from '../unistay/db';
 import { hit, requireNotLimited } from '../unistay/sessions';
 import {
@@ -46,6 +46,7 @@ import {
   type DecisionRow,
   type ItemRow,
 } from './common';
+import { markSold, requireNoDeal } from './deals';
 import { dropUnusedPics, requirePics } from './pics';
 import { requireRules, rulesState } from './rules';
 
@@ -386,26 +387,9 @@ export async function marketMine(a: Actor, x: z.infer<typeof mineInput>) {
       }
       case 'sold': {
         check(r.place === 'live', 409, 'Faqat saytdagi e’lon sotildi deb belgilanadi.');
-        await set(`place = 'sold', sold_at = now(), stage = 'done', data = pub`);
+        await requireNoDeal(c, id);
         await log('sold');
-        // tekshiruvda turgan yangi nusxa bekor bo'ldi: qaytarish qarori ham yopiladi
-        await c.query('update market_decisions set active = false where item_id = $1 and active', [
-          id,
-        ]);
-        const buyers = await rowsOf<{ buyer_id: string }>(
-          c,
-          `select h.buyer_id from market_chats h join users u on u.id = h.buyer_id
-            where h.item_id = $1 and u.status = 'active' limit 200`,
-          [id],
-        );
-        for (const b of buyers)
-          await notice(c, {
-            key: `market:sold:${id}:${b.buyer_id}`,
-            to: b.buyer_id,
-            title: T!('market-sold.title'),
-            body: T!('market-sold.text', { name: full(r.pub).title }),
-            url: '/#bozor/' + id,
-          });
+        await markSold(c, T!, r);
         return false;
       }
       case 'archive': {
@@ -517,6 +501,8 @@ export const marketDocs = async (a: Actor) =>
 
 /** Hisob o'chirilganda: e'lonlari, suhbatlari, bloklari va shikoyatlari. Rasmlari — accounts.ts da. */
 export async function forgetMarketUser(c: Db, uid: string) {
+  // savdo tarixi va tushum qoladi, xaridorga bog'lanishi uziladi
+  await c.query('update market_deals set buyer_id = null where buyer_id = $1', [uid]);
   await c.query('delete from market_chats where seller_id = $1 or buyer_id = $1', [uid]);
   await c.query('delete from market_blocks where user_id = $1 or other_id = $1', [uid]);
   await c.query('delete from market_reports where by_id = $1 or about_id = $1', [uid]);

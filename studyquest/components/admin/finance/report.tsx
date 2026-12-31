@@ -15,7 +15,7 @@ import {
   type ExpenseCat,
   type FinanceReport,
   type LedgerKind,
-  type ProductKind,
+  type SaleKind,
 } from '@/lib/commerce/types';
 
 /* 📊 15/16.1-5: hisobot. Karta, grafik, taqsimot jadvali va operatsiyalar — bitta so'rovning bitta javobi. */
@@ -164,6 +164,7 @@ export function ReportPanel() {
                 Xizmat: {s.title}
               </option>
             ))}
+            <option value="market:">Marketplace savdolari</option>
           </select>
         </label>
         <label>
@@ -223,7 +224,7 @@ export function ReportPanel() {
             <div className={'fn-card' + (t.profit < 0 ? ' is-minus' : '')}>
               <small>Soliqdan oldingi foyda</small>
               <b>{money(t.profit)}</b>
-              <span>Platforma ulushi − reklama − boshqa xarajatlar</span>
+              <span>Platforma ulushi − tannarx − reklama − boshqa xarajatlar</span>
             </div>
           </div>
           <IncomeChart report={r} />
@@ -283,6 +284,12 @@ export function ReportPanel() {
                   <td>Xizmatlardan tushum</td>
                   <td>{money(t.services)}</td>
                 </tr>
+                {(!!t.market || !!t.goods) && (
+                  <tr>
+                    <td>Marketplace savdosidan tushum</td>
+                    <td>{money(t.market)}</td>
+                  </tr>
+                )}
                 <tr className="is-sum">
                   <td>Umumiy tasdiqlangan tushum</td>
                   <td>{money(t.income)}</td>
@@ -305,6 +312,12 @@ export function ReportPanel() {
                   <td>UniStay platforma ulushi</td>
                   <td>{money(t.platform)}</td>
                 </tr>
+                {(!!t.market || !!t.goods) && (
+                  <tr>
+                    <td>Marketplace mahsulotlari tannarxi</td>
+                    <td>{t.goods > 0 ? '−' + money(t.goods) : money(-t.goods)}</td>
+                  </tr>
+                )}
                 <tr>
                   <td>Reklama xarajatlari</td>
                   <td>{t.ads ? '−' + money(t.ads) : money(0)}</td>
@@ -358,7 +371,9 @@ export function ReportPanel() {
                     <b>{o.title || o.note || KIND[o.kind]}</b>
                     <small>
                       {o.kind === 'expense' && o.cat ? CAT[o.cat] : KIND[o.kind]} · {timeText(o.at)}
-                      {o.method !== 'system' && ' · ' + METHOD_TITLE[o.method]}
+                      {o.method === 'cash'
+                        ? ' · Naqd'
+                        : o.method !== 'system' && ' · ' + METHOD_TITLE[o.method]}
                       {o.no && ' · ' + o.no}
                     </small>
                     <small>
@@ -390,20 +405,21 @@ export function ReportPanel() {
 }
 /** 🏆 Mahsulotlar: qaysi kurs va xizmat haqiqatan foyda keltiryapti. Bitta jadval, foydasi kattasi tepada. */
 function Products({ r }: { r: FinanceReport }) {
-  const [kind, setKind] = useState<'' | ProductKind>('');
+  const [kind, setKind] = useState<'' | SaleKind>('');
   const [all, setAll] = useState(false);
   const list = r.products.filter((p) => !kind || p.kind === kind);
   const shown = all ? list : list.slice(0, 10);
   return (
     <section className="panel fn-split" aria-labelledby="fn-top-h">
       <header>
-        <h3 id="fn-top-h">Eng daromadli kurslar va xizmatlar</h3>
+        <h3 id="fn-top-h">Eng daromadli mahsulotlar</h3>
         <span className="fn-seg" role="group" aria-label="Mahsulot turi">
           {(
             [
               ['', 'Hammasi'],
               ['course', 'Kurslar'],
               ['service', 'Xizmatlar'],
+              ['market', 'Marketplace'],
             ] as const
           ).map(([k, name]) => (
             <button
@@ -440,7 +456,9 @@ function Products({ r }: { r: FinanceReport }) {
                 <tr key={p.kind + p.item}>
                   <td>
                     {p.title}
-                    <small>{p.kind === 'course' ? 'kurs' : 'xizmat'}</small>
+                    <small>
+                      {{ course: 'kurs', service: 'xizmat', market: 'Marketplace' }[p.kind]}
+                    </small>
                   </td>
                   <td>{p.sales}</td>
                   <td>{money(p.income)}</td>

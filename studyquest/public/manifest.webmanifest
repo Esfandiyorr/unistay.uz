@@ -4,7 +4,7 @@
   "categories": ["education"],
   "orientation": "any",
   "short_name": "Unistay",
-  "description": "O‘quv va xizmatlar platformasi: kurslar, jonli test va o‘yinlar, foydalanuvchilar xizmatlar bozori",
+  "description": "Shaxsiy yordamchingiz: kurslar, jonli test, xizmatlar va foydali materiallar bitta joyda",
   "lang": "uz",
   "start_url": "/",
   "scope": "/",
