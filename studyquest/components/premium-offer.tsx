@@ -76,9 +76,9 @@ export function PremiumOffer({
         ) : signedIn ? (
           <p className="premium-offer-how">
             {L(
-              'Obuna saytda (www.tadbirkorlik-asoslari.uz) ochiladi. Ochilgach, shu hisob bilan ilovada ham ishlaydi.',
-              'Premium is bought on the website (www.tadbirkorlik-asoslari.uz). Then it works in the app with this account too.',
-              'Подписка оформляется на сайте (www.tadbirkorlik-asoslari.uz). Затем работает и в приложении с этим аккаунтом.',
+              'Obuna saytda (unistay.uz) ochiladi. Ochilgach, shu hisob bilan ilovada ham ishlaydi.',
+              'Premium is bought on the website (unistay.uz). Then it works in the app with this account too.',
+              'Подписка оформляется на сайте (unistay.uz). Затем работает и в приложении с этим аккаунтом.',
               'premium.premium-bought-on-website.text',
             )}
           </p>

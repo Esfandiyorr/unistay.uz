@@ -1404,9 +1404,9 @@ function GuestInfo({
       <h2 id="la-h">{L('Sayt haqida', 'About the site', 'О сайте', 'login.about-site.title')}</h2>
       <p>
         {L(
-          'www.tadbirkorlik-asoslari.uz — onlayn o‘quv va xizmatlar platformasi (Unistay). Fanlarni slaydma-slayd o‘rganasiz, testlarda bilimingizni sinaysiz, boshqalar bilan jonli viktorinada bellashasiz va ball to‘playsiz.',
-          'www.tadbirkorlik-asoslari.uz is an online learning and services platform (Unistay). Study courses slide by slide, test yourself, compete with others in a live quiz and earn points.',
-          'www.tadbirkorlik-asoslari.uz — онлайн-платформа для учёбы и услуг (Unistay). Изучайте курсы по слайдам, проверяйте себя тестами, соревнуйтесь с другими в живой викторине и набирайте баллы.',
+          'unistay.uz — onlayn o‘quv va xizmatlar platformasi (Unistay). Fanlarni slaydma-slayd o‘rganasiz, testlarda bilimingizni sinaysiz, boshqalar bilan jonli viktorinada bellashasiz va ball to‘playsiz.',
+          'unistay.uz is an online learning and services platform (Unistay). Study courses slide by slide, test yourself, compete with others in a live quiz and earn points.',
+          'unistay.uz — онлайн-платформа для учёбы и услуг (Unistay). Изучайте курсы по слайдам, проверяйте себя тестами, соревнуйтесь с другими в живой викторине и набирайте баллы.',
           'login.www-tadbirkorlik-asoslari-uz.text',
         )}
       </p>

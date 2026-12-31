@@ -894,7 +894,7 @@ export function WordCounter() {
 /* ---------- 🔳 QR-kod ---------- */
 export function QrMaker() {
   const L = useL();
-  const [text, setText] = useState('https://www.tadbirkorlik-asoslari.uz');
+  const [text, setText] = useState('https://unistay.uz');
   const [color, setColor] = useState('#1f1147');
   const [size, setSize] = useState(10);
   const canvas = useRef<HTMLCanvasElement>(null);
