@@ -1,6 +1,6 @@
 'use client';
-import { useState } from 'react';
-import { ArrowRight } from 'lucide-react';
+import { useEffect, useState, type ReactNode } from 'react';
+import { ArrowRight, GraduationCap, ReceiptText, UserRound } from 'lucide-react';
 import { useApp } from './provider';
 import { achievementsOf } from '@/lib/achievements';
 import { Activity } from './cabinet-activity';
@@ -21,7 +21,7 @@ import { got, lost, type CabinetPay } from '@/lib/cabinet';
 import { courseSlot } from '@/lib/cms/slots';
 import { lessonHref } from '@/lib/lesson-questions';
 import type { ApplyState } from '@/lib/teacher-apply';
-import { dueText, tr } from '@/lib/points';
+import { courseTotals, dueText, num, tr } from '@/lib/points';
 import { STAGE_LABEL } from '@/lib/services';
 import { money } from '@/lib/commerce/money';
 import { canSell } from '@/lib/market-seller';
@@ -42,18 +42,23 @@ export function Cabinet() {
   const mine = useMine();
   const { data, lang } = useApp();
   const empty = useEmpty();
+  const [opened, setOpened] = useState<Spare[]>([]);
   if (!mine || !data?.user) return null;
   const L: T = (uz, en, ru, key, vars) => tr(lang, uz, en, ru, key, vars);
   const student = data.user.role === 'student';
-  const has = (id: Spare) => !empty.includes(id);
+  // 61: tepadagi tugma bosilsa, bo'sh bo'lgani uchun yig'ilgan bo'lim ham ochiladi
+  const shut = empty.filter((x) => !opened.includes(x));
+  const has = (id: Spare) => !shut.includes(id);
   return (
     <div className="cabinet" data-testid="cabinet">
+      <Quick L={L} open={(id) => setOpened((list) => [...new Set([...list, id])])} />
       <Head mine={mine} L={L} />
       <div className="cb-cols">
         <Courses mine={mine} L={L} />
         <div className="cb-side">
           {/* guruh — kursga yozilganga, muddatlar — kursi yoki muddatli ishi borga, boshlash — kurssiz odamga */}
           {student && <Group L={L} />}
+          {student && <Result mine={mine} L={L} />}
           {student && <Deadlines mine={mine} L={L} />}
           {student && <Start mine={mine} L={L} />}
           <Premium />
@@ -72,9 +77,67 @@ export function Cabinet() {
           {has('teach') && <Teach mine={mine} L={L} />}
         </div>
       </div>
-      <More empty={empty} L={L} />
+      <More empty={shut} L={L} />
       <Setup L={L} />
     </div>
+  );
+}
+
+/** 61: uchta bo'limga tez o'tish. Yopiq bo'limning tugmasi chiqmaydi. */
+function Quick({ L, open }: { L: T; open: (id: Spare) => void }) {
+  const { data } = useApp();
+  const { feed } = useCabinet();
+  const closed = useClosed();
+  const [to, setTo] = useState('');
+  useEffect(() => {
+    if (!to) return;
+    const head = document.getElementById('cb-' + to);
+    if (!head) return;
+    head.closest('section')?.scrollIntoView({ block: 'start' });
+    head.focus({ preventScroll: true });
+    setTo('');
+  }, [to]);
+  const go = (id: string, icon: ReactNode, name: string) => (
+    <button
+      key={id}
+      type="button"
+      onClick={() => {
+        if (id === 'orders') open('orders');
+        setTo(id);
+      }}
+    >
+      {icon}
+      {name}
+    </button>
+  );
+  return (
+    <nav
+      className="cb-quick"
+      aria-label={L(
+        'Kabinet bo‘limlari',
+        'Account sections',
+        'Разделы кабинета',
+        'cabinet.sections.aria',
+      )}
+    >
+      {!data!.user!.closed?.includes('lessons') &&
+        go(
+          'courses',
+          <GraduationCap size={18} aria-hidden="true" />,
+          L('Darslarim', 'My lessons', 'Мои уроки', 'cabinet.quick-lessons.button'),
+        )}
+      {!closed(feed?.orders) &&
+        go(
+          'orders',
+          <ReceiptText size={18} aria-hidden="true" />,
+          L('Buyurtmalarim', 'My orders', 'Мои заказы', 'cabinet.quick-orders.button'),
+        )}
+      {go(
+        'settings',
+        <UserRound size={18} aria-hidden="true" />,
+        L('Profil', 'Profile', 'Профиль', 'cabinet.quick-profile.button'),
+      )}
+    </nav>
   );
 }
 
@@ -292,6 +355,140 @@ function More({ empty, L }: { empty: Spare[]; L: T }) {
           </li>
         ))}
       </ul>
+    </Box>
+  );
+}
+
+/** 📈 35: shaxsiy natija va guruh bahosi — ikki alohida narsa. Shaxsiy natija jurnalga ham, ballga ham ta'sir qilmaydi. */
+function Result({ mine, L }: { mine: Mine; L: T }) {
+  const { data } = useApp();
+  const { feed } = useCabinet();
+  if (!feed?.result || (!mine.learning && !got(feed.result)?.done)) return null;
+  const d = data!;
+  const g = groupState(d);
+  const grouped = g?.state === 'approved' && (!d.joins || d.joins.courses[g.course] === true);
+  const totals = g ? courseTotals(d, g.course) : null;
+  return (
+    <Box
+      id="result"
+      pic="📈"
+      title={L('Natijalarim', 'My results', 'Мои результаты', 'cabinet.my-results.title')}
+    >
+      <Source part={feed.result} mine={mine}>
+        {(r) => (
+          <section className="cb-result" aria-labelledby="cb-own-result">
+            <h3 id="cb-own-result">
+              {L(
+                'Shaxsiy natija',
+                'Personal result',
+                'Личный результат',
+                'cabinet.personal-result.title',
+              )}
+            </h3>
+            {r.done > 0 && (
+              <dl>
+                <div>
+                  <dt>
+                    {L(
+                      'Bajarilgan mashqlar',
+                      'Exercises done',
+                      'Выполнено упражнений',
+                      'cabinet.exercises-done.label',
+                    )}
+                  </dt>
+                  <dd>{r.done}</dd>
+                </div>
+                {r.pct !== null && (
+                  <div>
+                    <dt>
+                      {L(
+                        'To‘g‘ri javoblar',
+                        'Correct answers',
+                        'Верные ответы',
+                        'cabinet.correct-answers.label',
+                      )}
+                    </dt>
+                    <dd>
+                      {r.pct}%{' '}
+                      <small>
+                        ({r.right}/{r.total})
+                      </small>
+                    </dd>
+                  </div>
+                )}
+                {r.growth !== null && (
+                  <div>
+                    <dt>
+                      {L(
+                        'Avvalgi urinishlarga nisbatan',
+                        'Compared with earlier attempts',
+                        'По сравнению с прошлыми попытками',
+                        'cabinet.growth.label',
+                      )}
+                    </dt>
+                    <dd>
+                      {r.growth === 0
+                        ? L('o‘zgarmadi', 'no change', 'без изменений', 'cabinet.growth-same.text')
+                        : (r.growth > 0 ? '+' : '−') + Math.abs(r.growth) + '%'}
+                    </dd>
+                  </div>
+                )}
+              </dl>
+            )}
+            {r.need && (
+              <p className="cb-empty">
+                {r.need === 'first'
+                  ? L(
+                      'Hali mashq ishlanmagan. Birinchi testni ishlasangiz, natija shu yerda chiqadi.',
+                      'No exercises yet. Take your first test and the result will appear here.',
+                      'Упражнений пока нет. Пройдите первый тест, и результат появится здесь.',
+                      'cabinet.result-need-first.text',
+                    )
+                  : L(
+                      'O‘sishni hisoblash uchun bitta mashqni yana bir marta ishlang: kurs testi, «Xatolarim» mashqi yoki yakuniy sinov. Taqdimot ichidagi testning urinishlari alohida saqlanmaydi.',
+                      'To see progress, repeat one exercise: a course quiz, the “My mistakes” practice or a final test. Attempts at quizzes inside presentations are not stored separately.',
+                      'Чтобы увидеть рост, повторите одно упражнение: тест курса, «Мои ошибки» или итоговый тест. Попытки тестов внутри презентаций отдельно не сохраняются.',
+                      'cabinet.result-need-again.text',
+                    )}
+              </p>
+            )}
+          </section>
+        )}
+      </Source>
+      <section className="cb-result" aria-labelledby="cb-group-result">
+        <h3 id="cb-group-result">
+          {L('Guruh bahosi', 'Group grade', 'Оценка в группе', 'cabinet.group-grade.title')}
+        </h3>
+        {grouped && totals ? (
+          <p>
+            <b>
+              {num(totals.points)} / {totals.max}
+            </b>{' '}
+            {L(
+              'ball, guruh jurnalida',
+              'points in the group register',
+              'баллов в журнале группы',
+              'cabinet.group-grade-points.text',
+            )}
+          </p>
+        ) : (
+          <p className="cb-empty">
+            {g?.state === 'pending'
+              ? L(
+                  'Guruh bahosi so‘rovingiz tasdiqlangach chiqadi. Shaxsiy natijangiz hozir ham saqlanmoqda.',
+                  'The group grade appears once your request is approved. Your personal result is already saved.',
+                  'Оценка появится после подтверждения заявки. Личный результат уже сохраняется.',
+                  'cabinet.group-grade-pending.text',
+                )
+              : L(
+                  'Siz mustaqil o‘qiyapsiz. Rasmiy bahoni o‘qituvchi faqat o‘z guruhi jurnaliga qo‘yadi, shuning uchun bu yerda baho yo‘q.',
+                  'You study on your own. Teachers give official grades only in their own group’s register, so there is no grade here.',
+                  'Вы учитесь самостоятельно. Официальную оценку преподаватель ставит только в журнале своей группы, поэтому здесь её нет.',
+                  'cabinet.group-grade-none.text',
+                )}
+          </p>
+        )}
+      </section>
     </Box>
   );
 }

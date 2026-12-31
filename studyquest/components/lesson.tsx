@@ -1,5 +1,5 @@
 'use client';
-import { ReaderHeading, ReaderControls, useReaderGestures } from './reader-controls';
+import { ReaderHeading, ReaderControls, SwipeHint, useReaderGestures } from './reader-controls';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import {
   ArrowLeft,
@@ -689,12 +689,12 @@ function OriginalLessonView({ id, at }: { id: string; at?: number }) {
         </Button>
       </header>
       <ProgressBar value={((index + 1) / meta.slideCount) * 100} />
-      {lang === 'ru' && (
+      {(lang === 'ru' || (lang === 'en' && extraCourse)) && (
         <p className="reader-language-note">
           {tr(
             lang,
             '',
-            '',
+            'Interface language: EN. Lesson text is available in: {langs}.',
             'Язык интерфейса: RU. Текст урока доступен: {langs}.',
             'lesson.language-note.text',
             { langs: extraCourse ? 'UZ' : 'UZ / EN' },
@@ -806,6 +806,7 @@ function OriginalLessonView({ id, at }: { id: string; at?: number }) {
           openTask={() => navigate('topshiriq/' + id)}
         />
       )}
+      <SwipeHint show={!!detail && !error && index === 0 && meta.slideCount > 1} />
       <ReaderControls index={index} count={meta.slideCount} ready={!!detail && !error} go={go} />
       {details && (
         <aside className="reader-details panel">

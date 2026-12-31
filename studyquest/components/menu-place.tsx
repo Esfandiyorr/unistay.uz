@@ -1,4 +1,5 @@
 'use client';
+import { LANG_TAGS } from '@/lib/material-langs';
 import { useLayoutEffect, useSyncExternalStore, type ReactNode } from 'react';
 import { ChevronsLeft, ChevronsRight, Moon, PanelLeft, PanelTop, Sun } from 'lucide-react';
 import { useApp } from './provider';
@@ -141,11 +142,7 @@ export function MenuToLeft() {
     </button>
   );
 }
-export const LANGS: [Lang, string][] = [
-  ['uz', 'UZ'],
-  ['en', 'EN'],
-  ['ru', 'RU'],
-];
+export const LANGS = LANG_TAGS.map(([id, tag]) => [id, tag] as const);
 export function LanguageSelect() {
   const { lang, setLang } = useApp();
   return (

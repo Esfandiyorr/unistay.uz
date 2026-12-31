@@ -1204,3 +1204,102 @@ a.cx-row:hover,
   color: var(--violet);
   font-weight: 650;
 }
+
+/* ---------- 🎁 33: qisqa ochiq namuna ---------- */
+.cx-short {
+  max-width: 720px;
+  margin: 0 auto;
+  display: grid;
+  gap: 16px;
+}
+.cx-short h2 {
+  margin: 0;
+}
+.cx-short p {
+  margin: 0;
+  line-height: 1.6;
+}
+.cx-short blockquote {
+  margin: 0;
+  padding: 14px 18px;
+  border-left: 4px solid var(--primary);
+  border-radius: 0 14px 14px 0;
+  background: color-mix(in srgb, var(--primary) 9%, transparent);
+  font-weight: 700;
+  line-height: 1.55;
+}
+.cx-short ol,
+.cx-short ul,
+.cx-short fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+  display: grid;
+  gap: 10px;
+}
+.cx-short ol {
+  padding-left: 1.4em;
+}
+.cx-short ul {
+  list-style: none;
+}
+.cx-short :is(ol, ul) li > * {
+  display: block;
+  line-height: 1.55;
+}
+.cx-short legend {
+  padding: 0;
+  margin-bottom: 10px;
+  font-weight: 700;
+}
+.cx-short label {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  min-height: 48px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  line-height: 1.5;
+  cursor: pointer;
+}
+.cx-short label input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+}
+.cx-short :is(label, .cx-short-note, .cx-short-why li).is-right {
+  border-color: #15803d;
+}
+.cx-short label.is-wrong,
+.cx-short-note.is-wrong {
+  border-color: #b91c1c;
+}
+.cx-short-note {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  border: 1px solid;
+  border-radius: 14px;
+}
+.cx-short-note svg {
+  flex: none;
+  margin-top: 2px;
+}
+.cx-short .cx-short-why li {
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+.bo-langs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  align-items: center;
+}
+.bo-langs b {
+  min-width: 52px;
+}

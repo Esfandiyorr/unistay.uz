@@ -74,6 +74,8 @@ export type CourseRule = CourseShop & {
   info: CourseInfo;
   /** 🎁 tayyor taqdimotli darslardan hammaga ochiq bepul namunalar (administrator tanlaydi) */
   samples: string[];
+  /** 🌐 administrator belgilagan material tillari (bo'lmasa — darslardan aniqlanadi) */
+  langs: import('./material-langs').CourseLangs;
 };
 /** 🪪 Kurs kartasida va sahifasida ko'rinadigan ma'lumot: administrator yozadi, bo'sh maydon ko'rsatilmaydi. */
 export type CourseInfo = {

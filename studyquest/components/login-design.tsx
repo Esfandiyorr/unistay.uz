@@ -13,6 +13,7 @@ import {
   type Sticker,
 } from '@/lib/login-design';
 import { tr } from '@/lib/points';
+import { LANG_TAGS } from '@/lib/material-langs';
 import type { Lang } from '@/lib/types';
 import { SitePicture, useSiteContent } from './site-content';
 import { Wordmark } from './cms/brand';
@@ -192,13 +193,7 @@ export function DesignPage({
             {design === 'comic' && <LoginSticker design={design} icon="think" />}
           </h1>
           <div className="la-langs" role="group" aria-label={L('Til', 'Language', 'Язык')}>
-            {(
-              [
-                ['uz', 'UZ', 'O‘zbekcha'],
-                ['en', 'ENG', 'English'],
-                ['ru', 'RUS', 'Русский'],
-              ] as const
-            ).map(([id, short, name]) => (
+            {LANG_TAGS.map(([id, short, name]) => (
               <button
                 key={id}
                 type="button"

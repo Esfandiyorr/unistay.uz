@@ -28,7 +28,11 @@ export function GuestHome() {
     openLesson = useOpenLesson();
   const on = (code: string) => !d.enabledModules || d.enabledModules.includes(code);
   const ready = d.lessons.filter((l) => !l.draft),
-    trials = ready.filter((l) => l.trial),
+    // 33: qisqa namuna ham — kartadagi tugma bilan bir xil
+    trials = [
+      ...d.courses.flatMap((c) => (c.short ? [{ id: c.short }] : [])),
+      ...ready.filter((l) => l.trial),
+    ],
     freeCourse = d.courses.find((c) => !c.paid && !c.closed);
   const ways: (Way | false)[] = [
     !!d.courses.length && {

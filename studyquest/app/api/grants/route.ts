@@ -30,7 +30,7 @@ export const dynamic = 'force-dynamic';
      GET ?view=saved            — saqlaganlarim
      GET ?view=desk             — boshqaruv ro'yxati (grant vakolati yoki administrator, 2FA bilan)
      GET ?view=one&id=          — boshqaruvda bitta yozuv
-     POST {op: save | unsave | plan | remind | answer | seen | profile | forget}  — o'z hisobim
+     POST {op: save | unsave | plan | remind | answer | seen | profile | forget | alerts}  — o'z hisobim
      POST {op: write | submit | return | check | recheck | publish | hide | renew | drop | rules} — xodim
    Kimligi faqat seansdan, huquq har so'rovda bazadan. Javoblar keshlanmaydi. */
 const open = () => {

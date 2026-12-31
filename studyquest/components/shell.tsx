@@ -1,4 +1,5 @@
 'use client';
+import { LANG_TAGS } from '@/lib/material-langs';
 import { NavSymbol } from './skin-icon';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
@@ -1039,9 +1040,16 @@ export function StudyQuest() {
               </Guard>
               <div className="sidebar-settings">
                 <div className="lang-seg" role="group" aria-label="Til / Language">
-                  {(['uz', 'en', 'ru'] as Lang[]).map((l) => (
-                    <button key={l} className={lang === l ? 'on' : ''} onClick={() => setLang(l)}>
-                      {l.toUpperCase()}
+                  {LANG_TAGS.map(([l, tag, name]) => (
+                    <button
+                      key={l}
+                      lang={l}
+                      aria-label={name}
+                      aria-pressed={lang === l}
+                      className={lang === l ? 'on' : ''}
+                      onClick={() => setLang(l)}
+                    >
+                      {tag}
                     </button>
                   ))}
                 </div>

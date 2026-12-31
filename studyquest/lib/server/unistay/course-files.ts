@@ -1,10 +1,12 @@
 import 'server-only';
 import type { Actor, Role } from '../../types';
 import { filesIn, type MadeLesson, type WorkDraft, type WorkFile } from '../../courses/draft';
+import { SHORT_PAGES } from '../../short-lessons';
 import { check } from '../auth';
 import {
   coursePaid,
   courseRule,
+  openShort,
   paidEntry,
   requirePaidCourse,
   sampleLesson,
@@ -65,7 +67,23 @@ async function trialLesson(id: string): Promise<LessonRow | null> {
     legacyFile — administrator tanlagan tayyor taqdimot (o'zi saqlanmaydigan rejimda ochiladi). */
 export async function openTrial(
   id: string,
-): Promise<MadeLesson & { price: string; legacyFile?: string }> {
+): Promise<MadeLesson & { price: string; legacyFile?: string; short?: true }> {
+  const short = await openShort(id);
+  if (short) {
+    const rule = await courseRule(short.courseId);
+    return {
+      ...short,
+      about: '',
+      slides: [],
+      slideCount: SHORT_PAGES,
+      minSeconds: 0,
+      files: [],
+      sample: true,
+      hidden: 0,
+      price: rule.paid ? rule.price : '',
+      short: true,
+    };
+  }
   const ready = await sampleLesson(id);
   if (ready) {
     const rule = await courseRule(ready.courseId);

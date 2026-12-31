@@ -1,7 +1,7 @@
 import 'server-only';
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
-import type { Actor } from '../types';
+import type { Actor, Lang, Lesson } from '../types';
 import {
   COURSE_INFO_MAX,
   COURSE_RECEIPT_MAX,
@@ -17,6 +17,8 @@ import {
   type PaidCourseState,
 } from '../course-access';
 import { course as mainCourse, extraCourses, extraLessons, lessons as mainLessons } from '../seed';
+import { MATERIALS, courseLangs, isLang, type CourseLangs } from '../material-langs';
+import { shortLesson, shortLessonsOf } from '../short-lessons';
 import { isStaffRole } from '../unistay/permissions';
 import { administrator, ApiError, check } from './auth';
 import { authAdmin, demo, repository } from './repository';
@@ -206,6 +208,7 @@ type StoredShop = Partial<CourseShop> & {
   groups?: unknown;
   info?: unknown;
   samples?: unknown;
+  langs?: unknown;
 };
 const shopMem = globalThis as {
   __sqCourseRules?: { v: Record<string, StoredShop>; at: number };
@@ -228,6 +231,21 @@ function infoOf(raw: unknown): CourseInfo {
     }),
   );
 }
+const LANGS_IN = z.array(z.enum(['uz', 'en', 'ru'])).max(3);
+function langsOf(raw: unknown): CourseLangs {
+  const v = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
+  return Object.fromEntries(
+    MATERIALS.flatMap((k) => {
+      const list = Array.isArray(v[k]) ? (v[k] as unknown[]).filter(isLang) : [];
+      return list.length ? [[k, [...new Set(list)]]] : [];
+    }),
+  );
+}
+/** Namuna sifatida ochish mumkin bo'lganlari: 33-band qisqa darslari va tayyor taqdimotlar. */
+const samplesOf = (course: string) => [
+  ...shortLessonsOf(course).map((l) => ({ id: l.id, title: l.title, short: true })),
+  ...readyLessons(course).map((l) => ({ id: l.id, title: l.title, short: false })),
+];
 function ruleOf(course: string, raw?: StoredShop | null): CourseRule {
   const own = standalone();
   return {
@@ -240,10 +258,11 @@ function ruleOf(course: string, raw?: StoredShop | null): CourseRule {
     info: own ? infoOf(raw?.info) : {},
     samples:
       own && Array.isArray(raw?.samples)
-        ? readyLessons(course)
+        ? samplesOf(course)
             .map((l) => l.id)
             .filter((id) => (raw.samples as unknown[]).includes(id))
         : [],
+    langs: own ? langsOf(raw?.langs) : {},
   };
 }
 /** 🎁 Administrator belgilagan namuna darsi: kirish, guruh va to'lovsiz ochiladi. Yo'q yoki bo'lim o'chiq — null. */
@@ -251,11 +270,39 @@ export async function sampleLesson(id: string) {
   if (!standalone() || moduleOff('trial-lessons')) return null;
   const l = [...mainLessons, ...extraLessons].find((x) => x.id === id);
   if (!l || !l.legacyFile || l.draft) return null;
-  const c = extraCourses.find((x) => x.id === l.courseId);
-  const rule = await courseRule(l.courseId);
+  return (await sampled(l.courseId, id)) ? l : null;
+}
+async function sampled(course: string, id: string) {
+  const c = extraCourses.find((x) => x.id === course);
+  const rule = await courseRule(course);
   // hali hammaga yopiq (tayyorlanayotgan) fanning darsi namuna sifatida ham chiqmaydi
-  if (c?.closed && !rule.paid) return null;
-  return rule.samples.includes(id) ? l : null;
+  if (c?.closed && !rule.paid) return false;
+  return rule.samples.includes(id);
+}
+/** 🎁 33: qisqa namuna ochiqmi (administrator belgilagan, bo'lim yoqilgan). */
+export async function openShort(id: string) {
+  const l = shortLesson(id);
+  if (!l || !standalone() || moduleOff('trial-lessons')) return null;
+  return (await sampled(l.courseId, id)) ? l : null;
+}
+/** Testi almashtirilgan va YouTube videosi qo'yilgan mavzular: kartadagi «til» qatori uchun (30 soniya xotirada). */
+const markMem = globalThis as {
+  __sqLangMarks?: { changed: Set<string>; youtube: Set<string>; at: number };
+};
+async function langMarks() {
+  const c = markMem.__sqLangMarks;
+  if (c && Date.now() - c.at < 30000) return c;
+  const keys = (v: object | null, ok: (x: unknown) => boolean = Boolean) =>
+    new Set(Object.entries(v || {}).flatMap(([k, x]) => (ok(x) ? [k] : [])));
+  const [quiz, videos] = await Promise.all([
+    siteGet<object>('quizMeta'),
+    siteGet<Record<string, object>>('videos'),
+  ]);
+  return (markMem.__sqLangMarks = {
+    changed: keys(quiz),
+    youtube: keys(videos, (x) => !!x && Object.keys(x).length > 0),
+    at: Date.now(),
+  });
 }
 /** Hamma kurs qoidalari (30 soniya xotirada; administrator o'zgartirsa — darhol yangilanadi). */
 async function shops(): Promise<Record<string, StoredShop>> {
@@ -282,25 +329,40 @@ export const coursePaid = async (course: string) => (await courseRule(course)).p
 /** Brauzerga boradigan kurslar ro'yxati: «pullik» belgisi administrator qarori bo'yicha. */
 export async function withPrices<T extends { courses?: unknown }>(state: T): Promise<T> {
   if (!standalone() || !Array.isArray(state.courses)) return state;
-  const [all, extras] = await Promise.all([
+  const [all, marks, extras] = await Promise.all([
     shops(),
+    langMarks().catch(() => null),
     // muallif ismi va baho — kartadagi bezak: o'qilmasa ham kurslar ro'yxati chiqadi
     courseExtras().catch(() => ({}) as Awaited<ReturnType<typeof courseExtras>>),
   ]);
-  const lessons = (
-    state as { lessons?: { id: string; courseId: string; made?: boolean; trial?: boolean }[] }
-  ).lessons;
+  const lessons = (state as { lessons?: Pick<Lesson, 'id' | 'courseId' | 'made' | 'trial'>[] })
+    .lessons as Lesson[] | undefined;
   // 🎁 «Bepul» belgisi faqat pullik kursda va bo'lim yoqilganda (server ham faqat shunda ochadi)
   const trials = !moduleOff('trial-lessons');
   return {
     ...state,
-    courses: (state.courses as { id: string; paid?: boolean; made?: boolean }[]).map(
+    courses: (state.courses as { id: string; paid?: boolean; made?: boolean; lang?: Lang }[]).map(
       ({ paid, ...raw }) => {
         void paid;
         const c = raw.made ? { ...raw, ...extras[raw.id] } : raw;
         const rule = ruleOf(c.id, all[c.id]);
+        const langs = {
+          // manba o'qilmasa til taxmin qilinmaydi — qator chiqmaydi
+          ...(marks && lessons
+            ? courseLangs(
+                lessons.filter((l) => l.courseId === c.id),
+                raw.lang,
+                marks.changed,
+                marks.youtube,
+              )
+            : {}),
+          ...rule.langs,
+        };
+        const short = trials && shortLessonsOf(c.id).find((l) => rule.samples.includes(l.id));
         return {
           ...c,
+          ...(Object.keys(langs).length ? { langs } : {}),
+          ...(short ? { short: short.id } : {}),
           ...(rule.paid ? { paid: true, ...(rule.price ? { price: rule.price } : {}) } : {}),
           ...(Object.keys(rule.info).length ? { info: rule.info } : {}),
         };
@@ -765,7 +827,8 @@ export async function courseAccessAdmin(a: Actor, course?: string) {
     /** 🪪 karta ma'lumotlari va 🎁 bepul namuna darslari (tanlash mumkin bo'lganlari bilan) */
     info: rule.info,
     samples: rule.samples,
-    ready: standalone() ? readyLessons(w.course).map((l) => ({ id: l.id, title: l.title })) : [],
+    ready: standalone() ? samplesOf(w.course) : [],
+    langs: rule.langs,
     grants: Object.values(allGrants)
       .filter((g) => valid(g) && g.by !== 'student')
       .sort((x, y) => y.at - x.at),
@@ -845,6 +908,12 @@ const input = z.discriminatedUnion('op', [
         .strict()
         .optional(),
       samples: z.array(z.string().max(60)).max(SAMPLES_MAX).optional(),
+      // 🌐 material tillari: bo'sh ro'yxat — darslardan aniqlanadi
+      langs: z
+        .object({ text: LANGS_IN, video: LANGS_IN, test: LANGS_IN })
+        .partial()
+        .strict()
+        .optional(),
     })
     .strict(),
 ]);
@@ -936,10 +1005,11 @@ export async function manageCourseAccess(
         groups: p.groups ? [...new Set(p.groups)].filter((g) => all.includes(g)) : cur.groups,
         info: p.info ? infoOf(p.info) : cur.info,
         samples: p.samples
-          ? readyLessons(w.course)
+          ? samplesOf(w.course)
               .map((l) => l.id)
               .filter((id) => p.samples!.includes(id))
           : cur.samples,
+        langs: p.langs ? langsOf(p.langs) : cur.langs,
       };
     }
     await siteUpdate({ ['courseShop/' + w.course]: next });

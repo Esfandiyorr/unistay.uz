@@ -3436,6 +3436,26 @@ td .input {
   box-shadow: 0 -4px 18px #25324c06;
   flex-shrink: 0;
 }
+/* 67: surish ishorasi — faqat sensorli ekranda */
+.reader-swipe {
+  display: none;
+}
+@media (pointer: coarse) {
+  .reader-swipe {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex-shrink: 0;
+    margin: 0;
+    padding: 6px 12px;
+    color: var(--muted);
+    background: var(--surface);
+    font-size: 14px;
+    line-height: 1.35;
+    text-align: center;
+  }
+}
 .reader-controls > button {
   min-height: 46px;
   min-width: 126px;

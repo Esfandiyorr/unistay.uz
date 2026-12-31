@@ -1,8 +1,11 @@
 'use client';
 import { useMemo, useState, type ReactNode } from 'react';
 import {
+  Bell,
+  BellOff,
   Bookmark,
   BookmarkCheck,
+  FileText,
   Globe2,
   Search,
   SlidersHorizontal,
@@ -10,7 +13,9 @@ import {
 } from 'lucide-react';
 import { useApp } from '../provider';
 import { Button } from '../ui/button';
-import { GRANTS_API, Lost, MatchBadge, useGrantData, Wait } from './common';
+import { useEnter } from '../entry';
+import { navigate } from '../nav';
+import { GRANTS_API, Lost, MatchBadge, useGrantData, useGrantPost, Wait } from './common';
 import { GrantView } from './detail';
 import { MatchProfile } from './profile';
 import { SavedGrants } from './saved';
@@ -142,10 +147,131 @@ const PAGE = 24;
 const MONTH = 30 * 86400_000;
 const covers = (list: string[], v: string) => !v || list.includes(v) || list.includes(ANY);
 
+/** 63: ochiq e'lon bo'lmaganda ham foydali ish bor — CV va odatda so'raladigan hujjatlar. */
+function NextSteps({ signed }: { signed: boolean }) {
+  const { data } = useApp();
+  const { L } = useNames();
+  const enter = useEnter();
+  const cv = data?.enabledModules?.includes('passport');
+  const docs = [
+    L(
+      'Pasport yoki ID karta nusxasi',
+      'A copy of your passport or ID card',
+      'Копия паспорта или ID-карты',
+      'grants.doc-passport.text',
+    ),
+    L('CV (qisqa ma’lumotnoma)', 'CV', 'CV (резюме)', 'grants.doc-cv.text'),
+    L('Motivatsion xat', 'Motivation letter', 'Мотивационное письмо', 'grants.doc-letter.text'),
+    L(
+      'Diplom yoki o‘qish joyidan baholar ko‘chirmasi',
+      'Diploma or a transcript from your place of study',
+      'Диплом или выписка оценок с места учёбы',
+      'grants.doc-transcript.text',
+    ),
+    L(
+      'Til sertifikati (bo‘lsa)',
+      'Language certificate (if you have one)',
+      'Языковой сертификат (если есть)',
+      'grants.doc-language.text',
+    ),
+    L(
+      'Tavsiya xati (so‘ralsa)',
+      'Reference letter (if requested)',
+      'Рекомендация (если требуется)',
+      'grants.doc-reference.text',
+    ),
+  ];
+  return (
+    <div className="gr-prep">
+      <p>
+        {L(
+          'Hozirdan tayyorlab qo‘yishingiz mumkin:',
+          'You can prepare now:',
+          'Можно подготовиться уже сейчас:',
+          'grants.prepare-now.text',
+        )}
+      </p>
+      {cv && (
+        <Button onClick={() => (signed ? navigate('pasport/cv') : enter('signup', 'pasport/cv'))}>
+          <FileText size={17} aria-hidden="true" />
+          {L('CV tayyorlash', 'Make a CV', 'Составить CV', 'grants.make-cv.button')}
+        </Button>
+      )}
+      <details>
+        <summary>
+          {L(
+            'Kerakli hujjatlar',
+            'Documents you may need',
+            'Нужные документы',
+            'grants.documents.button',
+          )}
+        </summary>
+        <ul>
+          {docs.map((x) => (
+            <li key={x}>{x}</li>
+          ))}
+        </ul>
+        <small>
+          {L(
+            'Bular odatda so‘raladi. Aniq ro‘yxat har e’lonning rasmiy sahifasida yoziladi.',
+            'These are commonly requested. The exact list is on each listing’s official page.',
+            'Обычно просят это. Точный список указан на официальной странице каждого объявления.',
+            'grants.documents-common.text',
+          )}
+        </small>
+      </details>
+    </div>
+  );
+}
+/** 63: yangi e'lon chiqqanda xabar — faqat o'zi yoqsa; shu joyda o'chiriladi. */
+function Alerts({ on, signed, set }: { on: boolean; signed: boolean; set: (on: boolean) => void }) {
+  const { toast } = useApp();
+  const { L } = useNames();
+  const enter = useEnter();
+  const post = useGrantPost();
+  const [busy, setBusy] = useState(false);
+  const turn = async () => {
+    if (!signed) return enter('signup', 'grantlar');
+    setBusy(true);
+    try {
+      set((await post<{ alerts: boolean }>({ op: 'alerts', on: !on })).alerts);
+    } catch (e) {
+      toast((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="gr-alerts" data-on={on}>
+      <span role="status">
+        {on
+          ? L(
+              'Obuna yoqilgan: yangi e’lon chiqsa, saytdagi qo‘ng‘iroqchada xabar keladi.',
+              'Subscribed: you will get a notification on the site when a new listing appears.',
+              'Подписка включена: о новом объявлении придёт уведомление на сайте.',
+              'grants.alerts-on.text',
+            )
+          : L(
+              'Yangi e’lon chiqqanda xabar olishni xohlaysizmi?',
+              'Would you like to know when a new listing appears?',
+              'Хотите узнавать о новых объявлениях?',
+              'grants.alerts-off.text',
+            )}
+      </span>
+      <Button variant="outline" disabled={busy} onClick={() => void turn()}>
+        {on ? <BellOff size={17} aria-hidden="true" /> : <Bell size={17} aria-hidden="true" />}
+        {on
+          ? L('Obunani bekor qilish', 'Unsubscribe', 'Отписаться', 'grants.unsubscribe.button')
+          : L('Xabar berilsin', 'Notify me', 'Сообщить мне', 'grants.subscribe.button')}
+      </Button>
+    </div>
+  );
+}
+
 function Catalog({ signed }: { signed: boolean }) {
   const { lang } = useApp();
   const { L, N } = useNames();
-  const { data, error, load } = useGrantData<GrantListView>(GRANTS_API);
+  const { data, set: put, error, load } = useGrantData<GrantListView>(GRANTS_API);
   const [f, setF] = useState(kept);
   const [open, setOpen] = useState(false);
   const [shown, setShown] = useState(PAGE);
@@ -219,6 +345,8 @@ function Catalog({ signed }: { signed: boolean }) {
             'grants.appear-once-checked.text',
           )}
         </p>
+        <NextSteps signed={signed} />
+        <Alerts on={!!data.alerts} signed={signed} set={(alerts) => put({ ...data, alerts })} />
       </section>
     );
   const pick = (
@@ -421,6 +549,7 @@ function Catalog({ signed }: { signed: boolean }) {
           {L('Yana ko‘rsatish', 'Show more', 'Показать ещё', 'grants.show-more.button')}
         </Button>
       )}
+      <Alerts on={!!data.alerts} signed={signed} set={(alerts) => put({ ...data, alerts })} />
     </>
   );
 }

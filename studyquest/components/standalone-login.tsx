@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'rea
 import { X, UserRound, LockKeyhole, ArrowRight, Eye, EyeOff } from 'lucide-react';
 import { invited } from './invite-link';
 import { tr } from '@/lib/points';
+import { LANG_TAGS } from '@/lib/material-langs';
 import type { Lang } from '@/lib/types';
 import { DesignPage } from './login-design';
 import { useLoginScene } from './login-scene';
@@ -80,13 +81,7 @@ function Frame({
           role="group"
           aria-label={L('Til', 'Language', 'Язык', 'login.language-2.aria')}
         >
-          {(
-            [
-              ['uz', 'UZ', 'O‘zbekcha'],
-              ['en', 'ENG', 'English'],
-              ['ru', 'RUS', 'Русский'],
-            ] as const
-          ).map(([id, short, name]) => (
+          {LANG_TAGS.map(([id, short, name]) => (
             <button
               key={id}
               type="button"

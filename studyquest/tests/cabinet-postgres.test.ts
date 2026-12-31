@@ -219,6 +219,10 @@ describe.skipIf(!APP_URL || !OWNER_URL)('shaxsiy kabinet (PostgreSQL)', () => {
       chat: { ok: true, v: null },
       books: { ok: true, v: [] },
       certs: { ok: true, v: [] },
+      result: {
+        ok: true,
+        v: { done: 0, right: 0, total: 0, pct: null, growth: null, need: 'first' },
+      },
       // tepadagi ma'lumot: faqat o'zining logini va sanasi; e-pochta va rasm yo'q
       me: { ok: true, v: { login: 'sinov.yangi', since: expect.any(Number) } },
     });
@@ -267,6 +271,39 @@ describe.skipIf(!APP_URL || !OWNER_URL)('shaxsiy kabinet (PostgreSQL)', () => {
     for (const p of Object.values(d.paid || {})) expect(p.ok).toBe(false);
     // guruh reytingi yopiq: server birorta ham qator bermaydi
     expect((await platform(guruhsiz, '?view=academic')).leaderboard).toEqual([]);
+  });
+
+  it('35: shows the personal result apart from the group grade and only to its owner', async () => {
+    const mine = async (who: Who) => (await cabinet(who)).json.result;
+    expect(await mine(guruhsiz)).toEqual({
+      ok: true,
+      v: { done: 0, right: 0, total: 0, pct: null, growth: null, need: 'first' },
+    });
+    const tries: [string, number, string][] = [
+      ['sinov-1', 1, '2026-01-01'],
+      ['sinov-2', 3, '2026-01-02'],
+    ];
+    for (const [id, correct, day] of tries)
+      await query(
+        `insert into attempts (id, user_id, quiz_id, started_at, submitted_at, score, passed, data)
+         values ($1, $2, 'q-sinov', $3, $3, $4, false, $5)`,
+        [
+          id,
+          guruhsiz.id,
+          day,
+          correct * 25,
+          JSON.stringify({ correct, questionIds: ['a', 'b', 'c', 'd'] }),
+        ],
+      );
+    expect(await mine(guruhsiz)).toEqual({
+      ok: true,
+      v: { done: 2, right: 4, total: 8, pct: 50, growth: 50 },
+    });
+    expect(await mine(kutuvchi)).toMatchObject({ ok: true, v: { done: 0 } });
+    expect(await mine(admin)).toBeUndefined();
+    // mustaqil o'quvchida guruh bahosi yo'q
+    const d = (await platform(guruhsiz)) as Data;
+    expect(d.user?.classId).toBeFalsy();
   });
 
   it('shows waiting questions and chat, and marks answers as read', async () => {

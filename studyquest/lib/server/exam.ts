@@ -275,6 +275,14 @@ export async function examView(a: Actor | null, now = Date.now()): Promise<ExamV
   };
 }
 
+/** 📈 35: topshirilgan yakuniy sinovlar natijasi (faqat o'ziniki). */
+export async function finalRuns(a: Pick<Actor, 'id'>) {
+  const runs = (await siteGet<Record<string, StoredRun>>('examRuns/' + keyOf(a.id))) || {};
+  return Object.values(runs).flatMap((r) =>
+    r?.done ? [{ at: r.done.at, right: r.done.score, total: r.done.total }] : [],
+  );
+}
+
 /** 🗂 12: shaxsiy kabinet uchun — odamning o'z sertifikatlari (yangisi oldin). */
 export async function myCerts(a: Actor) {
   const runs = (await siteGet<Record<string, StoredRun>>('examRuns/' + keyOf(a.id))) || {};

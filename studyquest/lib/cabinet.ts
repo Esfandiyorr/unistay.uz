@@ -2,6 +2,7 @@
 import type { AskStatus } from './lesson-questions';
 import type { LifeMine } from './life-plan';
 import type { CabinetMarket } from './market';
+import type { PersonalResult } from './personal-result';
 import type { OrderStage } from './services';
 import type { ApplyState } from './teacher-apply';
 
@@ -96,6 +97,8 @@ export type CabinetFeed = {
   market?: Part<CabinetMarket>;
   /** 🎯 shaxsiy reja (23) */
   life?: Part<LifeMine>;
+  /** 📈 35: shaxsiy natija (guruh bahosi emas) — faqat o'quvchida */
+  result?: Part<PersonalResult>;
   /** faqat mustaqil rejimda */
   me?: Part<CabinetMe>;
 };

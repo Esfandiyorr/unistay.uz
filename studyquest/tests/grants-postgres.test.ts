@@ -455,6 +455,24 @@ run('17: grantlar katalogi (PostgreSQL)', () => {
     expect(await notices(anvar)).toHaveLength(before + 1);
   });
 
+  it('63: yangi e’lon xabari faqat o‘zi obuna bo‘lganga, bir marta; bekor qilsa kelmaydi', async () => {
+    const fresh = async (p: Person, id: string) =>
+      (await notices(p)).filter((n) => n.url.endsWith(id) && n.title.includes('Yangi imkoniyat'));
+    expect((await act(null, { op: 'alerts', on: true })).status).toBe(401);
+    expect((await get(null)).json.alerts).toBeUndefined();
+    expect((await get(anvar)).json.alerts).toBe(false);
+    expect((await act(anvar, { op: 'alerts', on: true })).json).toEqual({ alerts: true });
+    await act(anvar, { op: 'alerts', on: true }); // ikki marta bosish
+    expect((await get(anvar)).json.alerts).toBe(true);
+    expect((await get(malika)).json.alerts).toBe(false);
+    const id = await live({ title: 'Obuna sinovi granti' });
+    expect(await fresh(anvar, id)).toHaveLength(1);
+    expect(await fresh(malika, id)).toHaveLength(0);
+    expect((await act(anvar, { op: 'alerts', on: false })).json).toEqual({ alerts: false });
+    const next = await live({ title: 'Obunadan keyingi grant' });
+    expect(await fresh(anvar, next)).toHaveLength(0);
+  });
+
   it('hisob o‘chirilsa ma’lumoti va saqlaganlari ham o‘chadi; sog‘liq so‘rovi ishlaydi', async () => {
     expect((await call(healthGet as never, null, '/api/health')).status).toBe(200);
     await anonymize(anvar.id);

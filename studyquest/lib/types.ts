@@ -89,6 +89,10 @@ export type Course = {
   /** 🪪 administrator yozgan narx va karta ma'lumotlari (mustaqil rejim) */
   price?: string;
   info?: CourseInfo;
+  /** 🌐 27: matn, video va testning haqiqiy tillari (interfeys tiliga bog'liq emas) — lib/material-langs.ts */
+  langs?: import('./material-langs').CourseLangs;
+  /** 🎁 33: ochilgan qisqa namuna belgisi (lib/short-lessons.ts) */
+  short?: string;
 };
 export type LessonPlan = { hours: string; about: string; task: string; result: string };
 export type Module = { id: string; courseId: string; title: string; order: number };

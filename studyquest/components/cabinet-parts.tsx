@@ -49,7 +49,10 @@ export function Box({
     <section className={'cb-box panel ' + className} data-box={id} aria-labelledby={'cb-' + id}>
       <header className="cb-box-head">
         <Pic id={id} icon={pic} />
-        <h2 id={'cb-' + id}>{title}</h2>
+        {/* tepadagi tugmalar (61) fokusni shu sarlavhaga olib keladi */}
+        <h2 id={'cb-' + id} tabIndex={-1}>
+          {title}
+        </h2>
         {!!count && <span className="cb-count">{count}</span>}
       </header>
       {children}

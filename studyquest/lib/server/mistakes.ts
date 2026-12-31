@@ -18,7 +18,8 @@ import banks from '../topic-quiz.generated.json';
    taklif qiladi: o'sha mavzularning BOSHQA test savollari (xato qilingan savolning o'z javobi ochilmaydi — uni talaba
    testda qayta ishlaydi), har javobdan keyin to'g'ri variant va izoh. Yakuniy imtihon banki ishlatilmaydi. Mashq
    uchun ball, XP yoki baho berilmaydi.
-   site/mistakes/<foydalanuvchi> = {w: {<savol>: {t, at, n, rev?}}, s?: mashq, last?: oxirgi yakunlangan mashq}.
+   site/mistakes/<foydalanuvchi> = {w: {<savol>: {t, at, n, rev?}}, s?: mashq, last?: oxirgi yakunlangan mashq,
+   h?: yakunlangan mashqlar natijasi {at, right, total} — 35: kabinetdagi shaxsiy o'sish uchun, oxirgi 30 tasi}.
    Savol kaliti — mavzu va savol matnining xeshi: savollar o'zgarsa eski yozuv shunchaki chiqmay qoladi. */
 
 type Wrong = { t: string; at: number; n: number; rev?: number };
@@ -30,7 +31,9 @@ type Session = {
   picks?: Record<string, number>;
   done?: number;
 };
-type Book = { w?: Record<string, Wrong>; s?: Session; last?: number };
+type Run = { at: number; right: number; total: number };
+type Book = { w?: Record<string, Wrong>; s?: Session; last?: number; h?: Run[] };
+const MAX_RUNS = 30;
 type Bank = { v: string; q: TopicQuestion[] };
 
 const DAY = 86_400_000;
@@ -271,6 +274,12 @@ async function pick(a: Actor, p: z.infer<typeof pickInput>, now: number) {
   check(it, 400, 'Savol topilmadi.');
   const q = (await bankOf(it.t))?.q.find((x) => qid(it.t, x) === it.id);
   if (isChoice(q)) check(p.ai < q.a.length, 400, 'Javob noto‘g‘ri yuborildi.');
+  // tranzaksiya ichida bank o'qilmaydi: natija uchun to'g'ri javoblar oldindan yig'iladi
+  const right = new Map<number, number>();
+  for (const [i, x] of s0!.items.entries()) {
+    const known = (await bankOf(x.t))?.q.find((y) => qid(x.t, y) === x.id);
+    if (isChoice(known)) right.set(i, known.c);
+  }
   await siteTransaction<Book>(pathOf(a), (cur) => {
     const s = cur?.s;
     if (!cur || !s || s.id !== p.sid || !openSession(s, now) || s.picks?.['p' + p.i] !== undefined)
@@ -282,8 +291,18 @@ async function pick(a: Actor, p: z.infer<typeof pickInput>, now: number) {
     const ts = new Set(s.items.map((x) => x.t));
     const w = { ...(cur.w || {}) };
     for (const [k, x] of Object.entries(w)) if (ts.has(x.t)) w[k] = { ...x, rev: now };
-    return { ...cur, w, s: { ...s, picks, done: now }, last: now };
+    const scored = s.items.flatMap((_, i) =>
+      right.has(i) ? [picks['p' + i] === right.get(i)] : [],
+    );
+    const run = { at: now, right: scored.filter(Boolean).length, total: scored.length };
+    const h = scored.length ? [...(cur.h || []), run].slice(-MAX_RUNS) : cur.h;
+    return { ...cur, w, s: { ...s, picks, done: now }, last: now, ...(h ? { h } : {}) };
   });
+}
+
+/** 📈 35: yakunlangan xatolar mashqlari (faqat o'ziniki). */
+export async function practiceRuns(a: Pick<Actor, 'id'>): Promise<Run[]> {
+  return ((await siteGet<Book>(pathOf(a)))?.h || []).filter((r) => r && r.total > 0);
 }
 
 export async function mistakesAct(a: Actor, raw: unknown, now = Date.now()) {

@@ -2,7 +2,7 @@ import crypto from 'node:crypto';
 import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { setLearnConfig } from '@/lib/server/learn-config';
-import { mistakesAct, mistakesFeed } from '@/lib/server/mistakes';
+import { mistakesAct, mistakesFeed, mistakesView, practiceRuns } from '@/lib/server/mistakes';
 import type { MistakesView } from '@/lib/learn';
 import banks from '@/lib/topic-quiz.generated.json';
 import { closePool } from '@/lib/server/unistay/db';
@@ -93,6 +93,18 @@ describe.skipIf(!APP_URL || !OWNER_URL)('08: xatolarim daftari (PostgreSQL)', ()
     const again = (await mistakesAct(ali, { op: 'start' }, NOW + 1000)) as MistakesView;
     expect(again.session!.id).toBe(sid);
     expect(again.session!.items[0].pick).toBe(1);
+
+    // 35: yakunlangan mashq natijasi kabinetdagi shaxsiy natijaga tushadi, boshqa odamnikiga emas
+    expect(await practiceRuns(ali)).toEqual([]);
+    const items = again.session!.items.length;
+    for (let i = 1; i < items; i++)
+      await mistakesAct(ali, { op: 'pick', sid, i, ai: 0 }, NOW + 2000);
+    const runs = await practiceRuns(ali);
+    expect(runs).toEqual([{ at: NOW + 2000, right: expect.any(Number), total: items }]);
+    expect(runs[0].right).toBe((await mistakesView(ali, NOW + 3000)).session!.right);
+    await mistakesAct(ali, { op: 'pick', sid, i: 0, ai: 0 }, NOW + 4000).catch(() => {}); // takroriy bosish
+    expect(await practiceRuns(ali)).toHaveLength(1);
+    expect(await practiceRuns(vali)).toEqual([]);
 
     process.env.UNISTAY_MODULES = '-mistakes';
     expect(await mistakesFeed(ali, NOW)).toBeNull();

@@ -1,7 +1,27 @@
 'use client';
 import { useLayoutEffect, useRef, type TouchEvent } from 'react';
-import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { ArrowLeft, ArrowRight, MoveHorizontal } from 'lucide-react';
+import { useApp } from './provider';
+import { tr } from '@/lib/points';
 import { Button } from './ui/button';
+
+/** 67: barmoq bilan surish — faqat sensorli ekranda va faqat birinchi sahifada bir qator ishora. */
+export function SwipeHint({ show }: { show: boolean }) {
+  const { lang } = useApp();
+  if (!show) return null;
+  return (
+    <p className="reader-swipe">
+      <MoveHorizontal size={17} aria-hidden="true" />
+      {tr(
+        lang,
+        'Chapga suring yoki «Keyingi»ni bosing',
+        'Swipe left or tap “Next”',
+        'Смахните влево или нажмите «Далее»',
+        'lesson.swipe-hint.text',
+      )}
+    </p>
+  );
+}
 export function ReaderHeading({
   title,
   topic,
@@ -37,8 +57,18 @@ export function ReaderControls({
   ready: boolean;
   go: (index: number) => void;
 }) {
+  const { lang } = useApp();
   return (
-    <footer className="reader-controls" aria-label="Slaydlarni boshqarish">
+    <footer
+      className="reader-controls"
+      aria-label={tr(
+        lang,
+        'Slaydlarni boshqarish',
+        'Slide controls',
+        'Управление слайдами',
+        'lesson.slide-controls.aria',
+      )}
+    >
       <Button
         variant="outline"
         className="reader-previous"
@@ -46,7 +76,7 @@ export function ReaderControls({
         onClick={() => go(index - 1)}
       >
         <ArrowLeft size={19} />
-        <span>Oldingi</span>
+        <span>{tr(lang, 'Oldingi', 'Previous', 'Назад', 'lesson.slide-previous.button')}</span>
       </Button>
       {/* Bitta hisoblagich: ko'rinadigan «4 / 18», ustida shaffof ro'yxat — bosilsa istalgan slaydni tanlash mumkin */}
       <label className="reader-picker">
@@ -54,7 +84,13 @@ export function ReaderControls({
           {index + 1} / {count}
         </span>
         <select
-          aria-label="Slaydni tanlash"
+          aria-label={tr(
+            lang,
+            'Slaydni tanlash',
+            'Choose a slide',
+            'Выбрать слайд',
+            'lesson.choose-slide.aria',
+          )}
           disabled={!ready}
           value={index}
           onChange={(e) => go(Number(e.target.value))}
@@ -71,7 +107,7 @@ export function ReaderControls({
         disabled={!ready || index >= count - 1}
         onClick={() => go(index + 1)}
       >
-        <span>Keyingi</span>
+        <span>{tr(lang, 'Keyingi', 'Next', 'Далее', 'lesson.slide-next.button')}</span>
         <ArrowRight size={19} />
       </Button>
     </footer>
@@ -83,6 +119,8 @@ export function useReaderGestures(
   ready: boolean,
   go: (index: number) => void,
   legacy = false,
+  // oddiy sahifali darsda PageDown, Home va End matnni varaqlaydi — faqat ← → darsni o'tkazadi
+  arrowsOnly = false,
 ) {
   const start = useRef<{ x: number; y: number } | null>(null);
   const excluded = (target: EventTarget | null) =>
@@ -108,15 +146,17 @@ export function useReaderGestures(
         return;
       // ← → / PageUp PageDown — oldingi va keyingi slayd; Home / End — birinchi va oxirgi
       const next =
-        e.key === 'ArrowRight' || e.key === 'PageDown'
-          ? index + 1
-          : e.key === 'ArrowLeft' || e.key === 'PageUp'
-            ? index - 1
-            : e.key === 'Home'
-              ? 0
-              : e.key === 'End'
-                ? count - 1
-                : null;
+        arrowsOnly && !e.key.startsWith('Arrow')
+          ? null
+          : e.key === 'ArrowRight' || e.key === 'PageDown'
+            ? index + 1
+            : e.key === 'ArrowLeft' || e.key === 'PageUp'
+              ? index - 1
+              : e.key === 'Home'
+                ? 0
+                : e.key === 'End'
+                  ? count - 1
+                  : null;
       if (next !== null && next !== index && next >= 0 && next < count) {
         e.preventDefault();
         go(next);
@@ -124,7 +164,7 @@ export function useReaderGestures(
     };
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
-  }, [index, count, ready, go, legacy]);
+  }, [index, count, ready, go, legacy, arrowsOnly]);
   return {
     onTouchStart: (e: TouchEvent) => {
       start.current =

@@ -1399,3 +1399,75 @@ li[id^='buyurtma-'] {
 .profile-quick > :only-child {
   grid-column: 1 / -1;
 }
+
+/* ---------- 61: tez o'tish tugmalari ---------- */
+.cb-quick {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+.cb-quick button {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 8px;
+  min-height: 48px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.cb-quick button:hover {
+  border-color: var(--violet);
+}
+.cb-box {
+  scroll-margin-top: 84px;
+}
+.cb-box h2:focus {
+  outline: none;
+}
+.cb-box h2:focus-visible {
+  outline: 3px solid var(--violet);
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+/* ---------- 35: shaxsiy natija va guruh bahosi ---------- */
+.cb-result + .cb-result {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+.cb-result h3 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+}
+.cb-result :is(p, dl, dd) {
+  margin: 0;
+}
+.cb-result dl {
+  display: grid;
+  gap: 8px;
+}
+.cb-result dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.cb-result dt {
+  color: var(--muted);
+}
+.cb-result dd {
+  flex: none;
+  font-weight: 700;
+}
+.cb-result dl + .cb-empty {
+  margin-top: 10px;
+}

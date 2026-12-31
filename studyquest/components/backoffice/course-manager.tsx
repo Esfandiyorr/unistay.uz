@@ -6,6 +6,7 @@ import { Button } from '../ui/button';
 import { dueText } from '@/lib/points';
 import { useAdminView, useL } from './common';
 import type { CourseAccessAdminView } from '@/lib/server/course-access';
+import { LANG_TAGS, MATERIALS, type CourseLangs } from '@/lib/material-langs';
 import { COURSE_INFO_MAX, SAMPLES_MAX, type CourseInfo, type CourseRow } from '@/lib/course-access';
 
 /* 🗂 «Kurslar va narxlar» (mustaqil rejim): hamma kurslar bitta ro'yxatda. Har kurs uchun — bepul yoki pullik, narx,
@@ -173,7 +174,13 @@ function PriceForm({
     [how, setHow] = useState(view.shop.how),
     [free, setFree] = useState<string[]>(view.groups),
     [info, setInfo] = useState<CourseInfo>(view.info),
-    [samples, setSamples] = useState<string[]>(view.samples);
+    [samples, setSamples] = useState<string[]>(view.samples),
+    [langs, setLangs] = useState<CourseLangs>(view.langs);
+  const names = {
+    text: L('Matn', 'Text', 'Текст'),
+    video: L('Video', 'Video', 'Видео'),
+    test: L('Test', 'Quiz', 'Тест'),
+  };
   const fields: [keyof CourseInfo, string, string][] = [
     [
       'teacher',
@@ -228,6 +235,7 @@ function PriceForm({
         groups: free,
         info,
         samples,
+        langs,
       },
       'shop',
       '💾 ' + L('Saqlandi', 'Saved', 'Сохранено'),
@@ -339,6 +347,44 @@ function PriceForm({
           </label>
         ))}
       </fieldset>
+      <fieldset className="bo-free-groups">
+        <legend>
+          {L(
+            'Material tillari (kurs kartasida)',
+            'Material languages (on the course card)',
+            'Языки материалов (на карточке курса)',
+          )}
+        </legend>
+        <small>
+          {L(
+            'Belgilamasangiz, darslardan aniqlanadi. Faqat haqiqatan tayyor tilni belgilang.',
+            'Leave empty to detect from the lessons. Tick only languages that are really ready.',
+            'Если не отметить, определяется по урокам. Отмечайте только действительно готовые языки.',
+          )}
+        </small>
+        {MATERIALS.map((k) => (
+          <span key={k} className="bo-langs" role="group" aria-label={names[k]}>
+            <b>{names[k]}</b>
+            {LANG_TAGS.map(([id, tag]) => (
+              <label key={id}>
+                <input
+                  type="checkbox"
+                  checked={!!langs[k]?.includes(id)}
+                  onChange={(e) =>
+                    setLangs({
+                      ...langs,
+                      [k]: e.target.checked
+                        ? [...(langs[k] || []), id]
+                        : (langs[k] || []).filter((x) => x !== id),
+                    })
+                  }
+                />{' '}
+                {tag}
+              </label>
+            ))}
+          </span>
+        ))}
+      </fieldset>
       {!!view.ready.length && (
         <fieldset className="bo-free-groups">
           <legend>
@@ -362,6 +408,13 @@ function PriceForm({
                 }
               />{' '}
               {l.title}
+              {l.short &&
+                ' · ' +
+                  L(
+                    '2 daqiqalik ochiq namuna',
+                    '2-minute open sample',
+                    'открытый пример, 2 минуты',
+                  )}
             </label>
           ))}
         </fieldset>

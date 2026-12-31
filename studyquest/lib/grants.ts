@@ -638,6 +638,8 @@ export type GrantListView = {
   /** «Men haqimda» savollaridagi javoblari: moslik oynasi shu bilan ochiladi (hali saqlanmagan, rozilik so'raladi) */
   hint?: GrantProfile;
   me: boolean;
+  /** 63: yangi e'lonlar xabarnomasiga obuna (faqat kirgan odamga keladi) */
+  alerts?: boolean;
 };
 export type SavedGrant = {
   id: string;

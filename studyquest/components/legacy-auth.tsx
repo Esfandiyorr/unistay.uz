@@ -19,6 +19,7 @@ import { artSrc } from '@/lib/emoji-art';
 import { firebaseAuth, isNetworkError, networkMessage } from '@/lib/firebase-client';
 import { roleLabel } from '@/lib/i18n';
 import { tr } from '@/lib/points';
+import { LANG_TAGS } from '@/lib/material-langs';
 import type { Lang } from '@/lib/types';
 import { isLoginDesign, type LoginDesign } from '@/lib/login-design';
 import { DesignPage, LoginSticker } from './login-design';
@@ -1246,13 +1247,7 @@ export function LegacyAuthPanel({
           role="group"
           aria-label={L('Til', 'Language', 'Язык', 'login.language.aria')}
         >
-          {(
-            [
-              ['uz', 'UZ', 'O‘zbekcha'],
-              ['en', 'ENG', 'English'],
-              ['ru', 'RUS', 'Русский'],
-            ] as const
-          ).map(([id, short, name]) => (
+          {LANG_TAGS.map(([id, short, name]) => (
             <button
               key={id}
               type="button"

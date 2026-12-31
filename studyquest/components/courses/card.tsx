@@ -6,6 +6,7 @@ import {
   Clock,
   CreditCard,
   Gift,
+  Languages,
   MonitorPlay,
   Target,
   UserRound,
@@ -21,6 +22,7 @@ import { CourseCover, CourseFacts, useL } from './parts';
 import { MAIN_COURSE_ID, courseShut } from '@/lib/course-access';
 import { money, toTiyin } from '@/lib/commerce/money';
 import { priceAmount } from '@/lib/services';
+import { MATERIALS, langTags } from '@/lib/material-langs';
 import { courseTotals, num } from '@/lib/points';
 import type { Course, Data, Lang } from '@/lib/types';
 
@@ -60,9 +62,15 @@ export function useCourseFacts(course: Course) {
     main = course.id === MAIN_COURSE_ID,
     minutes = lessons.reduce((n, l) => n + (l.minutes || 0), 0);
   const exam = d.exam;
+  const materialName = {
+    text: L('Matn', 'Text', 'Текст', 'courses.material-text.label'),
+    video: L('Video', 'Video', 'Видео', 'courses.material-video.label'),
+    test: L('Test', 'Quiz', 'Тест', 'courses.material-test.label'),
+  };
   return {
     lessons,
-    trial: lessons.find((l) => l.trial),
+    // qisqa namuna (33) bo'lsa — avval o'sha: tezroq va kurs mazmunini ko'rsatadi
+    trial: course.short ? { id: course.short } : lessons.find((l) => l.trial),
     teacher:
       info.teacher ||
       (main ? String((catalog as { teacherName?: string }).teacherName || '') : course.author) ||
@@ -85,6 +93,22 @@ export function useCourseFacts(course: Course) {
         'courses.online-own-pace.text',
       ),
     result: info.result || '',
+    langs: MATERIALS.flatMap((k) => {
+      const list = course.langs?.[k];
+      return list
+        ? [
+            materialName[k] +
+              ': ' +
+              (langTags(list) ||
+                L(
+                  'tili ko‘rsatilmagan',
+                  'language not stated',
+                  'язык не указан',
+                  'courses.language-not-stated.text',
+                )),
+          ]
+        : [];
+    }).join(' · '),
     // sertifikat faqat amalda beriladigan bo'lsa va'da qilinadi
     certificate:
       info.certificate ||
@@ -120,6 +144,8 @@ export function CourseDetails({ course, brief }: { course: Course; brief?: boole
     ],
     [Clock, L('Darslar', 'Lessons', 'Уроки', 'courses.lessons.label'), f.length],
     [MonitorPlay, L('O‘qish tarzi', 'Format', 'Формат', 'courses.format.label'), f.format],
+    // interfeys tili o'zgarsa ham shu qator o'zgarmaydi: bu materialning haqiqiy tili
+    [Languages, L('Tillar', 'Languages', 'Языки', 'courses.languages.label'), f.langs],
     [Target, L('Natija', 'Outcome', 'Результат', 'courses.outcome.label'), f.result],
     [
       Award,

@@ -20,6 +20,7 @@ import { grantsMine, grantsOn } from './grants';
 import { lifeMine, lifeOn } from './life';
 import { marketOn, marketSummary } from './market';
 import { passportMine, passportOn } from './passport';
+import { myResult } from './personal-result';
 import { myOrders } from './services';
 import { siteGet, siteUpdate } from './site-content';
 import { closedFor } from './student-limits';
@@ -133,6 +134,9 @@ export async function cabinetFeed(a: Actor, now = Date.now()): Promise<CabinetFe
     ...(lifeOn() ? [add('life', null, null, () => lifeMine(a, now))] : []),
     ...(passportOn() ? [add('passport', null, null, () => passportMine(a, now))] : []),
     ...(marketOn() ? [add('market', null, null, () => marketSummary(a))] : []),
+    ...(standalone() && a.role === 'student'
+      ? [add('result', null, 'lessons', () => myResult(a))]
+      : []),
     ...(standalone() ? [add('me', null, null, () => aboutMe(a))] : []),
   ]);
   return out;

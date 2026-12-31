@@ -78,6 +78,46 @@ describe.skipIf(!APP_URL || !OWNER_URL)('bepul namuna darslari va kurs kartasi',
     expect((await trial(null, 'm2')).status).toBe(200);
   });
 
+  it('33: restoran kursining qisqa namunasi mehmonga ochiladi, qolgan darslari yopiq', async () => {
+    const rest = (over: object) =>
+      act(admin, 'courseAccessAdmin', { ...shop(over), course: 'restoran' });
+    expect((await trial(null, 'namuna-shikoyat')).status).toBe(404);
+    const saved = await rest({ samples: ['namuna-shikoyat'] });
+    expect(saved.status, saved.text).toBe(200);
+    expect(saved.json.ready.find((x: { short?: true }) => x.short)?.id).toBe('namuna-shikoyat');
+    const r = await trialGet(new NextRequest(BASE + '/api/trial-lesson?id=namuna-shikoyat'));
+    expect(r.status).toBe(200);
+    expect(
+      (r as NextResponse).cookies.getAll().filter((c) => isLessonAccessCookie(c.name)),
+    ).toEqual([]);
+    expect(await r.json()).toMatchObject({ short: true, courseId: 'restoran', slideCount: 4 });
+    const course = (await state(null)).courses.find((c: { id: string }) => c.id === 'restoran');
+    expect(course.short).toBe('namuna-shikoyat');
+    expect((await trial(null, 'r1')).status).toBe(404);
+    expect((await act(null, 'getLesson', { lessonId: 'r1' })).status).toBe(401);
+    // boshqa kursga tegishli emas
+    expect(
+      (await act(admin, 'courseAccessAdmin', shop({ samples: ['m2', 'namuna-shikoyat'] }))).json
+        .samples,
+    ).toEqual(['m2']);
+    expect((await rest({ samples: [] })).status).toBe(200);
+    expect((await trial(null, 'namuna-shikoyat')).status).toBe(404);
+  });
+
+  it('27: kartada material tillari; administrator belgilagani ustun', async () => {
+    const langs = async (id: string) =>
+      (await state(null)).courses.find((c: { id: string }) => c.id === id).langs;
+    expect((await langs('restoran')).text).toEqual(['uz']);
+    expect((await langs(MAIN)).text).toEqual(['uz', 'en']);
+    const save = (v: object) =>
+      act(admin, 'courseAccessAdmin', { ...shop({ langs: v }), course: 'restoran' });
+    expect((await save({ text: ['uz', 'ru'] })).status).toBe(200);
+    expect((await langs('restoran')).text).toEqual(['uz', 'ru']);
+    expect((await save({ text: ['de'] })).status).toBe(400);
+    expect((await save({})).status).toBe(200);
+    expect((await langs('restoran')).text).toEqual(['uz']);
+  });
+
   it('karta ma’lumoti: bo‘sh maydon chiqmaydi, begona maydon rad etiladi, narx faqat pullikda', async () => {
     const info = { teacher: '', duration: '4 hafta', result: 'Biznes reja tuzasiz' };
     expect((await act(admin, 'courseAccessAdmin', shop({ info }))).status).toBe(200);

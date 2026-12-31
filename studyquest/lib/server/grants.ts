@@ -147,7 +147,7 @@ async function profileOf(a: Actor) {
 /** a — null: kirmagan mehmon ham katalogni ko'radi va filtrlaydi; moslik va saqlash — faqat hisob bilan. */
 export async function grantList(a: Actor | null, now = Date.now()): Promise<GrantListView> {
   const days = await recheckDays();
-  const [rows, profile, saves, answers] = await Promise.all([
+  const [rows, profile, saves, answers, alerts] = await Promise.all([
     query<Row>(
       `select g.* from grants g where ${OPEN} order by g.deadline_at nulls last, g.pub_at desc limit 500`,
       [now, days],
@@ -160,6 +160,7 @@ export async function grantList(a: Actor | null, now = Date.now()): Promise<Gran
         )
       : [],
     a && commerceOn('passport') ? answersOf(a.id) : null,
+    a ? query('select 1 from grant_alerts where user_id = $1', [a.id]) : [],
   ]);
   const hint = !profile && answers && grantHint(answers.answers);
   const mine = new Map(saves.map((s) => [s.grant_id, s]));
@@ -177,6 +178,7 @@ export async function grantList(a: Actor | null, now = Date.now()): Promise<Gran
     me: !!a,
     ...(a
       ? {
+          alerts: alerts.length > 0,
           profile: profile
             ? { data: profile.data, at: profile.consent_at.getTime(), v: profile.v }
             : null,
@@ -327,6 +329,8 @@ const clean = (max: number) =>
 export const mineInput = z.discriminatedUnion('op', [
   z.object({ op: z.literal('save'), id: ID }).strict(),
   z.object({ op: z.literal('unsave'), id: ID }).strict(),
+  // 🔔 63: yangi e'lonlar xabarnomasi — odam o'zi yoqadi va o'zi o'chiradi
+  z.object({ op: z.literal('alerts'), on: z.boolean() }).strict(),
   z
     .object({
       op: z.literal('plan'),
@@ -415,6 +419,14 @@ export async function grantMine(a: Actor, x: z.infer<typeof mineInput>, now = Da
       // rozilik qaytarib olindi: ma'lumot ham shu zahoti o'chadi
       await query('delete from grant_profiles where user_id = $1', [a.id]);
       return { profile: null };
+    case 'alerts':
+      await query(
+        x.on
+          ? 'insert into grant_alerts (user_id) values ($1) on conflict do nothing'
+          : 'delete from grant_alerts where user_id = $1',
+        [a.id],
+      );
+      return { alerts: x.on };
     case 'unsave':
       await query('delete from grant_saves where user_id = $1 and grant_id = $2', [a.id, x.id]);
       return grantPage(a, x.id, now).catch((e) => {
@@ -512,6 +524,7 @@ async function saveProfile(a: Actor, x: { v: number | null; data: GrantProfile }
 export async function forgetGrantUser(c: Db, uid: string) {
   await c.query('delete from grant_profiles where user_id = $1', [uid]);
   await c.query('delete from grant_saves where user_id = $1', [uid]);
+  await c.query('delete from grant_alerts where user_id = $1', [uid]);
 }
 
 /* ---------- 👩‍💼 huquqlar ---------- */
@@ -795,6 +808,8 @@ export async function grantAct(a: Actor, x: z.infer<typeof deskInput>, now = Dat
         );
         await log('published', '', { rev: r.rev + 1 });
         if (changed.length) await tellSavers(c, r, changed, data, T!);
+        // birinchi nashr: obuna bo'lganlarga bitta xabar (qayta nashr va tuzatish yangi e'lon emas)
+        if (!r.pub) await tellFollowers(c, r.id, data, T!);
         return;
       }
       case 'hide': {
@@ -826,6 +841,26 @@ export async function grantAct(a: Actor, x: z.infer<typeof deskInput>, now = Dat
   });
   if (x.op === 'publish') pushLater();
   return x.op === 'drop' ? grantDesk(a, now) : grantCase(a, id, now);
+}
+/** 🔔 63: yangi e'lon — faqat o'zi obuna bo'lgan, faol hisoblarga. Bitta e'lon — bitta xabar. */
+async function tellFollowers(
+  c: Db,
+  id: string,
+  g: GrantData,
+  T: Awaited<ReturnType<typeof notifyTexts>>,
+) {
+  const rows = await rowsOf<{ user_id: string }>(
+    c,
+    `select s.user_id from grant_alerts s join users u on u.id = s.user_id where u.status = 'active'`,
+  );
+  for (const { user_id } of rows)
+    await notice(c, {
+      key: `grant-new:${id}:${user_id}`,
+      to: user_id,
+      title: T('grant-new.title'),
+      body: T('grant-new.text', { name: g.title }),
+      url: '/#grantlar/' + id,
+    });
 }
 /** Saqlaganlarga: nima o'zgardi. Bitta nashr — bitta xabar. */
 async function tellSavers(

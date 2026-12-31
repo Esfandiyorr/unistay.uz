@@ -11,6 +11,7 @@ import {
   Paperclip,
   Sun,
 } from 'lucide-react';
+import { SwipeHint, useReaderGestures } from '../reader-controls';
 import { CourseBooks } from '../course-books';
 import { useApp } from '../provider';
 import { ProgressBar, navigate } from '../nav';
@@ -22,6 +23,7 @@ import { usePaidLocked, PaidCourseGate } from '../course-gate';
 import { useEnter } from '../entry';
 import { NativeSurface } from '../native-surface';
 import { priceText } from './card';
+import { ShortLesson } from './short-lesson';
 import { usePlaceSaver } from '../resume';
 import { broke, reached, technical } from '../usage';
 import { sortedLessons } from '../course-bits';
@@ -311,6 +313,14 @@ export function MadeLesson({ id, at }: { id: string; at?: number }) {
     // sahifa ochilgani yozilmasa ham o'qish to'xtamaydi — yakunlashda aniq xabar chiqadi
     void call('slide', { lessonId: id, index: n }).catch(() => {});
   };
+  const gestures = useReaderGestures(
+    index,
+    lesson?.slideCount || 1,
+    !!lesson && !error && !shut,
+    go,
+    false,
+    true,
+  );
   async function finish() {
     setBusy(true);
     try {
@@ -421,7 +431,7 @@ export function MadeLesson({ id, at }: { id: string; at?: number }) {
           )}
         />
       ) : (
-        <div className="cx-scroll" ref={top} tabIndex={0}>
+        <div className="cx-scroll" ref={top} tabIndex={0} {...gestures}>
           <LessonPages lesson={lesson} index={index}>
             <CourseBooks course={meta.courseId} lesson={meta.id} />
             {quiz && (
@@ -454,6 +464,7 @@ export function MadeLesson({ id, at }: { id: string; at?: number }) {
           </LessonPages>
         </div>
       )}
+      <SwipeHint show={!!lesson && !error && index === 0 && lesson.slideCount > 1} />
       {lesson && !error && <Steps index={index} count={lesson.slideCount} go={go} main={main} />}
     </section>
   );
@@ -466,9 +477,9 @@ export function TrialLesson({ id }: { id: string }) {
   const { data, lang, request } = useApp();
   const L = useL();
   const enter = useEnter();
-  const [lesson, setLesson] = useState<(Body & { price: string; legacyFile?: string }) | null>(
-      null,
-    ),
+  const [lesson, setLesson] = useState<
+      (Body & { price: string; legacyFile?: string; short?: true }) | null
+    >(null),
     [error, setError] = useState(''),
     [again, setAgain] = useState(0),
     [index, setIndex] = useState(0);
@@ -494,18 +505,28 @@ export function TrialLesson({ id }: { id: string }) {
     // pullik kursda — ruxsat bor; bepul kursda — hisobga kirgan
     has =
       !!d.user && !!course && (d.user.role === 'admin' || !course.paid || !!d.paid?.[courseId]?.ok),
-    free = !!course && !course.paid;
+    free = !!course && !course.paid,
+    // qisqa namuna kursning darsi emas: undan keyin kurs sahifasi ochiladi
+    onward = lesson?.short ? 'course/' + courseId : 'lesson/' + id;
   const go = (n: number) => {
     setIndex(n);
     top.current?.scrollTo({ top: 0 });
   };
+  const gestures = useReaderGestures(
+    index,
+    lesson?.slideCount || 1,
+    !!lesson && !error && !lesson.legacyFile,
+    go,
+    false,
+    true,
+  );
   const main = has ? (
-    <Button className="reader-next" onClick={() => navigate('lesson/' + id)}>
+    <Button className="reader-next" onClick={() => navigate(onward)}>
       <span>{L('Davom etish', 'Continue', 'Продолжить', 'lesson.continue-2.button')}</span>
       <ArrowRight size={19} />
     </Button>
   ) : free ? (
-    <Button className="reader-next" onClick={() => enter('signup', 'lesson/' + id)}>
+    <Button className="reader-next" onClick={() => enter('signup', onward)}>
       <span>
         {L(
           'Ro‘yxatdan o‘tib davom etish',
@@ -599,56 +620,64 @@ export function TrialLesson({ id }: { id: string }) {
           </div>
         </>
       ) : (
-        <div className="cx-scroll" ref={top} tabIndex={0}>
-          <LessonPages lesson={lesson} index={index}>
-            <section className="cx-end">
-              <h2>
-                {L(
-                  'Sinov darsi tugadi',
-                  'That was the free lesson',
-                  'Пробный урок окончен',
-                  'lesson.that-was-free-lesson.title',
+        <div className="cx-scroll" ref={top} tabIndex={0} {...gestures}>
+          {lesson.short && <ShortLesson index={index} />}
+          {(!lesson.short || index === lesson.slideCount - 1) && (
+            <LessonPages lesson={lesson} index={index}>
+              <section className="cx-end">
+                <h2>
+                  {L(
+                    'Sinov darsi tugadi',
+                    'That was the free lesson',
+                    'Пробный урок окончен',
+                    'lesson.that-was-free-lesson.title',
+                  )}
+                </h2>
+                <p>
+                  {has
+                    ? L(
+                        'Kurs sizga ochiq — o‘qishni davom ettiring.',
+                        'The course is open to you — keep learning.',
+                        'Курс вам открыт — продолжайте учиться.',
+                        'lesson.course-open-keep-learning.text',
+                      )
+                    : L(
+                        'Qolgan darslar, testlar va barcha materiallar kursni sotib olgach ochiladi.',
+                        'The other lessons, quizzes and all materials open once you buy the course.',
+                        'Остальные уроки, тесты и все материалы откроются после покупки курса.',
+                        'lesson.other-lessons-quizzes-all.text',
+                      )}
+                </p>
+                {!has && lesson.price && (
+                  <p className="cx-price">{priceText(lesson.price, lang)}</p>
                 )}
-              </h2>
-              <p>
-                {has
-                  ? L(
-                      'Kurs sizga ochiq — o‘qishni davom ettiring.',
-                      'The course is open to you — keep learning.',
-                      'Курс вам открыт — продолжайте учиться.',
-                      'lesson.course-open-keep-learning.text',
-                    )
-                  : L(
-                      'Qolgan darslar, testlar va barcha materiallar kursni sotib olgach ochiladi.',
-                      'The other lessons, quizzes and all materials open once you buy the course.',
-                      'Остальные уроки, тесты и все материалы откроются после покупки курса.',
-                      'lesson.other-lessons-quizzes-all.text',
+                {!!lesson.hidden && !has && (
+                  <small>
+                    {L(
+                      'Shu darsning yana {n} ta ilovasi kursda ochiladi.',
+                      '{n} more attachments of this lesson open in the course.',
+                      'Ещё вложений этого урока в курсе: {n}.',
+                      'lesson.more-attachments-this-lesson.text',
+                      { n: lesson.hidden },
                     )}
-              </p>
-              {!has && lesson.price && <p className="cx-price">{priceText(lesson.price, lang)}</p>}
-              {!!lesson.hidden && !has && (
+                  </small>
+                )}
                 <small>
                   {L(
-                    'Shu darsning yana {n} ta ilovasi kursda ochiladi.',
-                    '{n} more attachments of this lesson open in the course.',
-                    'Ещё вложений этого урока в курсе: {n}.',
-                    'lesson.more-attachments-this-lesson.text',
-                    { n: lesson.hidden },
+                    'Sinov darsida natija va ball yozilmaydi.',
+                    'No results or points are recorded in a free lesson.',
+                    'В пробном уроке результаты и баллы не записываются.',
+                    'lesson.no-results-points-recorded.text',
                   )}
                 </small>
-              )}
-              <small>
-                {L(
-                  'Sinov darsida natija va ball yozilmaydi.',
-                  'No results or points are recorded in a free lesson.',
-                  'В пробном уроке результаты и баллы не записываются.',
-                  'lesson.no-results-points-recorded.text',
-                )}
-              </small>
-            </section>
-          </LessonPages>
+              </section>
+            </LessonPages>
+          )}
         </div>
       )}
+      <SwipeHint
+        show={!!lesson && !error && !lesson.legacyFile && index === 0 && lesson.slideCount > 1}
+      />
       {lesson && !error && !lesson.legacyFile && (
         <Steps index={index} count={lesson.slideCount} go={go} main={main} />
       )}

@@ -957,3 +957,44 @@
     gap: 2px;
   }
 }
+/* 63: ochiq e'lon yo'q — keyingi qadam va xabarnoma */
+.gr-prep {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  width: min(100%, 34em);
+  margin-top: 8px;
+}
+.gr-prep details {
+  width: 100%;
+  padding: 0 16px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  text-align: left;
+}
+.gr-prep summary {
+  min-height: 48px;
+  display: list-item;
+  align-content: center;
+  font-weight: 700;
+  cursor: pointer;
+}
+.gr-prep ul {
+  margin: 0 0 10px;
+  padding-left: 1.2em;
+  display: grid;
+  gap: 6px;
+}
+.gr-prep small {
+  display: block;
+  padding-bottom: 12px;
+  color: var(--muted);
+}
+.gr-alerts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 14px;
+  margin-top: 14px;
+}

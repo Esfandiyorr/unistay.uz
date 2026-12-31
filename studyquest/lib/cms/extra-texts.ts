@@ -182,6 +182,8 @@ const NOTIFY: [string, string, string][] = [
   ['roadmap-sent.text', 'Shaxsiy reja', 'Ko‘rib chiqing: qabul qilsangiz, rejangizga qo‘shiladi.'],
   ['roadmap-refused.title', 'Shaxsiy reja', 'Yo‘l xaritasi so‘rovingizga javob keldi'],
   ['roadmap-refused.text', 'Shaxsiy reja', 'Sababini «Rejam» bo‘limida o‘qing.'],
+  ['grant-new.title', 'Grantlar', '🌍 Yangi imkoniyat chiqdi'],
+  ['grant-new.text', 'Grantlar', '«{name}». Obunani «Grantlar» sahifasida bekor qilasiz.'],
   ['grant-change.title', 'Grantlar', '🔄 Saqlagan imkoniyatingiz yangilandi'],
   ['grant-change.text', 'Grantlar', '«{name}» — o‘zgardi: {what}.'],
   ['grant-change.deadline', 'Grantlar', 'muddat'],
