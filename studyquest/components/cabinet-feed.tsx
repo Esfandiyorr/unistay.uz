@@ -5,9 +5,10 @@ import { feedStore } from './feed-store';
 import type { CabinetFeed, CabinetMe } from '@/lib/cabinet';
 
 /* 🗂 12: GET /api/cabinet — o'z buyurtmalari, savollari, kitoblari va sertifikatlari. Bosh sahifa va kabinet bitta
-   so'rovni ishlatadi; boshqa bo'limda biror ish qilib qaytganda eskisi ko'rinib qolmasin — kesh 1 soniya.
+   so'rovni ishlatadi; boshqa bo'limda biror ish qilib qaytganda eskisi ko'rinib qolmasin — kesh 1 soniya va faqat
+   bitta ochilish uchun.
    Modul yopiq bo'lsa so'rov umuman yuborilmaydi. */
-const store = feedStore<CabinetFeed>('/api/cabinet', 1_000);
+const store = feedStore<CabinetFeed>('/api/cabinet', 1_000, true);
 export const useCabinet = () => {
   const { data } = useApp();
   return store.useFeed(!!data?.cabinet);

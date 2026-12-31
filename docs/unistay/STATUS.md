@@ -1660,7 +1660,8 @@ Egasining topshirig‘i: saytning pastki o‘ng burchagida vaqtincha kichik robo
 - **Xabar qayerga tushadi:** mavjud murojaatlar tizimiga («Savollar» sahifasi va «Bugungi ishlar»). Administrator va yordam vakolati bor xodim ko‘radi. Qaysi sahifadan yozilgani ham saqlanadi, manzildagi kalit va raqamlarsiz. Kuniga 10 ta murojaat chegarasi avvalgidek.
 - **Robotcha sun’iy intellekt emas:** oynada xabarni xodimlar o‘qishi yozilgan, tashqi xizmatga hech narsa ketmaydi.
 - **O‘chirish:** «Sayt boshqaruvi → Aloqa va jamoa → Robotcha», faqat administrator. Kelgan xabarlar saqlanib qoladi. `lesson-questions` moduli o‘chirilsa ham robotcha chiqmaydi.
-- **Ko‘rinmaydigan joylar:** dars, test, topshiriq, imtihon, Arena xonasi, xodimlar bo‘limlari, «Savollar», sertifikat va ochiq portfolio.
+- **Ko‘rinmaydigan joylar:** kirish oynasi, dars, test, topshiriq, imtihon, Arena xonasi, xodimlar bo‘limlari, «Savollar», sertifikat va ochiq portfolio.
+- **Yo‘l-yo‘lakay tuzatildi:** «Bugun» kartasi eski holatda qolib ketishi. Odam boshqa bo‘limda ish qilib 1 soniya ichida qaytsa yoki sekin internetda birinchi javob hali kelmagan bo‘lsa, karta eskisini ko‘rsatib turardi (GitHub’da grant sinovi ham shundan yiqilgan). Endi sahifadan chiqilganda eski nusxa eskiradi va kechikkan javob hisobga olinmaydi (`components/feed-store.ts`).
 
 ### 2026-12-30 — Savdo yo‘li: to‘lovdan keyin kurs ochilishi, ro‘yxatdan o‘tish, xizmatlar, foyda va xarid bosqichlari
 

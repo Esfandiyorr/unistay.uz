@@ -219,6 +219,14 @@ body:has(.robot-fab) .news-chip {
   right: calc(var(--news-corner-right) + 5px);
   bottom: calc(var(--news-corner-bottom) + 68px);
 }
+/* e'lonlar oynasi tugmaning o'z joyidan ochiladi */
+body:has(.robot-fab) .modal-backdrop.news-inbox-backdrop {
+  padding-right: calc(var(--news-corner-right) + 5px);
+  padding-bottom: calc(var(--news-corner-bottom) + 68px);
+}
+body:has(.robot-fab) .news-inbox-backdrop .news-list {
+  max-height: min(65dvh, calc(100dvh - var(--news-corner-bottom) - 80px));
+}
 body:has(.robot-fab) :is(.kh-pop, .pw-news) {
   bottom: calc(var(--news-corner-bottom) + 68px);
 }
@@ -232,6 +240,12 @@ body:has(.robot-fab):has(.news-chip) .kh-pop {
   }
   .robot-panel {
     right: 12px;
+  }
+  body:has(.robot-fab) .news-chip {
+    right: calc(var(--news-corner-right) + 3px);
+  }
+  body:has(.robot-fab) .modal-backdrop.news-inbox-backdrop {
+    padding-right: calc(var(--news-corner-right) + 3px);
   }
   /* sahifa oxiridagi tugma robotcha ostida qolib ketmasin */
   body:has(.robot-fab) .app-main {

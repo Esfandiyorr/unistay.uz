@@ -185,6 +185,59 @@ test('a dropped refresh does not leave the old card: the home page asks again by
   expect(asked).toBe(2);
 });
 
+test('coming back shows the new state at once, even within a second or while the first answer is still on its way', async ({
+  page,
+}) => {
+  const calls = await open(page, { platform: alone });
+  const card = page.getByTestId('today');
+  await expect(card.locator('.td-start')).toBeVisible();
+  const order = (title: string) => {
+    const feed = empty();
+    feed.orders = ok([{ id: 'o1', title, stage: 'seen', active: true, at: 2 }]);
+    return feed;
+  };
+  const answer = (h: Parameters<Page['route']>[1]) =>
+    page.route((u) => u.pathname === '/api/cabinet', h);
+  const hop = (to: string) => page.evaluate((h) => void (location.hash = h), to);
+  // tez qaytdi: keshning bir soniyasi hali o'tmagan
+  await hop('library');
+  await expect(card).toHaveCount(0);
+  await hop('home');
+  await expect(card.locator('.td-start')).toBeVisible();
+  await expect.poll(() => calls.cabinet).toBeGreaterThan(1);
+  await answer((route) => route.fulfill({ json: order('Tezkor afisha') }));
+  await hop('library');
+  await expect(card).toHaveCount(0);
+  await hop('home');
+  await expect(card).toContainText('Tezkor afisha');
+  // sekin internet: bosh sahifaning so'rovi yo'lda, odam boshqa bo'limda ish qilib qaytdi — kechikkan eski javob
+  // yangisini bosib ketmaydi
+  let free = () => {};
+  const late = new Promise<void>((done) => (free = done));
+  let slow = true,
+    held = 0;
+  await answer(async (route) => {
+    const old = slow;
+    if (old) {
+      held++;
+      await late;
+    }
+    await route.fulfill({ json: order(old ? 'Eski holat' : 'Yangi holat') });
+  });
+  await hop('library');
+  await expect(card).toHaveCount(0);
+  await hop('home');
+  await expect.poll(() => held).toBeGreaterThan(0);
+  await hop('library');
+  await expect(card).toHaveCount(0);
+  slow = false;
+  await hop('home');
+  await expect(card).toContainText('Yangi holat');
+  free();
+  await page.waitForTimeout(300);
+  await expect(card).toContainText('Yangi holat');
+});
+
 test('a learner without a group: due today and the last lesson are one card; ranking stays shut', async ({
   page,
 }) => {

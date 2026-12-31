@@ -6,9 +6,11 @@ import { useApp } from './provider';
    va qisqa kesh. Xato bo'lsa oldingi holat qoladi va failed = true (chaqiruvchi «Ma'lumot olinmadi» deydi). Boshqa
    hisobga o'tilganda eski odamning ma'lumoti ko'rinmaydi.
    Yangilash uzilib, ekranda eski holat qolsa — sahifa buni bildirmaydi, shuning uchun so'rov o'zi yana yuboriladi (ko'pi
-   bilan uch marta). Eski holat bo'lmasa takrorlanmaydi: u yerda «Ma'lumot olinmadi» va «Qayta urinish» turadi. */
+   bilan uch marta). Eski holat bo'lmasa takrorlanmaydi: u yerda «Ma'lumot olinmadi» va «Qayta urinish» turadi.
+   perVisit — ma'lumotni ishlatadigan sahifadan chiqilsa, kesh va yo'ldagi so'rov eskiradi: odam boshqa bo'limda ish
+   qilib tez (yoki sekin internetda) qaytsa ham eski holatni ko'rmaydi. Kesh faqat bitta ochilish ichida umumiy. */
 const AGAIN = [1_500, 5_000, 15_000];
-export function feedStore<T>(url: string, ttl: number) {
+export function feedStore<T>(url: string, ttl: number, perVisit = false) {
   type Cache = { uid: string; at: number; v: T };
   let cache: Cache | null = null;
   let pending: { uid: string; job: Promise<void> } | null = null;
@@ -74,6 +76,9 @@ export function feedStore<T>(url: string, ttl: number) {
       return () => {
         listeners.delete(setFeed);
         troubles.delete(setFailed);
+        if (!perVisit || listeners.size) return;
+        stale();
+        pending = null;
       };
     }, [reload]);
     return { feed: uid && cache?.uid === uid ? feed : null, failed, reload };
