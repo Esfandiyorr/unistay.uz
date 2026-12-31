@@ -8,6 +8,21 @@ const config: NextConfig = {
   poweredByHeader: false,
   allowedDevOrigins: ['127.0.0.1', 'localhost'],
   turbopack: { root: process.cwd() },
+  // ➡️ 2026-12-31: eski manzil (tadbirkorlik-asoslari.uz) endi unistay.uz ga olib boradi. Vaqtinchalik (307) yo'naltirish:
+  // qaytarish kerak bo'lsa brauzerlarda saqlanib qolmasin. *.vercel.app o'zgarmaydi — eski bazaga (Firebase) kirish kerak
+  // bo'lib qolsa, administrator o'sha yerdan kiradi. /api/ ga tegilmaydi: ochiq turgan sahifalar va Vercel Cron buzilmasin.
+  async redirects() {
+    const has = [{ type: 'host' as const, value: '(?:www\\.)?tadbirkorlik-asoslari\\.uz' }];
+    return [
+      {
+        source: '/:page(privacy|terms|delete-account)',
+        has,
+        destination: 'https://unistay.uz/:page',
+        permanent: false,
+      },
+      { source: '/((?!api/).*)', has, destination: 'https://unistay.uz/', permanent: false },
+    ];
+  },
   async headers() {
     return [
       {
