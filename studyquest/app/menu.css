@@ -504,6 +504,30 @@
   border-radius: 14px !important;
 }
 
+/* telefon: ☰ menyu oxiridagi «Qo'shimcha xizmatlar» */
+.nav-extra,
+.nav-extra-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.nav-extra-list[hidden] {
+  display: none;
+}
+.nav-extra-list {
+  margin-left: 14px;
+  padding-left: 8px;
+  border-left: 2px solid var(--border);
+}
+.sidebar nav .nav-extra-toggle .nav-extra-mark {
+  margin-left: auto;
+  transform: none;
+  transition: transform 0.18s;
+}
+.sidebar nav .nav-extra.is-open .nav-extra-toggle .nav-extra-mark {
+  transform: rotate(180deg);
+}
+
 /* ---------- Kabinet → «Menyu joyi» ---------- */
 .menu-place-options {
   display: grid;

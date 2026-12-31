@@ -13,6 +13,9 @@ async function openEditor(page: Page, hash = '#home') {
   await expect(page.locator('.app-main')).toBeVisible();
   await expect(go).toBeAttached();
   if (!(await go.isVisible()) || (page.viewportSize()?.width || 0) < 760) await menu.click();
+  // telefonda bu tugma «Qo'shimcha xizmatlar» ichida
+  if ((page.viewportSize()?.width || 0) < 760)
+    await page.getByRole('button', { name: 'Qo‘shimcha xizmatlar' }).click();
   await go.click();
   await expect(panel(page).locator('.cv-hint')).toBeVisible();
 }

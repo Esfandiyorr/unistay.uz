@@ -1,6 +1,6 @@
 'use client';
 import { NavSymbol } from './skin-icon';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   Banknote,
   LayoutDashboard,
@@ -33,6 +33,8 @@ import {
   Palette,
   PencilRuler,
   BookOpenText,
+  ChevronDown,
+  LayoutGrid,
 } from 'lucide-react';
 import { useApp } from './provider';
 import { MyNews, NewsBox, NewsInbox } from './announcements';
@@ -449,10 +451,13 @@ export function StudyQuest() {
       : []),
   ].filter((n) => open(n.id));
   const signedIn = !!user || !!legacy;
+  const questions = <QuestionsNavLink active={mainView === 'savollar'} />;
+  // 📱 telefon: ☰ menyuda asosiy bo'limlar, qolgani «Qo'shimcha xizmatlar» ichida (egasining so'rovi, 2026-12-31)
+  const phoneMain = PHONE_MAIN.flatMap((id) => nav.filter((n) => n.id === id)),
+    phoneExtra = nav.filter((n) => !PHONE_MAIN.includes(n.id));
   // 🧰 savollar va xodim bo'limlari: yon menyuda, «Daftar» dizaynida esa yuqoridagi «Yana» ichida
-  const tools = (
+  const staffTools = (
     <>
-      <QuestionsNavLink active={mainView === 'savollar'} />
       <DeskNavLink active={mainView === 'ishlar'} id={id} />
       {(role === 'teacher' || role === 'admin') && teacherOn && (
         <a
@@ -577,6 +582,28 @@ export function StudyQuest() {
         </a>
       )}
     </>
+  );
+  const tools = (
+    <>
+      {questions}
+      {staffTools}
+    </>
+  );
+  const navLink = (n: (typeof nav)[number]) => (
+    <a
+      key={n.id}
+      href={'#' + n.id}
+      className={mainView === n.id ? 'active' : ''}
+      aria-current={mainView === n.id ? 'page' : undefined}
+    >
+      <NavSymbol id={n.id}>
+        <n.icon size={19} />
+      </NavSymbol>
+      {n.label}
+      {n.id === 'badges' && !!data.earned?.length && (
+        <span className="nav-badge">{data.earned.length}</span>
+      )}
+    </a>
   );
   const adminCourse = data.courses.find((c) => !c.extra) || data.courses[0];
   const shut = viewFeature(view);
@@ -971,25 +998,27 @@ export function StudyQuest() {
                 if (a) a.title = mini ? (a.textContent || '').trim() : '';
               }}
             >
-              {nav.map((n) => (
-                <a
-                  key={n.id}
-                  href={'#' + n.id}
-                  className={mainView === n.id ? 'active' : ''}
-                  aria-current={mainView === n.id ? 'page' : undefined}
-                >
-                  <NavSymbol id={n.id}>
-                    <n.icon size={19} />
-                  </NavSymbol>
-                  {n.label}
-                  {n.id === 'badges' && !!data.earned?.length && (
-                    <span className="nav-badge">{data.earned.length}</span>
-                  )}
-                </a>
-              ))}
-              {tools}
-              {/* telefon: ☰ menyuda; chapdagi ustunda «Travel» pastda, doim ko'rinadigan joyda */}
-              {layout === 'phone' && data.travel && <TravelLink look={data.travel} />}
+              {layout === 'phone' ? (
+                <>
+                  {phoneMain.map(navLink)}
+                  {questions}
+                  <NavExtra
+                    lang={lang}
+                    inside={
+                      STAFF_VIEWS.includes(mainView) || phoneExtra.some((n) => n.id === mainView)
+                    }
+                  >
+                    {phoneExtra.map(navLink)}
+                    {staffTools}
+                    {data.travel && <TravelLink look={data.travel} />}
+                  </NavExtra>
+                </>
+              ) : (
+                <>
+                  {nav.map(navLink)}
+                  {tools}
+                </>
+              )}
             </nav>
             <Guard quiet>
               <NewsBox className="sidebar-news" />
@@ -1215,6 +1244,67 @@ export function StudyQuest() {
           <NewsInbox />
         </Guard>
       )}
+    </div>
+  );
+}
+/** 📱 Telefon menyusida doim ko'rinadigan bo'limlar (tartibi bilan). «Savollarim» ulardan keyin chiqadi. */
+const PHONE_MAIN = ['home', 'courses', 'arena', 'pasport'];
+/** Xodim bo'limlari: shu sahifada turgan odamga «Qo'shimcha xizmatlar» ochiq holda chiqadi. */
+const STAFF_VIEWS = [
+  'ishlar',
+  'teacher',
+  'studiya',
+  'muharrir',
+  'daromad',
+  'hisoblar',
+  'ballar',
+  'zaxiralar',
+  'import',
+  'admin',
+];
+/** ➕ Telefon ☰ menyusi oxiridagi ochiladigan ro'yxat. Hozirgi sahifa ichida bo'lsa — ochiq turadi. */
+function NavExtra({
+  lang,
+  inside,
+  children,
+}: {
+  lang: Lang;
+  inside: boolean;
+  children: ReactNode;
+}) {
+  const [open, setOpen] = useState(inside);
+  useEffect(() => setOpen(inside), [inside]);
+  const flip = (e: { preventDefault: () => void }) => {
+    e.preventDefault();
+    setOpen((x) => !x);
+  };
+  return (
+    <div className={'nav-extra' + (open ? ' is-open' : '')}>
+      {/* havola ko'rinishida: har dizaynning menyu uslubi (rang, shrift, burchak) shu tugmaga ham o'tadi */}
+      <a
+        href="#home"
+        role="button"
+        className="nav-extra-toggle"
+        aria-expanded={open}
+        aria-controls="nav-extra-list"
+        onClick={flip}
+        onKeyDown={(e) => {
+          if (e.key === ' ') flip(e);
+        }}
+      >
+        <LayoutGrid size={19} />
+        {tr(
+          lang,
+          'Qo‘shimcha xizmatlar',
+          'More services',
+          'Дополнительные услуги',
+          'menu.more-services.button',
+        )}
+        <ChevronDown className="nav-extra-mark" size={18} aria-hidden="true" />
+      </a>
+      <div id="nav-extra-list" className="nav-extra-list" hidden={!open}>
+        {children}
+      </div>
     </div>
   );
 }

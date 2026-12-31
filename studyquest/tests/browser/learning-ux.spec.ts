@@ -210,7 +210,8 @@ test('on a phone the app shows the essentials: topics, courses and paid services
   await expect(nav.filter({ hasText: 'Kutubxona' })).toHaveAttribute('aria-current', 'page');
   // ☰ menyuda qolganlari ham bor
   await page.getByRole('button', { name: 'Menyu' }).click();
-  await expect(page.locator('.sidebar nav')).toContainText('Kutubxona');
+  // hozirgi sahifa (Kutubxona) «Qo'shimcha xizmatlar» ichida — ro'yxat ochiq holda chiqadi
+  await expect(page.locator('.sidebar a[href="#library"]')).toBeVisible();
   // guruh chati yo'q — administratorga kurs ichidagi «Adminga xabar» orqali yoziladi
   await expect(page.locator('.sidebar nav')).not.toContainText(/chat/i);
 });

@@ -215,6 +215,7 @@ export const SKIP = new Set([
 const S = (page, name) => [page, name];
 export const SECTIONS = {
   [C + 'shell.tsx#StudyQuest']: S('menu', 'Menyu, yuqori va pastki qism'),
+  [C + 'shell.tsx#NavExtra']: S('menu', 'Menyu, yuqori va pastki qism'),
   [C + 'shell.tsx#FeatureClosed']: S('status', 'Yopilgan bo‘lim oynasi'),
   [C + 'shell.tsx#ServicesClosed']: S('services', 'Xizmatlar vaqtincha yopiq'),
   [C + 'profile-page.tsx#Profile']: S('cabinet', 'Profil va sozlamalar'),

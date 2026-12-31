@@ -2826,6 +2826,7 @@
 {"key":"menu.main-menu.aria","p":"menu","s":"Pastki menyu (telefon)","k":"aria","d":["Asosiy menyu","Main menu","Главное меню"]},
 {"key":"menu.market.label","p":"menu","s":"Menyu, yuqori va pastki qism","k":"label","d":["Marketplace","Marketplace","Маркетплейс"]},
 {"key":"menu.menu.aria","p":"menu","s":"Yuqori qator","k":"aria","d":["Menyu","Menu","Меню"]},
+{"key":"menu.more-services.button","p":"menu","s":"Menyu, yuqori va pastki qism","k":"label","d":["Qo‘shimcha xizmatlar","More services","Дополнительные услуги"]},
 {"key":"menu.more.button","p":"menu","s":"Menyu, yuqori va pastki qism","k":"text","d":["Yana","More","Ещё"]},
 {"key":"menu.move-left.aria","p":"menu","s":"Menyu joyi va yon menyu tugmalari","k":"text","d":["Menyuni chapga o‘tkazish","Move the menu to the left","Переместить меню влево"]},
 {"key":"menu.move-top.aria","p":"menu","s":"Menyu joyi va yon menyu tugmalari","k":"text","d":["Menyuni tepaga o‘tkazish","Move the menu to the top","Переместить меню наверх"]},

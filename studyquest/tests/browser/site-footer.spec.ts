@@ -270,6 +270,13 @@ test('narrow windows keep a working menu whatever was chosen; the phone keeps th
   expect(await fits(phone)).toBe(true);
   // ☰ menyu ochiladi; dars va boshqaruv sahifalarida pastki qism ko'rinmaydi
   await phone.locator('.mobile-menu').click();
+  // telefonda asosiy bo'limlar ko'rinadi, qolgani «Qo'shimcha xizmatlar» ichida
+  await expect(phone.locator('.sidebar a[href="#arena"]')).toBeInViewport();
+  await expect(phone.locator('.sidebar a[href="#library"]')).toBeHidden();
+  const extra = phone.getByRole('button', { name: 'Qo‘shimcha xizmatlar' });
+  await expect(extra).toHaveAttribute('aria-expanded', 'false');
+  await extra.click();
+  await expect(extra).toHaveAttribute('aria-expanded', 'true');
   await expect(phone.locator('.sidebar a[href="#library"]')).toBeInViewport();
   await phone.goto('/#arena', { waitUntil: 'domcontentloaded' });
   await expect(phone.locator('.site-footer')).toBeHidden();
@@ -342,7 +349,9 @@ test('one «Travel» button leads to the travel site from every menu place, and 
   const t = await person(browser, 'demo-student', { viewport: { width: 360, height: 740 } });
   await t.goto('/#home', { waitUntil: 'domcontentloaded' });
   await t.locator('.mobile-menu').click();
+  await t.getByRole('button', { name: 'Qo‘shimcha xizmatlar' }).click();
   await expect(t.locator('.travel-link')).toHaveCount(1);
+  await t.locator('.travel-link').scrollIntoViewIfNeeded();
   await expect(t.locator('.travel-link')).toBeInViewport({ ratio: 1 });
   // o'chirilsa hamma joydan yo'qoladi
   await a.getByLabel('Menyuda ko‘rsatish').uncheck();
