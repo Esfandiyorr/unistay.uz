@@ -1381,10 +1381,36 @@ a.cx-row:hover,
 
 /* ---------- 💡 [74] biznes g'oyasi: tekshiruv ro'yxati va ixtiyoriy taklif ---------- */
 .idea-check {
-  margin: 16px 0;
+  flex-shrink: 0;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
 }
-.idea-check h2,
-.idea-check > p {
+.idea-check summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.idea-check summary::after {
+  content: '▾';
+  margin-left: auto;
+}
+.idea-check[open] summary::after {
+  content: '▴';
+}
+.idea-body {
+  max-height: min(52dvh, 480px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0 14px 14px;
+}
+.idea-body > * {
+  max-width: 760px;
+}
+.idea-body > p {
   margin: 0 0 8px;
 }
 .idea-check ol {

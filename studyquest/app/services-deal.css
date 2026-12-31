@@ -579,7 +579,13 @@
 .svc-card-limit {
   padding: 0 4px;
   font-size: 12.5px;
-  line-height: 1.45;
+  line-height: 1.35;
+}
+/* telefonda karta ixcham: nom aniq, chegara va natija turadi; to'liq tavsif oynada */
+@media (max-width: 640px) {
+  .svc-card:has(.svc-card-limit) .svc-card-text {
+    display: none;
+  }
 }
 .sf-demo {
   display: grid;

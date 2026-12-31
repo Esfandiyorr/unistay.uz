@@ -2685,6 +2685,39 @@ test('16 + 16.1: ariza → tasdiq → o‘qituvchi kursi → nashr → bepul sin
   await u.reload();
   await expect(u.locator('.er-deals')).toContainText('80 000 so‘m');
   await expect(u.locator('main')).not.toContainText('Begona Sinovov');
+
+  // ── [72] guruh jurnali: rahbar uchun hisobot 5 kishidan kamda chiqmaydi, chiqsa ham ism yo'q ──
+  const crew = async (from: number, to: number) =>
+    owner(async (c) => {
+      for (let i = from; i <= to; i++) {
+        await c.query(
+          `insert into users (id, display_name, role, group_id) values ($1, $2, 'student', 'REST-7')`,
+          ['sinov-xodim-' + i, 'Sinovxodim ' + i],
+        );
+        await c.query(
+          `insert into course_members (user_id, course_id, with_group) values ($1, $2, true)`,
+          ['sinov-xodim-' + i, id],
+        );
+      }
+    });
+  await owner(async (c) => {
+    await c.query(`insert into groups (id, title) values ('REST-7', 'REST-7')`);
+    await c.query(`insert into group_staff (group_id, user_id) values ('REST-7', $1)`, [t.id]);
+  });
+  const report = u.locator('details', { hasText: 'Rahbar uchun umumiy hisobot' });
+  const openReport = async () => {
+    await openAt(u, 'ballar');
+    await u.locator('.cx-journal-pick select').selectOption(id);
+    await report.locator('summary').click();
+  };
+  await crew(1, 4);
+  await openReport();
+  await expect(report).not.toContainText('O‘qiyotganlar');
+  await crew(5, 10);
+  await openReport();
+  await expect(report).toContainText('O‘qiyotganlar: 10. Boshlagan: 0');
+  await expect(report).not.toContainText('Sinovxodim');
+  await snap(u, 'guruh-hisoboti-390');
   await g.context().close();
   await t.ctx.close();
   await other.ctx.close();
@@ -3981,7 +4014,7 @@ test('20: bozor, hozirgi tartib — faqat administrator sotadi → oddiy odamda 
   const box = c.getByTestId('market-deal');
   await box.getByRole('button', { name: 'Savdoni ochish' }).click();
   const deal = c.getByRole('dialog');
-  await deal.getByLabel('Xaridor').selectOption({ index: 1 });
+  await deal.getByRole('combobox').selectOption({ index: 1 });
   await deal.getByLabel(/^Sotuv narxi/).fill('45000');
   await deal.getByLabel(/^Tannarx/).fill('20123');
   await deal.getByRole('button', { name: 'Saqlash' }).click();
@@ -3992,7 +4025,7 @@ test('20: bozor, hozirgi tartib — faqat administrator sotadi → oddiy odamda 
   expect(seen.text).toContain('agreed');
   expect(seen.text + (await call(b, api)).text).not.toMatch(/20123|2012300|"cost"/);
   await box.getByRole('button', { name: 'Topshirildi' }).click();
-  await deal.getByLabel('Taxminiy vaqt').or(deal.getByLabel(/^Vaqt/)).first().fill('00:01');
+  await deal.getByLabel(/^Vaqt/).fill('00:01');
   await deal.getByLabel(/Pul olinganini tekshirdim/).check();
   await snap(c, 'bozor-savdo-topshirish');
   await deal.getByRole('button', { name: 'Tasdiqlash' }).dblclick();
@@ -4003,7 +4036,7 @@ test('20: bozor, hozirgi tartib — faqat administrator sotadi → oddiy odamda 
   expect((await call(b, api)).text).not.toContain(title);
   await box.getByRole('button', { name: 'Bekor qilish' }).click();
   await deal.getByLabel('Sababi').fill('Sinov: nuqson topildi');
-  await deal.getByLabel(/^Vaqt/).first().fill('00:01');
+  await deal.getByLabel(/^Vaqt/).fill('00:01');
   await deal.getByLabel(/Pul qaytarilganini tekshirdim/).check();
   await deal.getByRole('button', { name: 'Savdoni bekor qilish' }).click();
   await expect(deal).toHaveCount(0);
@@ -5585,7 +5618,8 @@ test('mehmon: pullik kurs va xizmatdan ro‘yxatdan o‘tsa — aynan o‘sha jo
   await expect(p).toHaveURL(/#royxat$/);
   await fill(p, 'Ikkinchi');
   await expect(p).toHaveURL(new RegExp('#services/xizmat/' + id + '$'));
-  await expect(p.locator('[role="dialog"]').first()).toContainText(name);
+  // oyna sarlavhasida yo'nalishning aniq nomi turadi («Taqdimot bo'yicha maslahat»)
+  await expect(p.locator('[role="dialog"]').first()).toContainText(name.split(' ')[0]);
   expect((await call(p, '/api/services')).json.orders || []).toEqual([]);
 
   // ── yopish (X) — kelgan joyiga; begona manzil qaytish manzili bo'lmaydi ──
@@ -5818,7 +5852,7 @@ test('savdo boshqaruvi: «Sotuvga tayyor emas» → narx → mehmon ko‘radi, r
   expect(['started', 'claimed', 'confirmed', 'full', 'result'].map(grew)).toEqual([1, 1, 1, 1, 0]);
   await page.goto('/#admin/usage');
   const funnel = page.locator('.us-shop');
-  await expect(funnel.locator('li')).toHaveCount(9);
+  await expect(funnel.locator('li[data-step]')).toHaveCount(9);
   await expect(funnel.locator('[data-step="confirm"]')).toContainText('xarid');
 
   // ── xarajat oynadan yoziladi; foyda = platforma ulushi − xarajat ──
@@ -6054,13 +6088,16 @@ test('15: 320–1920 px — administratorning savdo, moliya va statistika sahifa
 const SHOTS = process.env.SQ_SHOTS;
 /** Ekran rasmi faqat SQ_SHOTS=<papka> berilganda olinadi. */
 const snap = async (page: Page, name: string, box?: Locator) => {
-  if (SHOTS) await (box || page).screenshot({ path: path.join(SHOTS, name + '.png') });
+  if (!SHOTS) return;
+  await page.waitForTimeout(700); // oyna va aylantirish harakati tugasin
+  await (box || page).screenshot({ path: path.join(SHOTS, name + '.png') });
 };
-async function openAll(page: Page, login: string) {
+async function openAll(page: Page, login: string, more = '') {
   await wideShop(page, login);
   extraEnv = {
     ...extraEnv,
-    UNISTAY_MODULES: extraEnv.UNISTAY_MODULES + ',+staff-duties,+lesson-questions,+mistakes,+cms',
+    UNISTAY_MODULES:
+      extraEnv.UNISTAY_MODULES + ',+staff-duties,+lesson-questions,+mistakes,+cms' + more,
   };
   await stopServer();
   await startServer();
@@ -6086,6 +6123,7 @@ test('24 band: o‘qituvchi — birinchi ekran, uch darsli andoza va tekshiruv r
   await expect(desk).toContainText('REST-1');
   await expect(desk).toContainText('Hali kurs yo‘q');
   await expect(desk).toContainText('Sotildi: 0');
+  await snap(t, 'ustoz-birinchi-ekran');
   // o'z o'qish bo'limi joyida
   await expect(t.locator('main')).toContainText(/Tadbirkorlik/);
 
@@ -6102,14 +6140,16 @@ test('24 band: o‘qituvchi — birinchi ekran, uch darsli andoza va tekshiruv r
   const list = t.locator('.cx-todo').first();
   await list.locator('summary').click();
   await expect(list).toContainText('2 ta qoldi');
-  await expect(t.locator('main')).toContainText('Amaliy mashq');
-  await expect(t.locator('main')).toContainText('belgili joylarni o‘z matningiz bilan');
+  await expect(list).toContainText('Kamida bitta darsda mashq yoki test bor — tayyor');
+  await t.getByRole('button', { name: 'Ko‘rib chiqishga yuborish' }).click();
+  await expect(t.locator('body')).toContainText('belgili joylarni o‘z matningiz bilan');
   await snap(t, 'ustoz-andoza');
   await openAt(t, 'home');
   await expect(desk).toContainText('Restoran sinov kursi');
   await snap(t, 'ustoz-bosh-1440');
   const bad = await wideOf(t, 'ustoz bosh sahifa', [360, 390, 768, 1440]);
   await t.setViewportSize({ width: 390, height: 844 });
+  if (SHOTS) await t.waitForTimeout(600);
   await snap(t, 'ustoz-bosh-390');
   await desk.getByRole('link', { name: /Sotuvlarim/ }).click();
   await expect(t).toHaveURL(/#daromad\/savdo/);
@@ -6178,8 +6218,19 @@ test('24 band: mehmon namuna darsi, kabinet, CV rozilik bilan, qayta buyurtma va
   await expect(b.locator('#cb-orders')).toBeInViewport();
   await expect(b.locator('#cb-orders')).toBeFocused();
   await snap(b, 'kabinet-tez-390');
-  // [35] mustaqil o'quvchi: shaxsiy natija va guruh bahosi alohida
-  await expect(b.locator('main')).toContainText('Siz mustaqil o‘qiyapsiz');
+  // [35] mustaqil o'quvchi: shaxsiy natija va guruh bahosi alohida; o'sish uchun nima kerakligi aytiladi
+  await ok(b, '/api/platform', { action: 'enroll', input: { courseId: 'tad-asoslari' } });
+  await openAt(b, 'course/tad-asoslari');
+  await b.locator('.course-gate').getByRole('button', { name: 'Guruhim yo‘q' }).click();
+  await expect(b.locator('.course-gate')).toHaveCount(0);
+  await solveQuiz(b, /Javoblarni topshirish/);
+  await openAt(b, 'profile');
+  const result = b.locator('.cb-result');
+  await expect(result.first()).toContainText('100%');
+  await expect(result.first()).toContainText('O‘sishni hisoblash uchun');
+  await expect(result.last()).toContainText('Siz mustaqil o‘qiyapsiz');
+  await result.first().scrollIntoViewIfNeeded();
+  await snap(b, 'shaxsiy-natija-390');
   // [63] bo'sh grant sahifasi: ishlaydigan yo'llar va obuna
   await openAt(b, 'grantlar');
   await expect(b.locator('main')).toContainText(/CV tayyorlash/);
@@ -6249,6 +6300,259 @@ test('24 band: mehmon namuna darsi, kabinet, CV rozilik bilan, qayta buyurtma va
   await u.ctx.close();
 });
 
+test('24 band: dars tugmalari telefonda, katta matnda va klaviaturada; g‘oya ro‘yxati bepul, pullik fikr ixtiyoriy', async ({
+  browser,
+  page,
+}) => {
+  test.setTimeout(240_000);
+  page.setDefaultTimeout(20_000);
+  await openAll(page, 'band.dars', ',+idea-review');
+  const set = await call(page, '/api/services', 'POST', {
+    scope: 'admin',
+    input: {
+      op: 'service',
+      id: 'goya-fikr',
+      v: 0,
+      name: 'Biznes g‘oyasi bo‘yicha fikr',
+      text: 'Faqat sinov bazasidagi tavsif.',
+      result: 'Yozma fikr',
+      price: { mode: 'fixed', amount: 40_000 },
+      days: '',
+      exec: '',
+      dirs: [],
+    },
+  });
+  expect(set.status, set.text).toBe(200);
+  for (const topic of ['m9', 'm10']) {
+    const r = await call(page, '/api/platform', 'POST', {
+      action: 'topicMode',
+      input: { topic, mode: 'open' },
+    });
+    expect(r.status, r.text).toBe(200);
+  }
+  const u = await newcomer(browser, 'Darschi');
+  const b = u.page;
+  b.setDefaultTimeout(20_000);
+  await openAt(b, 'course/tad-asoslari');
+  const gate = b.locator('.course-gate');
+  if (await gate.count()) await gate.getByRole('button', { name: 'Guruhim yo‘q' }).click();
+  await expect(gate).toHaveCount(0);
+
+  // [67] telefon: «Keyingi» ko'rinadi, ustini hech narsa yopmaydi va slaydni o'tkazadi
+  await b.goto('/#lesson/m9');
+  const next = b.locator('.reader-next'),
+    counter = b.locator('.reader-counter');
+  await expect(next).toBeEnabled({ timeout: 30_000 });
+  await expect(counter).toHaveText(/^1 \/ \d+$/);
+  const free = () =>
+    next.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+      return (
+        r.top >= 0 && r.bottom <= innerHeight + 1 && r.right <= innerWidth + 1 && el.contains(top)
+      );
+    });
+  for (const width of [360, 390]) {
+    await b.setViewportSize({ width, height: 740 });
+    await expect.poll(free).toBe(true);
+  }
+  await snap(b, 'dars-telefon-390');
+  await next.click();
+  await expect(counter).toHaveText(/^2 \//);
+  // kattalashtirilgan matn (200%): boshqaruv ekranda qoladi
+  await b.evaluate(() => (document.documentElement.style.fontSize = '32px'));
+  await expect.poll(free).toBe(true);
+  await snap(b, 'dars-katta-matn-390');
+  await next.click();
+  await expect(counter).toHaveText(/^3 \//);
+  await b.evaluate(() => (document.documentElement.style.fontSize = ''));
+  // sensorli ekran: surish ishorasi faqat birinchi sahifada
+  const touch = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+    storageState: await u.ctx.storageState(),
+  });
+  const f = await touch.newPage();
+  await f.goto('/#lesson/m9');
+  await expect(f.locator('.reader-next')).toBeEnabled({ timeout: 30_000 });
+  await expect(f.locator('.reader-counter')).toHaveText(/^1 \//);
+  await expect(f.locator('.reader-swipe')).toBeVisible();
+  await snap(f, 'dars-surish-390');
+  await f.locator('.reader-next').tap();
+  await expect(f.locator('.reader-counter')).toHaveText(/^2 \//);
+  await expect(f.locator('.reader-swipe')).toHaveCount(0);
+  await touch.close();
+  // kompyuter: yo'nalish tugmalari va klaviatura fokusi
+  await b.setViewportSize({ width: 1440, height: 900 });
+  await b.locator('.reader-heading h1').click();
+  await b.keyboard.press('ArrowLeft');
+  await expect(counter).toHaveText(/^2 \//);
+  await b.keyboard.press('ArrowRight');
+  await expect(counter).toHaveText(/^3 \//);
+  await next.focus();
+  await expect(next).toBeFocused();
+  await b.keyboard.press('Enter');
+  await expect(counter).toHaveText(/^4 \//);
+
+  // [74] ro'yxat faqat dars oxirida; belgilar serverga ketmaydi; taklif alohida va ixtiyoriy
+  const idea = b.locator('.idea-check');
+  await expect(idea).toHaveCount(0);
+  await b.setViewportSize({ width: 390, height: 844 });
+  await b.locator('.reader-picker select').selectOption({ index: 0 });
+  const last = (await b.locator('.reader-picker option').count()) - 1;
+  await b.locator('.reader-picker select').selectOption(String(last));
+  await expect(idea.locator('summary')).toBeVisible();
+  // yig'ilgan ro'yxat oxirgi slaydni siqmaydi
+  const slide = async () => (await b.locator('.focus-reader iframe').first().boundingBox())!.height;
+  await expect.poll(slide).toBeGreaterThan(350);
+  await snap(b, 'goya-yigilgan-390');
+  await idea.locator('summary').click();
+  await expect(idea.getByRole('checkbox')).toHaveCount(5);
+  await expect(next).toBeDisabled();
+  await expect(idea.locator('.idea-offer')).toContainText('40 000');
+  await snap(b, 'goya-royxat-390');
+  const sent: string[] = [];
+  b.on('request', (r) => r.method() === 'POST' && sent.push(r.postData() || ''));
+  for (const box of await idea.getByRole('checkbox').all()) await box.check();
+  await idea.locator('.idea-offer').getByRole('button').first().click();
+  const offer = b.locator('#xizmat-goya-fikr.is-target');
+  await expect(offer).toContainText('40 000');
+  await offer.click();
+  await expect(b.getByRole('dialog')).toContainText('Biznes g‘oyasi bo‘yicha fikr');
+  await snap(b, 'goya-buyurtma-390');
+  expect(sent.join()).not.toMatch(/idea|goya/);
+  expect((await call(b, '/api/services')).json.orders).toEqual([]);
+  // taklif olinmasa ham keyingi dars ochiq
+  await openAt(b, 'lesson/m10');
+  await expect(next).toBeEnabled({ timeout: 30_000 });
+  await u.ctx.close();
+});
+
+test('24 band: buyurtma puli bir joyda — narx, qisman to‘lov, qoldiq, xaridga o‘tish va qaytish; kechikkanlar filtri', async ({
+  browser,
+  page,
+}) => {
+  test.setTimeout(240_000);
+  await openAll(page, 'band.pul');
+  const ok = async (p: Page, url: string, body: object) => {
+    const r = await call(p, url, 'POST', body);
+    expect(r.status, r.text).toBe(200);
+    return r.json as Record<string, any>;
+  };
+  const u = await newcomer(browser, 'Tolovchi');
+  const b = u.page;
+  const uk = u.id.replace(/[^A-Za-z0-9_-]/g, '_');
+  const { id } = await ok(b, '/api/services', {
+    scope: 'me',
+    input: {
+      op: 'order',
+      kind: 'dizayn',
+      title: 'Sinov afishasi',
+      text: 'Bitta afisha, faqat sinov uchun yozilgan matn.',
+      vol: { qty: 1, unit: 'dona' },
+    },
+  });
+  await openAt(b, 'services/mine/' + id);
+  const card = b.locator('.svc-order').first();
+  await expect(card).toContainText('Hali kelishilmagan');
+  await expect(card).toContainText('Xarid hali yaratilmagan');
+
+  // [57] javob muddati o'tgan ish: kutgan vaqti va kechikkani alohida yoziladi
+  await owner((c) =>
+    c.query(
+      `update documents set data = jsonb_set(data, array['serviceOrders', $1, $2, 'at'], to_jsonb($3::bigint))
+        where collection = 'site' and id = 'root'`,
+      [uk, id, Date.now() - 6 * 86400_000],
+    ),
+  );
+  await page.goto('/#ishlar');
+  await page.reload();
+  const late = page.locator('[data-late="reply-late"]');
+  await expect(late.locator('em')).not.toHaveText('0');
+  await late.click();
+  await expect(late).toHaveAttribute('aria-pressed', 'true');
+  const row = page.locator('.dk-row').filter({ hasText: 'Sinov afishasi' });
+  await expect(row.locator('.dk-late')).toContainText(/kut/);
+  await expect(row.locator('.dk-late')).toContainText(/o‘tdi|o‘tgan/);
+  await expect(page.locator('[data-late="hand-late"]')).toBeVisible();
+  await expect(page.locator('[data-late="stuck"] em')).toHaveText('0');
+  await snap(page, 'admin-kechikkan');
+
+  // narx kelishiladi → xarid ochiladi → 40 000 tushadi
+  await ok(page, '/api/services', {
+    scope: 'admin',
+    input: {
+      op: 'total',
+      uk,
+      id,
+      total: 100_000,
+      was: null,
+      ready: new Date(Date.now() + 9 * 86400_000).toISOString().slice(0, 10),
+      time: '18:00',
+      fixes: 1,
+    },
+  });
+  await openAt(b, 'services/mine/' + id);
+  await snap(b, 'buyurtma-taklif-390');
+  await ok(b, '/api/services', { scope: 'me', input: { op: 'agree', id, total: 100_000 } });
+  await ok(page, '/api/services', {
+    scope: 'admin',
+    input: { op: 'stage', uk, id, to: 'accepted', was: 'new' },
+  });
+  await openAt(b, 'services/mine/' + id);
+  await expect(card).toContainText('Xarid «To‘lash» bosilganda ochiladi');
+  const got = await ok(b, '/api/pay', { op: 'open', kind: 'service', product: uk + '/' + id });
+  const now = new Date(Date.now() + 5 * 3600_000 - 60_000).toISOString();
+  const at = { date: now.slice(0, 10), time: now.slice(11, 16) };
+  const buy = got.purchase.id as string;
+  await ok(b, '/api/pay', {
+    op: 'claim',
+    id: buy,
+    payer: 'Tolovchi Sinovov',
+    amount: 40_000,
+    opNo: '',
+    ...at,
+  });
+  const claims = (await call(page, '/api/finance')).json.claims as {
+    id: string;
+    v: number;
+    purchase: string;
+  }[];
+  const c = claims.find((x) => x.purchase === buy)!;
+  await ok(page, '/api/finance', {
+    op: 'approve',
+    id: c.id,
+    v: c.v,
+    amount: 40_000,
+    opRef: 'AFISHA-1',
+    checked: true,
+    ...at,
+  });
+  await openAt(b, 'services/mine/' + id);
+  await expect(card.locator('[data-money="gross"]')).toContainText('40 000');
+  await expect(card.locator('[data-money="gross"]')).toContainText('Qisman to‘langan');
+  await expect(card.locator('[data-money="rest"]')).toContainText('60 000');
+  await card.locator('[data-money="next"]').scrollIntoViewIfNeeded();
+  await snap(b, 'buyurtma-puli-390');
+  await card.getByRole('link', { name: /Xaridni ochish/ }).click();
+  await expect(b).toHaveURL(new RegExp('#xaridlar/' + buy));
+  await expect(b.locator('.px-item.is-focus')).toContainText('60 000');
+  await b.locator('.px-item.is-focus a[href^="#services/mine/"]').click();
+  await expect(b).toHaveURL(new RegExp('#services/mine/' + id));
+  // begona odam: na buyurtma, na xarid
+  const x = await newcomer(browser, 'Begona');
+  const foreign = await call(x.page, '/api/services');
+  expect(foreign.text).not.toContain('Sinov afishasi');
+  expect((await call(x.page, '/api/pay?my=1')).text).not.toContain(buy);
+  await openAt(x.page, 'xaridlar/' + buy);
+  await expect(x.page.locator('main')).not.toContainText('Sinov afishasi');
+  await openAt(x.page, 'services/mine/' + id);
+  await expect(x.page.locator('main')).not.toContainText('Sinov afishasi');
+  await x.ctx.close();
+  await u.ctx.close();
+});
+
 test('24 band: o‘zgargan ekranlar 360, 390, 768 va 1440 px da uch tilda va olti dizaynda sig‘adi', async ({
   browser,
   page,
@@ -6281,6 +6585,7 @@ test('24 band: o‘zgargan ekranlar 360, 390, 768 va 1440 px da uch tilda va olt
       bad.push(...(await wideOf(u.page, `${skin}/${lang} #${hash}`, W)));
       if (hash === 'profile' || hash === 'services') {
         await u.page.setViewportSize({ width: 390, height: 844 });
+        if (SHOTS) await u.page.waitForTimeout(600); // yon menyu yopilib bo'lsin
         await snap(u.page, `dizayn-${skin}-${lang}-${hash}`);
       }
     }

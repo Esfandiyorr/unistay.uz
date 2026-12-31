@@ -126,7 +126,7 @@ test('an order shows its stage, reaches the administrator as a chat and gets the
   await thread.click();
   const chat = page.locator('.svc-chat');
   const lead = chat.locator('.svc-msgs li.is-lead');
-  await expect(lead).toContainText('Taqdimot · Kichik biznesda marketing');
+  await expect(lead).toContainText('Taqdimotni tekshirish · Kichik biznesda marketing');
   await expect(lead).toContainText('12 slayd, o‘zbek tilida');
   await expect(lead).toContainText('talablar.pdf');
   await expect(chat.locator('.svc-chat-head')).toContainText('@ali_test');
