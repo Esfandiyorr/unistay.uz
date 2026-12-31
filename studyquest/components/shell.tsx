@@ -63,6 +63,7 @@ import { DaftarNav } from './daftar-nav';
 import { useInvite } from './invite-link';
 import { SmartSearch } from './smart-search';
 import { TravelLink } from './travel-link';
+import { RobotTool } from './robot-switch';
 import {
   LanguageSelect,
   MenuFold,
@@ -1053,6 +1054,7 @@ export function StudyQuest() {
                   {dark ? <Sun size={19} /> : <Moon size={19} />}
                 </Button>
               </div>
+              {layout === 'phone' && data.robot && <RobotTool />}
               <a className="original-link" href="#app">
                 <BrandMark slot="brand.pwa" src="/icon-192.png" width={27} height={27} />
                 <span>
@@ -1072,7 +1074,7 @@ export function StudyQuest() {
           {layout === 'side' && (
             <div className="side-foot">
               {data.travel && <TravelLink look={data.travel} mini={mini} />}
-              <SideTools />
+              <SideTools>{data.robot && <RobotTool />}</SideTools>
               <div className="side-me">
                 <ProfileChip />
                 <LanguageSelect />
@@ -1096,7 +1098,12 @@ export function StudyQuest() {
                 }
                 cabinetHref={signedIn ? '#profile' : '#login'}
                 more={tr(lang, 'Yana', 'More', 'Ещё', 'menu.more.button')}
-                tools={tools}
+                tools={
+                  <>
+                    {tools}
+                    {data.robot && <RobotTool />}
+                  </>
+                }
                 travel={data.travel}
               />
             )}

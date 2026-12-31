@@ -168,9 +168,9 @@ function RobotSwitch({ now, act, busy }: View & { now: { on: boolean } }) {
       </h3>
       <p className="bo-hint">
         {L(
-          'Sahifaning pastki o‘ng burchagida turadi. Foydalanuvchi taklif, kamchilik yoki shikoyat yozadi. O‘chirsangiz ham kelgan xabarlar saqlanib qoladi.',
-          'Sits in the bottom right corner. Users send ideas, problems and complaints. Messages stay even if you turn it off.',
-          'Находится в правом нижнем углу. Пользователи пишут предложения, недостатки и жалобы. Сообщения сохраняются и после отключения.',
+          'Sahifaning pastki o‘ng burchagida turadi. Foydalanuvchi taklif, kamchilik yoki shikoyat yozadi. Xohlagan odam uni o‘zidan yashira oladi. O‘chirsangiz, hammadan yo‘qoladi, kelgan xabarlar saqlanib qoladi.',
+          'Sits in the bottom right corner. Users send ideas, problems and complaints. Anyone can hide it for themselves. Turning it off removes it for everyone; messages stay.',
+          'Находится в правом нижнем углу. Пользователи пишут предложения, недостатки и жалобы. Каждый может скрыть его у себя. Если отключить, он исчезнет у всех, сообщения сохранятся.',
         )}
       </p>
       <label className="travel-admin-on">

@@ -3,7 +3,8 @@ import { cms, cmsReset } from './studio-helper';
 
 /* 🤖 Pastki o'ng burchakdagi robotcha: mehmon yozadi, kirgach matni joyida turadi; internet uzilsa ham bir marta
    yuboriladi; xabar «Bugungi ishlar»ga tushadi, javob egasiga robotchada ko'rinadi; test va xodim bo'limlarida
-   robotcha yo'q; administrator o'chirsa hammadan yo'qoladi; har dizaynda o'z qahramoni va ranglari. */
+   robotcha yo'q; administrator o'chirsa hammadan yo'qoladi; har dizaynda o'z qahramoni va ranglari;
+   xohlagan odam o'zidan yashiradi va menyudan qaytaradi. */
 const RUN = Date.now().toString(36).slice(-5);
 const as = (page: Page, id: string) => page.request.post('/api/auth/demo', { data: { id } });
 const setRobot = (page: Page, on: boolean) =>
@@ -297,4 +298,74 @@ test('every design has its own helper character, readable by day and night, a cu
     await page.context().close();
     await admin.context().close();
   }
+});
+
+test('anyone hides the helper for themselves and brings it back from the menu, on a phone and on a computer', async ({
+  browser,
+}) => {
+  test.setTimeout(120_000);
+  const [page, other, admin] = await Promise.all([
+    person(browser, 'demo-student', 360, 740),
+    person(browser, '', 1280, 900),
+    person(browser, 'demo-admin'),
+  ]);
+  await setRobot(admin, true);
+  const robot = page.locator('.robot-fab'),
+    panel = page.locator('.robot-panel'),
+    tool = page.getByRole('button', { name: 'Yordamchi', exact: true });
+  // 📱 telefon: oynadan yashiriladi, yozib turgan matni yo'qolmaydi, qayta ochilganda ham yashirin qoladi
+  await go(page, 'home');
+  await robot.click();
+  await panel.getByLabel('Xabaringiz').fill('Yarim yozilgan gap ' + RUN);
+  await panel.getByRole('button', { name: 'Ekrandan yashirish' }).click();
+  await expect(panel).toHaveCount(0);
+  await expect(robot).toHaveCount(0);
+  await expect(page.locator('.toast')).toContainText('Yordamchi yashirildi');
+  await page.getByRole('button', { name: 'Menyu', exact: true }).click();
+  await expect(tool).toHaveAttribute('aria-pressed', 'false');
+  expect((await tool.boundingBox())!.height).toBeGreaterThanOrEqual(40);
+  await tool.click();
+  await expect(tool).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('.sidebar-scrim').click({ position: { x: 350, y: 300 } });
+  await robot.click();
+  await expect(panel.getByLabel('Xabaringiz')).toHaveValue('Yarim yozilgan gap ' + RUN);
+  await panel.getByRole('button', { name: 'Ekrandan yashirish' }).click();
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await expect(page.locator('.bottom-nav')).toBeVisible();
+  await go(page, 'services');
+  await expect(page.locator('.app-shell[data-page="services"]')).toBeVisible();
+  await expect(robot).toHaveCount(0);
+
+  // 💻 mehmon, kompyuter: faqat o'zida yashirilgan — boshqa odamda turibdi. Menyu chapda
+  await go(other, 'services');
+  const his = other.locator('.robot-fab'),
+    his2 = other.getByRole('button', { name: 'Yordamchi', exact: true });
+  await expect(his).toBeVisible();
+  await expect(his2).toHaveAttribute('aria-pressed', 'true');
+  await his2.click();
+  await expect(his).toHaveCount(0);
+  // ikkinchi oynasida ham darhol yashirinadi va qaytadi
+  const twin = await other.context().newPage();
+  await go(twin, 'services');
+  await expect(twin.locator('.app-shell[data-page="services"]')).toBeVisible();
+  await expect(twin.locator('.robot-fab')).toHaveCount(0);
+  await his2.click();
+  await expect(twin.locator('.robot-fab')).toBeVisible();
+  await twin.close();
+  // menyu tepada: yashirilgan bo'lsa «Yana» ichida turadi
+  await his.click();
+  await other.getByRole('button', { name: 'Ekrandan yashirish' }).click();
+  await other.getByRole('button', { name: 'Menyuni tepaga o‘tkazish' }).click();
+  await other.getByRole('button', { name: 'Yana', exact: true }).click();
+  await his2.click();
+  await expect(his).toBeVisible();
+  expect(await fits(other)).toBe(true);
+
+  // administrator hammadan olib tashlasa — menyudagi tugmacha ham yo'q
+  await setRobot(admin, false);
+  await other.reload({ waitUntil: 'domcontentloaded' });
+  await expect(other.locator('.daftar-nav')).toBeVisible();
+  await expect(his2).toHaveCount(0);
+  await setRobot(admin, true);
+  await Promise.all([page, other, admin].map((p) => p.context().close()));
 });

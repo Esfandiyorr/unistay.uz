@@ -1,12 +1,13 @@
 'use client';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { Lightbulb, MessageSquareWarning, Send, Wrench, X } from 'lucide-react';
+import { EyeOff, Lightbulb, MessageSquareWarning, Send, Wrench, X } from 'lucide-react';
 import { useApp } from './provider';
 import { Button } from './ui/button';
 import { EntryButtons } from './entry';
 import { useLearnFeed } from './learn-feed';
 import { useReport } from './report-problem';
 import { RobotFace } from './robot-faces';
+import { setRobotHidden, useRobotHidden } from './robot-switch';
 import { useCmsBase } from './cms/live';
 import { tr } from '@/lib/points';
 import { isSiteKind, sitePage, type SiteKind } from '@/lib/lesson-questions';
@@ -15,7 +16,8 @@ import type { Vars } from '@/lib/cms/runtime';
 /* 🤖 Robotcha — pastki o'ng burchakda: foydalanuvchi sayt haqida taklif, kamchilik yoki shikoyat yozadi. Javob
    yozadigan sun'iy intellekt emas: xabar xodimlarning murojaatlar bo'limiga tushadi, javobni xodim yozadi
    (lib/server/lesson-questions.ts, op: 'report'). Mehmon yozadi-yu, yuborish uchun kiradi — matni shu oynada
-   saqlanib turadi. Ko'rinishi tanlangan dizaynga qarab almashadi (robot-faces.tsx, app/robot.css). Vaqtincha: administrator «Aloqa va jamoa → Robotcha»da o'chiradi (site/robot). */
+   saqlanib turadi. Ko'rinishi tanlangan dizaynga qarab almashadi (robot-faces.tsx, app/robot.css). Har kim o'zi uchun
+   yashira oladi (robot-switch.tsx). Vaqtincha: administrator «Aloqa va jamoa → Robotcha»da hammadan o'chiradi (site/robot). */
 const DRAFT = 'unistay-robotcha';
 const DRAFT_MS = 2 * 3600_000;
 type Draft = { kind: SiteKind; text: string };
@@ -37,11 +39,12 @@ function keepDraft(d: Draft) {
 }
 
 export function Robot({ view }: { view: string }) {
-  const { data, lang } = useApp();
+  const { data, lang, toast } = useApp();
   const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
     tr(lang, uz, en, ru, key, vars);
   const user = data?.user?.id || '';
   const base = useCmsBase();
+  const hidden = useRobotHidden();
   const { feed } = useLearnFeed();
   const { text, setText, busy, err, sent, send, again } = useReport();
   const [open, setOpen] = useState(false);
@@ -125,6 +128,20 @@ export function Robot({ view }: { view: string }) {
     keepDraft({ kind, text: text.trim() });
     setEntry(true);
   };
+  const hide = () => {
+    setOpen(false);
+    setRobotHidden(true);
+    toast(
+      L(
+        'Yordamchi yashirildi. Menyudagi «Yordamchi»ni yoqsangiz, qaytadi.',
+        'The helper is hidden. Turn on “Helper” in the menu to bring it back.',
+        'Помощник скрыт. Чтобы вернуть его, включите «Помощник» в меню.',
+        'help.robot-hidden.text',
+      ),
+    );
+  };
+  // yashirilgan: yozib turgan matni yo'qolmaydi, qaytarilsa joyida turadi
+  if (hidden) return null;
   return (
     <>
       {open && (
@@ -293,6 +310,15 @@ export function Robot({ view }: { view: string }) {
                 )}
               </form>
             )}
+            <button type="button" className="robot-hide" onClick={hide}>
+              <EyeOff size={15} aria-hidden="true" />
+              {L(
+                'Ekrandan yashirish',
+                'Hide from the screen',
+                'Убрать с экрана',
+                'help.robot-hide.button',
+              )}
+            </button>
           </div>
         </section>
       )}

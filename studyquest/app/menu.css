@@ -140,6 +140,12 @@
   flex: 1;
   min-width: 0;
 }
+/* telefondagi ☰ menyu: til va tungi rejim ostida, qator eniga cho'zilgan */
+.sidebar-bottom > .side-tool {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 6px;
+}
 .side-switch {
   position: relative;
   flex: none;
@@ -206,12 +212,12 @@
     display: flex;
     justify-content: space-around;
   }
-  .side-tool {
+  .side-tools .side-tool {
     justify-content: center;
     flex: 1;
   }
-  .side-tool > span,
-  .side-tool > .side-switch {
+  .side-tools .side-tool > span,
+  .side-tools .side-tool > .side-switch {
     display: none;
   }
 }
@@ -334,7 +340,8 @@
   position: relative;
 }
 /* ichida hech narsa bo'lmasa (mehmon, hammasi sig'gan) — tugma ham yo'q */
-.daftar-more:not(:has(.daftar-more-panel a)) {
+/* ichida havola bo'lmasa ko'rinmaydi; yordamchi yashirilgan bo'lsa — uni qaytarish uchun chiqadi */
+.daftar-more:not(:has(.daftar-more-panel :is(a, .robot-tool[aria-pressed='false']))) {
   display: none;
 }
 .daftar-more > button {
