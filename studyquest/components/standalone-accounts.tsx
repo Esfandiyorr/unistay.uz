@@ -38,6 +38,7 @@ type Grades = {
 };
 type Deletion = { id: number; userId: string; name: string; requestedAt: number };
 const WRONG_GROUP = 'Adashib qo‘shilgan';
+const CLOSE_REASON = 'Administrator qarori';
 type JoinRequest = {
   id: string;
   name: string;
@@ -77,6 +78,10 @@ export function StandaloneAccounts() {
     [newGroup, setNewGroup] = useState(''),
     // 🎓 guruhdan chiqarish yoki boshqa guruhga o'tkazish
     [move, setMove] = useState<{ student: Student; to: string; reason: string } | null>(null),
+    // 🔒 hisobni vaqtincha yopish (sabab) yoki 🗑 butunlay o'chirish (loginini yozib tasdiqlash)
+    [end, setEnd] = useState<{ kind: 'close' | 'erase'; student: Student; text: string } | null>(
+      null,
+    ),
     [form, setForm] = useState({ name: '', login: '', group: '', role: 'student' }),
     [busy, setBusy] = useState(false);
   const when = (ms: number) =>
@@ -129,6 +134,31 @@ export function StandaloneAccounts() {
       );
       await load();
     });
+  const toCard = (card: string) =>
+    requestAnimationFrame(() =>
+      document
+        .querySelector(`[data-card="${card}"]`)
+        ?.scrollIntoView({ block: 'center', behavior: 'smooth' }),
+    );
+  const reopen = (s: Student) =>
+    void act(async () => {
+      await api('/api/accounts', 'POST', {
+        action: 'status',
+        userId: s.id,
+        status: 'active',
+        reason: 'Administrator qayta ochdi',
+      });
+      toast(
+        L(
+          `${s.name} — hisobi qayta ochildi`,
+          `${s.name}: account reopened`,
+          `${s.name}: аккаунт открыт`,
+        ),
+      );
+      await load();
+    });
+  /** O'chirishni tasdiqlash uchun yoziladigan so'z: login (yo'q bo'lsa — ism). */
+  const sign = (s: Student) => s.login || s.name;
   const toggleGroup = (id: string, on: boolean) =>
     void act(async () => {
       await api('/api/accounts', 'POST', { action: 'courseGroup', group: id, on });
@@ -388,7 +418,7 @@ export function StandaloneAccounts() {
                   <td>{s.group || '—'}</td>
                   <td>
                     {s.status === 'blocked'
-                      ? L('Bloklangan', 'Blocked', 'Заблокирован')
+                      ? L('Yopilgan', 'Closed', 'Закрыт')
                       : s.hasPassword
                         ? L('Faol', 'Active', 'Активен')
                         : L(
@@ -445,15 +475,56 @@ export function StandaloneAccounts() {
                           s.name
                         }
                         onClick={() => {
+                          setEnd(null);
                           setMove({ student: s, to: '', reason: WRONG_GROUP });
-                          requestAnimationFrame(() =>
-                            document
-                              .querySelector('[data-card="move-group"]')
-                              ?.scrollIntoView({ block: 'center', behavior: 'smooth' }),
-                          );
+                          toCard('move-group');
                         }}
                       >
                         {L('Guruhi', 'Group', 'Группа')}
+                      </Button>
+                    )}
+                    {admin && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        disabled={busy}
+                        aria-label={
+                          (s.status === 'blocked'
+                            ? L('Hisobni qayta ochish', 'Reopen account', 'Открыть аккаунт')
+                            : L('Hisobni yopish', 'Close account', 'Закрыть аккаунт')) +
+                          ': ' +
+                          s.name
+                        }
+                        onClick={() => {
+                          if (s.status === 'blocked') return reopen(s);
+                          setMove(null);
+                          setEnd({ kind: 'close', student: s, text: CLOSE_REASON });
+                          toCard('end-account');
+                        }}
+                      >
+                        {s.status === 'blocked'
+                          ? L('Ochish', 'Reopen', 'Открыть')
+                          : L('Yopish', 'Close', 'Закрыть')}
+                      </Button>
+                    )}
+                    {admin && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="erase-button"
+                        disabled={busy}
+                        aria-label={
+                          L('Hisobni o‘chirish', 'Delete account', 'Удалить аккаунт') +
+                          ': ' +
+                          s.name
+                        }
+                        onClick={() => {
+                          setMove(null);
+                          setEnd({ kind: 'erase', student: s, text: '' });
+                          toCard('end-account');
+                        }}
+                      >
+                        {L('O‘chirish', 'Delete', 'Удалить')}
                       </Button>
                     )}
                   </td>
@@ -554,6 +625,111 @@ export function StandaloneAccounts() {
                 {L('Saqlash', 'Save', 'Сохранить')}
               </Button>
               <Button type="button" variant="outline" onClick={() => setMove(null)}>
+                {L('Bekor qilish', 'Cancel', 'Отмена')}
+              </Button>
+            </div>
+          </form>
+        </section>
+      )}
+      {end && (
+        <section className="panel profile-card" data-card="end-account">
+          <h2>
+            {end.kind === 'close' ? '🔒' : '🗑'}{' '}
+            {end.kind === 'close'
+              ? L('Hisobni vaqtincha yopish', 'Close the account for now', 'Временно закрыть')
+              : L('Hisobni butunlay o‘chirish', 'Delete the account', 'Удалить аккаунт')}{' '}
+            · {end.student.name}
+          </h2>
+          <p className="muted">
+            {end.kind === 'close'
+              ? L(
+                  'Bu odam hamma qurilmada saytdan chiqariladi va qayta kira olmaydi. Ballari, guruhi va xaridlari saqlanadi. «Ochish» tugmasi bilan istalgan payt qaytarasiz.',
+                  'This person is signed out everywhere and cannot sign in. Points, group and purchases stay. Use “Reopen” at any time.',
+                  'Человек выйдет из аккаунта на всех устройствах и не сможет войти. Баллы, группа и покупки сохранятся. Вернуть можно кнопкой «Открыть».',
+                )
+              : L(
+                  'Ismi, logini, paroli, guruhi, fayllari, savol va xabarlari, buyurtmalari o‘chadi, xarid qilgan kurslariga ham kira olmaydi. Natijalari ismsiz qoladi. Buni qaytarib bo‘lmaydi. Ishonchingiz komil bo‘lmasa, «Yopish»ni tanlang.',
+                  'Name, login, password, group, files, questions, messages and orders are deleted, and purchased courses are lost. Results stay without a name. This cannot be undone. If unsure, choose “Close”.',
+                  'Имя, логин, пароль, группа, файлы, вопросы, сообщения и заказы удаляются, доступ к купленным курсам пропадёт. Результаты останутся без имени. Отменить нельзя. Если сомневаетесь, выберите «Закрыть».',
+                )}
+          </p>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              void act(async () => {
+                const s = end.student;
+                await api(
+                  '/api/accounts',
+                  'POST',
+                  end.kind === 'close'
+                    ? { action: 'status', userId: s.id, status: 'blocked', reason: end.text.trim() }
+                    : { action: 'erase', userId: s.id, confirm: end.text.trim() },
+                );
+                toast(
+                  end.kind === 'close'
+                    ? L(
+                        `${s.name} — hisobi yopildi`,
+                        `${s.name}: account closed`,
+                        `${s.name}: аккаунт закрыт`,
+                      )
+                    : L(
+                        `${s.name} — hisobi o‘chirildi`,
+                        `${s.name}: account deleted`,
+                        `${s.name}: аккаунт удалён`,
+                      ),
+                );
+                setEnd(null);
+                setGrades((g) => (g?.student.id === s.id ? null : g));
+                await load();
+              });
+            }}
+          >
+            {end.kind === 'close' ? (
+              <label>
+                {L('Sababi', 'Reason', 'Причина')}
+                <input
+                  className="input"
+                  minLength={5}
+                  maxLength={300}
+                  required
+                  value={end.text}
+                  onChange={(e) => setEnd({ ...end, text: e.target.value })}
+                />
+              </label>
+            ) : (
+              <label>
+                {L(
+                  'Tasdiqlash uchun shuni yozing:',
+                  'To confirm, type:',
+                  'Для подтверждения введите:',
+                )}{' '}
+                <b data-sign>{sign(end.student)}</b>
+                <input
+                  className="input"
+                  required
+                  autoComplete="off"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  value={end.text}
+                  onChange={(e) => setEnd({ ...end, text: e.target.value })}
+                />
+              </label>
+            )}
+            <div className="row-actions">
+              <Button
+                type="submit"
+                variant={end.kind === 'erase' ? 'danger' : 'default'}
+                disabled={
+                  busy ||
+                  (end.kind === 'erase' &&
+                    end.text.trim().toLowerCase() !== sign(end.student).trim().toLowerCase())
+                }
+              >
+                {end.kind === 'close'
+                  ? L('Hisobni yopish', 'Close account', 'Закрыть аккаунт')
+                  : L('Butunlay o‘chirish', 'Delete for good', 'Удалить навсегда')}
+              </Button>
+              <Button type="button" variant="outline" onClick={() => setEnd(null)}>
                 {L('Bekor qilish', 'Cancel', 'Отмена')}
               </Button>
             </div>

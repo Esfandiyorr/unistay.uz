@@ -111,6 +111,9 @@ const ACTION: Record<string, string> = {
   saveLesson: 'Dars saqlandi',
   saveQuiz: 'Test saqlandi',
   release: 'Xodimlikdan olindi',
+  'account:close': 'Hisob yopildi',
+  'account:open': 'Hisob qayta ochildi',
+  'account:erase': 'Hisob butunlay o‘chirildi',
   'questions:add': 'Imtihon savollari yuklandi',
 };
 const FIELD: Record<string, string> = {
