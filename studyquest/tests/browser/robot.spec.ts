@@ -1,8 +1,9 @@
 import { test, expect, type Browser, type Page } from '@playwright/test';
+import { cms, cmsReset } from './studio-helper';
 
 /* 🤖 Pastki o'ng burchakdagi robotcha: mehmon yozadi, kirgach matni joyida turadi; internet uzilsa ham bir marta
    yuboriladi; xabar «Bugungi ishlar»ga tushadi, javob egasiga robotchada ko'rinadi; test va xodim bo'limlarida
-   robotcha yo'q; administrator o'chirsa hammadan yo'qoladi. */
+   robotcha yo'q; administrator o'chirsa hammadan yo'qoladi; har dizaynda o'z qahramoni va ranglari. */
 const RUN = Date.now().toString(36).slice(-5);
 const as = (page: Page, id: string) => page.request.post('/api/auth/demo', { data: { id } });
 const setRobot = (page: Page, on: boolean) =>
@@ -178,4 +179,122 @@ test('the robot speaks three languages, stays out of quizzes and staff pages, an
     .toBe(true);
   await page.context().close();
   await admin.context().close();
+});
+
+test('every design has its own helper character, readable by day and night, a custom design takes its base', async ({
+  browser,
+}) => {
+  test.setTimeout(150_000);
+  const [page, admin] = await Promise.all([
+    person(browser, 'demo-student', 320, 640),
+    person(browser, 'demo-admin'),
+  ]);
+  await setRobot(admin, true);
+  await cmsReset(admin.request);
+  const skins = (data: Record<string, string>) => admin.request.post('/api/skin', { data });
+  /** yozuv va uning ostidagi fon nisbati: gradient bo'lsa — undagi eng yomon rang */
+  const worst = () =>
+    page.evaluate(() => {
+      const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
+      const rgba = (c: string) => {
+        ctx.clearRect(0, 0, 1, 1);
+        ctx.fillStyle = c;
+        ctx.fillRect(0, 0, 1, 1);
+        return [...ctx.getImageData(0, 0, 1, 1).data];
+      };
+      const lum = (c: number[]) =>
+        [0.2126, 0.7152, 0.0722].reduce((sum, k, i) => {
+          const v = c[i] / 255;
+          return sum + k * (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+        }, 0);
+      const ratio = (a: number[], b: number[]) => {
+        const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m);
+        return (x + 0.05) / (y + 0.05);
+      };
+      const out: Record<string, number> = {};
+      for (const [q, on] of [
+        ['.robot-head h2', '.robot-head'],
+        ['.robot-head p', '.robot-head'],
+        ['.robot-head button', '.robot-head'],
+        ['.robot-say', '.robot-say'],
+        ['.robot-kinds [aria-pressed="true"]', '.robot-kinds [aria-pressed="true"]'],
+        ['.robot-kinds [aria-pressed="false"]', '.robot-kinds [aria-pressed="false"]'],
+      ]) {
+        const back = getComputedStyle(document.querySelector(on)!),
+          ink = rgba(getComputedStyle(document.querySelector(q)!).color);
+        const solid = rgba(back.backgroundColor);
+        // yarim shaffof naqsh (nuqta, chiziq) hisobga olinmaydi — faqat to'liq ranglar
+        const tones = (back.backgroundImage.match(/rgba?\([^)]+\)/g) || [])
+          .map(rgba)
+          .filter((c) => c[3] === 255);
+        if (solid[3] === 255) tones.push(solid);
+        out[q] = tones.length ? Math.min(...tones.map((t) => ratio(ink, t))) : 0;
+      }
+      return out;
+    });
+  try {
+    expect((await skins({ mode: 'all', access: 'all', default: 'asl' })).ok()).toBe(true);
+    await cms(admin.request, { op: 'mode', mode: 'all' });
+    // administrator «Komiks» va asl dizayn asosida o'z dizaynlarini yaratadi
+    const own = new Map<string, string>();
+    for (const base of ['comic', 'asl']) {
+      type Made = { theme: { id: string; v: number; spec: unknown } };
+      const made = await cms<Made>(admin.request, {
+        op: 'theme.create',
+        from: base,
+        name: `Bizniki ${base} ${RUN}`,
+      });
+      const saved = await cms<Made>(admin.request, {
+        op: 'theme.save',
+        id: made.theme.id,
+        v: made.theme.v,
+        spec: made.theme.spec,
+        access: { mode: 'all' },
+      });
+      await cms(admin.request, { op: 'theme.publish', id: saved.theme.id, v: saved.theme.v });
+      own.set(made.theme.id, base);
+    }
+    const looks = new Set<string>();
+    for (const skin of ['asl', 'daftar', 'campus', 'comic', 'notebook', 'voxel', ...own.keys()]) {
+      const base = own.get(skin) || skin;
+      expect((await page.request.put('/api/skin', { data: { skin } })).ok()).toBe(true);
+      await page.goto('about:blank');
+      await go(page, 'services');
+      const fab = page.locator('.robot-fab');
+      await expect(fab.locator(`[data-face="${base}"]`), skin).toBeVisible();
+      const size = (await fab.boundingBox())!;
+      expect(Math.min(size.width, size.height)).toBeGreaterThanOrEqual(44);
+      if (skin === base) looks.add(await fab.locator('.robot-avatar').innerHTML());
+      await fab.click();
+      const panel = page.getByRole('dialog', { name: 'Taklif va shikoyatlar' });
+      await expect(panel.locator(`[data-face="${base}"]`)).toBeVisible();
+      // odam qahramon o'zini robot deb tanishtirmaydi; kim o'qishi hamma joyda aytiladi
+      await expect(panel.locator('.robot-say')).toContainText('xodimlarga yetkazaman');
+      if (base === 'asl') await expect(panel).toContainText('robotchaman');
+      else await expect(panel).not.toContainText('robotcha');
+      await expect(panel).toContainText('Xabaringizni sayt xodimlari o‘qiydi');
+      const box = (await panel.boundingBox())!;
+      expect(box.x, skin).toBeGreaterThanOrEqual(0);
+      expect(box.y, skin).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width, skin).toBeLessThanOrEqual(320);
+      expect(await fits(page), skin).toBe(true);
+      for (const dark of [false, true]) {
+        await page.evaluate((d) => document.documentElement.classList.toggle('dark', d), dark);
+        // rang silliq almashadi — o'zgarish tugagach o'lchanadi
+        await expect
+          .poll(async () => Math.min(...Object.values(await worst())), {
+            message: `${skin}, ${dark ? 'tun' : 'kun'}: ${JSON.stringify(await worst())}`,
+          })
+          .toBeGreaterThanOrEqual(4.5);
+      }
+    }
+    // olti dizayn — olti xil qahramon
+    expect(looks.size).toBe(6);
+  } finally {
+    await page.request.put('/api/skin', { data: { skin: 'asl' } });
+    await skins({ mode: 'off', access: 'premium', default: 'asl' });
+    await cmsReset(admin.request);
+    await page.context().close();
+    await admin.context().close();
+  }
 });

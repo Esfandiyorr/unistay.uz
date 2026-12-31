@@ -6,6 +6,8 @@ import { Button } from './ui/button';
 import { EntryButtons } from './entry';
 import { useLearnFeed } from './learn-feed';
 import { useReport } from './report-problem';
+import { RobotFace } from './robot-faces';
+import { useCmsBase } from './cms/live';
 import { tr } from '@/lib/points';
 import { isSiteKind, sitePage, type SiteKind } from '@/lib/lesson-questions';
 import type { Vars } from '@/lib/cms/runtime';
@@ -13,7 +15,7 @@ import type { Vars } from '@/lib/cms/runtime';
 /* 🤖 Robotcha — pastki o'ng burchakda: foydalanuvchi sayt haqida taklif, kamchilik yoki shikoyat yozadi. Javob
    yozadigan sun'iy intellekt emas: xabar xodimlarning murojaatlar bo'limiga tushadi, javobni xodim yozadi
    (lib/server/lesson-questions.ts, op: 'report'). Mehmon yozadi-yu, yuborish uchun kiradi — matni shu oynada
-   saqlanib turadi. Vaqtincha: administrator «Aloqa va jamoa → Robotcha»da o'chiradi (site/robot). */
+   saqlanib turadi. Ko'rinishi tanlangan dizaynga qarab almashadi (robot-faces.tsx, app/robot.css). Vaqtincha: administrator «Aloqa va jamoa → Robotcha»da o'chiradi (site/robot). */
 const DRAFT = 'unistay-robotcha';
 const DRAFT_MS = 2 * 3600_000;
 type Draft = { kind: SiteKind; text: string };
@@ -34,42 +36,12 @@ function keepDraft(d: Draft) {
   } catch {}
 }
 
-export function RobotFace({ size = 40 }: { size?: number }) {
-  return (
-    <svg
-      className="robot-face"
-      viewBox="0 0 64 64"
-      width={size}
-      height={size}
-      aria-hidden="true"
-      focusable="false"
-    >
-      <path d="M32 9v9" stroke="#fff" strokeWidth="3.4" strokeLinecap="round" />
-      <circle className="robot-lamp" cx="32" cy="7.5" r="4.2" fill="#fbbf24" />
-      <rect x="3.5" y="29" width="7" height="15" rx="3.5" fill="#ddd6fe" />
-      <rect x="53.5" y="29" width="7" height="15" rx="3.5" fill="#ddd6fe" />
-      <rect x="9" y="16" width="46" height="40" rx="15" fill="#fff" />
-      <rect x="15" y="23" width="34" height="25" rx="11" fill="#2e1065" />
-      <g className="robot-eyes" fill="#7dd3fc">
-        <ellipse cx="25" cy="33" rx="3.4" ry="4.4" />
-        <ellipse cx="39" cy="33" rx="3.4" ry="4.4" />
-      </g>
-      <path
-        d="M27 41.2c3 2.6 7 2.6 10 0"
-        fill="none"
-        stroke="#7dd3fc"
-        strokeWidth="2.6"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
-
 export function Robot({ view }: { view: string }) {
   const { data, lang } = useApp();
   const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
     tr(lang, uz, en, ru, key, vars);
   const user = data?.user?.id || '';
+  const base = useCmsBase();
   const { feed } = useLearnFeed();
   const { text, setText, busy, err, sent, send, again } = useReport();
   const [open, setOpen] = useState(false);
@@ -164,7 +136,7 @@ export function Robot({ view }: { view: string }) {
           tabIndex={-1}
         >
           <header className="robot-head">
-            <RobotFace size={44} />
+            <RobotFace base={base} />
             <div>
               <h2 id="robot-h">{title}</h2>
               <p>
@@ -208,12 +180,19 @@ export function Robot({ view }: { view: string }) {
               </a>
             )}
             <p className="robot-say">
-              {L(
-                'Salom! Men robotchaman. Saytda nima yoqmadi yoki nima yetishmayapti? Yozing, xodimlarga yetkazaman.',
-                'Hi! I’m the site robot. What did you dislike or miss here? Write it and I’ll pass it to the staff.',
-                'Здравствуйте! Я робот сайта. Что не понравилось или чего не хватает? Напишите, я передам сотрудникам.',
-                'help.robot-hello.text',
-              )}
+              {base === 'asl'
+                ? L(
+                    'Salom! Men robotchaman. Saytda nima yoqmadi yoki nima yetishmayapti? Yozing, xodimlarga yetkazaman.',
+                    'Hi! I’m the site robot. What did you dislike or miss here? Write it and I’ll pass it to the staff.',
+                    'Здравствуйте! Я робот сайта. Что не понравилось или чего не хватает? Напишите, я передам сотрудникам.',
+                    'help.robot-hello.text',
+                  )
+                : L(
+                    'Salom! Saytda nima yoqmadi yoki nima yetishmayapti? Yozing, xodimlarga yetkazaman.',
+                    'Hi! What did you dislike or miss here? Write it and I’ll pass it to the staff.',
+                    'Здравствуйте! Что не понравилось или чего не хватает? Напишите, я передам сотрудникам.',
+                    'help.robot-hello-person.text',
+                  )}
             </p>
             {sent ? (
               <>
@@ -338,7 +317,7 @@ export function Robot({ view }: { view: string }) {
         }
         onClick={() => setOpen(!open)}
       >
-        <RobotFace />
+        <RobotFace base={base} />
         {replies > 0 && <em aria-hidden="true">{replies}</em>}
         {!open && (
           <span className="robot-hint" aria-hidden="true">
