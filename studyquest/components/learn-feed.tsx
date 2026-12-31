@@ -59,23 +59,32 @@ export function learnCards(
       at: 0,
       kind: 'reply',
       title:
-        ask.replies === 1 && ask.latest
+        ask.replies === 1 && ask.latest?.kind
           ? tr(
               lang,
-              'Savolingizga javob keldi: «{lessonTitle}»',
-              'Your question was answered: “{lessonTitle}”',
-              'На ваш вопрос ответили: «{lessonTitle}»',
-              'home.question-was-answered.label',
+              'Xabaringizga javob keldi: «{lessonTitle}»',
+              'Your message was answered: “{lessonTitle}”',
+              'На ваше сообщение ответили: «{lessonTitle}»',
+              'home.message-was-answered.label',
               { lessonTitle: ask.latest.lessonTitle },
             )
-          : tr(
-              lang,
-              '{replies} ta savolingizga javob keldi',
-              'Your questions were answered: {replies}',
-              'Ответов на ваши вопросы: {replies}',
-              'home.questions-were-answered.label',
-              { replies: ask.replies },
-            ),
+          : ask.replies === 1 && ask.latest
+            ? tr(
+                lang,
+                'Savolingizga javob keldi: «{lessonTitle}»',
+                'Your question was answered: “{lessonTitle}”',
+                'На ваш вопрос ответили: «{lessonTitle}»',
+                'home.question-was-answered.label',
+                { lessonTitle: ask.latest.lessonTitle },
+              )
+            : tr(
+                lang,
+                '{replies} ta savolingizga javob keldi',
+                'Your questions were answered: {replies}',
+                'Ответов на ваши вопросы: {replies}',
+                'home.questions-were-answered.label',
+                { replies: ask.replies },
+              ),
       go: go(ask.replies === 1 && ask.latest ? 'savollar/' + ask.latest.ref : 'savollar'),
     },
   ];

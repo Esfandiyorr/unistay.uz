@@ -32,6 +32,7 @@ import './market.css';
 import './passport.css';
 import './life.css';
 import './offline.css';
+import './robot.css';
 export const metadata: Metadata = {
   title: 'Unistay',
   description:

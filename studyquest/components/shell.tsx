@@ -106,6 +106,7 @@ const LifePage = part(() => import('./life/page').then((m) => m.LifePage));
 const PassportPage = part(() => import('./passport/page').then((m) => m.PassportPage));
 const PortfolioPage = part(() => import('./passport/public').then((m) => m.PortfolioPage));
 const SkinsPage = part(() => import('./skin-settings').then((m) => m.SkinsPage));
+const Robot = part(() => import('./robot').then((m) => m.Robot), { wait: null, quiet: true });
 const PayWatch = part(() => import('./pay/watch').then((m) => m.PayWatch), { wait: null });
 const StandaloneLink = part(() => import('./standalone-login').then((m) => m.StandaloneLink));
 /* xodimlar bo'limlari */
@@ -234,6 +235,10 @@ const LIVELY = [
   'dizaynlar',
   'yangiliklar',
 ];
+/** 🤖 Robotcha chiqmaydigan joylar (kirish oynasidan tashqari): test, jonli o'yin, xodimlar bo'limi, tashqariga ko'rsatiladigan sahifa va
+    yozishmaning o'zi (dars ochilganda umuman boshqa qobiq — u yerda «Savol berish» bor). */
+const NO_ROBOT =
+  /^(quiz|topshiriq|arena\/.+|course\/[^/]+\/exam|savollar|teacher|admin|ishlar|studiya|muharrir|hisoblar|ballar|zaxiralar|import|sertifikat|portfolio)(\/|$)/;
 export function StudyQuest() {
   // 07: dizayn aniqlanguncha (ko'pi bilan 1,5 s) yuklanish ekrani — sahifa asl ko'rinishdan Daftar'ga sakramaydi
   const settled = useSkinSettled();
@@ -1215,6 +1220,7 @@ export function StudyQuest() {
           <NewsInbox />
         </Guard>
       )}
+      {data.robot && !previewing && !isEntry(view) && !NO_ROBOT.test(view) && <Robot view={view} />}
     </div>
   );
 }

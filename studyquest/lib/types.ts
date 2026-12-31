@@ -226,6 +226,8 @@ export type Data = {
   social?: import('./site-contacts').SocialLinks;
   /** ✈️ menyudagi «Travel» tugmasi ko'rinishi (yo'q — o'chirilgan) — lib/travel-link.ts */
   travel?: import('./travel-link').TravelStyle;
+  /** 🤖 pastki burchakdagi robotcha ko'rinadimi (taklif, kamchilik, shikoyat) — components/robot.tsx */
+  robot?: boolean;
   /** 🎉 natijasi yuborilgan, hali yakunlanmagan buyurtmalar — «Xizmatingiz tayyor» oynasi (lib/server/services.ts) */
   servicesReady?: import('./services').ReadyOrder[];
   /** 💳 pullik kurslar (fan id → kira oladimi, so'rov holati, narx) — lib/server/course-access.ts paidView */

@@ -10,13 +10,22 @@ export const ASK_STATUS_LABEL: Record<AskStatus, string> = {
   closed: 'Yopildi',
 };
 
-/** 10: muammo xabari (dars savolidan boshqa murojaat) — Arena yoki kutubxona haqida. */
-export const REPORT_KINDS = ['arena', 'library'] as const;
+/** 10: muammo xabari (dars savolidan boshqa murojaat) — Arena yoki kutubxona haqida; 🤖 robotchadan — butun sayt haqida. */
+export const SITE_KINDS = ['idea', 'bug', 'complaint'] as const;
+export type SiteKind = (typeof SITE_KINDS)[number];
+export const REPORT_KINDS = ['arena', 'library', ...SITE_KINDS] as const;
 export type ReportKind = (typeof REPORT_KINDS)[number];
 export const REPORT_LABEL: Record<ReportKind, string> = {
   arena: 'Arena muammosi',
   library: 'Kutubxona materiali',
+  idea: 'Taklif',
+  bug: 'Kamchilik',
+  complaint: 'Shikoyat',
 };
+export const isSiteKind = (k: unknown): k is SiteKind => SITE_KINDS.includes(k as SiteKind);
+/** Robotcha yozilgan sahifa: bo'lim nomi, kursda — kurs kodi ham. Boshqa manzil bo'lagi (havola kaliti) olinmaydi. */
+export const sitePage = (view: string) =>
+  (/^(?:course\/[A-Za-z0-9_-]{1,60}|[a-z]{1,20})(?=\/|$)/.exec(view) || [''])[0];
 
 export type AskSummary = {
   /** «<talaba kaliti>~<id>» — havola va so'rovlar uchun */
@@ -38,7 +47,7 @@ export type AskSummary = {
   lastBy: 'student' | 'staff';
   toName: string;
   route: 'course' | 'group' | 'admins' | 'assigned';
-  /** muammo xabari bo'lsa — turi; `about` — material yoki xona havolasi */
+  /** muammo xabari bo'lsa — turi; `about` — material yoki xona havolasi, robotchada — yozilgan sahifa */
   kind?: ReportKind;
   about?: string;
   /** shu foydalanuvchi bu murojaatda kim: egasi yoki xodim */
@@ -70,7 +79,7 @@ export type AskFeed = {
   open: boolean;
   /** talaba: javob kelgan (o'qilmagan) savollar soni */
   replies?: number;
-  latest?: { ref: string; lessonTitle: string };
+  latest?: { ref: string; lessonTitle: string; kind?: ReportKind };
   /** xodim: javob kutayotgan savollar soni */
   waiting?: number;
 };

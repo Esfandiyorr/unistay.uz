@@ -21,6 +21,8 @@ import {
   ASK_STATUS,
   REPORT_KINDS,
   REPORT_LABEL,
+  isSiteKind,
+  sitePage,
   type AskFeed,
   type AskMsg,
   type AskNote,
@@ -47,7 +49,8 @@ import {
    10: xodim murojaatni boshqa vakolatli xodimga biriktiradi (assign), yopilganini qayta ochadi (reopen) va ichki izoh
    qoldiradi. Izohlar alohida yo'lda — lessonQNote/<talaba>/<id> — talaba javobiga umuman qo'shilmaydi.
    Muammo xabari (report: Arena, kutubxona) ham shu yozishma tizimida: «Savol berish» yopiq bo'lsa ham ishlaydi
-   va xodimda «Muammo xabarlari» bo'limiga tushadi. */
+   va xodimda «Muammo, taklif va shikoyatlar» bo'limiga tushadi. 🤖 Robotcha (components/robot.tsx) ham shu yo'ldan
+   yuboradi: taklif, kamchilik yoki shikoyat — butun sayt haqida, administratorlar qutisiga. */
 
 const UK = /^[A-Za-z0-9_-]{1,120}$/;
 const QID = /^q[0-9a-f]{16}$/;
@@ -168,9 +171,10 @@ const input = z.discriminatedUnion('op', [
     .object({
       op: z.literal('report'),
       kind: z.enum(REPORT_KINDS),
+      // xona yoki material kodi; robotchada — sahifa («course/restoran»)
       about: z
         .string()
-        .regex(/^[A-Za-z0-9_-]{1,80}$/)
+        .regex(/^(?:course\/)?[A-Za-z0-9_-]{1,80}$/)
         .optional(),
       text,
       rid: z.string().regex(RID, 'Qoralama kaliti noto‘g‘ri.'),
@@ -330,7 +334,11 @@ async function notify(
 const notifyStaff = (s: Stored, r: string) =>
   notify(
     s.to ? (x) => x.uid === s.to : (x) => x.role === 'admin',
-    s.kind ? REPORT_LABEL[s.kind] + ' haqida xabar' : 'Darsdan yangi savol',
+    isSiteKind(s.kind)
+      ? 'Robotchadan yangi xabar'
+      : s.kind
+        ? REPORT_LABEL[s.kind] + ' haqida xabar'
+        : 'Darsdan yangi savol',
     `${s.lessonTitle}: ${msgsOf(s).slice(-1)[0]?.x.slice(0, 120) || ''}`,
     '/#savollar/' + r,
   );
@@ -464,7 +472,15 @@ export async function askFeed(a: Actor): Promise<AskFeed | null> {
   return {
     open,
     replies: replied.length,
-    ...(top ? { latest: { ref: refOf(uk, top[0]), lessonTitle: top[1].lessonTitle } } : {}),
+    ...(top
+      ? {
+          latest: {
+            ref: refOf(uk, top[0]),
+            lessonTitle: top[1].lessonTitle,
+            ...(top[1].kind ? { kind: top[1].kind } : {}),
+          },
+        }
+      : {}),
   };
 }
 
@@ -657,7 +673,8 @@ async function reportContext(
     const item = await itemForReport(a, about).catch(() => null);
     if (item) return { title: item.title.slice(0, 200), about, ...admins };
   }
-  return { title: REPORT_LABEL[kind], ...admins };
+  const page = isSiteKind(kind) && about ? sitePage(about) : '';
+  return { title: REPORT_LABEL[kind], ...(page ? { about: page } : {}), ...admins };
 }
 async function report(
   a: Actor,

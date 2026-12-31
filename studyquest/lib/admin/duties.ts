@@ -116,7 +116,7 @@ export type Section = (typeof SECTIONS)[number];
 export const SECTION_TITLE: Record<Section, string> = {
   questions: 'Dars savollari',
   messages: 'Adminga xabarlar',
-  reports: 'Muammo xabarlari',
+  reports: 'Muammo, taklif va shikoyatlar',
   orders: 'Xizmat buyurtmalari',
   payments: 'To‘lovlarni tekshirish',
   disputes: 'Buyurtma bo‘yicha murojaatlar',

@@ -1,4 +1,4 @@
-import { beforeAll, beforeEach, expect, it } from 'vitest';
+import { beforeAll, beforeEach, expect, it, vi } from 'vitest';
 import type { Actor } from '../lib/types';
 import { cleanTravel, travelHref } from '../lib/travel-link';
 import { SOCIALS, initials, socialUrl, teamText, telHref } from '../lib/site-contacts';
@@ -10,6 +10,7 @@ import {
   siteContacts,
   socialLinks,
   teamPhoto,
+  robotShown,
   travelLook,
 } from '../lib/server/site-contacts';
 import { readImage, resetSiteMemory } from '../lib/server/site-content';
@@ -71,6 +72,7 @@ it('only the administrator edits contacts and the team; visitors see just what w
     contacts: { links: {}, email: '', phone: '', address: '', hours: '' },
     team: [],
     travel: { on: false, style: 'sunset' },
+    robot: { on: true },
   });
   await manageContacts(admin, {
     ...none,
@@ -203,4 +205,28 @@ it('keeps every information page complete in three languages and free of invente
   expect(courses.find((c) => c.id === 'tad-asoslari')?.topics).toBe(15);
   expect(courses.every((c) => c.topics > 0)).toBe(true);
   expect(SOCIALS).toContain('telegram');
+});
+
+it('shows the robot until the administrator turns it off, and only the administrator can', async () => {
+  expect(await robotShown()).toBe(true);
+  for (const a of [who('s1', 'student'), who('t1', 'teacher')])
+    await expect(manageContacts(a, { op: 'robot', on: false })).rejects.toMatchObject({
+      status: 403,
+    });
+  for (const bad of [{ on: 'yo‘q' }, {}, { on: false, text: '<script>' }])
+    await expect(manageContacts(admin, { op: 'robot', ...bad })).rejects.toThrow();
+  expect(await robotShown()).toBe(true);
+  expect(await manageContacts(admin, { op: 'robot', on: false })).toMatchObject({
+    robot: { on: false },
+  });
+  expect(await robotShown()).toBe(false);
+  // boshqa sozlama saqlansa ham o'chiqligicha qoladi
+  await manageContacts(admin, none);
+  expect(await robotShown()).toBe(false);
+  await manageContacts(admin, { op: 'robot', on: true });
+  expect(await robotShown()).toBe(true);
+  // xabar qabul qiladigan tizim serverda o'chirilgan bo'lsa — robotcha ham yo'q
+  vi.stubEnv('UNISTAY_MODULES', '-lesson-questions');
+  expect(await robotShown()).toBe(false);
+  vi.unstubAllEnvs();
 });

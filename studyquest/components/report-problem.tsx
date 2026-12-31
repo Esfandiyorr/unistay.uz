@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Flag, X } from 'lucide-react';
 import { useApp } from './provider';
@@ -55,43 +55,15 @@ export function ReportProblem({
   );
 }
 
-function ReportDialog({
-  kind,
-  about,
-  subject,
-  onClose,
-}: {
-  kind: ReportKind;
-  about?: string;
-  subject: string;
-  onClose: () => void;
-}) {
+/** Xabarni yuborish: matn, holat va bitta qoralama kaliti (🤖 robotcha ham shuni ishlatadi). */
+export function useReport() {
   const { request, lang } = useApp();
-  const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
-    tr(lang, uz, en, ru, key, vars);
   const [text, setText] = useState('');
-  const [rid] = useState(askKey);
+  const [rid, setRid] = useState(askKey);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const [sent, setSent] = useState<AskThread | null>(null);
-  const area = useRef<HTMLTextAreaElement>(null);
-  useEffect(() => {
-    const back = document.activeElement as HTMLElement | null;
-    area.current?.focus();
-    // material oynasi ustida ochiladi: Esc faqat shu oynani yopadi
-    const key = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return;
-      e.stopImmediatePropagation();
-      onClose();
-    };
-    window.addEventListener('keydown', key, true);
-    return () => {
-      window.removeEventListener('keydown', key, true);
-      if (back?.isConnected) back.focus({ preventScroll: true });
-    };
-  }, [onClose]);
-  async function send(e: FormEvent) {
-    e.preventDefault();
+  async function send(kind: ReportKind, about?: string) {
     if (text.trim().length < 3 || busy) return;
     setBusy(true);
     setErr('');
@@ -112,7 +84,8 @@ function ReportDialog({
     } catch (x) {
       setErr(
         outage(x)
-          ? L(
+          ? tr(
+              lang,
               'Internet yoki server javob bermadi. Matn saqlanib turibdi — yana «Yuborish»ni bosing.',
               'No connection. Your text is kept — press “Send” again.',
               'Нет связи. Текст сохранён — нажмите «Отправить» ещё раз.',
@@ -124,6 +97,47 @@ function ReportDialog({
       setBusy(false);
     }
   }
+  /** Yangi xabar: matn bo'shaydi, kalit yangilanadi (aks holda server eski murojaatni qaytaradi). */
+  const again = () => {
+    setText('');
+    setRid(askKey());
+    setErr('');
+    setSent(null);
+  };
+  return { text, setText, busy, err, sent, send, again };
+}
+
+function ReportDialog({
+  kind,
+  about,
+  subject,
+  onClose,
+}: {
+  kind: ReportKind;
+  about?: string;
+  subject: string;
+  onClose: () => void;
+}) {
+  const { lang } = useApp();
+  const L = (uz: string, en: string, ru: string, key?: string, vars?: Vars) =>
+    tr(lang, uz, en, ru, key, vars);
+  const { text, setText, busy, err, sent, send } = useReport();
+  const area = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => {
+    const back = document.activeElement as HTMLElement | null;
+    area.current?.focus();
+    // material oynasi ustida ochiladi: Esc faqat shu oynani yopadi
+    const key = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      e.stopImmediatePropagation();
+      onClose();
+    };
+    window.addEventListener('keydown', key, true);
+    return () => {
+      window.removeEventListener('keydown', key, true);
+      if (back?.isConnected) back.focus({ preventScroll: true });
+    };
+  }, [onClose]);
   return createPortal(
     <div className="modal-backdrop" onClick={(e) => e.target === e.currentTarget && onClose()}>
       <form
@@ -131,7 +145,10 @@ function ReportDialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby="report-h"
-        onSubmit={(e) => void send(e)}
+        onSubmit={(e) => {
+          e.preventDefault();
+          void send(kind, about);
+        }}
       >
         <button
           type="button"

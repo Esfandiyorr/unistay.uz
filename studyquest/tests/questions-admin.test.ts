@@ -16,6 +16,7 @@ import {
   forgetLessonQuestions,
   keyOf,
 } from '../lib/server/lesson-questions';
+import { sitePage } from '../lib/lesson-questions';
 
 /* 💬 10-3: murojaatni biriktirish, qayta ochish, ichki izoh (talabaga chiqmaydi) va muammo xabarlari. */
 const who = (id: string, role = 'student', name = id + ' ismi', extra: Partial<Actor> = {}) =>
@@ -183,6 +184,49 @@ it('muammo xabari savol bo‘limi yopiq bo‘lsa ham boradi va to‘g‘ri xodim
   });
   expect(answered.status).toBe('answered');
   expect(await askFeed(ali)).toMatchObject({ open: false, replies: 1 });
+});
+
+it('🤖 robotchadan taklif, kamchilik va shikoyat umumiy qutiga tushadi, javobi egasiga qaytadi', async () => {
+  await setLearnConfig(chief, { part: 'ask', mode: 'off' }, NOW);
+  const send = (kind: string, rid: string, about?: string) =>
+    askAct(
+      ali,
+      { op: 'report', kind, text: 'Tungi rejim yoqdi', rid, ...(about ? { about } : {}) },
+      NOW,
+    );
+  const idea = (await send('idea', 'robot00001', 'course/restoran')).item;
+  expect(idea).toMatchObject({
+    kind: 'idea',
+    lessonTitle: 'Taklif',
+    about: 'course/restoran',
+    route: 'admins',
+    status: 'sent',
+  });
+  const bug = (await send('bug', 'robot00002', 'services')).item;
+  const complaint = (await send('complaint', 'robot00003')).item;
+  expect([bug.about, complaint.about]).toEqual(['services', undefined]);
+  await expect(send('spam', 'robot00004')).rejects.toThrow();
+  await expect(send('idea', 'robot00005', '//example.com')).rejects.toThrow();
+  // administrator va yordam xodimi ko'radi; o'qituvchi, kutubxona mas'uli va boshqa foydalanuvchi — yo'q
+  const refs = [idea.ref, bug.ref, complaint.ref].sort();
+  for (const a of [chief, helper])
+    expect((await askInbox(a)).map((i) => i.ref).sort()).toEqual(refs);
+  for (const a of [teacher, librarian]) expect(await askInbox(a)).toEqual([]);
+  await expect(askThread(vali, idea.ref)).rejects.toMatchObject({ status: 404 });
+  await act(chief, { op: 'reply', ref: idea.ref, text: 'Rahmat, qo‘shamiz', k: 'reply00001' });
+  expect(await askFeed(ali)).toMatchObject({
+    replies: 1,
+    latest: { ref: idea.ref, lessonTitle: 'Taklif', kind: 'idea' },
+  });
+});
+
+it('robotcha sahifa nomini oladi, manzildagi kalit va raqamlarni olmaydi', () => {
+  expect(sitePage('home')).toBe('home');
+  expect(sitePage('course/restoran/ranking')).toBe('course/restoran');
+  expect(sitePage('course')).toBe('course');
+  expect(sitePage('portfolio/maxfiy-kalit')).toBe('portfolio');
+  expect(sitePage('xaridlar/8f2c')).toBe('xaridlar');
+  expect(sitePage('//example.com')).toBe('');
 });
 
 it('vakolat olinsa — murojaatlar keyingi so‘rovdayoq yopiladi', async () => {

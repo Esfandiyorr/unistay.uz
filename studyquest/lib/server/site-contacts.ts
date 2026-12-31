@@ -14,11 +14,13 @@ import {
 } from '../site-contacts';
 import { cleanTravel, TRAVEL_STYLES, type TravelLinkState, type TravelStyle } from '../travel-link';
 import { administrator, check } from './auth';
+import { learnKilled } from './learn-config';
 import { imageUrl, siteGet, siteUpdate, storeBlob } from './site-content';
 
 /* 🔗 Aloqa ma'lumotlari va «Bizning jamoa». Faqat administrator «Sayt boshqaruvi → Aloqa va jamoa»da kiritadi.
      site/contacts   = {links: {telegram: 'https://…'}, email, phone, address, hours}
      site/travel     = {on, style} — menyudagi «Travel» tugmasi (lib/travel-link.ts)
+     site/robot      = {on} — pastki burchakdagi robotcha: taklif, kamchilik va shikoyat (components/robot.tsx)
      site/team/<id>  = {name, role: {uz, en?, ru?}, text?, order, img?: versiya, at}; rasm baytlari — site/blob/tm-<id>
    Bu ma'lumotlar ochiq: pastki qism, «Biz bilan aloqa» va «Bizning jamoa» sahifalarida hammaga ko'rinadi.
    Saqlash joyi — sayt sozlamalari ombori (site-content.ts): mustaqil rejimda PostgreSQL. */
@@ -35,7 +37,12 @@ const ID = /^[a-z0-9-]{2,40}$/;
 export const TEAM_MAX = 40;
 const TTL = 60000;
 
-type Public = { contacts: SiteContacts; team: TeamMember[]; travel: TravelLinkState };
+type Public = {
+  contacts: SiteContacts;
+  team: TeamMember[];
+  travel: TravelLinkState;
+  robot: { on: boolean };
+};
 /* Kesh globalThis da: sahifa va API alohida modul nusxalarida ishlasa ham bitta kesh bo'ladi. */
 const mem = ((
   globalThis as { __sqContacts?: { c: { v: Public; at: number } | null } }
@@ -78,12 +85,19 @@ async function readTeam(): Promise<TeamMember[]> {
 export async function siteContacts(): Promise<Public> {
   const cache = mem.c;
   if (cache && Date.now() - cache.at < TTL) return cache.v;
-  const [contacts, team, travel] = await Promise.all([
+  const [contacts, team, travel, robot] = await Promise.all([
     siteGet<Partial<SiteContacts>>('contacts'),
     readTeam(),
     siteGet<unknown>('travel'),
+    siteGet<{ on?: unknown }>('robot'),
   ]);
-  const v = { contacts: cleanContacts(contacts), team, travel: cleanTravel(travel) };
+  const v = {
+    contacts: cleanContacts(contacts),
+    team,
+    travel: cleanTravel(travel),
+    // administrator o'chirmaguncha ko'rinadi
+    robot: { on: robot?.on !== false },
+  };
   mem.c = { v, at: Date.now() };
   return v;
 }
@@ -99,6 +113,14 @@ export const travelLook = (): Promise<TravelStyle | undefined> =>
   siteContacts().then(
     ({ travel }) => (travel.on ? travel.style : undefined),
     () => undefined,
+  );
+
+/** 🤖 Robotcha ko'rinadimi. Xabar qabul qiladigan murojaatlar tizimi o'chiq bo'lsa — u ham chiqmaydi. */
+export const robotShown = async () =>
+  !learnKilled('ask') &&
+  siteContacts().then(
+    (v) => v.robot.on,
+    () => false,
   );
 
 export async function contactsAdmin(a: Actor) {
@@ -158,8 +180,9 @@ const input = z.discriminatedUnion('op', [
   z.object({ op: z.literal('photoRemove'), id: z.string().regex(ID) }).strict(),
   z.object({ op: z.literal('remove'), id: z.string().regex(ID) }).strict(),
   z.object({ op: z.literal('travel'), on: z.boolean(), style: z.enum(TRAVEL_STYLES) }).strict(),
+  z.object({ op: z.literal('robot'), on: z.boolean() }).strict(),
 ]);
-/** Administrator: aloqa ma'lumotlari; «Travel» tugmasi; jamoa a'zosini qo'shish, tahrirlash, joyini almashtirish, o'chirish. */
+/** Administrator: aloqa ma'lumotlari; «Travel» tugmasi; robotcha; jamoa a'zosini qo'shish, tahrirlash, joyini almashtirish, o'chirish. */
 export async function manageContacts(a: Actor, raw: unknown, now = Date.now()) {
   administrator(a);
   const p = input.parse(raw);
@@ -188,6 +211,10 @@ export async function manageContacts(a: Actor, raw: unknown, now = Date.now()) {
   }
   if (p.op === 'travel') {
     await siteUpdate({ travel: { on: p.on, style: p.style, at: now } });
+    return contactsAdmin(a);
+  }
+  if (p.op === 'robot') {
+    await siteUpdate({ robot: { on: p.on, at: now } });
     return contactsAdmin(a);
   }
   const team = (await siteGet<Record<string, StoredMember>>('team')) || {};

@@ -31,12 +31,12 @@ import type { ContactsAdminView } from '@/lib/server/site-contacts';
 import { useAdminView, useL } from './common';
 
 /* 🔗 Sayt boshqaruvi → Aloqa va jamoa: pastki qismdagi ijtimoiy tarmoqlar, «Biz bilan aloqa» sahifasi va
-   «Bizning jamoa» sahifasidagi odamlar (rasm, ism, lavozim, nima vazifa qilishi), menyudagi «Travel» tugmasi.
+   «Bizning jamoa» sahifasidagi odamlar (rasm, ism, lavozim, nima vazifa qilishi), menyudagi «Travel» tugmasi, robotcha.
    Kiritilmagan narsa saytda ko'rinmaydi. Tekshiruv va saqlash — serverda (lib/server/site-contacts.ts). */
 export function ContactsAdmin() {
   const L = useL();
   const view = useAdminView<ContactsAdminView>('siteContacts', 'siteContacts');
-  const [tab, setTab] = useState<'team' | 'contacts' | 'travel'>('team');
+  const [tab, setTab] = useState<'team' | 'contacts' | 'travel' | 'robot'>('team');
   if (!view.data)
     return view.error ? (
       <div className="bo-card" role="alert">
@@ -58,6 +58,7 @@ export function ContactsAdmin() {
             ['team', L('Bizning jamoa', 'Our team', 'Наша команда')],
             ['contacts', L('Aloqa va tarmoqlar', 'Contacts and networks', 'Контакты и соцсети')],
             ['travel', L('Travel tugmasi', 'Travel button', 'Кнопка Travel')],
+            ['robot', L('Robotcha', 'Robot', 'Робот')],
           ] as const
         ).map(([id, name]) => (
           <button
@@ -76,8 +77,10 @@ export function ContactsAdmin() {
         <Team {...view} team={view.data.team} />
       ) : tab === 'contacts' ? (
         <Contacts {...view} now={view.data.contacts} />
-      ) : (
+      ) : tab === 'travel' ? (
         <Travel {...view} now={view.data.travel} />
+      ) : (
+        <RobotSwitch {...view} now={view.data.robot} />
       )}
     </div>
   );
@@ -144,6 +147,56 @@ function Travel({ now, act, busy }: View & { now: TravelLinkState }) {
           </div>
         ))}
       </fieldset>
+    </div>
+  );
+}
+
+/** 🤖 Pastki burchakdagi robotcha: vaqtincha, istalgan payt o'chiriladi. Kelgan xabarlar saqlanib qoladi. */
+function RobotSwitch({ now, act, busy }: View & { now: { on: boolean } }) {
+  const L = useL();
+  const { refresh } = useApp();
+  const [on, setOn] = useState(now.on);
+  useEffect(() => setOn(now.on), [now]);
+  return (
+    <div className="bo-form">
+      <h3>
+        {L(
+          'Taklif va shikoyatlar robotchasi',
+          'The ideas and complaints robot',
+          'Робот для предложений и жалоб',
+        )}
+      </h3>
+      <p className="bo-hint">
+        {L(
+          'Sahifaning pastki o‘ng burchagida turadi. Foydalanuvchi taklif, kamchilik yoki shikoyat yozadi. O‘chirsangiz ham kelgan xabarlar saqlanib qoladi.',
+          'Sits in the bottom right corner. Users send ideas, problems and complaints. Messages stay even if you turn it off.',
+          'Находится в правом нижнем углу. Пользователи пишут предложения, недостатки и жалобы. Сообщения сохраняются и после отключения.',
+        )}
+      </p>
+      <label className="travel-admin-on">
+        <input
+          type="checkbox"
+          checked={on}
+          disabled={busy === 'robot'}
+          onChange={(e) => {
+            const v = e.target.checked;
+            setOn(v);
+            void act({ op: 'robot', on: v }, 'robot', L('Saqlandi', 'Saved', 'Сохранено'))
+              .then(() => refresh())
+              .catch(() => setOn(now.on));
+          }}
+        />
+        {L(
+          'Robotchani saytda ko‘rsatish',
+          'Show the robot on the site',
+          'Показывать робота на сайте',
+        )}
+      </label>
+      <p>
+        <a href="#savollar">
+          {L('Kelgan xabarlarni ochish', 'Open the messages', 'Открыть сообщения')}
+        </a>
+      </p>
     </div>
   );
 }

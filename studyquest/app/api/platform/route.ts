@@ -143,7 +143,13 @@ import { payWatch } from '@/lib/server/commerce/purchases';
 import { examFacts } from '@/lib/server/exam';
 import { mailEnabled } from '@/lib/server/unistay/mail';
 import { servicesReady, servicesShown } from '@/lib/server/services';
-import { contactsAdmin, manageContacts, socialLinks, travelLook } from '@/lib/server/site-contacts';
+import {
+  contactsAdmin,
+  manageContacts,
+  robotShown,
+  socialLinks,
+  travelLook,
+} from '@/lib/server/site-contacts';
 import { dbSecurityView, manageDbSecurity } from '@/lib/server/db-security';
 import { backupView, manageBackup } from '@/lib/server/backup';
 import {
@@ -662,6 +668,7 @@ export async function GET(req: NextRequest) {
           servicesShown: await servicesShown().catch(() => false),
           social: await socialLinks(),
           travel: await travelLook(),
+          robot: await robotShown(),
           ...(await examPart()),
           ...(searchOn() ? { search: true } : {}),
         }),
@@ -799,6 +806,8 @@ export async function GET(req: NextRequest) {
     (state as { social?: unknown }).social = await socialLinks();
     // ✈️ menyudagi «Travel» tugmasi (administrator yoqqan bo'lsa)
     (state as { travel?: unknown }).travel = await travelLook();
+    // 🤖 pastki burchakdagi robotcha (administrator o'chirmagan bo'lsa)
+    (state as { robot?: boolean }).robot = await robotShown();
     // 🧑‍💼 qo'shimcha vakolatlar (menyuda «Boshqaruv» shu bo'yicha chiqadi; ruxsat har so'rovda serverda tekshiriladi)
     if (state.user) {
       const duties = await dutiesOf(a).catch(() => []);

@@ -18,6 +18,7 @@ import {
   ASK_STATUS_LABEL,
   REPORT_LABEL,
   askKey,
+  isSiteKind,
   lessonHref,
   routeLabel,
   type AskSummary,
@@ -127,15 +128,15 @@ export function QuestionsPage({ sub }: { sub: string }) {
           <p className="muted">
             {view?.staff
               ? L(
-                  'Darsdan kelgan savollar va muammo xabarlari. Javob qatnashchining «Bugun» sahifasida ko‘rinadi.',
-                  'Questions and problem reports from lessons. The answer appears on the participant’s “Today” page.',
-                  'Вопросы и сообщения о проблемах из уроков. Ответ виден участнику на странице «Сегодня».',
+                  'Darsdan kelgan savollar, muammo, taklif va shikoyatlar. Javob foydalanuvchining «Bugun» sahifasida ko‘rinadi.',
+                  'Questions from lessons, problems, ideas and complaints. The answer appears on the user’s “Today” page.',
+                  'Вопросы из уроков, проблемы, предложения и жалобы. Ответ виден пользователю на странице «Сегодня».',
                   'help.questions-problem-reports-from.text',
                 )
               : L(
-                  'Dars ichidagi «Savol berish» tugmasi bilan yuborgan savollaringiz va o‘qituvchi javoblari.',
-                  'Questions you sent with “Ask a question” inside a lesson, and the teacher’s answers.',
-                  'Вопросы, отправленные кнопкой «Задать вопрос» в уроке, и ответы преподавателя.',
+                  'Darsdan yuborgan savollaringiz, taklif va shikoyatlaringiz hamda ularga javoblar.',
+                  'Your questions from lessons, ideas and complaints, and the answers to them.',
+                  'Ваши вопросы из уроков, предложения и жалобы, а также ответы на них.',
                   'help.questions-sent-with-ask.text',
                 )}
           </p>
@@ -435,16 +436,31 @@ function Thread({ refId, onChange }: { refId: string; onChange: () => void }) {
               </Button>
             ) : item.about && (staff || item.kind === 'library') ? (
               <Button asChild variant="outline">
-                <a href={(item.kind === 'arena' ? '#arena/hisobot/' : '#library/') + item.about}>
+                <a
+                  href={
+                    (item.kind === 'arena'
+                      ? '#arena/hisobot/'
+                      : isSiteKind(item.kind)
+                        ? '#'
+                        : '#library/') + item.about
+                  }
+                >
                   {item.kind === 'arena' ? <Trophy size={16} /> : <BookOpen size={16} />}{' '}
-                  {item.kind === 'arena'
-                    ? L('Xona hisoboti', 'Room report', 'Отчёт комнаты', 'help.room-report.label')
-                    : L(
-                        'Materialni ochish',
-                        'Open the item',
-                        'Открыть материал',
-                        'help.open-item.label',
-                      )}
+                  {isSiteKind(item.kind)
+                    ? L(
+                        'Qaysi sahifadan yozilgan',
+                        'Page it was sent from',
+                        'Страница отправки',
+                        'help.page-it-was-sent.label',
+                      )
+                    : item.kind === 'arena'
+                      ? L('Xona hisoboti', 'Room report', 'Отчёт комнаты', 'help.room-report.label')
+                      : L(
+                          'Materialni ochish',
+                          'Open the item',
+                          'Открыть материал',
+                          'help.open-item.label',
+                        )}
                 </a>
               </Button>
             ) : null}
@@ -467,7 +483,7 @@ function Thread({ refId, onChange }: { refId: string; onChange: () => void }) {
           {item.status === 'closed' ? (
             <div className="ask-closed">
               <p className="muted">
-                {staff
+                {staff || item.kind
                   ? L(
                       'Murojaat yopilgan.',
                       'This request is closed.',

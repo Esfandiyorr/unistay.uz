@@ -1,0 +1,285 @@
+/* 🤖 Robotcha (components/robot.tsx): pastki o'ng burchak, telefonda pastki menyu ustida. Joyi e'lonlar tugmasi bilan
+   umumiy (--news-corner-*): robotcha burchakda, e'lonlar tugmasi uning ustida turadi. */
+.robot-fab {
+  position: fixed;
+  right: var(--news-corner-right);
+  bottom: var(--news-corner-bottom);
+  z-index: 56;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #8b5cf6, #5b21b6);
+  box-shadow: 0 6px 20px #2216444d;
+  cursor: pointer;
+}
+.dark .robot-fab {
+  border-color: #3b3560;
+}
+.robot-fab:focus-visible {
+  outline: 3px solid #a78bfa;
+  outline-offset: 2px;
+}
+.robot-fab > em {
+  position: absolute;
+  top: -6px;
+  right: -4px;
+  display: grid;
+  place-items: center;
+  min-width: 21px;
+  height: 21px;
+  padding: 0 5px;
+  border: 2px solid var(--surface);
+  border-radius: 999px;
+  background: #b91c1c;
+  color: #fff;
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 800;
+}
+/* yozuv faqat sichqoncha ustiga kelganda yoki klaviatura bilan tanlanganda; bosishni to'smaydi */
+.robot-hint {
+  position: absolute;
+  right: calc(100% + 10px);
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 14px 14px 4px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 5px 18px #2216442b;
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+@media (hover: hover) {
+  .robot-fab:hover .robot-hint {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+.robot-fab:focus-visible .robot-hint {
+  opacity: 1;
+  visibility: visible;
+}
+.robot-panel {
+  position: fixed;
+  right: var(--news-corner-right);
+  bottom: calc(var(--news-corner-bottom) + 68px);
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  width: min(380px, calc(100vw - 24px));
+  max-height: calc(100dvh - var(--news-corner-bottom) - 80px);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 18px 50px #22164440;
+}
+.robot-panel:focus {
+  outline: none;
+}
+.robot-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 12px 14px 16px;
+  background: linear-gradient(120deg, #7c3aed, #5b21b6);
+  color: #fff;
+}
+.robot-head > div {
+  flex: 1;
+  min-width: 0;
+}
+.robot-head .robot-face {
+  flex: none;
+}
+.robot-head h2 {
+  margin: 0;
+  color: #fff;
+  font-size: 1.05rem;
+  line-height: 1.3;
+}
+.robot-head p {
+  margin: 2px 0 0;
+  color: #ede9fe;
+  font-size: 0.84rem;
+  line-height: 1.35;
+}
+.robot-close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+}
+.robot-close:hover {
+  background: #ffffff26;
+}
+.robot-close:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -4px;
+}
+.robot-body,
+.robot-body form {
+  display: grid;
+  gap: 12px;
+}
+.robot-body {
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 16px;
+}
+.robot-say {
+  justify-self: start;
+  max-width: 92%;
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 16px 16px 16px 4px;
+  background: var(--soft-violet);
+  color: var(--text);
+  font-size: 0.93rem;
+  line-height: 1.5;
+}
+.robot-say.is-me {
+  justify-self: end;
+  border-radius: 16px 16px 4px;
+  background: var(--surface-soft);
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.robot-reply {
+  padding: 10px 14px;
+  border: 1px solid #16a34a66;
+  border-radius: 14px;
+  color: var(--text);
+  font-size: 0.92rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.robot-kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.robot-kinds button {
+  display: inline-flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.robot-kinds button[aria-pressed='true'] {
+  border-color: #6d28d9;
+  background: #6d28d9;
+  color: #fff;
+}
+.robot-kinds button:focus-visible {
+  outline: 2px solid #a78bfa;
+  outline-offset: 2px;
+}
+.robot-body textarea {
+  width: 100%;
+  min-height: 104px;
+  resize: vertical;
+}
+.robot-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* burchakdagi boshqa narsalar robotcha ustiga ko'tariladi */
+body:has(.robot-fab) .news-chip {
+  right: calc(var(--news-corner-right) + 5px);
+  bottom: calc(var(--news-corner-bottom) + 68px);
+}
+body:has(.robot-fab) :is(.kh-pop, .pw-news) {
+  bottom: calc(var(--news-corner-bottom) + 68px);
+}
+body:has(.robot-fab):has(.news-chip) .kh-pop {
+  bottom: calc(var(--news-corner-bottom) + 124px);
+}
+@media (max-width: 760px) {
+  .robot-fab {
+    width: 52px;
+    height: 52px;
+  }
+  .robot-panel {
+    right: 12px;
+  }
+  /* sahifa oxiridagi tugma robotcha ostida qolib ketmasin */
+  body:has(.robot-fab) .app-main {
+    padding-bottom: 148px;
+  }
+}
+@media print {
+  .robot-fab,
+  .robot-panel {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-lite], [data-motion='off']) {
+    & .robot-eyes {
+      animation: robot-blink 5s infinite;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    & .robot-fab:hover .robot-face {
+      animation: robot-nod 0.6s ease-in-out;
+    }
+    & .robot-panel {
+      animation: robot-open 0.18s ease-out;
+    }
+  }
+}
+@keyframes robot-blink {
+  0%,
+  94%,
+  100% {
+    transform: scaleY(1);
+  }
+  97% {
+    transform: scaleY(0.1);
+  }
+}
+@keyframes robot-nod {
+  30% {
+    transform: rotate(-9deg);
+  }
+  70% {
+    transform: rotate(9deg);
+  }
+}
+@keyframes robot-open {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}

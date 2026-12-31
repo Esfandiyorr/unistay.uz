@@ -1354,6 +1354,10 @@ test('UZCLOUD: pastki qism, menyu joyi va «Bizning jamoa» — bazada saqlanadi
   await box.getByLabel('Menyuda ko‘rsatish').check();
   await expect(page.locator('.side-foot .travel-link')).toBeVisible();
 
+  // 🤖 xabar qabul qiladigan modul yoqilmagan — robotcha ham yo'q; keyingi ishga tushishda modul bilan chiqadi
+  expect((await call(page, '/api/platform')).json.robot).toBe(false);
+  extraEnv.UNISTAY_MODULES += ',+lesson-questions';
+
   // server qayta ishga tushsa ham mehmon hammasini ko'radi
   await stopServer();
   await startServer();
@@ -1375,13 +1379,46 @@ test('UZCLOUD: pastki qism, menyu joyi va «Bizning jamoa» — bazada saqlanadi
   await expect(guest.locator('.legal-doc')).toContainText('UZCLOUD');
   await expect(guest.locator('.legal-doc')).not.toContainText('Firebase');
 
+  // 🤖 mehmon robotchaga yozadi, yuborish uchun kiradi (kirish oynasida robotcha yo'q)
+  const robot = guest.locator('.robot-fab');
+  const panel = guest.getByRole('dialog', { name: 'Taklif va shikoyatlar' });
+  await guest.goto('/#courses');
+  await robot.click();
+  await panel.getByLabel('Xabaringiz').fill('Tungi rejim o‘zi yonsin');
+  await panel.getByRole('button', { name: 'Yuborish' }).click();
+  await panel.getByRole('button', { name: 'Kirish', exact: true }).click();
+  await expect(guest.locator('#us-login')).toBeVisible();
+  await expect(robot).toHaveCount(0);
+  await guest.locator('#us-login').fill(LOGIN);
+  await guest.locator('#us-password').fill(PASSWORD);
+  await guest.locator('button.la-submit').click();
+  // yozgani joyida; yuborishni o'zi bosadi. Xabar bazaga bir marta tushadi, administrator sahifasi bilan ko'radi
+  await expect(panel.getByLabel('Xabaringiz')).toHaveValue('Tungi rejim o‘zi yonsin');
+  await panel.getByRole('button', { name: 'Yuborish' }).click();
+  await expect(panel).toContainText('Rahmat, xabaringiz yetkazildi');
+  await panel.getByRole('button', { name: 'Yopish' }).click();
+  const inbox = await call(page, '/api/lesson-questions');
+  expect(
+    (inbox.json.items as { kind?: string; last: string; about?: string }[])
+      .filter((i) => i.last === 'Tungi rejim o‘zi yonsin')
+      .map((i) => [i.kind, i.about]),
+  ).toEqual([['idea', 'courses']]);
+
   // foydalanuvchi: menyu chapda, tepaga ko'chadi va shunday qoladi; obuna taklifi chiqmaydi
-  await signInAs(guest, { login: LOGIN, password: PASSWORD });
   await expect(guest.locator('html')).toHaveAttribute('data-menu', 'side');
   await expect(guest.locator('.travel-link')).toHaveAttribute('href', 'https://travel.unistay.uz/');
   await expect(guest.locator('.site-footer-social a')).toHaveCount(1);
   await expect(guest.locator('.premium-side')).toHaveCount(0);
   await expect(guest.getByText('Obuna bo‘ling')).toHaveCount(0);
+  // administrator o'chirsa — robotcha saytdan yo'qoladi
+  const robotSwitch = (who: Page, on: boolean) =>
+    call(who, '/api/platform', 'POST', { action: 'siteContacts', input: { op: 'robot', on } });
+  expect((await robotSwitch(guest, false)).status).toBe(403);
+  expect((await robotSwitch(page, false)).status).toBe(200);
+  await guest.reload();
+  await expect(guest.locator('.app-main')).toBeVisible();
+  await expect(guest.locator('.site-footer-social a')).toHaveCount(1);
+  await expect(robot).toHaveCount(0);
   await guest.getByRole('button', { name: 'Menyuni tepaga o‘tkazish' }).click();
   await guest.reload();
   await expect(guest.locator('.app-header nav a[href="#courses"]')).toBeVisible();
