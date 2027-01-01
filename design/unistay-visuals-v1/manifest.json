@@ -1,0 +1,1721 @@
+{
+  "version": 1,
+  "baseCommit": "63c286af4a0f5a552708163ea3e8788632a48791",
+  "pathRule": "Paths are relative to this manifest. Use the active base theme. Never use these labels in place of live translations.",
+  "themes": {
+    "asl": {
+      "name": "Asl dizayn",
+      "hero": {
+        "tad-asoslari": {
+          "path": "art/asl/hero/tad-asoslari.webp",
+          "width": 762,
+          "height": 335,
+          "labelUz": "Tadbirkorlik asoslari",
+          "focusX": 0.68
+        },
+        "restoran": {
+          "path": "art/asl/hero/restoran.webp",
+          "width": 762,
+          "height": 335,
+          "labelUz": "Restoran xodimlari malakasini oshirish",
+          "focusX": 0.72
+        },
+        "services": {
+          "path": "art/asl/hero/services.webp",
+          "width": 762,
+          "height": 335,
+          "labelUz": "Pullik xizmatlar",
+          "focusX": 0.64
+        },
+        "questions": {
+          "path": "art/asl/hero/questions.webp",
+          "width": 762,
+          "height": 335,
+          "labelUz": "Savollarim",
+          "focusX": 0.68
+        },
+        "plan": {
+          "path": "art/asl/hero/plan.webp",
+          "width": 762,
+          "height": 335,
+          "labelUz": "Rejam",
+          "focusX": 0.65
+        },
+        "library": {
+          "path": "art/asl/hero/library.webp",
+          "width": 762,
+          "height": 335,
+          "labelUz": "Kutubxona",
+          "focusX": 0.69
+        }
+      },
+      "edu": {
+        "methods": {
+          "path": "art/asl/edu/methods.webp",
+          "width": 261,
+          "height": 270,
+          "labelUz": "Pedagogik metodlar"
+        },
+        "live": {
+          "path": "art/asl/edu/live.webp",
+          "width": 254,
+          "height": 270,
+          "labelUz": "Jonli auditoriya"
+        },
+        "tools": {
+          "path": "art/asl/edu/tools.webp",
+          "width": 241,
+          "height": 270,
+          "labelUz": "Qo‘shimcha vositalar"
+        },
+        "student": {
+          "path": "art/asl/edu/student.webp",
+          "width": 243,
+          "height": 270,
+          "labelUz": "O‘qish uchun xizmatlar"
+        },
+        "sites": {
+          "path": "art/asl/edu/sites.webp",
+          "width": 255,
+          "height": 270,
+          "labelUz": "Foydali saytlar"
+        },
+        "courses": {
+          "path": "art/asl/edu/courses.webp",
+          "width": 269,
+          "height": 246,
+          "labelUz": "Onlayn kurslar"
+        },
+        "apps": {
+          "path": "art/asl/edu/apps.webp",
+          "width": 227,
+          "height": 246,
+          "labelUz": "Dasturlar va ilovalar"
+        },
+        "games": {
+          "path": "art/asl/edu/games.webp",
+          "width": 256,
+          "height": 246,
+          "labelUz": "O‘yinlar"
+        },
+        "interactive": {
+          "path": "art/asl/edu/interactive.webp",
+          "width": 245,
+          "height": 246,
+          "labelUz": "Interaktiv o‘yinlar"
+        },
+        "more-games": {
+          "path": "art/asl/edu/more-games.webp",
+          "width": 358,
+          "height": 358,
+          "labelUz": "Boshqa o‘yinlar"
+        },
+        "teacher": {
+          "path": "art/asl/edu/teacher.webp",
+          "width": 358,
+          "height": 358,
+          "labelUz": "O‘qituvchi tavsiyalari"
+        }
+      },
+      "services": {
+        "yakuniy-test": {
+          "path": "art/asl/services/yakuniy-test.webp",
+          "width": 257,
+          "height": 246,
+          "labelUz": "Yakuniy testga tayyorgarlik"
+        },
+        "taqdimot": {
+          "path": "art/asl/services/taqdimot.webp",
+          "width": 270,
+          "height": 241,
+          "labelUz": "Taqdimot"
+        },
+        "kurs-ishi": {
+          "path": "art/asl/services/kurs-ishi.webp",
+          "width": 227,
+          "height": 241,
+          "labelUz": "Kurs ishini tahrirlash"
+        },
+        "bmi": {
+          "path": "art/asl/services/bmi.webp",
+          "width": 257,
+          "height": 241,
+          "labelUz": "BMI bo‘yicha maslahat"
+        },
+        "referat": {
+          "path": "art/asl/services/referat.webp",
+          "width": 237,
+          "height": 241,
+          "labelUz": "Referat va mustaqil ish"
+        },
+        "maqola": {
+          "path": "art/asl/services/maqola.webp",
+          "width": 263,
+          "height": 241,
+          "labelUz": "Ilmiy maqola"
+        },
+        "kitob": {
+          "path": "art/asl/services/kitob.webp",
+          "width": 253,
+          "height": 243,
+          "labelUz": "Kitob chiqarish"
+        },
+        "biznes-reja": {
+          "path": "art/asl/services/biznes-reja.webp",
+          "width": 245,
+          "height": 243,
+          "labelUz": "Biznes-reja"
+        },
+        "goya-fikr": {
+          "path": "art/asl/services/goya-fikr.webp",
+          "width": 243,
+          "height": 243,
+          "labelUz": "Biznes g‘oyasi bo‘yicha fikr"
+        },
+        "sayt": {
+          "path": "art/asl/services/sayt.webp",
+          "width": 257,
+          "height": 243,
+          "labelUz": "Sayt yaratish"
+        },
+        "dizayn": {
+          "path": "art/asl/services/dizayn.webp",
+          "width": 256,
+          "height": 243,
+          "labelUz": "Dizayn"
+        },
+        "tarjima": {
+          "path": "art/asl/services/tarjima.webp",
+          "width": 254,
+          "height": 254,
+          "labelUz": "Tarjima"
+        },
+        "hujjat": {
+          "path": "art/asl/services/hujjat.webp",
+          "width": 247,
+          "height": 254,
+          "labelUz": "Hujjat va rasmiylashtirish"
+        },
+        "video": {
+          "path": "art/asl/services/video.webp",
+          "width": 242,
+          "height": 254,
+          "labelUz": "Video montaj"
+        },
+        "boshqa": {
+          "path": "art/asl/services/boshqa.webp",
+          "width": 254,
+          "height": 254,
+          "labelUz": "Boshqa xizmat"
+        },
+        "grant-yordam": {
+          "path": "art/asl/services/grant-yordam.webp",
+          "width": 257,
+          "height": 254,
+          "labelUz": "Grantga topshirishda yordam",
+          "proposedSlot": true
+        }
+      },
+      "ui": {
+        "moon": {
+          "path": "art/asl/ui/moon.svg",
+          "width": 64,
+          "height": 64,
+          "labelUz": "Tungi rejim"
+        },
+        "sun": {
+          "path": "art/asl/ui/sun.svg",
+          "width": 64,
+          "height": 64,
+          "labelUz": "Kunduzgi rejim"
+        },
+        "menu-top": {
+          "path": "art/asl/ui/menu-top.svg",
+          "width": 64,
+          "height": 64,
+          "labelUz": "Menyu tepada"
+        },
+        "menu-side": {
+          "path": "art/asl/ui/menu-side.svg",
+          "width": 64,
+          "height": 64,
+          "labelUz": "Menyu yonda"
+        },
+        "profile": {
+          "path": "art/asl/ui/profile.svg",
+          "width": 64,
+          "height": 64,
+          "labelUz": "Profil"
+        },
+        "premium": {
+          "path": "art/asl/ui/premium.svg",
+          "width": 64,
+          "height": 64,
+          "labelUz": "UniStay Premium"
+        }
+      }
+    },
+    "daftar": {
+      "name": "Daftar",
+      "hero": {
+        "tad-asoslari": {
+          "path": "art/daftar/hero/tad-asoslari.webp",
+          "width": 762,
+          "height": 335,
+          "labelUz": "Tadbirkorlik asoslari",
+          "focusX": 0.73
+        },
+        "restoran": {
+          "path": "art/daftar/hero/restoran.webp",
+          "width": 762,
+          "height": 335,
+          "labelUz": "Restoran xodimlari malakasini oshirish",
+          "focusX": 0.64
+        },
+        "services": {
+          "path": "art/daftar/hero/services.webp",
+          "width": 762,
+          "height": 335,
+          "labelUz": "Pullik xizmatlar",
+          "focusX": 0.65
+        },
+        "questions": {
+          "path": "art/daftar/hero/questions.webp",
+          "width": 762,
+          "height": 335,
+          "labelUz": "Savollarim",
+          "focusX": 0.53
+        },
+        "plan": {
+          "path": "art/daftar/hero/plan.webp",
+          "width": 762,
+          "height": 335,
+          "labelUz": "Rejam",
+          "focusX": 0.64
+        },
+        "library": {
+          "path": "art/daftar/hero/library.webp",
+          "width": 762,
+          "height": 335,
+          "labelUz": "Kutubxona",
+          "focusX": 0.69
+        }
+      },
+      "edu": {
+        "methods": {
+          "path": "art/daftar/edu/methods.webp",
+          "width": 259,
+          "height": 264,
+          "labelUz": "Pedagogik metodlar"
+        },
+        "live": {
+          "path": "art/daftar/edu/live.webp",
+          "width": 239,
+          "height": 264,
+          "labelUz": "Jonli auditoriya"
+        },
+        "tools": {
+          "path": "art/daftar/edu/tools.webp",
+          "width": 251,
+          "height": 264,
+          "labelUz": "Qo‘shimcha vositalar"
+        },
+        "student": {
+          "path": "art/daftar/edu/student.webp",
+          "width": 257,
+          "height": 264,
+          "labelUz": "O‘qish uchun xizmatlar"
+        },
+        "sites": {
+          "path": "art/daftar/edu/sites.webp",
+          "width": 248,
+          "height": 264,
+          "labelUz": "Foydali saytlar"
+        },
+        "courses": {
+          "path": "art/daftar/edu/courses.webp",
+          "width": 271,
+          "height": 242,
+          "labelUz": "Onlayn kurslar"
+        },
+        "apps": {
+          "path": "art/daftar/edu/apps.webp",
+          "width": 219,
+          "height": 242,
+          "labelUz": "Dasturlar va ilovalar"
+        },
+        "games": {
+          "path": "art/daftar/edu/games.webp",
+          "width": 267,
+          "height": 242,
+          "labelUz": "O‘yinlar"
+        },
+        "interactive": {
+          "path": "art/daftar/edu/interactive.webp",
+          "width": 237,
+          "height": 242,
+          "labelUz": "Interaktiv o‘yinlar"
+        },
+        "more-games": {
+          "path": "art/daftar/edu/more-games.webp",
+          "width": 358,
+          "height": 358,
+          "labelUz": "Boshqa o‘yinlar"
+        },
+        "teacher": {
+          "path": "art/daftar/edu/teacher.webp",
+          "width": 358,
+          "height": 358,
+          "labelUz": "O‘qituvchi tavsiyalari"
+        }
+      },
+      "services": {
+        "yakuniy-test": {
+          "path": "art/daftar/services/yakuniy-test.webp",
+          "width": 260,
+          "height": 242,
+          "labelUz": "Yakuniy testga tayyorgarlik"
+        },
+        "taqdimot": {
+          "path": "art/daftar/services/taqdimot.webp",
+          "width": 255,
+          "height": 253,
+          "labelUz": "Taqdimot"
+        },
+        "kurs-ishi": {
+          "path": "art/daftar/services/kurs-ishi.webp",
+          "width": 240,
+          "height": 253,
+          "labelUz": "Kurs ishini tahrirlash"
+        },
+        "bmi": {
+          "path": "art/daftar/services/bmi.webp",
+          "width": 255,
+          "height": 253,
+          "labelUz": "BMI bo‘yicha maslahat"
+        },
+        "referat": {
+          "path": "art/daftar/services/referat.webp",
+          "width": 248,
+          "height": 253,
+          "labelUz": "Referat va mustaqil ish"
+        },
+        "maqola": {
+          "path": "art/daftar/services/maqola.webp",
+          "width": 256,
+          "height": 253,
+          "labelUz": "Ilmiy maqola"
+        },
+        "kitob": {
+          "path": "art/daftar/services/kitob.webp",
+          "width": 254,
+          "height": 245,
+          "labelUz": "Kitob chiqarish"
+        },
+        "biznes-reja": {
+          "path": "art/daftar/services/biznes-reja.webp",
+          "width": 246,
+          "height": 241,
+          "labelUz": "Biznes-reja"
+        },
+        "goya-fikr": {
+          "path": "art/daftar/services/goya-fikr.webp",
+          "width": 247,
+          "height": 235,
+          "labelUz": "Biznes g‘oyasi bo‘yicha fikr"
+        },
+        "sayt": {
+          "path": "art/daftar/services/sayt.webp",
+          "width": 250,
+          "height": 241,
+          "labelUz": "Sayt yaratish"
+        },
+        "dizayn": {
+          "path": "art/daftar/services/dizayn.webp",
+          "width": 257,
+          "height": 241,
+          "labelUz": "Dizayn"
+        },
+        "tarjima": {
+          "path": "art/daftar/services/tarjima.webp",
+          "width": 253,
+          "height": 251,
+          "labelUz": "Tarjima"
+        },
+        "hujjat": {
+          "path": "art/daftar/services/hujjat.webp",
+          "width": 234,
+          "height": 254,
+          "labelUz": "Hujjat va rasmiylashtirish"
+        },
+        "video": {
+          "path": "art/daftar/services/video.webp",
+          "width": 261,
+          "height": 254,
+          "labelUz": "Video montaj"
+        },
+        "boshqa": {
+          "path": "art/daftar/services/boshqa.webp",
+          "width": 247,
+          "height": 254,
+          "labelUz": "Boshqa xizmat"
+        },
+        "grant-yordam": {
+          "path": "art/daftar/services/grant-yordam.webp",
+          "width": 259,
+          "height": 254,
+          "labelUz": "Grantga topshirishda yordam",
+          "proposedSlot": true
+        }
+      },
+      "ui": {
+        "moon": {
+          "path": "art/daftar/ui/moon.svg",
+          "width": 64,
+          "height": 64,
+          "labelUz": "Tungi rejim"
+        },
+        "sun": {
+          "path": "art/daftar/ui/sun.svg",
+          "width": 64,
+          "height": 64,
+          "labelUz": "Kunduzgi rejim"
+        },
+        "menu-top": {
+          "path": "art/daftar/ui/menu-top.svg",
+          "width": 64,
+          "height": 64,
+          "labelUz": "Menyu tepada"
+        },
+        "menu-side": {
+          "path": "art/daftar/ui/menu-side.svg",
+          "width": 64,
+          "height": 64,
+          "labelUz": "Menyu yonda"
+        },
+        "profile": {
+          "path": "art/daftar/ui/profile.svg",
+          "width": 64,
+          "height": 64,
+          "labelUz": "Profil"
+        },
+        "premium": {
+          "path": "art/daftar/ui/premium.svg",
+          "width": 64,
+          "height": 64,
+          "labelUz": "UniStay Premium"
+        }
+      }
+    },
+    "voxel": {
+      "name": "Biznes kubiklari",
+      "hero": {
+        "tad-asoslari": {
+          "path": "art/voxel/hero/tad-asoslari.webp",
+          "width": 762,
+          "height": 335,
+          "labelUz": "Tadbirkorlik asoslari",
+          "focusX": 0.63
+        },
+        "restoran": {
+          "path": "art/voxel/hero/restoran.webp",
+          "width": 762,
+          "height": 335,
+          "labelUz": "Restoran xodimlari malakasini oshirish",
+          "focusX": 0.62
+        },
+        "services": {
+          "path": "art/voxel/hero/services.webp",
+          "width": 762,
+          "height": 335,
+          "labelUz": "Pullik xizmatlar",
+          "focusX": 0.63
+        },
+        "questions": {
+          "path": "art/voxel/hero/questions.webp",
+          "width": 762,
+          "height": 335,
+          "labelUz": "Savollarim",
+          "focusX": 0.54
+        },
+        "plan": {
+          "path": "art/voxel/hero/plan.webp",
+          "width": 762,
+          "height": 335,
+          "labelUz": "Rejam",
+          "focusX": 0.66
+        },
+        "library": {
+          "path": "art/voxel/hero/library.webp",
+          "width": 762,
+          "height": 335,
+          "labelUz": "Kutubxona",
+          "focusX": 0.65
+        }
+      },
+      "edu": {
+        "methods": {
+          "path": "art/voxel/edu/methods.webp",
+          "width": 263,
+          "height": 270,
+          "labelUz": "Pedagogik metodlar"
+        },
+        "live": {
+          "path": "art/voxel/edu/live.webp",
+          "width": 239,
+          "height": 270,
+          "labelUz": "Jonli auditoriya"
+        },
+        "tools": {
+          "path": "art/voxel/edu/tools.webp",
+          "width": 251,
+          "height": 270,
+          "labelUz": "Qo‘shimcha vositalar"
+        },
+        "student": {
+          "path": "art/voxel/edu/student.webp",
+          "width": 247,
+          "height": 270,
+          "labelUz": "O‘qish uchun xizmatlar"
+        },
+        "sites": {
+          "path": "art/voxel/edu/sites.webp",
+          "width": 254,
+          "height": 270,
+          "labelUz": "Foydali saytlar"
+        },
+        "courses": {
+          "path": "art/voxel/edu/courses.webp",
+          "width": 269,
+          "height": 239,
+          "labelUz": "Onlayn kurslar"
+        },
+        "apps": {
+          "path": "art/voxel/edu/apps.webp",
+          "width": 223,
+          "height": 239,
+          "labelUz": "Dasturlar va ilovalar"
+        },
+        "games": {
+          "path": "art/voxel/edu/games.webp",
+          "width": 257,
+          "height": 239,
+          "labelUz": "O‘yinlar"
+        },
+        "interactive": {
+          "path": "art/voxel/edu/interactive.webp",
+          "width": 254,
+          "height": 239,
+          "labelUz": "Interaktiv o‘yinlar"
+        },
+        "more-games": {
+          "path": "art/voxel/edu/more-games.webp",
+          "width": 358,
+          "height": 358,
+          "labelUz": "Boshqa o‘yinlar"
+        },
+        "teacher": {
+          "path": "art/voxel/edu/teacher.webp",
+          "width": 358,
+          "height": 358,
+          "labelUz": "O‘qituvchi tavsiyalari"
+        }
+      },
+      "services": {
+        "yakuniy-test": {
+          "path": "art/voxel/services/yakuniy-test.webp",
+          "width": 251,
+          "height": 239,
+          "labelUz": "Yakuniy testga tayyorgarlik"
+        },
+        "taqdimot": {
+          "path": "art/voxel/services/taqdimot.webp",
+          "width": 251,
+          "height": 249,
+          "labelUz": "Taqdimot"
+        },
+        "kurs-ishi": {
+          "path": "art/voxel/services/kurs-ishi.webp",
+          "width": 245,
+          "height": 249,
+          "labelUz": "Kurs ishini tahrirlash"
+        },
+        "bmi": {
+          "path": "art/voxel/services/bmi.webp",
+          "width": 255,
+          "height": 249,
+          "labelUz": "BMI bo‘yicha maslahat"
+        },
+        "referat": {
+          "path": "art/voxel/services/referat.webp",
+          "width": 251,
+          "height": 249,
+          "labelUz": "Referat va mustaqil ish"
+        },
+        "maqola": {
+          "path": "art/voxel/services/maqola.webp",
+          "width": 252,
+          "height": 249,
+          "labelUz": "Ilmiy maqola"
+        },
+        "kitob": {
+          "path": "art/voxel/services/kitob.webp",
+          "width": 246,
+          "height": 241,
+          "labelUz": "Kitob chiqarish"
+        },
+        "biznes-reja": {
+          "path": "art/voxel/services/biznes-reja.webp",
+          "width": 253,
+          "height": 241,
+          "labelUz": "Biznes-reja"
+        },
+        "goya-fikr": {
+          "path": "art/voxel/services/goya-fikr.webp",
+          "width": 245,
+          "height": 241,
+          "labelUz": "Biznes g‘oyasi bo‘yicha fikr"
+        },
+        "sayt": {
+          "path": "art/voxel/services/sayt.webp",
+          "width": 252,
+          "height": 241,
+          "labelUz": "Sayt yaratish"
+        },
+        "dizayn": {
+          "path": "art/voxel/services/dizayn.webp",
+          "width": 258,
+          "height": 241,
+          "labelUz": "Dizayn"
+        },
+        "tarjima": {
+          "path": "art/voxel/services/tarjima.webp",
+          "width": 254,
+          "height": 255,
+          "labelUz": "Tarjima"
+        },
+        "hujjat": {
+          "path": "art/voxel/services/hujjat.webp",
+          "width": 244,
+          "height": 255,
+          "labelUz": "Hujjat va rasmiylashtirish"
+        },
+        "video": {
+          "path": "art/voxel/services/video.webp",
+          "width": 239,
+          "height": 255,
+          "labelUz": "Video montaj"
+        },
+        "boshqa": {
+          "path": "art/voxel/services/boshqa.webp",
+          "width": 251,
+          "height": 255,
+          "labelUz": "Boshqa xizmat"
+        },
+        "grant-yordam": {
+          "path": "art/voxel/services/grant-yordam.webp",
+          "width": 266,
+          "height": 255,
+          "labelUz": "Grantga topshirishda yordam",
+          "proposedSlot": true
+        }
+      },
+      "ui": {
+        "moon": {
+          "path": "art/voxel/ui/moon.svg",
+          "width": 64,
+          "height": 64,
+          "labelUz": "Tungi rejim"
+        },
+        "sun": {
+          "path": "art/voxel/ui/sun.svg",
+          "width": 64,
+          "height": 64,
+          "labelUz": "Kunduzgi rejim"
+        },
+        "menu-top": {
+          "path": "art/voxel/ui/menu-top.svg",
+          "width": 64,
+          "height": 64,
+          "labelUz": "Menyu tepada"
+        },
+        "menu-side": {
+          "path": "art/voxel/ui/menu-side.svg",
+          "width": 64,
+          "height": 64,
+          "labelUz": "Menyu yonda"
+        },
+        "profile": {
+          "path": "art/voxel/ui/profile.svg",
+          "width": 64,
+          "height": 64,
+          "labelUz": "Profil"
+        },
+        "premium": {
+          "path": "art/voxel/ui/premium.svg",
+          "width": 64,
+          "height": 64,
+          "labelUz": "UniStay Premium"
+        }
+      }
+    },
+    "notebook": {
+      "name": "G‘oyalar daftari",
+      "hero": {
+        "tad-asoslari": {
+          "path": "art/notebook/hero/tad-asoslari.webp",
+          "width": 762,
+          "height": 335,
+          "labelUz": "Tadbirkorlik asoslari",
+          "focusX": 0.65
+        },
+        "restoran": {
+          "path": "art/notebook/hero/restoran.webp",
+          "width": 762,
+          "height": 335,
+          "labelUz": "Restoran xodimlari malakasini oshirish",
+          "focusX": 0.6
+        },
+        "services": {
+          "path": "art/notebook/hero/services.webp",
+          "width": 762,
+          "height": 335,
+          "labelUz": "Pullik xizmatlar",
+          "focusX": 0.63
+        },
+        "questions": {
+          "path": "art/notebook/hero/questions.webp",
+          "width": 762,
+          "height": 335,
+          "labelUz": "Savollarim",
+          "focusX": 0.58
+        },
+        "plan": {
+          "path": "art/notebook/hero/plan.webp",
+          "width": 762,
+          "height": 335,
+          "labelUz": "Rejam",
+          "focusX": 0.66
+        },
+        "library": {
+          "path": "art/notebook/hero/library.webp",
+          "width": 762,
+          "height": 335,
+          "labelUz": "Kutubxona",
+          "focusX": 0.67
+        }
+      },
+      "edu": {
+        "methods": {
+          "path": "art/notebook/edu/methods.webp",
+          "width": 251,
+          "height": 260,
+          "labelUz": "Pedagogik metodlar"
+        },
+        "live": {
+          "path": "art/notebook/edu/live.webp",
+          "width": 242,
+          "height": 260,
+          "labelUz": "Jonli auditoriya"
+        },
+        "tools": {
+          "path": "art/notebook/edu/tools.webp",
+          "width": 256,
+          "height": 260,
+          "labelUz": "Qo‘shimcha vositalar"
+        },
+        "student": {
+          "path": "art/notebook/edu/student.webp",
+          "width": 253,
+          "height": 260,
+          "labelUz": "O‘qish uchun xizmatlar"
+        },
+        "sites": {
+          "path": "art/notebook/edu/sites.webp",
+          "width": 252,
+          "height": 260,
+          "labelUz": "Foydali saytlar"
+        },
+        "courses": {
+          "path": "art/notebook/edu/courses.webp",
+          "width": 267,
+          "height": 253,
+          "labelUz": "Onlayn kurslar"
+        },
+        "apps": {
+          "path": "art/notebook/edu/apps.webp",
+          "width": 226,
+          "height": 253,
+          "labelUz": "Dasturlar va ilovalar"
+        },
+        "games": {
+          "path": "art/notebook/edu/games.webp",
+          "width": 257,
+          "height": 253,
+          "labelUz": "O‘yinlar"
+        },
+        "interactive": {
+          "path": "art/notebook/edu/interactive.webp",
+          "width": 250,
+          "height": 253,
+          "labelUz": "Interaktiv o‘yinlar"
+        },
+        "more-games": {
+          "path": "art/notebook/edu/more-games.webp",
+          "width": 358,
+          "height": 358,
+          "labelUz": "Boshqa o‘yinlar"
+        },
+        "teacher": {
+          "path": "art/notebook/edu/teacher.webp",
+          "width": 358,
+          "height": 358,
+          "labelUz": "O‘qituvchi tavsiyalari"
+        }
+      },
+      "services": {
+        "yakuniy-test": {
+          "path": "art/notebook/services/yakuniy-test.webp",
+          "width": 254,
+          "height": 253,
+          "labelUz": "Yakuniy testga tayyorgarlik"
+        },
+        "taqdimot": {
+          "path": "art/notebook/services/taqdimot.webp",
+          "width": 251,
+          "height": 248,
+          "labelUz": "Taqdimot"
+        },
+        "kurs-ishi": {
+          "path": "art/notebook/services/kurs-ishi.webp",
+          "width": 244,
+          "height": 248,
+          "labelUz": "Kurs ishini tahrirlash"
+        },
+        "bmi": {
+          "path": "art/notebook/services/bmi.webp",
+          "width": 255,
+          "height": 248,
+          "labelUz": "BMI bo‘yicha maslahat"
+        },
+        "referat": {
+          "path": "art/notebook/services/referat.webp",
+          "width": 254,
+          "height": 248,
+          "labelUz": "Referat va mustaqil ish"
+        },
+        "maqola": {
+          "path": "art/notebook/services/maqola.webp",
+          "width": 250,
+          "height": 254,
+          "labelUz": "Ilmiy maqola"
+        },
+        "kitob": {
+          "path": "art/notebook/services/kitob.webp",
+          "width": 244,
+          "height": 253,
+          "labelUz": "Kitob chiqarish"
+        },
+        "biznes-reja": {
+          "path": "art/notebook/services/biznes-reja.webp",
+          "width": 253,
+          "height": 238,
+          "labelUz": "Biznes-reja"
+        },
+        "goya-fikr": {
+          "path": "art/notebook/services/goya-fikr.webp",
+          "width": 252,
+          "height": 248,
+          "labelUz": "Biznes g‘oyasi bo‘yicha fikr"
+        },
+        "sayt": {
+          "path": "art/notebook/services/sayt.webp",
+          "width": 252,
+          "height": 249,
+          "labelUz": "Sayt yaratish"
+        },
+        "dizayn": {
+          "path": "art/notebook/services/dizayn.webp",
+          "width": 253,
+          "height": 249,
+          "labelUz": "Dizayn"
+        },
+        "tarjima": {
+          "path": "art/notebook/services/tarjima.webp",
+          "width": 245,
+          "height": 238,
+          "labelUz": "Tarjima"
+        },
+        "hujjat": {
+          "path": "art/notebook/services/hujjat.webp",
+          "width": 247,
+          "height": 250,
+          "labelUz": "Hujjat va rasmiylashtirish"
+        },
+        "video": {
+          "path": "art/notebook/services/video.webp",
+          "width": 248,
+          "height": 248,
+          "labelUz": "Video montaj"
+        },
+        "boshqa": {
+          "path": "art/notebook/services/boshqa.webp",
+          "width": 266,
+          "height": 238,
+          "labelUz": "Boshqa xizmat"
+        },
+        "grant-yordam": {
+          "path": "art/notebook/services/grant-yordam.webp",
+          "width": 261,
+          "height": 238,
+          "labelUz": "Grantga topshirishda yordam",
+          "proposedSlot": true
+        }
+      },
+      "ui": {
+        "moon": {
+          "path": "art/notebook/ui/moon.svg",
+          "width": 64,
+          "height": 64,
+          "labelUz": "Tungi rejim"
+        },
+        "sun": {
+          "path": "art/notebook/ui/sun.svg",
+          "width": 64,
+          "height": 64,
+          "labelUz": "Kunduzgi rejim"
+        },
+        "menu-top": {
+          "path": "art/notebook/ui/menu-top.svg",
+          "width": 64,
+          "height": 64,
+          "labelUz": "Menyu tepada"
+        },
+        "menu-side": {
+          "path": "art/notebook/ui/menu-side.svg",
+          "width": 64,
+          "height": 64,
+          "labelUz": "Menyu yonda"
+        },
+        "profile": {
+          "path": "art/notebook/ui/profile.svg",
+          "width": 64,
+          "height": 64,
+          "labelUz": "Profil"
+        },
+        "premium": {
+          "path": "art/notebook/ui/premium.svg",
+          "width": 64,
+          "height": 64,
+          "labelUz": "UniStay Premium"
+        }
+      }
+    },
+    "comic": {
+      "name": "Startap komiksi",
+      "hero": {
+        "tad-asoslari": {
+          "path": "art/comic/hero/tad-asoslari.webp",
+          "width": 762,
+          "height": 335,
+          "labelUz": "Tadbirkorlik asoslari",
+          "focusX": 0.59
+        },
+        "restoran": {
+          "path": "art/comic/hero/restoran.webp",
+          "width": 762,
+          "height": 335,
+          "labelUz": "Restoran xodimlari malakasini oshirish",
+          "focusX": 0.68
+        },
+        "services": {
+          "path": "art/comic/hero/services.webp",
+          "width": 762,
+          "height": 335,
+          "labelUz": "Pullik xizmatlar",
+          "focusX": 0.66
+        },
+        "questions": {
+          "path": "art/comic/hero/questions.webp",
+          "width": 762,
+          "height": 335,
+          "labelUz": "Savollarim",
+          "focusX": 0.69
+        },
+        "plan": {
+          "path": "art/comic/hero/plan.webp",
+          "width": 762,
+          "height": 335,
+          "labelUz": "Rejam",
+          "focusX": 0.62
+        },
+        "library": {
+          "path": "art/comic/hero/library.webp",
+          "width": 762,
+          "height": 335,
+          "labelUz": "Kutubxona",
+          "focusX": 0.65
+        }
+      },
+      "edu": {
+        "methods": {
+          "path": "art/comic/edu/methods.webp",
+          "width": 261,
+          "height": 265,
+          "labelUz": "Pedagogik metodlar"
+        },
+        "live": {
+          "path": "art/comic/edu/live.webp",
+          "width": 236,
+          "height": 265,
+          "labelUz": "Jonli auditoriya"
+        },
+        "tools": {
+          "path": "art/comic/edu/tools.webp",
+          "width": 250,
+          "height": 265,
+          "labelUz": "Qo‘shimcha vositalar"
+        },
+        "student": {
+          "path": "art/comic/edu/student.webp",
+          "width": 256,
+          "height": 265,
+          "labelUz": "O‘qish uchun xizmatlar"
+        },
+        "sites": {
+          "path": "art/comic/edu/sites.webp",
+          "width": 251,
+          "height": 265,
+          "labelUz": "Foydali saytlar"
+        },
+        "courses": {
+          "path": "art/comic/edu/courses.webp",
+          "width": 270,
+          "height": 249,
+          "labelUz": "Onlayn kurslar"
+        },
+        "apps": {
+          "path": "art/comic/edu/apps.webp",
+          "width": 217,
+          "height": 249,
+          "labelUz": "Dasturlar va ilovalar"
+        },
+        "games": {
+          "path": "art/comic/edu/games.webp",
+          "width": 264,
+          "height": 249,
+          "labelUz": "O‘yinlar"
+        },
+        "interactive": {
+          "path": "art/comic/edu/interactive.webp",
+          "width": 247,
+          "height": 249,
+          "labelUz": "Interaktiv o‘yinlar"
+        },
+        "more-games": {
+          "path": "art/comic/edu/more-games.webp",
+          "width": 358,
+          "height": 358,
+          "labelUz": "Boshqa o‘yinlar"
+        },
+        "teacher": {
+          "path": "art/comic/edu/teacher.webp",
+          "width": 358,
+          "height": 358,
+          "labelUz": "O‘qituvchi tavsiyalari"
+        }
+      },
+      "services": {
+        "yakuniy-test": {
+          "path": "art/comic/services/yakuniy-test.webp",
+          "width": 256,
+          "height": 249,
+          "labelUz": "Yakuniy testga tayyorgarlik"
+        },
+        "taqdimot": {
+          "path": "art/comic/services/taqdimot.webp",
+          "width": 252,
+          "height": 247,
+          "labelUz": "Taqdimot"
+        },
+        "kurs-ishi": {
+          "path": "art/comic/services/kurs-ishi.webp",
+          "width": 238,
+          "height": 247,
+          "labelUz": "Kurs ishini tahrirlash"
+        },
+        "bmi": {
+          "path": "art/comic/services/bmi.webp",
+          "width": 254,
+          "height": 247,
+          "labelUz": "BMI bo‘yicha maslahat"
+        },
+        "referat": {
+          "path": "art/comic/services/referat.webp",
+          "width": 254,
+          "height": 247,
+          "labelUz": "Referat va mustaqil ish"
+        },
+        "maqola": {
+          "path": "art/comic/services/maqola.webp",
+          "width": 256,
+          "height": 253,
+          "labelUz": "Ilmiy maqola"
+        },
+        "kitob": {
+          "path": "art/comic/services/kitob.webp",
+          "width": 247,
+          "height": 252,
+          "labelUz": "Kitob chiqarish"
+        },
+        "biznes-reja": {
+          "path": "art/comic/services/biznes-reja.webp",
+          "width": 244,
+          "height": 252,
+          "labelUz": "Biznes-reja"
+        },
+        "goya-fikr": {
+          "path": "art/comic/services/goya-fikr.webp",
+          "width": 237,
+          "height": 252,
+          "labelUz": "Biznes g‘oyasi bo‘yicha fikr"
+        },
+        "sayt": {
+          "path": "art/comic/services/sayt.webp",
+          "width": 266,
+          "height": 252,
+          "labelUz": "Sayt yaratish"
+        },
+        "dizayn": {
+          "path": "art/comic/services/dizayn.webp",
+          "width": 260,
+          "height": 242,
+          "labelUz": "Dizayn"
+        },
+        "tarjima": {
+          "path": "art/comic/services/tarjima.webp",
+          "width": 256,
+          "height": 241,
+          "labelUz": "Tarjima"
+        },
+        "hujjat": {
+          "path": "art/comic/services/hujjat.webp",
+          "width": 242,
+          "height": 241,
+          "labelUz": "Hujjat va rasmiylashtirish"
+        },
+        "video": {
+          "path": "art/comic/services/video.webp",
+          "width": 243,
+          "height": 246,
+          "labelUz": "Video montaj"
+        },
+        "boshqa": {
+          "path": "art/comic/services/boshqa.webp",
+          "width": 246,
+          "height": 241,
+          "labelUz": "Boshqa xizmat"
+        },
+        "grant-yordam": {
+          "path": "art/comic/services/grant-yordam.webp",
+          "width": 267,
+          "height": 246,
+          "labelUz": "Grantga topshirishda yordam",
+          "proposedSlot": true
+        }
+      },
+      "ui": {
+        "moon": {
+          "path": "art/comic/ui/moon.svg",
+          "width": 64,
+          "height": 64,
+          "labelUz": "Tungi rejim"
+        },
+        "sun": {
+          "path": "art/comic/ui/sun.svg",
+          "width": 64,
+          "height": 64,
+          "labelUz": "Kunduzgi rejim"
+        },
+        "menu-top": {
+          "path": "art/comic/ui/menu-top.svg",
+          "width": 64,
+          "height": 64,
+          "labelUz": "Menyu tepada"
+        },
+        "menu-side": {
+          "path": "art/comic/ui/menu-side.svg",
+          "width": 64,
+          "height": 64,
+          "labelUz": "Menyu yonda"
+        },
+        "profile": {
+          "path": "art/comic/ui/profile.svg",
+          "width": 64,
+          "height": 64,
+          "labelUz": "Profil"
+        },
+        "premium": {
+          "path": "art/comic/ui/premium.svg",
+          "width": 64,
+          "height": 64,
+          "labelUz": "UniStay Premium"
+        }
+      }
+    },
+    "campus": {
+      "name": "Tungi kampus",
+      "hero": {
+        "tad-asoslari": {
+          "path": "art/campus/hero/tad-asoslari.webp",
+          "width": 762,
+          "height": 335,
+          "labelUz": "Tadbirkorlik asoslari",
+          "focusX": 0.6
+        },
+        "restoran": {
+          "path": "art/campus/hero/restoran.webp",
+          "width": 762,
+          "height": 335,
+          "labelUz": "Restoran xodimlari malakasini oshirish",
+          "focusX": 0.62
+        },
+        "services": {
+          "path": "art/campus/hero/services.webp",
+          "width": 762,
+          "height": 335,
+          "labelUz": "Pullik xizmatlar",
+          "focusX": 0.62
+        },
+        "questions": {
+          "path": "art/campus/hero/questions.webp",
+          "width": 762,
+          "height": 335,
+          "labelUz": "Savollarim",
+          "focusX": 0.59
+        },
+        "plan": {
+          "path": "art/campus/hero/plan.webp",
+          "width": 762,
+          "height": 335,
+          "labelUz": "Rejam",
+          "focusX": 0.68
+        },
+        "library": {
+          "path": "art/campus/hero/library.webp",
+          "width": 762,
+          "height": 335,
+          "labelUz": "Kutubxona",
+          "focusX": 0.65
+        }
+      },
+      "edu": {
+        "methods": {
+          "path": "art/campus/edu/methods.webp",
+          "width": 263,
+          "height": 267,
+          "labelUz": "Pedagogik metodlar"
+        },
+        "live": {
+          "path": "art/campus/edu/live.webp",
+          "width": 240,
+          "height": 267,
+          "labelUz": "Jonli auditoriya"
+        },
+        "tools": {
+          "path": "art/campus/edu/tools.webp",
+          "width": 251,
+          "height": 267,
+          "labelUz": "Qo‘shimcha vositalar"
+        },
+        "student": {
+          "path": "art/campus/edu/student.webp",
+          "width": 244,
+          "height": 267,
+          "labelUz": "O‘qish uchun xizmatlar"
+        },
+        "sites": {
+          "path": "art/campus/edu/sites.webp",
+          "width": 256,
+          "height": 267,
+          "labelUz": "Foydali saytlar"
+        },
+        "courses": {
+          "path": "art/campus/edu/courses.webp",
+          "width": 270,
+          "height": 229,
+          "labelUz": "Onlayn kurslar"
+        },
+        "apps": {
+          "path": "art/campus/edu/apps.webp",
+          "width": 221,
+          "height": 229,
+          "labelUz": "Dasturlar va ilovalar"
+        },
+        "games": {
+          "path": "art/campus/edu/games.webp",
+          "width": 263,
+          "height": 229,
+          "labelUz": "O‘yinlar"
+        },
+        "interactive": {
+          "path": "art/campus/edu/interactive.webp",
+          "width": 248,
+          "height": 229,
+          "labelUz": "Interaktiv o‘yinlar"
+        },
+        "more-games": {
+          "path": "art/campus/edu/more-games.webp",
+          "width": 358,
+          "height": 358,
+          "labelUz": "Boshqa o‘yinlar"
+        },
+        "teacher": {
+          "path": "art/campus/edu/teacher.webp",
+          "width": 358,
+          "height": 358,
+          "labelUz": "O‘qituvchi tavsiyalari"
+        }
+      },
+      "services": {
+        "yakuniy-test": {
+          "path": "art/campus/services/yakuniy-test.webp",
+          "width": 252,
+          "height": 229,
+          "labelUz": "Yakuniy testga tayyorgarlik"
+        },
+        "taqdimot": {
+          "path": "art/campus/services/taqdimot.webp",
+          "width": 268,
+          "height": 243,
+          "labelUz": "Taqdimot"
+        },
+        "kurs-ishi": {
+          "path": "art/campus/services/kurs-ishi.webp",
+          "width": 230,
+          "height": 243,
+          "labelUz": "Kurs ishini tahrirlash"
+        },
+        "bmi": {
+          "path": "art/campus/services/bmi.webp",
+          "width": 247,
+          "height": 243,
+          "labelUz": "BMI bo‘yicha maslahat"
+        },
+        "referat": {
+          "path": "art/campus/services/referat.webp",
+          "width": 258,
+          "height": 243,
+          "labelUz": "Referat va mustaqil ish"
+        },
+        "maqola": {
+          "path": "art/campus/services/maqola.webp",
+          "width": 251,
+          "height": 243,
+          "labelUz": "Ilmiy maqola"
+        },
+        "kitob": {
+          "path": "art/campus/services/kitob.webp",
+          "width": 260,
+          "height": 244,
+          "labelUz": "Kitob chiqarish"
+        },
+        "biznes-reja": {
+          "path": "art/campus/services/biznes-reja.webp",
+          "width": 236,
+          "height": 238,
+          "labelUz": "Biznes-reja"
+        },
+        "goya-fikr": {
+          "path": "art/campus/services/goya-fikr.webp",
+          "width": 250,
+          "height": 244,
+          "labelUz": "Biznes g‘oyasi bo‘yicha fikr"
+        },
+        "sayt": {
+          "path": "art/campus/services/sayt.webp",
+          "width": 252,
+          "height": 244,
+          "labelUz": "Sayt yaratish"
+        },
+        "dizayn": {
+          "path": "art/campus/services/dizayn.webp",
+          "width": 256,
+          "height": 244,
+          "labelUz": "Dizayn"
+        },
+        "tarjima": {
+          "path": "art/campus/services/tarjima.webp",
+          "width": 264,
+          "height": 271,
+          "labelUz": "Tarjima"
+        },
+        "hujjat": {
+          "path": "art/campus/services/hujjat.webp",
+          "width": 241,
+          "height": 276,
+          "labelUz": "Hujjat va rasmiylashtirish"
+        },
+        "video": {
+          "path": "art/campus/services/video.webp",
+          "width": 239,
+          "height": 271,
+          "labelUz": "Video montaj"
+        },
+        "boshqa": {
+          "path": "art/campus/services/boshqa.webp",
+          "width": 257,
+          "height": 271,
+          "labelUz": "Boshqa xizmat"
+        },
+        "grant-yordam": {
+          "path": "art/campus/services/grant-yordam.webp",
+          "width": 253,
+          "height": 271,
+          "labelUz": "Grantga topshirishda yordam",
+          "proposedSlot": true
+        }
+      },
+      "ui": {
+        "moon": {
+          "path": "art/campus/ui/moon.svg",
+          "width": 64,
+          "height": 64,
+          "labelUz": "Tungi rejim"
+        },
+        "sun": {
+          "path": "art/campus/ui/sun.svg",
+          "width": 64,
+          "height": 64,
+          "labelUz": "Kunduzgi rejim"
+        },
+        "menu-top": {
+          "path": "art/campus/ui/menu-top.svg",
+          "width": 64,
+          "height": 64,
+          "labelUz": "Menyu tepada"
+        },
+        "menu-side": {
+          "path": "art/campus/ui/menu-side.svg",
+          "width": 64,
+          "height": 64,
+          "labelUz": "Menyu yonda"
+        },
+        "profile": {
+          "path": "art/campus/ui/profile.svg",
+          "width": 64,
+          "height": 64,
+          "labelUz": "Profil"
+        },
+        "premium": {
+          "path": "art/campus/ui/premium.svg",
+          "width": 64,
+          "height": 64,
+          "labelUz": "UniStay Premium"
+        }
+      }
+    }
+  },
+  "awards": {
+    "start": {
+      "path": "art/awards/start.webp",
+      "width": 504,
+      "height": 504,
+      "labelUz": "Birinchi qadam",
+      "shared": true
+    },
+    "reader": {
+      "path": "art/awards/reader.webp",
+      "width": 504,
+      "height": 504,
+      "labelUz": "Kitobxon",
+      "shared": true
+    },
+    "hour": {
+      "path": "art/awards/hour.webp",
+      "width": 504,
+      "height": 504,
+      "labelUz": "Bir soatlik seans",
+      "shared": true
+    },
+    "test": {
+      "path": "art/awards/test.webp",
+      "width": 504,
+      "height": 504,
+      "labelUz": "Test ustasi",
+      "shared": true
+    },
+    "hundred": {
+      "path": "art/awards/hundred.webp",
+      "width": 504,
+      "height": 504,
+      "labelUz": "Yuz ball",
+      "shared": true
+    },
+    "three": {
+      "path": "art/awards/three.webp",
+      "width": 504,
+      "height": 504,
+      "labelUz": "Uchlik",
+      "shared": true
+    },
+    "grade5": {
+      "path": "art/awards/grade5.webp",
+      "width": 504,
+      "height": 504,
+      "labelUz": "A’lochi",
+      "shared": true
+    },
+    "half": {
+      "path": "art/awards/half.webp",
+      "width": 504,
+      "height": 504,
+      "labelUz": "Yarim yo‘l",
+      "shared": true
+    },
+    "p300": {
+      "path": "art/awards/p300.webp",
+      "width": 504,
+      "height": 504,
+      "labelUz": "300 ball",
+      "shared": true
+    },
+    "p700": {
+      "path": "art/awards/p700.webp",
+      "width": 504,
+      "height": 504,
+      "labelUz": "700 ball",
+      "shared": true
+    },
+    "p1200": {
+      "path": "art/awards/p1200.webp",
+      "width": 504,
+      "height": 504,
+      "labelUz": "1200 ball",
+      "shared": true
+    },
+    "practice": {
+      "path": "art/awards/practice.webp",
+      "width": 504,
+      "height": 504,
+      "labelUz": "Amaliyotchi",
+      "shared": true
+    },
+    "graduate": {
+      "path": "art/awards/graduate.webp",
+      "width": 504,
+      "height": 504,
+      "labelUz": "Fan bitiruvchisi",
+      "shared": true
+    },
+    "top": {
+      "path": "art/awards/top.webp",
+      "width": 504,
+      "height": 504,
+      "labelUz": "Guruh yetakchisi",
+      "shared": true
+    },
+    "teacher": {
+      "path": "art/awards/teacher.webp",
+      "width": 504,
+      "height": 504,
+      "labelUz": "Ustoz e’tirofi",
+      "shared": true
+    }
+  },
+  "months": {
+    "10": {
+      "path": "art/months/10.webp",
+      "width": 506,
+      "height": 250,
+      "labelUz": "Oktabr"
+    },
+    "11": {
+      "path": "art/months/11.webp",
+      "width": 506,
+      "height": 250,
+      "labelUz": "Noyabr"
+    },
+    "12": {
+      "path": "art/months/12.webp",
+      "width": 506,
+      "height": 250,
+      "labelUz": "Dekabr"
+    },
+    "01": {
+      "path": "art/months/01.webp",
+      "width": 506,
+      "height": 250,
+      "labelUz": "Yanvar"
+    },
+    "02": {
+      "path": "art/months/02.webp",
+      "width": 506,
+      "height": 250,
+      "labelUz": "Fevral"
+    },
+    "03": {
+      "path": "art/months/03.webp",
+      "width": 506,
+      "height": 250,
+      "labelUz": "Mart"
+    },
+    "04": {
+      "path": "art/months/04.webp",
+      "width": 506,
+      "height": 250,
+      "labelUz": "Aprel"
+    },
+    "05": {
+      "path": "art/months/05.webp",
+      "width": 506,
+      "height": 250,
+      "labelUz": "May"
+    },
+    "06": {
+      "path": "art/months/06.webp",
+      "width": 506,
+      "height": 250,
+      "labelUz": "Iyun"
+    },
+    "07": {
+      "path": "art/months/07.webp",
+      "width": 506,
+      "height": 250,
+      "labelUz": "Iyul"
+    },
+    "08": {
+      "path": "art/months/08.webp",
+      "width": 506,
+      "height": 250,
+      "labelUz": "Avgust"
+    },
+    "09": {
+      "path": "art/months/09.webp",
+      "width": 506,
+      "height": 250,
+      "labelUz": "Sentabr"
+    }
+  },
+  "extra": {
+    "premium": {
+      "path": "art/extra/premium.webp",
+      "width": 504,
+      "height": 504,
+      "labelUz": "Premium sahifasi uchun"
+    },
+    "plan": {
+      "path": "art/extra/plan.webp",
+      "width": 504,
+      "height": 504,
+      "labelUz": "Reja uchun qo‘shimcha qahramon"
+    },
+    "library": {
+      "path": "art/extra/library.webp",
+      "width": 504,
+      "height": 504,
+      "labelUz": "Kutubxona uchun qo‘shimcha qahramon"
+    }
+  },
+  "total": 264
+}
