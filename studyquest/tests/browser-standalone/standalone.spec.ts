@@ -6223,7 +6223,8 @@ test('24 band: mehmon namuna darsi, kabinet, CV rozilik bilan, qayta buyurtma va
   await openAt(b, 'course/tad-asoslari');
   await b.locator('.course-gate').getByRole('button', { name: 'Guruhim yo‘q' }).click();
   await expect(b.locator('.course-gate')).toHaveCount(0);
-  await solveQuiz(b, /Javoblarni topshirish/);
+  // «10.x» sinovi shu bazada tugma nomini almashtirgan bo'lishi mumkin (ketma-ket yurganda)
+  await solveQuiz(b, /Javoblarni topshirish|Ishni topshiraman/);
   await openAt(b, 'profile');
   const result = b.locator('.cb-result');
   await expect(result.first()).toContainText('100%');
