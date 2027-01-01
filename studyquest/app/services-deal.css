@@ -586,6 +586,17 @@
   .svc-card:has(.svc-card-limit) .svc-card-text {
     display: none;
   }
+  .svc-card:has(.svc-card-limit) {
+    gap: 5px;
+  }
+  .svc-card:has(.svc-card-limit) .svc-card-name {
+    font-size: 14px;
+  }
+  /* keng shriftda ham (Inter o'rnatilmagan telefon) strelka ikkinchi qatorga tushmaydi */
+  .svc-card .svc-card-go {
+    padding-inline: 6px;
+    font-size: 12.5px;
+  }
 }
 .sf-demo {
   display: grid;
