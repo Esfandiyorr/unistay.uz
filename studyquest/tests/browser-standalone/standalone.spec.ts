@@ -6233,6 +6233,8 @@ test('24 band: mehmon namuna darsi, kabinet, CV rozilik bilan, qayta buyurtma va
   await result.first().scrollIntoViewIfNeeded();
   await snap(b, 'shaxsiy-natija-390');
   // [63] bo'sh grant sahifasi: ishlaydigan yo'llar va obuna
+  // «17» sinovi shu bazada ochiq grant qoldirgan bo'lishi mumkin — ular arxivga olinadi
+  await owner((c) => c.query(`update grants set place = 'archive' where place in ('live', 'recheck')`));
   await openAt(b, 'grantlar');
   await expect(b.locator('main')).toContainText(/CV tayyorlash/);
   await snap(b, 'grant-bosh-390');
